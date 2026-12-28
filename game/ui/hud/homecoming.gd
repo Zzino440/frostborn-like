@@ -1,7 +1,7 @@
 extends PanelContainer
 ## Scheda del ritorno (docs/ui.md → «Scheda del ritorno»): rientrando nella base dopo un viaggio dice cosa si è portato a casa
 ## (i pezzi migliori, la Fama, i nemici, i sigilli, le tacche) e, al massimo tre righe da toccare, cosa si può fare adesso: le stazioni,
-## l'orto e la catasta da svuotare (due o più: «Ritira tutto»), quello che si è rovinato da riparare, un pezzo migliore di quello
+## l'orto e la catasta da svuotare (due o più: «Ritira tutto»), quello che si è rovinato da riparare (o il banco per farlo), un pezzo migliore di quello
 ## che si ha addosso, il focolare da alzare, e quello a cui manca meno, con cosa manca e dove si prende. Resta HOLD s; un tocco o
 ## un colpo preso la chiudono.
 ## Il viaggio comincia al primo luogo fuori dalla base (`leave`, dall'HUD: anche riaprendo il gioco in una zona) e somma anche
@@ -279,6 +279,9 @@ func _next_steps() -> Array[Dictionary]:
 		out.append({icon = Mending.ICON, text = "Ripara tutto: %s" % Mending.words(Mending.cost(Mending.due(_player))), action = func() -> void:
 			if Mending.mend_all_and_tell(_player):
 				_player.sound_at(MEND_SOUND, _player.global_position)})
+	var bench := Mending.bench_to_make(_player)
+	if bench:
+		out.append({icon = bench.result.icon, text = "Roba consumata: serve un\n%s" % bench.result.display_name.to_lower(), action = _open_recipe.bind(bench)})
 	var recipe := better_recipe()
 	if recipe:
 		out.append({icon = recipe.result.icon, text = "Si può creare: %s" % recipe.result.display_name, action = _open_recipe.bind(recipe)})

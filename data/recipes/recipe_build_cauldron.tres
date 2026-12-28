@@ -11,9 +11,9 @@
 script = ExtResource("s")
 result = ExtResource("r")
 ingredients = Dictionary[ExtResource("i"), int]({
-ExtResource("i0"): 3,
-ExtResource("i1"): 4,
-ExtResource("i2"): 6
+ExtResource("i0"): 5,
+ExtResource("i1"): 8,
+ExtResource("i2"): 12
 })
 craft_time = 4.0
 category = 3

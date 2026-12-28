@@ -14,9 +14,9 @@ script = ExtResource("1")
 level = 2
 title = "Fiamma"
 cost = Dictionary[ExtResource("2"), int]({
-ExtResource("c0"): 10,
-ExtResource("c1"): 10,
-ExtResource("c2"): 4
+ExtResource("c0"): 24,
+ExtResource("c1"): 20,
+ExtResource("c2"): 8
 })
 opens = PackedStringArray("Fucina: lingotti e chiodi", "I corvi portano richieste", "Orto: bacche e fibre in casa")
 icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1"), ExtResource("h0")])

@@ -128,7 +128,7 @@ func _path(shown: HearthLevelData) -> Control:
 		words.add_child(_label("Acceso" if done else ("Il prossimo" if next else _wants(entry)), &"DimLabel",
 				AMBER if done else (ICE if next else DIM)))
 		var gifts := GridContainer.new()
-		gifts.columns = 2
+		gifts.columns = 2 if entry.icons.size() < 5 else 3
 		gifts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		gifts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		for icon in entry.icons:
@@ -186,10 +186,10 @@ func _step(step: HearthLevelData) -> Control:
 		return panel
 	box.add_child(_label("Cosa serve", &"SectionLabel"))
 	var needs := HBoxContainer.new()
-	needs.add_theme_constant_override(&"separation", 14)
+	needs.add_theme_constant_override(&"separation", 14 if step.cost.size() < 4 else 8)
 	box.add_child(needs)
 	for item: ItemData in step.cost:
-		needs.add_child(_need(item, step.cost[item]))
+		needs.add_child(_need(item, step.cost[item], 84.0 if step.cost.size() < 4 else 68.0))
 	for hint in _where(step):
 		box.add_child(hint)
 	if step.king != &"":
@@ -229,20 +229,20 @@ func _fire(step: HearthLevelData) -> Control:
 
 
 ## Dove si trova quello che manca («Argento del tumulo · Tumuli dei re»): una riga a materiale, al massimo due se c'è anche
-## il re. Quello che si crea (assi, lingotti) non ne ha.
+## il re, e una in meno se i materiali sono quattro. Quello che si crea (assi, lingotti) non ne ha.
 func _where(step: HearthLevelData) -> Array[Control]:
 	var out: Array[Control] = []
 	for item: ItemData in step.cost:
-		if item.found != "" and Hearth.owned(item, _player) < step.cost[item] and out.size() < (3 if step.king == &"" else 2):
+		if item.found != "" and Hearth.owned(item, _player) < step.cost[item] and out.size() < (3 if step.king == &"" else 2) - (1 if step.cost.size() > 3 else 0):
 			out.append(_wrapped("%s · %s" % [item.display_name, item.found]))
 	return out
 
 
-func _need(item: ItemData, amount: int) -> Control:
+func _need(item: ItemData, amount: int, side: float) -> Control:
 	var cell := VBoxContainer.new()
 	cell.add_theme_constant_override(&"separation", 2)
 	var slot := ItemSlot.new()
-	slot.custom_minimum_size = Vector2(84, 84)
+	slot.custom_minimum_size = Vector2(side, side)
 	slot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	cell.add_child(slot)
 	slot.ready.connect(slot.show_item.bind(item, 1, false))   # i colori della rarità vengono dal tema: serve lo slot nell'albero

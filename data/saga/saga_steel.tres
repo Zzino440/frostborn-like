@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"saga_steel"
-chapter = 3
-order = 8
+chapter = 4
+order = 3
 title = "Acciaio"
 text = "Ferro e cristallo di gelo, alla fucina."
 event = &"made"

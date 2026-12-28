@@ -30,7 +30,7 @@ static var helped := {}
 @export var recipes: Array[RecipeData] = []   ## cosa fa; quelle di data/recipes/ con questa `station` si aggiungono da sole
 @export var fuel: ItemData              ## combustibile della casella di sotto (fucina: legno); null = niente
 @export var slot_cap := 20              ## pezzi al massimo nella casella del materiale e in quella della legna
-@export var big_cap := 0                ## come `slot_cap`, dal focolare 4 (banco e telaio: docs/balance.md → «Stazioni a gioco chiuso»); 0 = non cresce
+@export var big_cap := 0                ## come `slot_cap`, dal focolare 3 (docs/balance.md → «Stazioni a gioco chiuso»); 0 = non cresce
 @export var output_size := 1            ## caselle d'uscita
 @export var map_icon: MapIconData       ## sulla minimappa; null = il martello di tutte
 @export var kneel := false               ## roba bassa (orto): il PG si china ad aprirla invece di stare in piedi al piano
@@ -46,7 +46,7 @@ var counts_as_made := true             ## ritirare vale come averlo fatto (Fama,
 var _timer := Timer.new()
 var _watched := false                   ## dal fotogramma dopo il caricamento: quello che finisce, finisce davanti al giocatore
 
-const BIG_FROM := 4          ## gradino del focolare da cui vale `big_cap`
+const BIG_FROM := 3          ## gradino del focolare da cui vale `big_cap`
 
 static var _seen := 0.0      ## ultima ora data da now()
 static var _seen_at := 0     ## quando (ms dall'avvio)

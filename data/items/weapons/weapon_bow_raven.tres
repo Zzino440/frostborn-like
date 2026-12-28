@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://game/systems/combat/bow_data.gd" id="6"]
 [ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_arrow_raven_model_v01.glb" id="7"]
 [ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_quiver_raven_model_v01.glb" id="8"]
-[ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="mend"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="mend"]
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("5")
@@ -34,7 +34,7 @@ held_scene = ExtResource("3")
 action = ExtResource("4")
 attack = SubResource("attack")
 bow = SubResource("bow")
-durability = 560
+durability = 325
 mend_with = ExtResource("mend")
 mend_count = 7
 power = 22

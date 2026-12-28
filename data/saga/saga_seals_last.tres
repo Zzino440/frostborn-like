@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_seals_last"
 chapter = 4
-order = 3
+order = 6
 title = "La quarta porta"
 text = "Altri tre dalle terre rosse. Fuori, sulla quarta porta, nessun segno."
 event = &"seal"

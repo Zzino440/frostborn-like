@@ -5,10 +5,12 @@ extends SceneTree
 ## a richiesta, rotola appena può senza guardare il colpo, e intanto attacca (`--hands=raffica`): quella che il vigore deve fermare.
 ##   timeout 590 godot --headless --fixed-fps 60 --path . --script tools/godot/fight_cost.gd -- [verdi|arancioni|rosse] [--runs=5]
 ##       [--group=raider,archer] [--gear=studded,bulwark,raven] [--weapon=weapon_bow_horn] [--hands=normale,raffica] [--trace]
-##       [--life=1.2] [--hurt=1.1] [--tireless] [--bare]   (prova: vita e danni dei nemici moltiplicati; schivate senza vigore; i
+##       [--level=16] [--life=1.2] [--hurt=1.1] [--tireless] [--bare]   (prova: vita e danni dei nemici moltiplicati; schivate senza vigore; i
 ##       vestiti non proteggono, come col giuramento «Petto nudo»)
 ## `--weapon`: quest'arma in tutte le terre.
-## `--gear`: l'abito di ogni terra (verdi, arancioni, rosse) al posto di quello del cacciatore.
+## `--gear`: l'abito di ogni terra (verdi, arancioni, rosse) al posto di quello del cacciatore; uno solo vale per tutte. A metà di un
+## grado: `studded+explorer:boots:bracers` = battitore, ma stivali e bracciali già dell'esploratore. `--level`: il livello di Fama nelle
+## terre nominate, al posto del loro.
 ## `--group`: solo quel gruppetto (nomi delle scene in game/world/enemies/). `--trace`: cosa fa ogni nemico, istante per istante.
 ## Uno scontro cambia molto col caso: sotto i 5 semi le cifre ballano di un terzo. Giro intero con 5: circa 6 minuti.
 ## Niente nomi di classe del gioco che usano gli autoload: con --script si compilano prima.
@@ -40,6 +42,7 @@ var _trace := false
 var _only := []
 var _gear := []
 var _weapon := ""                      ## al posto di quella della terra
+var _level := 0                        ## al posto di quello della terra (0 = il suo)
 var _hands := HANDS.slice(0, 3)
 var _life := 1.0
 var _hurt := 1.0
@@ -68,6 +71,8 @@ func _run() -> void:
 			_only = Array(arg.get_slice("=", 1).split(","))
 		elif arg.begins_with("--gear="):
 			_gear = Array(arg.get_slice("=", 1).split(","))
+		elif arg.begins_with("--level="):
+			_level = arg.get_slice("=", 1).to_int()
 		elif arg.begins_with("--weapon="):
 			_weapon = arg.get_slice("=", 1)
 		elif arg.begins_with("--hands="):
@@ -88,6 +93,8 @@ func _run() -> void:
 	print("%-10s %-38s | %s" % ["terre", "gruppetto", " | ".join(_hands.map(func(hand: Array) -> String:
 		return "%-12s vita persa (peggio) · presi · schivati" % hand[0]))])
 	for tier: Dictionary in TIERS:
+		if _level and tier.name in names:
+			tier = tier.merged({level = _level}, true)
 		await _dress(tier)
 		if not names.is_empty() and not tier.name in names:
 			continue
@@ -150,8 +157,9 @@ func _dress(tier: Dictionary) -> void:
 		var choices: Array = progress.choices()
 		if choices.is_empty() or not progress.carve(choices[_rng.randi() % choices.size()]):
 			break
+	var worn: String = tier.gear if _gear.is_empty() else _gear[mini(["verdi", "arancioni", "rosse"].find(tier.name), _gear.size() - 1)]
 	for slot: String in ["helmet", "coat", "bracers", "trousers", "boots"]:
-		_player.wear_item(load("res://data/items/wear/wear_%s_%s.tres" % [slot, _gear[TIERS.find(tier)] if _gear else tier.gear]))
+		_player.wear_item(load("res://data/items/wear/wear_%s_%s.tres" % [slot, _outfit(worn, slot)]))
 	while _player.model.is_striking():      # a colpo in corso l'arma non si cambia
 		await physics_frame
 	_player.hold_item(load("res://data/items/weapons/%s.tres" % (_weapon if _weapon else tier.weapon)))
@@ -162,6 +170,14 @@ func _dress(tier: Dictionary) -> void:
 	for i in 20:
 		await physics_frame
 	_player.update_max_health()
+
+
+## Di che abito è il capo di `slot` in «studded+explorer:boots:bracers».
+func _outfit(worn: String, slot: String) -> String:
+	for part in worn.split("+"):
+		if slot in part.split(":").slice(1):
+			return part.get_slice(":", 0)
+	return worn.get_slice("+", 0)
 
 
 func _measure(group: Array, hand: Array, full: float) -> String:

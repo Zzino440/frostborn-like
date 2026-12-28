@@ -60,9 +60,9 @@ func _run() -> void:
 	_player.inventory.add_item(PLANK, 10)
 	panel._refresh()
 	_check(panel._upgrade_button.disabled, "con le sole assi: Potenzia spento (servono i chiodi)")
-	_player.inventory.add_item(NAIL, 1)
+	_player.inventory.add_item(NAIL, WALL_LOG.cost[NAIL])
 	panel._refresh()
-	_check(not panel._upgrade_button.disabled, "con 10 assi e 1 chiodo: Potenzia acceso")
+	_check(not panel._upgrade_button.disabled, "con 10 assi e i chiodi: Potenzia acceso")
 	var old: Node3D = plot.node_at(edge)
 	var where: Transform3D = old.global_transform
 	panel._on_upgrade()
@@ -73,7 +73,7 @@ func _run() -> void:
 	_check(not is_instance_valid(old), "il muro di prima non c'è più")
 	_check(_player.inventory.get_item_count(PLANK) == 10 - WALL_LOG.cost[PLANK] and not _player.inventory.has_item(NAIL)
 			and _player.inventory.get_item_count(WOOD) == 10,
-			"tolte %d assi e il chiodo, il legno resta (assi %d)" % [WALL_LOG.cost[PLANK], _player.inventory.get_item_count(PLANK)])
+			"tolte %d assi e i chiodi, il legno resta (assi %d)" % [WALL_LOG.cost[PLANK], _player.inventory.get_item_count(PLANK)])
 	_check(panel._target == edge and not panel._upgrade_button.visible, "resta scelto; all'ultimo livello niente Potenzia")
 	_check(plot.refund(edge).get(WOOD, 0) == WALL.cost[WOOD] and plot.refund(edge).get(PLANK, 0) == WALL_LOG.cost[PLANK]
 			and plot.refund(edge).get(NAIL, 0) == WALL_LOG.cost[NAIL],

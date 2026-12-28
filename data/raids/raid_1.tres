@@ -27,10 +27,10 @@ first_prize = Dictionary[ExtResource("2"), int]({
 ExtResource("banner"): 1
 })
 spoils = Dictionary[ExtResource("2"), int]({
-ExtResource("wood"): 20,
-ExtResource("stone"): 20,
-ExtResource("hide"): 4,
-ExtResource("bone"): 6,
-ExtResource("resin"): 4,
-ExtResource("strip"): 4
+ExtResource("wood"): 10,
+ExtResource("stone"): 10,
+ExtResource("hide"): 1,
+ExtResource("bone"): 2,
+ExtResource("resin"): 1,
+ExtResource("strip"): 2
 })

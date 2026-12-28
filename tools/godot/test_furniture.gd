@@ -102,6 +102,15 @@ func _run() -> void:
 	panel._on_confirm()
 	await process_frame
 	panel.hide()
+	for item in RECIPE.ingredients:
+		_player.inventory.remove_item(item, _player.inventory.get_item_count(item))
+		_player.inventory.add_item(item, RECIPE.ingredients[item] * 2)
+	_check(plot.has_piece(BENCH.id) and CRAFTING.craft(RECIPE, _player.inventory)
+			and RECIPE.ingredients.keys().all(func(item: ItemData) -> bool: return _player.inventory.get_item_count(item) == RECIPE.ingredients[item]),
+			"il secondo banco costa come il primo")
+	_player.inventory.remove_item(BENCH_ITEM, 1)
+	for item in RECIPE.ingredients:
+		_player.inventory.remove_item(item, RECIPE.ingredients[item])
 	crafting.show()
 	await process_frame
 	await crafting.open_recipe(RECIPE)

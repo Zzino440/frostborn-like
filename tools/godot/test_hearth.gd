@@ -115,10 +115,10 @@ func _run() -> void:
 	# 6. Paga anche coi bauli
 	_plot.place(load(PIECE % "build_chest_wood"), Vector3i(5, 7, SPOT_CHEST))
 	var chest: Node = _plot.chests.values()[0].get_node("Loot")
-	chest.inventory.add_item(load(RES % "stone_base"), 8)
-	chest.inventory.add_item(load(RES % "bone_base"), 5)
-	_give({"wood_base": 9, "stone_base": 4})
-	_check(_hearth.owned(load(RES % "stone_base"), _player) == 12 and _hearth.can_pay(_player), "conta zaino e bauli")
+	chest.inventory.add_item(load(RES % "stone_base"), 14)
+	chest.inventory.add_item(load(RES % "bone_base"), 9)
+	_give({"wood_base": 24, "stone_base": 8})
+	_check(_hearth.owned(load(RES % "stone_base"), _player) == 22 and _hearth.can_pay(_player), "conta zaino e bauli")
 	_check(_hearth.pay_and_raise(_player) and _hearth.level == 2, "secondo gradino")
 	_check(_count("stone_base") == 0 and chest.inventory.get_item_count(load(RES % "stone_base")) == 2
 			and chest.inventory.get_item_count(load(RES % "bone_base")) == 1, "prima lo zaino, poi il baule")

@@ -35,23 +35,30 @@ func has_woodcutter() -> bool:
 	return Folk.is_here(WOODCUTTER)
 
 
-## Il capanno nel recinto; null = non c'è, o la base non è caricata.
+## Il primo capanno nel recinto; null = non c'è, o la base non è caricata.
 func hut() -> Woodcutter:
+	var all := huts()
+	return all[0] if not all.is_empty() else null
+
+
+## I capanni nel recinto: due dal focolare 5. Bersi li manda avanti tutti, ognuno col suo conto e la sua catasta; la ciotola è una.
+func huts() -> Array[Woodcutter]:
+	var out: Array[Woodcutter] = []
 	for body in get_tree().get_nodes_in_group(LootContainer.GROUP):
 		if body is Woodcutter and not body.is_queued_for_deletion():
-			return body
-	return null
+			out.append(body)
+	return out
 
 
-## &"no_hut" = gli serve un tetto; &"no_one" = il capanno c'è, lui non ancora; &"full" = catasta piena; &"slow" = lavora a due
+## &"no_hut" = gli serve un tetto; &"no_one" = il capanno c'è, lui non ancora; &"full" = cataste piene; &"slow" = lavora a due
 ## terzi, senza cibo; &"working" = a passo pieno.
 func state() -> StringName:
-	var here := hut()
-	if not here:
+	var here := huts()
+	if here.is_empty():
 		return &"no_hut"
 	if not has_woodcutter():
 		return &"no_one"
-	if here.stock() >= here.most():
+	if here.all(func(one: Woodcutter) -> bool: return one.stock() >= one.most()):
 		return &"full"
 	return &"working" if fed > 0 else &"slow"
 
@@ -96,8 +103,8 @@ func pay() -> void:
 
 
 func _count_so_far() -> void:
-	if hut():
-		hut().update()
+	for one in huts():
+		one.update()
 
 
 ## La ciotola è cambiata: si salva e chi la mostra si aggiorna. `eat` e `pay` non avvisano, lo fa il capanno a conto finito.

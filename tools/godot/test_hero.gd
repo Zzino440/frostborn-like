@@ -95,7 +95,7 @@ func _fame_and_level() -> void:
 	await _wait(3.2)
 	_check(bar.get_node("%Level").text == "Liv. 3" and is_equal_approx(bar.get_node("%Bar").value, 24.0 / 300.0), "il filo è ripartito dal livello 3")
 	_check(_player.get_node_or_null("LevelUpFx") == null, "la luce si toglie da sola")
-	_progress.add(300 + 400 + 500)
+	_progress.add(_progress.cost(3) + _progress.cost(4) + _progress.cost(5))
 	await _wait(0.4)
 	_check(_progress.level == 6 and _player.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("LevelUpFx")).size() == 1, "tre livelli insieme, una luce sola")
 

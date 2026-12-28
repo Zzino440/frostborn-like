@@ -11,7 +11,7 @@ result = ExtResource("r")
 ingredients = Dictionary[ExtResource("i"), int]({
 ExtResource("res_wood_hard"): 2
 })
-craft_time = 72.0
+craft_time = 360.0
 station = &"workbench"
 queued = true
 level = 11

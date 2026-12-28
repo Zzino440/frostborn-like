@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1")
 id = &"saga_raven_weapon"
-chapter = 2
-order = 12
+chapter = 3
+order = 6
 title = "Un'arma del corvo"
 text = "Dal Crafting, con l'incudine: spada o arco. La vecchia ci finisce dentro."
 event = &"made_set"

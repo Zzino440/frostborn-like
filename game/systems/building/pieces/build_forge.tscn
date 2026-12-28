@@ -31,6 +31,7 @@ size = Vector2(0.62, 0.62)
 script = ExtResource("1")
 station = &"forge"
 title = "Fucina"
+big_cap = 40
 recipes = Array[ExtResource("r_script")]([ExtResource("r_ingot"), ExtResource("r_scrap"), ExtResource("r_nail")])
 fuel = ExtResource("r_wood")
 metadata/surface = &"stone"

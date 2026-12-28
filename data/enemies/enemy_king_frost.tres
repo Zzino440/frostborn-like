@@ -154,7 +154,7 @@ moves = Array[ExtResource("r4")]([SubResource("m_swing"), SubResource("m_ice_lin
 phases = PackedFloat32Array(0.5)
 phase_pace = 0.75
 drops = Dictionary[ExtResource("r3"), int]({
-ExtResource("r16"): 6,
+ExtResource("r16"): 3,
 ExtResource("r17"): 6
 })
 phase_sound = ExtResource("r12")

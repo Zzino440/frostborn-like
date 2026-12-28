@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("1")
 id = &"saga_rune_altar"
-chapter = 3
-order = 4
+chapter = 4
+order = 2
 title = "La pietra delle rune"
 text = "Dal Crafting, poi in casa: qui si fanno gli abiti epici."
 event = &"built"

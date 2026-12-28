@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_axe_iron"
 chapter = 2
-order = 2
+order = 7
 title = "Un'accetta di ferro"
 text = "Dal Crafting, con la fucina. Il Bosco cupo non cede alla pietra."
 event = &"made"

@@ -10,10 +10,10 @@ id = &"req_steel"
 chapter = 2
 order = 7
 title = "Acciaio da mostrare"
-text = "Tre lingotti d'acciaio."
+text = "Due lingotti d'acciaio."
 event = &"made"
 target = &"res_ingot_steel_base"
-quantity = 3
+quantity = 2
 fame = 140
 rewards = Dictionary[ExtResource("2"), int]({
 ExtResource("r0"): 2

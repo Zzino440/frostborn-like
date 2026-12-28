@@ -81,7 +81,7 @@ windup = 0.76
 moves = Array[ExtResource("r4")]([SubResource("m_swing"), SubResource("m_slam")])
 drops = Dictionary[ExtResource("r3"), int]({
 ExtResource("r11"): 3,
-ExtResource("r12"): 3
+ExtResource("r12"): 2
 })
 chance_drops = Dictionary[ExtResource("r3"), float]({
 ExtResource("r13"): 0.6,

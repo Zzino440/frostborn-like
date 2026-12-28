@@ -80,10 +80,10 @@ windup = 0.38
 moves = Array[ExtResource("r4")]([SubResource("m_bite"), SubResource("m_leap")])
 drops = Dictionary[ExtResource("r3"), int]({
 ExtResource("r7"): 2,
-ExtResource("r8"): 2,
-ExtResource("r9"): 1
+ExtResource("r8"): 1
 })
 chance_drops = Dictionary[ExtResource("r3"), float]({
+ExtResource("r9"): 0.2,
 ExtResource("r10"): 0.6
 })
 voice_pitch = 1.08

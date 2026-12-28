@@ -88,7 +88,7 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
 
   | Decisione | Scelta | Perché | Da rivedere quando |
   |---|---|---|---|
-  | Ferro | **1–2 giacimenti fissi a visita** (uno sempre, il secondo al 50%), messi **a caso** tra le rocce (scelta dell'utente: non lontano dall'arrivo) | un giacimento = 8 minerali = 4 lingotti: circa un oggetto di ferro per viaggio, il ferro resta raro e una visita non va mai a vuoto | economia del ferro tarata in gioco; rame e acciaio |
+  | Ferro | **1–2 giacimenti fissi a visita** (uno sempre, il secondo al 50%), messi **a caso** tra le rocce (scelta dell'utente: non lontano dall'arrivo) | un giacimento = 4 minerali = 2 lingotti: un attrezzo di ferro chiede circa due viaggi (dal 2026-12-28), il ferro resta raro e una visita non va mai a vuoto | economia del ferro tarata in gioco; rame e acciaio |
   | Pietra e legna | ~25 rocce di calcare, raccoglibili quasi tutti sassi, pochi pini: **legna scarsa** | la zona si riconosce anche da cosa manca; la legna della fucina si porta dal bosco o da casa | se il giro diventa noioso |
   | Terreno | **suo**: ghiaia/pietrisco di fondo, roccia nuda sulle pendenze, terra secca ed erba rada a chiazze, niente sottobosco; colline basse; **massi e speroni grandi, non scavabili**, da girare attorno | prima la Pietraia era il bosco con meno alberi | — |
   | Massi e speroni | i modelli delle rocce di oggi scalati 2–4× e affondati nel terreno, con collisione, senza raccolta | nessun credito, si prova subito | se stonano: modelli nuovi (Meshy o TRELLIS) |
@@ -115,7 +115,7 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
   |---|---|---|---|---|
   | Si apre con | 1 re | 1 re | 2 re | 2 re |
   | Forza consigliata (le arancioni 38 e 48 fino al 2026-12-27) | 44 | 52 | 76 | 84 |
-  | Materiale | **legno duro**: 5–7 querce, accetta di ferro | **rame**: 3–4 giacimenti (e 1–2 di ferro) | **schegge di runa** dai nemici e dai bauli, 2–3 querce secche | **cristalli di gelo**: 3–4 giacimenti, piccone di grado 3 (e 3–4 di ferro) |
+  | Materiale (dal 2026-12-28: poche vene, [balance.md](balance.md) → «Economia severa») | **legno duro**: **una** quercia, accetta di ferro | **rame**: **un** giacimento da 4 minerali (e 1–2 di ferro) | **schegge di runa** dai nemici e dai bauli, 2–3 querce secche, a volte una vena di gelo | **cristalli di gelo**: 1–2 giacimenti, piccone di grado 3; **2–3 di rame** e 1–2 di ferro |
   | Suolo | sottobosco scuro, muschio e pozze di terra, felci alte | terra ocra e ghiaia tra pareti di roccia | terra grigia crepata con un velo di brina, niente verde | roccia e ghiaia sotto la neve, tutto l'anno |
   | Alberi | pini vecchi, alti e fitti (≤ 42) | pochi (≤ 12) | pini bruciati e spezzati (≤ 34) | ≤ 9, secchi |
   | Nemici per visita (lupo nero nelle arancioni dal 2026-12-24) | 3–4 orsi, 2 razziatori, 1 arciere, 2–3 lupi neri | 2 razziatori, 1 arciere, 2–3 orsi, 3–4 lupi neri | 2–3 guardie, 4–5 draugr di brina, 3–4 lupi del gelo | 2 guardie, 3–4 draugr di brina, 4–5 lupi del gelo |
@@ -130,10 +130,10 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
     |---|---|---|
     | Bosco di pini | fibre 2–4; fune (35%), unguento (30%), carne arrosto (30%), resina (15%) | unguento 1–2; fune 1–2 (60%), resina (40%), assi 1–2 (30%) |
     | Pietraia | rottami 1–2; strisce di pelle (35%), lingotto di ferro (5%) | rottami 1–2; chiodi (40%), strisce 1–2 (40%), benda (50%) |
-    | Bosco cupo | legno duro 2–4; cuoio (40%), resina (40%), tessuto 1–2 (30%) | assi dure 2–3; cuoio 1–2 (80%), unguento 1–2 (60%), tessuto 2–3 (60%), argento (35%) |
-    | Gola delle rocce | minerale di rame 2–3; rottami 1–2 (45%), strisce 1–2 (40%), lingotto di ferro (15%) | lingotti di rame 1–2; lingotti di ferro 1–2 (60%), bende 1–2 (60%), argento (35%) |
-    | Foresta morta | legno duro 2–3; ossa 1–3 (80%), scheggia di runa (20%), argento (20%) | schegge di runa 1–2; argento 1–2 (85%), unguenti 1–2 (60%) |
-    | Picchi di ferro | lingotti di ferro 1–2; cristalli 1–2 (60%), argento (20%) | lingotto d'acciaio (80%); cristalli 1–3 (90%), argento (60%) |
+    | Bosco cupo | legno duro (50%); cuoio (40%), resina (40%), tessuto 1–2 (30%) | asse dura (35%); cuoio 1–2 (80%), unguento 1–2 (60%), tessuto 2–3 (60%), argento (25%) |
+    | Gola delle rocce | minerale di rame (35%); rottami 1–2 (60%), strisce 1–2 (40%), lingotto di ferro (15%) | lingotto di rame (30%); lingotti di ferro 1–2 (60%), bende 1–2 (60%), argento (25%) |
+    | Foresta morta | legno duro; ossa 1–3 (80%), scheggia di runa (20%), argento (20%) | scheggia di runa (45%); argento (40%), unguenti 1–2 (60%) |
+    | Picchi di ferro | lingotto di ferro; cristallo (60%), argento (20%) | lingotto d'acciaio (10%); cristallo (60%), argento (30%) |
 
     Dal 2026-12-24 ogni terra dà cose sue, anche nel materiale che segue chi gioca (`needed_items`): perché e quanto → `docs/balance.md` → «Ogni terra le sue cose». La finestra del viaggio lo dice prima di partire («Nei bauli: …», `PlaceData.chests`; `test_zones.gd` controlla che siano le stesse cose delle tabelle).
   - *Terreni*: cotti da `tools/godot/bake_zone_lands.gd` (`terrain_data` di ogni terra); piatti prima della nebbia come le altre. Musica: per ora quella della Pietraia e del Bosco di pini.
@@ -151,7 +151,7 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
   | La carcassa | due o tre lupi della terra attorno (presi tra i suoi), poi pelli, ossa e carne |
   | Il vecchio fuoco | si riaccende con 2 legni: scioglie il gelo e, fermandosi 3 s, dà «Riposato» per 4 minuti (solo le cure più forti, meno del focolare). Ai Picchi c'è sempre. Dal 2026-12-24 tiene lontano il branco altri due minuti ([gameplay.md](gameplay.md) → «La caccia del branco») |
   | Il nascondiglio | un sacco sotto i sassi, col corvo che ci gira sopra e grida: lo si sente prima di vederlo; di notte ci arde il fuoco azzurro (→ «Il fuoco») |
-  | Il draugr avaro | solo accanto alla sua tomba aperta, al posto di un lupo della zona: vita e Fama ×1,7, e addosso 1–4 argento del tumulo secondo l'anello |
+  | Il draugr avaro | solo accanto alla sua tomba aperta, al posto di un lupo della zona: vita e Fama ×1,7, e addosso 1–3 argento del tumulo secondo l'anello |
 
   Prova headless `tools/godot/test_finds.gd` → `FINDS ok` (gelo, fuoco, e ogni imprevisto in tre terre).
 - **Tipo di zona = una definizione in `data/`** (`data/biomes/…` o simile): terreno, vegetazione, mostri, tabelle di loot, difficoltà, modellino per la mappa del mondo. Aggiungere una zona nuova = aggiungere dati, non codice.

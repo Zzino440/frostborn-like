@@ -30,7 +30,7 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
 
 ## La sala di mezzo (2026-12-28, da approvare)
 
-Richiesta dell'utente: «modificare anche i tumuli principali in modo che siano meno lineari», poi «fai quello che credi meglio». Prima le stanze stavano in fila, una porta sola avanti. Ora il tumulo di un re è un posto in cui si torna: si vede subito dove si deve arrivare, si sceglie da dove cominciare, e la sala cambia a ogni ritorno. Stesse stanze, stessi nemici in tutto, stessa durata.
+Richiesta dell'utente: «modificare anche i tumuli principali in modo che siano meno lineari», poi «fai quello che credi meglio». Prima le stanze stavano in fila, una porta sola avanti. Ora il tumulo di un re è un posto in cui si torna: si vede subito dove si deve arrivare, si sceglie da dove cominciare, e la sala cambia a ogni ritorno. Stesse stanze, stessa durata, bauli e urne quanti prima; circa due nemici in più a discesa (contati il 2026-12-28: Vemund 5,6 → 8, Ketill 11,5 → 13,7, Skarde 10 → 12,4, il Senza Nome 10,1 → 12,4).
 
 - **La pianta** (`BarrowCross`): in fondo alla scala una navata con pilastri e bracieri; in cima, in mezzo alla traversa, la **porta ad anelli**. Tre porte, tre ali, ognuna col segno di quello che c'è dentro («Le porte»):
   - *la bassa*, una stanza accanto alla navata: ci si entra vicino alla scala e se ne esce davanti alla porta del re, da una **grata** che prima si vede chiusa. È la scorciatoia;
@@ -39,7 +39,7 @@ Richiesta dell'utente: «modificare anche i tumuli principali in modo che siano 
   
   Da che parte sta ognuna, quali stanze e quanto è lunga la navata cambiano a ogni discesa.
 - **In fondo a ogni ala** la lastra di un anello esce da terra quando non si muove più niente (o l'enigma è risolto). Leggerla sblocca quell'anello.
-- **Tornando nella sala** si accende il braciere davanti a quell'ala (spento = lì c'è ancora da cercare) e **si alzano i morti che le avevano giurato**: stanno in piedi nelle nicchie accanto alla porta del re, si vedono dal primo minuto, e prima di quel momento non li sveglia niente se non un colpo. Uno o due per ala, **presi dalle nicchie dell'ala** quando ne ha: in tutto i nemici sono quanti prima.
+- **Tornando nella sala** si accende il braciere davanti a quell'ala (spento = lì c'è ancora da cercare) e **si alzano i morti che le avevano giurato**: stanno in piedi nelle nicchie accanto alla porta del re, si vedono dal primo minuto, e prima di quel momento non li sveglia niente se non un colpo. Uno o due per ala, **presi dalle nicchie dell'ala** quando ne ha.
 - **Il re si avvicina coi segni**, non con la strada: `Barrow.closeness` 0 · 0,35 · 0,7 · 1.
 - **Le camerette** stanno solo dove la pianta le lascia uscire verso fuori (pilastri ed enigma): lì ci sono sempre, al massimo due.
 - **La prima volta** che si arriva alla porta ad anelli senza tutti i segni un avviso dice dove cercarli.
@@ -98,7 +98,7 @@ Richiesta dell'utente: «animazioni corrette ed effetti per tutti i boss, come p
 
 ## Ricompense
 
-- Ogni stanza ha al massimo un contenitore; lo scrigno del re dà sempre **argento del tumulo** e materiali dell'anello dopo.
+- Ogni stanza ha al massimo un contenitore; lo scrigno del re dà sempre **argento del tumulo** e materiali dell'anello dopo. Dal 2026-12-28 (economia severa) l'argento è la metà (Vemund 4–6, Ketill 6–8, Skarde 8–11, il Senza Nome 12–16), i materiali circa due terzi, e solo un'urna su venti ha argento (era una su sei): un re resta il colpo grosso di un atto, ma non paga da solo il gradino dopo.
 - **Il pezzo del re** (`BarrowData.uniques`): garantito entro la quinta volta, la probabilità sale a ogni giro a vuoto (1 su 5, 2 su 5…). Si decide quando il re cade: entrare e morire non fa avanzare né perdere la garanzia. La finestra del tumulo lo nomina («Il re può lasciare: Martello di Ketill»).
 
   | Vemund | Ketill | Skarde | Senza Nome |
@@ -409,7 +409,7 @@ Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto 
 
 - **Dove**: la scala è un luogo unico della terra (`CryptEntrance`, scelta da `CryptLog`; una forma per terra: «Gli ingressi»): mai alla prima visita, sempre alla seconda, poi circa 6 volte su 10. Sotto, la cripta si costruisce a 400 m nella stessa mappa: morire, uscire e salvare seguono le regole della terra, e risalendo fuori non è cambiato niente.
 - **Chi c'è**: dodici morti con un nome e un modo loro di combattere (`data/crypts/dead/`, mosse in `moves/`), pescati senza ripetersi subito. Chi si avvicina alla bara lo sveglia e la grata si chiude; caduto lui sale il corredo e si toglie la sbarra alla porta in fondo, dietro cui c'è la scala.
-- **Premio**: un sigillo (la prima volta per terra), poi argento quando ce ne sono abbastanza; ogni tanto una cosa per la casa. **Nelle terre rosse, una volta su quattro, un pezzo già pronto** (2026-12-27; `CryptData.gear_odds`): stesse regole dei bauli buoni ([balance.md](balance.md) → «Bottino delle rovine»).
+- **Premio**: un sigillo (la prima volta per terra), poi argento quando ce ne sono abbastanza (0–2 pezzi dal 2026-12-28) e un po' di materiali della terra; ogni tanto una cosa per la casa. **Nelle terre rosse, una volta su quattro, un pezzo già pronto** (2026-12-27; `CryptData.gear_odds`): stesse regole dei bauli buoni ([balance.md](balance.md) → «Bottino delle rovine»).
 - Dentro la nebbia delle terre è spenta (`ambience`): attorno alle stanze c'è la spaccatura («Oltre i muri»). Prova: `test_crypts.gd`.
 
 ## Gli ingressi (2026-12-27, da approvare)

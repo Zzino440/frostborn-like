@@ -17,5 +17,5 @@ quantity = 4
 place = &"place_dead_forest"
 fame = 150
 rewards = Dictionary[ExtResource("2"), int]({
-ExtResource("r0"): 2
+ExtResource("r0"): 1
 })

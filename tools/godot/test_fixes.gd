@@ -730,7 +730,7 @@ func _copies() -> void:
 	_save.new_game()
 	await process_frame
 	await _ready_again()
-	_check(_read(SAVE).version == 1.0 and _read(SAVE + ".day.bak").player.inventory == _read(SAVE).player.inventory, "10. partita nuova: si salva di nuovo, senza copie della vecchia")
+	_check(_read(SAVE).version == _save.VERSION and _read(SAVE + ".day.bak").player.inventory == _read(SAVE).player.inventory, "10. partita nuova: si salva di nuovo, senza copie della vecchia")
 	var kept := Array(DirAccess.get_files_at(DIR)).filter(func(f: String) -> bool: return f.begins_with("character.2"))
 	_check(kept.size() == 1 and FileAccess.get_file_as_string(DIR + kept[0]) == newer, "10. il file di prima è tenuto da parte")
 

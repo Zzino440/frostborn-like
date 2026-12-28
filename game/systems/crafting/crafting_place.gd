@@ -17,5 +17,9 @@ func _ready() -> void:
 	use.icon = icon
 	use.map_icon = CraftingStation.ON_MAP
 	add_child(use)
-	use.used.connect(func(_by: Node3D) -> void:
-		get_tree().current_scene.get_node(^"Hud").open_panel(&"CraftingPanel").open_tab(category))
+	use.used.connect(_open)
+
+
+## Toccata: il banco delle riparazioni apre altro (mending_bench.gd).
+func _open(_player: Node3D) -> void:
+	get_tree().current_scene.get_node(^"Hud").open_panel(&"CraftingPanel").open_tab(category)

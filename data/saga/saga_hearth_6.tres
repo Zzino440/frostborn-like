@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1")
 id = &"saga_hearth_6"
-chapter = 3
-order = 3
+chapter = 4
+order = 1
 title = "Fuoco delle rune"
-text = "Come l'altra volta, ma di più: assi dure, rame e argento."
+text = "Come l'altra volta, ma di più: assi dure, rame, pellicce e argento."
 event = &"hearth"
 quantity = 6
 fame = 200

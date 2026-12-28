@@ -1,12 +1,14 @@
 class_name Mending
 ## Riparare a casa vestiti, armi e attrezzi (docs/balance.md → «Riparare»): ogni oggetto chiede un materiale solo
-## (`ItemData.mend_with`), tanto quanto è consumato, preso da zaino e bauli come ogni altra spesa (Supplies). Nessuna stazione: chi
-## ha il materiale l'ha già saputo lavorare. Il conto si arrotonda sul totale di ogni materiale e non pezzo per pezzo, così
-## «Ripara tutto» rimette davvero tutto a nuovo e nessun pezzo spreca. Solo funzioni statiche, come Supplies.
+## (`ItemData.mend_with`), tanto quanto è consumato, preso da zaino e bauli come ogni altra spesa (Supplies). Si può da quando c'è
+## il banco delle riparazioni nella base (`unlocked`): prima, quello che si rompe si rifà. Il conto si arrotonda sul totale di ogni
+## materiale e non pezzo per pezzo, così «Ripara tutto» rimette davvero tutto a nuovo e nessun pezzo spreca. Solo funzioni
+## statiche, come Supplies.
 
 const ICON := preload("res://assets/third_party/game_icons/anvil_impact.svg")
 const LEAST := 0.5                      ## unità di un materiale sotto cui «Ripara tutto» aspetta: i pezzi sono quasi nuovi
 const URGENT := 0.5                     ## quota di vita sotto cui un pezzo si fa notare (is_urgent)
+const BENCH := &"mending_bench"
 
 ## Un pezzo consumato: in una casella dello zaino (`cell`), altrimenti addosso o in mano.
 class Piece extends RefCounted:
@@ -29,6 +31,28 @@ class Piece extends RefCounted:
 
 static func can_mend(item: ItemData) -> bool:
 	return item != null and item.wears_out() and item.mend_with != null
+
+
+## Il banco delle riparazioni sta nella base.
+static func unlocked() -> bool:
+	return Hearth.has_station(BENCH)
+
+
+static func bench() -> BuildPieceData:
+	return Catalog.station(BENCH)
+
+
+## Dove si ripara, detto a chi ha roba consumata: «a casa», o il banco che manca.
+static func where() -> String:
+	return "a casa" if unlocked() else "al banco delle riparazioni (focolare %d)" % bench().unlock_tier
+
+
+## La ricetta del banco, se tornando a casa vale una riga (Homecoming): un pezzo in uso è sceso sotto URGENT e il banco si può già
+## fare ma non c'è. null = non è il momento.
+static func bench_to_make(player: Node) -> RecipeData:
+	var recipe := RecipeBook.making(bench().cost.keys()[0])[0]
+	var due_now := not unlocked() and Hearth.allows(bench()) and recipe.level <= Progress.level and Supplies.count(recipe.result, player) == 0
+	return recipe if due_now and in_use(player).any(func(piece: Piece) -> bool: return piece.condition() < URGENT) else null
 
 
 ## I pezzi consumati che il giocatore usa, dal più malridotto: vestiti addosso, armi forti come la migliore che ha, l'attrezzo
@@ -54,9 +78,12 @@ static func _rank(item: ItemData) -> int:
 	return item.power if item.can_equip() else item.tool_tier
 
 
-## Quello che «Ripara tutto» rimette a nuovo adesso: i pezzi in uso, tranne quelli di un materiale che servirebbe appena.
+## Quello che «Ripara tutto» rimette a nuovo adesso: i pezzi in uso, tranne quelli di un materiale che servirebbe appena. Senza
+## banco, niente.
 static func due(player: Node) -> Array[Piece]:
-	var pieces := in_use(player)
+	var pieces: Array[Piece] = []
+	if unlocked():
+		pieces = in_use(player)
 	var units := _units(pieces)
 	pieces.assign(pieces.filter(func(piece: Piece) -> bool: return units[piece.item.mend_with] >= LEAST))
 	return pieces

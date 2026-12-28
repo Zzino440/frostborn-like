@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_pickaxe_hard"
 chapter = 3
-order = 6
+order = 8
 title = "Un piccone rinforzato"
 text = "Dal Crafting, con l'incudine. Solo questo spacca il gelo."
 event = &"made"

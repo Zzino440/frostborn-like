@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_dead_forest"
 chapter = 3
-order = 1
+order = 4
 title = "La Foresta morta"
 text = "Sulla mappa del mondo. Tronchi in piedi per abitudine: cammina piano."
 event = &"place"

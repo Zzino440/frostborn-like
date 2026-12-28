@@ -24,18 +24,21 @@ const BARROW := 3                ## PlaceData.Kind.BARROW
 const STRONGER := 4              ## Forza in più prima di tornare dove è morto: un pezzo migliore, un paio di livelli
 const SPARE_LIFE := 150.0        ## vita da avere da parte in cibo e cure: sotto, bacche e fibre si prendono passando
 const BARROWS := "res://game/world/barrow/barrow_log.gd"
+const PLAIN: Array[StringName] = [&"res_wood_base", &"res_stone_base", &"res_fiber_base", &"res_berry_base"]   ## si trovano ovunque
+const SOUGHT := 0.3              ## una vena o una quercia che serve sembra tanto più vicina: ci si va per prima, finché c'è posto nella sacca
+const WORN := 0.5                ## sotto questa quota di usi rimasti l'arma non basta per un tumulo: la ripara, o se ne porta un'altra
 ## Come si arriva all'inizio di ogni atto (docs/progression.md → «Tabella di marcia»): livello, gradino del focolare, re caduti,
 ## quello che si ha addosso, in mano e nei bauli.
 const STARTS := {
-	2: {level = 8, hearth = 3, kings = ["enemy_king_hunter"], minutes = 150.0,
+	2: {level = 8, hearth = 3, kings = ["enemy_king_hunter"], minutes = 90.0,
+		gear = ["wear/wear_helmet_hunter", "wear/wear_coat_hunter", "wear/wear_bracers_hunter", "wear/wear_trousers_hunter", "wear/wear_boots_hunter",
+			"weapons/weapon_spear_bone", "tools/tool_pickaxe_iron", "tools/tool_axe_base"]},
+	3: {level = 13, hearth = 4, kings = ["enemy_king_hunter", "enemy_king_smith"], minutes = 240.0,
 		gear = ["wear/wear_helmet_studded", "wear/wear_coat_studded", "wear/wear_bracers_studded", "wear/wear_trousers_studded", "wear/wear_boots_studded",
 			"weapons/weapon_sword_steel", "tools/tool_pickaxe_iron", "tools/tool_axe_iron", "bags/bag_backpack_base"]},
-	3: {level = 17, hearth = 5, kings = ["enemy_king_hunter", "enemy_king_smith"], minutes = 300.0,
+	4: {level = 19, hearth = 5, kings = ["enemy_king_hunter", "enemy_king_smith", "enemy_king_frost"], minutes = 450.0, cures = ["con_potion_frost"],
 		gear = ["wear/wear_helmet_explorer", "wear/wear_coat_explorer", "wear/wear_bracers_explorer", "wear/wear_trousers_explorer", "wear/wear_boots_explorer",
-			"weapons/weapon_sword_raven", "tools/tool_pickaxe_hard", "tools/tool_axe_hard", "bags/bag_backpack_base"]},
-	4: {level = 23, hearth = 6, kings = ["enemy_king_hunter", "enemy_king_smith", "enemy_king_frost"], minutes = 480.0, cures = ["con_potion_frost"],
-		gear = ["wear/wear_helmet_wolf", "wear/wear_coat_wolf", "wear/wear_bracers_wolf", "wear/wear_trousers_wolf", "wear/wear_boots_wolf",
-			"weapons/weapon_hammer_smith", "tools/tool_pickaxe_hard", "tools/tool_axe_hard", "bags/bag_backpack_base"]},
+			"weapons/weapon_sword_raven", "tools/tool_pickaxe_hard", "tools/tool_axe_iron", "bags/bag_backpack_base"]},
 }
 
 var _main: Node
@@ -363,6 +366,8 @@ func _ready_barrow() -> Resource:
 		return null
 	if place.id in _failed and _life_in_store() < SPARE_LIFE * 2.0:   # già respinto: ci torna con le scorte rifatte, come farebbe chiunque
 		return null
+	if _held_worn() and _stock(_player.held) < 2:
+		return null
 	return place if load(BARROWS).is_open(place) or _progress.can_open(place) else null
 
 
@@ -420,7 +425,8 @@ func _barrow() -> void:
 					await _wait(1.5)
 				continue
 		if not room.solved:                  # i pilastri da girare
-			await _wait(25.0)
+			if not await _puzzle(25.0):
+				continue
 			room.solved = true
 			map._try_unbar(room)
 			continue
@@ -438,9 +444,10 @@ func _barrow() -> void:
 		var door: Node3D = on.door
 		if door == map.ring_door and door != null and not door.is_open:
 			await _walk_room(room, door.global_position, 2.4)
-			await _wait(25.0)                # tre segni da ricordare: mezzo minuto
+			if not await _puzzle(25.0):      # tre segni da ricordare: mezzo minuto. Se si alza chi ha giurato, prima si batte
+				continue
 			if not is_instance_valid(door):
-				break                        # l'hanno raggiunto lì davanti
+				break
 			door._solve()
 			await _wait(5.6)                 # finisce di sprofondare a 5,1 s
 			continue
@@ -474,6 +481,11 @@ func _barrow() -> void:
 		_clock += UI_SECONDS.travel
 		_main.go_home()
 		await _loaded()
+
+
+## Fermo a ragionare per `seconds`; falso = l'hanno interrotto, e si ricomincia dopo lo scontro.
+func _puzzle(seconds: float) -> bool:
+	return not await _until(func() -> bool: return _threat() != null or _player.dead, seconds)
 
 
 ## Dove si va da questa stanza: la porta (null = si passa) e il punto di là. In fila si va avanti; attorno alla sala di mezzo si fa un'ala per
@@ -624,8 +636,13 @@ func _goals() -> Array:
 		var tool: Resource = _best_makeable(func(item: Resource) -> bool: return item.tool_family == family, func(item: Resource) -> float: return item.tool_tier)
 		if tool:
 			out.append({what = "attrezzo", item = tool})
+		var simple: Resource = _spare(func(item: Resource) -> bool: return item.tool_family == family)
+		if simple and simple != tool:    # rotto quello che aveva: intanto se ne rifà uno qualsiasi
+			out.push_front({what = "attrezzo", item = simple})
 	var weapon: Resource = _best_makeable(func(item: Resource) -> bool: return item.kind == 2 and item.attack != null, _weapon_value)
-	var spare: Resource = _spare_weapon()
+	var spare: Resource = _spare(func(item: Resource) -> bool: return item.kind == 2 and item.attack != null)
+	if not spare and _held_worn() and _stock(_player.held) < 2 and not _can_mend():   # sta per rompersi e il banco non c'è ancora
+		spare = _player.held
 	if spare:                        # rotta l'ultima: prima di tutto se ne rifà una qualsiasi
 		out.push_front({what = "arma", item = spare})
 	if weapon:
@@ -646,6 +663,10 @@ func _goals() -> Array:
 	var bag: Resource = _best_makeable(func(item: Resource) -> bool: return item.bag_size > _player.inventory.slots.size(), func(item: Resource) -> float: return item.bag_size)
 	if bag:
 		out.append({what = "zaino", item = bag})
+	for piece: Resource in _pieces:  # la seconda di quelle che lavorano, dal focolare che la lascia mettere giù
+		var here := _stations().filter(func(node: Node) -> bool: return node.scene_file_path == piece.scene.resource_path).size() if piece.scene else 0
+		if here > 0 and here < piece.more_at.size() and _hearth.level >= piece.more_at[here]:
+			out.append({what = "costruisci", piece = piece, cost = piece.cost})
 	for cure in _cures():            # con quello che avanza: la più forte che si riesce a fare
 		if _stock(cure) < 8:
 			out.append({what = "cura", item = cure})
@@ -671,15 +692,22 @@ func _life_in_store() -> float:
 	return total
 
 
-## Senza più armi: la più semplice da rifare, quella che chiede meno roba grezza ancora da trovare.
-func _spare_weapon() -> Resource:
-	var is_weapon := func(item: Resource) -> bool: return item.kind == 2 and item.attack != null
-	if _player.held and is_weapon.call(_player.held) or _best_owned(is_weapon, _weapon_value):
+func _held_worn() -> bool:
+	return _player.held != null and _player.held.attack != null and _player.held_condition() < WORN
+
+
+func _can_mend() -> bool:
+	return load("res://game/systems/crafting/mending.gd").unlocked()
+
+
+## Senza più armi, o senza un attrezzo: il più semplice da rifare, quello che chiede meno roba grezza ancora da trovare.
+func _spare(fits: Callable) -> Resource:
+	if _player.held and fits.call(_player.held) or _best_owned(fits, func(_item: Resource) -> float: return 0.0):
 		return null
 	var best: Resource
 	var least := INF
 	for recipe: Resource in _recipes:
-		if is_weapon.call(recipe.result) and _can_use(recipe) and _obtainable(recipe):
+		if fits.call(recipe.result) and _can_use(recipe) and _obtainable(recipe):
 			var lacks := 0.0
 			var raw: Dictionary = _plan({recipe.result: 1}).raw
 			for item: Resource in raw:
@@ -812,13 +840,20 @@ func _expand(item: Resource, count: int, plan: Dictionary, depth: int) -> void:
 	if count <= 0:
 		return
 	if depth < 6:
-		for recipe: Resource in _recipes:
-			if recipe.result == item and _can_use(recipe):
-				var times := ceili(count / float(recipe.result_quantity))
-				for part: Resource in recipe.ingredients:
-					_expand(part, recipe.ingredients[part] * times, plan, depth + 1)
-				plan.steps.append([recipe, times])
-				return
+		var ways: Array = _recipes.filter(func(r: Resource) -> bool: return r.result == item and _can_use(r))
+		for recipe: Resource in ways.slice(1) + ways.slice(0, 1):   # prima l'altra strada (lingotti dai rottami), per quello che c'è già in casa
+			var times := ceili(count / float(recipe.result_quantity))
+			if recipe != ways[0]:
+				times = mini(times, recipe.ingredients.keys().map(func(part: Resource) -> int:
+					return maxi(_stock(part) - plan.used.get(part, 0), 0) / recipe.ingredients[part]).min())
+			if times <= 0:
+				continue
+			for part: Resource in recipe.ingredients:
+				_expand(part, recipe.ingredients[part] * times, plan, depth + 1)
+			plan.steps.append([recipe, times])
+			count -= times * recipe.result_quantity
+		if not ways.is_empty():
+			return
 	plan.raw[item] = plan.raw.get(item, 0) + count
 
 
@@ -960,6 +995,8 @@ func _take_supplies() -> void:
 	if weapon and _player.held != weapon:
 		_bring(weapon, 1)
 		_player.hold_item(weapon)
+	elif weapon and _held_worn():    # quella di scorta nella sacca, per quando si rompe
+		_bring(weapon, 1)
 	for item: Resource in _items:
 		if item.heal > 0.0:
 			_bring(item, mini(8, _stock(item)))
@@ -1027,14 +1064,16 @@ func _load_stations() -> void:
 			var recipe: Resource = step[0]
 			if not recipe.queued:
 				continue
-			for node: Node in _stations():
-				if node.station != recipe.station or (not node.material.is_empty() and not recipe.ingredients.has(node.material.item)):
-					continue
-				var times: int = step[1]
+			var left: int = step[1]
+			var same: Array = _stations().filter(func(node: Node) -> bool: return node.station == recipe.station and (node.material.is_empty() or recipe.ingredients.has(node.material.item)))
+			for n in same.size():        # con due stazioni uguali, metà per una
+				var node: Node = same[n]
+				var times := ceili(left / float(same.size() - n))
 				for item: Resource in recipe.ingredients:
 					times = mini(times, _stock(item) / recipe.ingredients[item])
 				if times <= 0:
 					continue
+				left -= times
 				for item: Resource in recipe.ingredients:
 					var moved: int = node.put(item, recipe.ingredients[item] * times)
 					_spend(item, moved)
@@ -1114,7 +1153,7 @@ func _nearest_useful(need: Dictionary, wander: bool) -> Node3D:
 	for node: Node3D in _resource_nodes(_main.map):
 		if node in _avoid or not _player.can_gather(node) or not (need.has(node.drop) or (node.extra_drop and need.has(node.extra_drop))):
 			continue
-		var distance := _flat(node.global_position)
+		var distance := _flat(node.global_position) * (1.0 if node.drop.id in PLAIN else SOUGHT)
 		if distance < best_distance:
 			best = node
 			best_distance = distance

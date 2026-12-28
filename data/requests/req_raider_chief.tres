@@ -16,5 +16,5 @@ target = &"enemy_raider_chief"
 place = &"place_dark_wood"
 fame = 150
 rewards = Dictionary[ExtResource("2"), int]({
-ExtResource("r0"): 2
+ExtResource("r0"): 1
 })

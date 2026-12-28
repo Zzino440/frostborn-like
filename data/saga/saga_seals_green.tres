@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_seals_green"
 chapter = 1
-order = 12
+order = 9
 title = "Tre sigilli"
 text = "Aprono il Tumulo del Cacciatore. Li ha un nemico forte, uno a uscita."
 event = &"seal"

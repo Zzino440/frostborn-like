@@ -19,6 +19,6 @@ func guest(place: PlaceData) -> Node3D:
 	data.max_health = roundf(data.max_health * TOUGHER)
 	data.fame = roundi(data.fame * TOUGHER)
 	data.drops = data.drops.duplicate()
-	data.drops[SILVER] = data.drops.get(SILVER, 0) + ring + randi_range(0, 1)
+	data.drops[SILVER] = data.drops.get(SILVER, 0) + maxi(ring - 1, 1) + randi_range(0, 1)
 	enemy.data = data
 	return enemy

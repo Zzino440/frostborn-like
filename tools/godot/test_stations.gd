@@ -1,6 +1,6 @@
 extends SceneTree
 ## Prova headless di stazioni e metallo (docs/gameplay.md → «Stazioni e metallo»): banco e fucina nel recinto (una
-## per tipo, anche senza pavimento), il PG le apre come contenitori e si apre il pannello a caselle; assi al
+## per tipo, due dal focolare 3 e ognuna col suo lavoro, anche senza pavimento), il PG le apre come contenitori e si apre il pannello a caselle; assi al
 ## banco del falegname, lingotti alla fucina (minerale + legna) che vanno avanti col tempo solo se possono lavorare (anche dopo
 ## salvataggio e rilettura), Ritira, oggetti di ferro nel Crafting solo con la fucina costruita, smantella solo a
 ## stazione vuota, salvataggi con la coda di prima, livelli dei picconi su ferro e rame, minerali per mappa.
@@ -69,13 +69,35 @@ func _run() -> void:
 	var forge_spot := Vector3i(4, 2, SPOT_STATION)
 	_check(plot.check(WORKBENCH, bench_spot) == "", "banco senza pavimento: si può (%s)" % plot.check(WORKBENCH, bench_spot))
 	plot.place(WORKBENCH, bench_spot)
-	_check(plot.check(WORKBENCH, Vector3i(3, 2, SPOT_STATION)) == "Ne hai già uno", "il secondo banco: rifiutato")
+	var hearth: Node = root.get_node("Hearth")
+	hearth.level = 2
+	_check(plot.check(WORKBENCH, Vector3i(3, 2, SPOT_STATION)) == "Un altro al focolare 3", "il secondo banco al focolare 2: rifiutato")
+	hearth.level = 4
 	_check(plot.check(FORGE, bench_spot) == "Occupato", "fucina sulla casella del banco: occupato")
 	plot.place(FORGE, forge_spot, 2)
 	var bench: Node3D = plot.node_at(bench_spot)
 	var forge: Node3D = plot.node_at(forge_spot)
 	_check(bench != null and forge != null, "banco e fucina piazzati")
 	_check(plot.piece_at(plot.cell_transform(Vector2i(4, 2)).origin) == forge_spot, "toccando la casella si sceglie la fucina")
+
+	# 1b. Dal focolare 3 due di ogni stazione (il telaio dal 4, quando si apre; orto e capanno dal 5): ognuna con le sue caselle, anche riletta
+	hearth.level = 3
+	var second_spot := Vector3i(6, 2, SPOT_STATION)
+	_check(plot.check(FORGE, second_spot) == "", "focolare 3: la seconda fucina si può (%s)" % plot.check(FORGE, second_spot))
+	plot.place(FORGE, second_spot)
+	_check(plot.check(FORGE, Vector3i(8, 2, SPOT_STATION)) == "Ne bastano 2", "la terza no")
+	var from := {"workbench": 3, "forge": 3, "tannery": 3, "cauldron": 3, "loom": 4, "garden": 5, "woodcutter": 5}
+	for id: String in from:
+		var more: Array = load("res://data/build/build_%s.tres" % id).more_at
+		_check(more.size() == 2 and more[1] == from[id], "%s: due dal focolare %d" % [id, from[id]])
+	var second: Node3D = plot.node_at(second_spot)
+	second.put(ORE_IRON, 2)
+	second.put(WOOD, 2)
+	var saved: Array = plot.to_dict().pieces.filter(func(p: Dictionary) -> bool: return p.piece == "build_forge")
+	_check(second != forge and saved.size() == 2 and saved[0].data != saved[1].data, "due fucine: due lavori nel salvataggio")
+	_check(not forge.is_working() and second.is_working(), "lavora solo quella riempita")
+	plot.remove(second_spot)
+	hearth.level = 4
 
 	# 2. Il PG apre il banco: Crafting con le sole ricette del banco
 	_place(bench.global_position + Vector3(0.0, 0.0, 1.3))
@@ -112,17 +134,20 @@ func _run() -> void:
 	panel._tap(panel.BAG + stone_i)
 	_check(bench.material.is_empty() and _player.inventory.get_item_count(STONE) == 5, "la pietra non entra nel banco")
 	panel._tap(panel.BAG + wood_i)
-	root.get_node("Hearth").level = 3   # sotto il gradino 4 la casella tiene 20
+	root.get_node("Hearth").level = 2   # sotto il gradino 3 la casella tiene 20
 	panel._tap(panel.BAG + wood_i)   # doppio tocco: la pila va nella casella, fino a 20
 	_check(bench.material.item == WOOD and bench.material.quantity == 20 and _player.inventory.get_item_count(WOOD) == 10,
 			"doppio tocco: 20 legno nella casella, 10 restano nello zaino")
-	_check(bench.put(WOOD, 5) == 0 and bench.material.quantity == 20, "focolare 3: oltre 20 non entra")
-	root.get_node("Hearth").level = 4
-	_check(bench.put(WOOD, 30) == 20 and bench.material.quantity == 40, "focolare 4: il banco tiene 40")
+	_check(bench.put(WOOD, 5) == 0 and bench.material.quantity == 20, "focolare 2: oltre 20 non entra")
+	root.get_node("Hearth").level = 3
+	_check(bench.put(WOOD, 30) == 20 and bench.material.quantity == 40, "focolare 3: il banco tiene 40")
 	var again: Node = _copy_of(bench)
 	_check(again.material.quantity == 40 and again.batches() == 20, "40 legno anche dopo la rilettura: 20 assi")
 	again.free()
-	_check(forge.cap() == 20, "la fucina resta a 20")
+	_check(forge.cap() == 40 and forge.put(ORE_IRON, 60) == 40, "e la fucina pure: venti lingotti a carico")
+	forge.material.clear()
+	forge.changed.emit()
+	root.get_node("Hearth").level = 4
 	bench.material.quantity = 20   # si torna al conto di prima
 	bench.changed.emit()
 	_check(bench.is_working() and bench.recipe() == PLANK_RECIPE, "il banco lavora: assi")
@@ -149,7 +174,7 @@ func _run() -> void:
 	await _frames(2)
 	var ids: Array = crafting._shown.map(func(r: Resource) -> StringName: return r.result.id)
 	var here := [&"res_rope_base", &"tool_pickaxe_base", &"tool_axe_base", &"weapon_spear_base", &"con_salve_base",
-			&"build_workbench", &"build_forge", &"build_chest_wood", &"build_tannery", &"build_loom", &"con_bandage_base", &"bag_backpack_base",
+			&"build_workbench", &"build_forge", &"build_chest_wood", &"build_tannery", &"build_mending_bench", &"build_loom", &"con_bandage_base", &"bag_backpack_base",
 			&"tool_pickaxe_iron", &"tool_axe_iron", &"weapon_sword_steel"]
 	_check(here.all(func(id: StringName) -> bool: return id in ids), "pannello C con la fucina: pietra, arredi e ferro (%s)" % [ids])
 	_check(not [&"res_plank_base", &"res_leather_base", &"res_ingot_iron_base", &"res_cloth_base"].any(
@@ -238,7 +263,7 @@ func _run() -> void:
 	# Lo stesso lingotto: con la legna fa chiodi, coi cristalli di gelo acciaio
 	_player.inventory.clear()
 	_player.inventory.add_item(INGOT, 3)
-	_player.inventory.add_item(FROST, 4)
+	_player.inventory.add_item(FROST, 6)
 	panel._put(_bag_index(INGOT))
 	_check(panel.get_node("%Status").text == "Sotto manca: Legno o Cristallo di gelo", "riga: «%s»" % panel.get_node("%Status").text)
 	panel._put(_bag_index(FROST))

@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/mending_bench.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/environment/buildings/wall/build_floor_wood_model_v01.glb" id="planks"]
+[ext_resource type="PackedScene" path="res://assets/items/resources/wood/res_wood_base_model_v01.glb" id="log"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/seax/weapon_seax_iron_model_v01.glb" id="seax"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/shield/weapon_shield_round_v01.tscn" id="shield"]
+[ext_resource type="PackedScene" path="res://game/world/folk/people/smith_hammer.tscn" id="hammer"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/sword_smithing.svg" id="icon"]
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.36, 0.35, 0.33, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="wheel"]
+material = SubResource("stone")
+top_radius = 0.31
+bottom_radius = 0.33
+height = 0.15
+radial_segments = 22
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.2, 0.145, 0.1, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="hub"]
+material = SubResource("wood")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.2
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="post"]
+material = SubResource("wood")
+size = Vector3(0.1, 0.56, 0.06)
+
+[sub_resource type="BoxMesh" id="foot"]
+material = SubResource("wood")
+size = Vector3(0.52, 0.07, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.3, 0.31, 0.33, 1)
+metallic = 0.7
+roughness = 0.45
+
+[sub_resource type="CylinderMesh" id="axle"]
+material = SubResource("iron")
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.43
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="crank"]
+material = SubResource("iron")
+size = Vector3(0.035, 0.18, 0.02)
+
+[sub_resource type="CylinderMesh" id="grip"]
+material = SubResource("wood")
+top_radius = 0.02
+bottom_radius = 0.024
+height = 0.11
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(1.6, 0.95, 0.95)
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(1.4, 0.85, 0.6)
+
+[node name="MendingBench" type="StaticBody3D"]
+script = ExtResource("script")
+station = &"mending_bench"
+title = "Banco delle riparazioni"
+icon = ExtResource("icon")
+metadata/surface = &"wood"
+
+[node name="Top" parent="." instance=ExtResource("planks")]
+transform = Transform3D(0.52, 0, 0, 0, 1, 0, 0, 0, 0.33, 0.2, 0.62, 0)
+
+[node name="Leg1" parent="." instance=ExtResource("log")]
+transform = Transform3D(0.95, 0, 0, 0, 0.68, 0, 0, 0, 0.95, -0.2, 0, -0.2)
+
+[node name="Leg2" parent="." instance=ExtResource("log")]
+transform = Transform3D(0.72774, 0, 0.61065, 0, 0.68, 0, -0.61065, 0, 0.72774, 0.6, 0, -0.2)
+
+[node name="Leg3" parent="." instance=ExtResource("log")]
+transform = Transform3D(0.16497, 0, 0.93557, 0, 0.68, 0, -0.93557, 0, 0.16497, -0.2, 0, 0.2)
+
+[node name="Leg4" parent="." instance=ExtResource("log")]
+transform = Transform3D(-0.475, 0, 0.82272, 0, 0.68, 0, -0.82272, 0, -0.475, 0.6, 0, 0.2)
+
+[node name="Post1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.56, 0.29, -0.13)
+mesh = SubResource("post")
+
+[node name="Foot1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.56, 0.035, -0.1755)
+mesh = SubResource("foot")
+
+[node name="Post2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.56, 0.29, 0.13)
+mesh = SubResource("post")
+
+[node name="Foot2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.56, 0.035, 0.1755)
+mesh = SubResource("foot")
+
+[node name="Wheel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.56, 0.52, 0)
+mesh = SubResource("wheel")
+
+[node name="Hub" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.56, 0.52, 0)
+mesh = SubResource("hub")
+
+[node name="Axle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.56, 0.52, 0.03)
+mesh = SubResource("axle")
+
+[node name="Crank" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.66913, 0.74314, 0, -0.74314, 0.66913, 0, 0, 0, 1, -0.5, 0.47, 0.24)
+mesh = SubResource("crank")
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.445, 0.42, 0.29)
+mesh = SubResource("grip")
+
+[node name="Seax" parent="." instance=ExtResource("seax")]
+transform = Transform3D(0.20791, -0.97815, 0, 0, 0, -1, 0.97815, 0.20791, 0, 0.36, 0.665, -0.02)
+
+[node name="Hammer" parent="." instance=ExtResource("hammer")]
+transform = Transform3D(-0.86603, -0.5, 0, 0, 0, -1, 0.5, -0.86603, 0, 0.56, 0.68, 0.14)
+
+[node name="Shield" parent="." instance=ExtResource("shield")]
+transform = Transform3D(0.74, 0, 0, 0, 0.71133, 0.20397, 0, -0.20397, 0.71133, 0.3, 0.335, 0.4)
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
+shape = SubResource("shape0")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+shape = SubResource("reach")
+disabled = true

@@ -31,7 +31,7 @@ const WANTED := {                      ## i materiali di `needed_items` → quan
 	"rope_base": Vector2i(1, 2), "plank_base": Vector2i(2, 3), "nail_iron_base": Vector2i(1, 2), "leather_strip_base": Vector2i(1, 2),
 	"cloth_base": Vector2i(2, 3), "ingot_iron_base": Vector2i(1, 1), "plank_hard": Vector2i(1, 2), "ingot_copper_base": Vector2i(1, 1),
 	"ingot_steel_base": Vector2i(1, 1), "rune_shard": Vector2i(1, 1)}
-const SILVER_COUNT := [Vector2i(1, 1), Vector2i(1, 1), Vector2i(1, 2), Vector2i(2, 3)]   ## per PlaceData.Difficulty
+const SILVER_COUNT := [Vector2i(1, 1), Vector2i(1, 1), Vector2i(1, 1), Vector2i(1, 1)]   ## per PlaceData.Difficulty
 const SACK_ITEMS := {                  ## roba da poco: oggetto → [quanti, probabilità]
 	"resources/res_fiber_base": [Vector2i(1, 2), 0.6], "resources/res_berry_base": [Vector2i(1, 2), 0.5], "resources/res_rope_base": [Vector2i(1, 1), 0.25],
 	"consumables/con_salve_base": [Vector2i(1, 1), 0.15]}

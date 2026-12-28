@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_stones_ten"
 chapter = 4
-order = 1
+order = 5
 title = "Dieci pietre"
 text = "Ásta ha lasciato le sue pietre in ogni terra. Leggine dieci in tutto."
 event = &"stone"

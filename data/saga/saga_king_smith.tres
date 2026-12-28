@@ -8,12 +8,12 @@
 script = ExtResource("1")
 id = &"saga_king_smith"
 chapter = 2
-order = 16
+order = 17
 title = "Ketill il Fabbro"
 text = "Il martello segna la terra prima di cadere. Leggila."
 event = &"king"
 target = &"enemy_king_smith"
 fame = 300
 rewards = Dictionary[ExtResource("2"), int]({
-ExtResource("r0"): 2
+ExtResource("r0"): 1
 })

@@ -87,23 +87,23 @@ func _run() -> void:
 		root.add_child(s)
 	await process_frame
 	_check(loom.station == &"loom" and loom.put(FIBER, 4) == 4 and loom.is_working(), "telaio: 4 fibre, lavora")
-	station.clock_offset += 40.5
+	station.clock_offset += loom.recipe().craft_time * 2 + 0.5
 	loom.update()
-	_check(loom.output.inventory.get_item_count(CLOTH) == 2 and loom.material.is_empty(), "telaio: 2 tessuti in 40 s")
+	_check(loom.output.inventory.get_item_count(CLOTH) == 2 and loom.material.is_empty(), "telaio: 2 tessuti")
 
 	forge.put(WOOD, 5)
 	_check(forge.put(INGOT, 1) == 1 and forge.recipe().result == NAIL, "fucina: un lingotto sopra fa chiodi")
-	station.clock_offset += 270.5
+	station.clock_offset += forge.recipe().craft_time * 4 + 0.5
 	forge.update()
 	_check(forge.output.inventory.get_item_count(NAIL) == 4, "fucina: 1 lingotto + 1 legna → 4 chiodi")
 	forge.output.inventory.remove_item(NAIL, 4)   # ritirati: l'uscita della fucina è una casella sola
 	_check(forge.put(SCRAP, 4) == 4 and forge.recipe().result == INGOT, "fucina: 4 rottami fanno un lingotto")
-	station.clock_offset += 255.5
+	station.clock_offset += forge.recipe().craft_time + 0.5
 	forge.update()
 	_check(forge.output.inventory.get_item_count(INGOT) == 1 and forge.material.is_empty(), "fucina: lingotto dai rottami")
 
 	_check(bench.put(LEATHER, 1) == 1, "conceria: cuoio sopra")
-	station.clock_offset += 135.5
+	station.clock_offset += bench.recipe().craft_time * 3 + 0.5
 	bench.update()
 	_check(bench.output.inventory.get_item_count(STRIP) == 3, "conceria: 1 cuoio → 3 strisce di pelle")
 

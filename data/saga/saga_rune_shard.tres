@@ -6,10 +6,10 @@
 script = ExtResource("1")
 id = &"saga_rune_shard"
 chapter = 3
-order = 2
+order = 5
 title = "Schegge di segni"
 text = "Nella Foresta morta: addosso alle guardie dei tumuli, o nei bauli."
 event = &"looted"
 target = &"res_rune_shard"
-quantity = 4
+quantity = 3
 fame = 180

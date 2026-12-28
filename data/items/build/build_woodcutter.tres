@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"build_woodcutter"
 display_name = "Capanno del taglialegna"
-description = "Da piazzare nella base (Costruzione → Arredi). Un tetto, una catasta e la tua vecchia accetta."
+description = "Da piazzare nella base (Costruzione → Arredi). Un tetto, una catasta e la tua vecchia accetta. Un secondo dal focolare 5."
 max_stack = 1
 sound = 2
 icon = ExtResource("2")

@@ -108,7 +108,7 @@ func _run() -> void:
 	var d1 := _flat(_player.global_position - draugr.global_position).length()
 	_check(d1 > d0 + 1.5, "scappando la distanza cresce (%.1f → %.1f m)" % [d0, d1])
 
-	# 6. I colpi di spada giusti lo uccidono: cadavere con 2 rottami, a volte un osso
+	# 6. I colpi di spada giusti lo uccidono: cadavere con un osso, a volte un rottame
 	_player.hold_item(SWORD)
 	var swings := 0
 	while draugr.health.is_alive() and swings < 6:
@@ -121,8 +121,8 @@ func _run() -> void:
 	await _frames(120)
 	_check(anim.assigned_animation == draugr.clip_dead, "clip di morte (%s)" % anim.assigned_animation)
 	var loot: Node = draugr.get_node("Loot")
-	_check(draugr.is_in_group(&"containers") and loot.inventory.get_item_count(BONE) == 2
-			and loot.inventory.get_item_count(SCRAP) <= 1, "cadavere con 2 ossa e al massimo 1 rottame di ferro")
+	_check(draugr.is_in_group(&"containers") and loot.inventory.get_item_count(BONE) == 1
+			and loot.inventory.get_item_count(SCRAP) <= 1, "cadavere con un osso e al massimo 1 rottame di ferro")
 
 	print("DRAUGR ok" if _fails == 0 else "DRAUGR %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)

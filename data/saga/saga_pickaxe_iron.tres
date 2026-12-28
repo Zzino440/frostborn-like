@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"saga_pickaxe_iron"
-chapter = 1
-order = 10
+chapter = 2
+order = 3
 title = "Un piccone di ferro"
 text = "Dal Crafting, con la fucina. In altre terre la pietra rimbalza."
 event = &"made"

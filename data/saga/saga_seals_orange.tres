@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_seals_orange"
 chapter = 2
-order = 14
+order = 15
 title = "La porta calda"
 text = "Aprono il Tumulo del Fabbro. Li hanno i capi dei predoni, uno a uscita."
 event = &"seal"

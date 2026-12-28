@@ -107,7 +107,7 @@ func _level() -> void:
 	_check(announcer.get_node("%Icons").get_child_count() == icons.size(), "a schermo le stesse caselle")
 	told.clear()
 	_progress._load({"level": 1})
-	_progress.add(100 + 200 + 300 + 400 + 500)
+	_progress.add(range(1, 6).reduce(func(sum: int, at: int) -> int: return sum + _progress.cost(at), 0))
 	_check(told.size() == 1 and told[0][2].size() == 5 and "altre" in told[0][1], "cinque livelli insieme: cinque caselle e «altre N» (%s)" % [told[0][1] if told else ""])
 	_events.announced_with.disconnect(listen)
 	while announcer.is_busy():

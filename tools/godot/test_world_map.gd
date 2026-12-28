@@ -210,7 +210,7 @@ func _raven_marks() -> void:
 	map = await _open("place_base", 1)
 	_check(_asked_of(map) == {&"place_pine_forest": "2", &"place_stone_field": "1"}, "due nel bosco (lupi e legna), una alla Pietraia (%s)" % [_asked_of(map)])
 	map._select(_place(map, &"place_stone_field"))
-	_check(_lines(map.get_node("%SelRavens")) == ["Ferro da beccare 0/8"], "la scheda dice quale: %s" % [_lines(map.get_node("%SelRavens"))])
+	_check(_lines(map.get_node("%SelRavens")) == ["Ferro da beccare 0/6"], "la scheda dice quale: %s" % [_lines(map.get_node("%SelRavens"))])
 	map._select(_place(map, &"place_dark_wood"))
 	_check(not map.get_node("%SelRavens").visible, "dove non ce ne sono, niente")
 	await _close(map)

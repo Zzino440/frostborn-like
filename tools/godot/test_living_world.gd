@@ -108,7 +108,7 @@ func _endings() -> void:
 	again.restore_corpse(pile.save_state())
 	_check(again.has_node("Remains") and not again.get_node("Model").visible, "dal salvataggio il mucchietto c'è subito")
 	_check(not pile.has_node("Motes") and not body.has_node("Motes"), "roba comune: niente faville")
-	var rich: Node3D = await _kill("draugr_frost")
+	var rich: Node3D = await _kill("draugr_frost", load("res://data/items/resources/res_frost_base.tres"))
 	_check(rich.has_node("Motes") and rich.get_node("Motes").emitting, "chi ha addosso qualcosa di raro luccica")
 	rich.get_node("Loot").open()
 	await _frames(200)
@@ -229,8 +229,13 @@ func _spawn(kind: String) -> Node3D:
 	return enemy
 
 
-func _kill(kind: String) -> Node3D:
+## `carries` = quello che ha addosso di sicuro, invece che a sorte.
+func _kill(kind: String, carries: ItemData = null) -> Node3D:
 	var enemy := _spawn(kind)
+	if carries:
+		var sure: Dictionary[ItemData, float] = {carries: 1.0}
+		enemy.data = enemy.data.duplicate()
+		enemy.data.chance_drops = sure
 	await _frames(20)
 	enemy.health.damage(9999.0, _player.global_position, _player)
 	await _frames(60 * 5)

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CryptData" format=3]
 
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="x_res_leather_base"]
 [ext_resource type="Script" path="res://game/world/crypt/crypt_data.gd" id="e1"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="e2"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_catacomb.tscn" id="e3"]
@@ -100,17 +101,16 @@ guards = Array[PackedScene]([ExtResource("e5"), ExtResource("e16")])
 archer = ExtResource("e17")
 champion = ExtResource("e6")
 strength = 1.15
-silver = Vector2i(1, 2)
+silver = Vector2i(1, 1)
 king_loot = Dictionary[ExtResource("e2"), int]({
-ExtResource("e18"): 2,
-ExtResource("e19"): 1
+ExtResource("e18"): 1,
+ExtResource("e21"): 2
 })
 side_loot = Dictionary[ExtResource("e2"), int]({
-ExtResource("e20"): 1,
 ExtResource("e21"): 1,
-ExtResource("e22"): 1,
+ExtResource("x_res_leather_base"): 2,
 ExtResource("e23"): 1
 })
-side_silver = Vector2i(1, 1)
+side_silver = Vector2i(0, 1)
 near = Array[AudioStream]([ExtResource("snd_bones_01"), ExtResource("snd_bones_02"), ExtResource("snd_bones_03"), ExtResource("snd_near_01"), ExtResource("snd_near_02"), ExtResource("snd_near_05")])
 far = Array[AudioStream]([ExtResource("snd_far_01"), ExtResource("snd_far_03")])
