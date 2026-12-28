@@ -277,7 +277,8 @@ Prima suonava solo il lamento di chi prendeva il colpo, più un tonfo sul terzo.
 Rifatti il 2026-12-22 (l'utente: scontro «legnoso e macchinoso»), da provare con F5. Vita, danni e intervalli non cambiano. Codice `enemy.gd` (`wind_up`, `reaches`, `strike_prey`); non passano da `Melee.hit`.
 
 - **Prende chi si vede preso.** `reach` è fin dove arriva la punta (muso, pugno, lama) più 0,15 m, misurata sul modello con `tools/godot/measure_reach.gd`: dal centro del nemico al **bordo** del PG (0,3 m). Prima l'orso prendeva a 1 m dalla zampa e i lupi a 0,7 m dal muso.
-- **Passo avanti** (`lunge`): la portata tolta è diventata un passo visibile negli ultimi 0,35 s, solo quanto serve ad arrivarci. Portata + passo = la distanza di prima, quindi si scappa come prima. I colpi con l'avviso a terra non lo fanno: vale la forma disegnata.
+- **Passo avanti** (`lunge`): la portata tolta è diventata un passo visibile negli ultimi 0,35 s, solo quanto serve ad arrivarci. Portata + passo = la distanza di prima, quindi si scappa come prima. Con l'avviso a terra vale la forma disegnata; i re fanno lo stesso il passo, per arrivarci con la mano (2026-12-28).
+- **Il gesto non si stira** (2026-12-28): di un colpo annunciato si allunga solo il carico, piano e poi tremando; lo scatto va sempre alla sua velocità (`Enemy.load_up`). Chi ha un'arma usa la catena, il balzo, la capriola e l'urlo di quell'arma (`EnemyMoveData.blow`) → [dungeon.md](dungeon.md) → «I gesti dei re».
 - **Almeno 0,6 s prima dell'impatto** (2026-12-24), col lampo di chi sta per colpire → «Quando schivare, e cosa si guadagna».
 - **Gli ultimi 0,16 s non si gira più**: chi si sposta o schiva adesso è fuori. Prima segue il PG, mai oltre 8° a fotogramma, e coi passi se deve voltarsi da fermo.
 - **Niente tempi morti**: finito il colpo, se il PG se n'è andato riparte dopo 0,3 s; in attesa del prossimo gli gira attorno al passo e si volta 0,3 s prima (chi ha lo scudo resta di fronte). Entra addosso a una distanza ed esce 0,45 m più in là, così non trema sul bordo. Ogni gesto sfuma nel successivo.
@@ -308,7 +309,7 @@ Lupo e draugr delle terre verdi hanno solo le prime due, e nelle prime uscite (`
 
 (2026-12-24, di Claude, da provare con F5.) Dove arriva a terra un colpo annunciato resta il segno di quanto pesava. Ingresso unico `EnemyMoves.impact`, scelto da `EnemyMoveData.fx`:
 
-- **Botta** (`burst_fx_stone`): zolle e polvere, e la terra che si spacca (`game/systems/combat/ground_crack.gd`): crepe dal punto del colpo al bordo della forma annunciata, accese un attimo, poi scure per 3,6 s. Tutto attorno, a ventaglio o lungo la striscia; azzurre se il colpo è di gelo.
+- **Botta** (`burst_fx_stone`): polvere bassa che corre in fuori dal punto del colpo, o dietro la crepa se è una striscia (`Passing.ring`, `Passing.streak`; 2026-12-28, al posto delle palle bianche), e la terra che si spacca (`game/systems/combat/ground_crack.gd`): crepe dal punto del colpo al bordo della forma annunciata, accese un attimo, poi scure per 3,6 s. Tutto attorno, a ventaglio o lungo la striscia; azzurre se il colpo è di gelo.
 - **Gelo** (`burst_fx_ice`): punte di ghiaccio (`game/world/enemies/ice_burst.gd`) a gruppetti di tre, dal centro verso il bordo; rientrano dopo mezzo secondo, o restano finché resta il ghiaccio a terra.
 - **Fuoco** (`burst_fx_fire`): `Blaze`, come prima.
 - **Urli del Senza Nome** (mossa con `song` e senza `fx`): Folgore, Radici e Boato si vedono come quelli del PG (`GaldrEffect.look`, solo da vedere: danni e bersaglio restano del colpo). Prima uscivano punte di ghiaccio e sassi.

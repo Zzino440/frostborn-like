@@ -124,15 +124,12 @@ func is_up() -> bool:
 
 # --- chi chiama -------------------------------------------------------------------------------------------------------------------
 
-## Chi risponde alla chiamata esce dal pavimento, più debole.
+## Chi risponde alla chiamata (Enemy.come_when_called) vale meno.
 func _on_someone_came(node: Node) -> void:
 	var friend := node as Enemy
 	if friend == null or friend in bodies or friend.data.rank >= EnemyData.Rank.NAMED:
 		return
 	friend.might = might * CALLED_MIGHT
-	friend.ready.connect(func() -> void:
-		friend.rise(1.1)
-		BarrowKit.dust(friend.global_position + Vector3.UP * 0.1, Vector3(0.5, 0.05, 0.5), 18), CONNECT_ONE_SHOT)
 
 
 # --- chi beve ---------------------------------------------------------------------------------------------------------------------

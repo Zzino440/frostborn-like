@@ -57,6 +57,24 @@ Morire dentro: si torna a casa, la porta resta aperta (niente sigillo nuovo). Ch
 
 Regola: ogni attacco pericoloso si annuncia a terra (cerchio, linea, cono) almeno 0,7 s prima. A fasi, non a spugna: a metà vita cambia il ritmo, non i numeri.
 
+## I gesti dei re (2026-12-28, da approvare sui filmati)
+
+Richiesta dell'utente: «animazioni corrette ed effetti per tutti i boss, come per quello con lo scudo di legno». Prima le mosse di un re si dividevano due o tre clip, tirate per arrivare a tempo. Ora **ogni mossa ha il suo gesto**, e quello che si vede attorno esce da mani, bocca e piedi. Danni e avvisi a terra sono quelli di prima.
+
+| Chi | I suoi gesti |
+|---|---|
+| **Vemund** | artiglia ora con una mano ora con l'altra; raspa e carica a quattro zampe, poi frena scivolando o sbatte contro il muro; batte i pugni a terra; **ulula** per chiamare i lupi (prima un corno) |
+| **Ketill** | manrovescio, pugni a terra come sull'incudine, fiammata dalla bocca; raccoglie le braci e le **lancia**: si vedono volare fin dove cadono |
+| **Skarde** | taglia con la mano di ghiaccio, tira su la lama da terra, gela sotto i piedi, chiude l'anello, chiama i suoi morti a braccia alzate |
+| **Il Senza Nome** | le mosse dell'arma che ha in mano, cioè della tua: catena di tre colpi, balzo, capriola, urlo |
+| **Capi, predoni, viandanti, guardie** | anche loro la catena, il balzo e l'urlo della loro arma. Il Guardiano caduto tiene lo scudo davanti e la botta di scudo è una spallata vera |
+
+- **La furia**: a ogni fase il re finisce la mossa, si raccoglie (gli occhi si spengono) ed esplode in un'onda del suo colore; 1,2–1,4 s in cui non attacca, poi gli occhi restano più accesi.
+- **Avanza nel colpo**: la mano arrivava a 1,3–1,8 m, la forma disegnata a 3,2. Ora negli ultimi decimi fa un passo (`lunge` = 3,2 meno la punta misurata e 0,15) e la mano arriva dove dice il disegno.
+- **Come è fatto**: le ricette sono pose chiave in `tools/godot/bake_king_clips.gd`, il corpo che le esegue è `gesture_rig.gd`; una clip porta con sé quando colpisce (`impact`) e quando il corpo fa qualcosa che si vede (`cues`). `LordKing` disegna gli effetti. Chi ha un'arma non vuole clip: basta `blow` nella mossa (`EnemyMoveData.Blow`).
+- Prova: `test_king_moves.gd` → `KING MOVES ok` (colpo e gesto insieme entro 0,04 s). Filmati: `coffin_film.gd -- --place=smith --near --skip --fight=…`.
+- Suoni presi da quelli che c'erano: da giudicare a orecchio.
+
 ## Ricompense
 
 - Ogni stanza ha al massimo un contenitore; lo scrigno del re dà sempre **argento del tumulo** e materiali dell'anello dopo.

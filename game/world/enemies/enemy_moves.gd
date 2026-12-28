@@ -17,6 +17,7 @@ const SUMMON_FROM := Vector2(4.0, 6.5) ## metri dal capo a cui arrivano i compag
 const FLIGHT := 0.5                    ## secondi in aria di un salto: tocca terra all'istante del colpo
 const HOP := 1.7                       ## metri a metà del salto
 const LAND_SHORT := 0.9                ## cade un passo prima del centro del cerchio: non addosso al PG
+const LET_GO := 0.34                   ## una cosa lanciata lascia la mano quando manca tanto dell'avviso (EnemyMoveData.thrown): lì la mano è aperta e tesa
 ## Non si impara a memoria (docs/combat.md → «Nemici meno a memoria»)
 const OFF_BEAT := 0.15                 ## un colpo annunciato arriva prima o dopo di tanto (quota dell'avviso)…
 const SHORTEST := 0.7                  ## …ma mai con meno avviso di così (s)
@@ -31,6 +32,7 @@ class Strike extends RefCounted:
 	var origin := Vector3.ZERO
 	var dir := Vector3.BACK
 	var warning: Telegraph
+	var flying := false                ## è già partita dalla mano
 
 
 var phase := 1
@@ -191,6 +193,13 @@ func tick(delta: float) -> bool:
 			_land(strike)
 			if current == null:            # il colpo ha chiuso tutto (fuoco spento, PG a terra): la mossa è già annullata
 				return false
+	if current.thrown:
+		for strike in _strikes:
+			if not strike.flying and strike.at - _time <= LET_GO * lead:
+				strike.flying = true
+				ThrownEmber.throw(_me, strike.origin, strike.at - _time)
+	if not _strikes.is_empty():
+		_me.load_up(_strikes[0].at - _time)
 	if _dash_left > 0.0:
 		_run_dash(delta)
 	elif current.shape == EnemyMoveData.Shape.LEAP and not _strikes.is_empty():
@@ -202,6 +211,7 @@ func tick(delta: float) -> bool:
 			_me.turn_to_prey(delta)
 	elif not _strikes.is_empty() and not current.at_player:
 		_me.turn_to(_strikes[0].dir, delta)   # annunciato: si gira verso la forma e non la lascia più
+		_me.step_in(_strikes[0].at - _time, current.reach - current.lunge, delta)
 	if is_open() and _goes_on():
 		return true
 	return _next != null or _time < _open_until
@@ -211,7 +221,7 @@ func tick(delta: float) -> bool:
 func _goes_on() -> bool:
 	if not _settled:
 		_settled = true
-		if _row < phase and randf() < current.then_chance and _me._prey_alive():
+		if _row < phase and not _me._fury_due and randf() < current.then_chance and _me._prey_alive():
 			var distance := _me.to_prey().length()
 			var ready := _moves.filter(func(m: EnemyMoveData) -> bool: return m.id in current.then and _fits(m, distance, false))
 			_next = ready.pick_random() if not ready.is_empty() else null
@@ -387,6 +397,7 @@ func _warn(strike: Strike) -> Telegraph:
 func _land(strike: Strike) -> void:
 	_hit_once = true
 	var move := current
+	_me.speed_up_gesture()                 # prima di tutto: la carica e il PG che risponde cambiano clip e velocità
 	if move.shape == EnemyMoveData.Shape.LEAP:
 		_takeoff = Vector3.INF
 		_me.touch_down()
@@ -410,6 +421,7 @@ func _land(strike: Strike) -> void:
 				_dash = -_dash
 			_dash_left = move.reach
 			_dash_done = true
+			_me.step_pose(_dash, move.reach / move.speed)
 		EnemyMoveData.Shape.SUMMON:
 			_call_friends()
 		EnemyMoveData.Shape.RALLY:
@@ -427,14 +439,13 @@ func _land(strike: Strike) -> void:
 	if move.stays > 0.0 and warning:
 		_leave_on_ground(warning, move)
 	if move.fx:
-		impact(_me.get_parent(), move, strike.origin, strike.dir, warning)
+		impact(_me.get_parent(), move, strike.origin, strike.dir, warning, _me)
 	elif move.song and warning:            # un urlo del PG gridato contro di lui
 		GaldrEffect.look(Progress.song(move.song), _me, strike.origin, move.reach, move.slow_time)
 	if move.impact_sound and (hit or (warning and move.shape != EnemyMoveData.Shape.CHARGE)):   # una carica adesso scatta: suona se lo prende (_run_dash)
 		_me.voice(move.impact_sound)
 	elif hit:
 		_me.voice(_me.data.bite_hit_sound)
-	_me.speed_up_gesture()
 
 
 ## Il danno pieno della mossa al PG; vero se è passato (non era in schivata o sotto lo scudo).
@@ -488,6 +499,7 @@ func _fly(delta: float) -> void:
 	var k := 1.0 - clampf(left / FLIGHT, 0.0, 1.0)
 	_me.fly(_takeoff + way.normalized() * maxf(way.length() - LAND_SHORT, 0.0) * k, sin(k * PI) * HOP)
 
+
 func _run_dash(delta: float) -> void:
 	var before := _me.global_position
 	_me.slide(_dash * current.speed)
@@ -523,6 +535,7 @@ func _call_friends() -> void:
 				break
 		friend.position = (_me.get_parent() as Node3D).to_local(_me.on_ground(spot))
 		_me.get_parent().add_child(friend)
+		friend.come_when_called()
 		friend.wake(true)
 		_called.append(friend)
 
@@ -546,8 +559,8 @@ func _leave_on_ground(warning: Telegraph, move: EnemyMoveData) -> void:
 
 
 ## Come si vede arrivare a terra: fuoco e punte di ghiaccio prendono tutta la forma, e se il colpo lascia il segno restano con lui
-## (`warning`); una botta spacca la terra fino al bordo.
-static func impact(parent: Node3D, move: EnemyMoveData, origin: Vector3, dir: Vector3, warning: Telegraph) -> void:
+## (`warning`); una botta spacca la terra fino al bordo e ne alza la polvere (`by` = chi la dà).
+static func impact(parent: Node3D, move: EnemyMoveData, origin: Vector3, dir: Vector3, warning: Telegraph, by: Enemy = null) -> void:
 	var fx := move.fx.instantiate() as Node3D
 	var line := move.shape == EnemyMoveData.Shape.LINE
 	var arc := move.arc_deg if move.shape == EnemyMoveData.Shape.CONE else 360.0
@@ -562,5 +575,9 @@ static func impact(parent: Node3D, move: EnemyMoveData, origin: Vector3, dir: Ve
 			GroundCrack.run(parent, origin, dir, move.reach, move.width)
 	elif line:
 		GroundCrack.run(parent, origin, dir, move.reach, move.width, Telegraph.FROST if move.icy else Telegraph.DANGER)
+		if by:
+			Passing.streak(by, origin, dir, move.reach)
 	else:
 		GroundCrack.split(parent, origin, dir, move.reach, arc, Telegraph.FROST if move.icy else Telegraph.DANGER)
+		if by:
+			by.pound(origin, move.reach)

@@ -4,9 +4,7 @@
 [ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
-[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_smash_v01.tres" id="r5"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup_slow.tres" id="r6"]
-[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_shout.tres" id="r8"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_fire.tscn" id="r9"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_hurt.tres" id="r10"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/fire_burst.tres" id="r11"]
@@ -21,6 +19,12 @@
 [ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_iron.tres" id="snd_body_iron"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup.tres" id="snd_king_windup"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_stone.tres" id="snd_slam_stone"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_backhand_v01.tres" id="g_backhand"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_backhand_b_v01.tres" id="g_backhand_b"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_flame_v01.tres" id="g_flame"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_embers_v01.tres" id="g_embers"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_hammer_v01.tres" id="g_hammer"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_hammer_b_v01.tres" id="g_hammer_b"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -33,11 +37,13 @@ hitstop = 0.0
 [sub_resource type="Resource" id="m_swing"]
 script = ExtResource("r4")
 id = &"swing"
-clip = ExtResource("r5")
-windup = 1.35
+clip = ExtResource("g_backhand")
+clip_b = ExtResource("g_backhand_b")
+windup = 0.85
 recover = 0.8
 damage = 64.0
 reach = 3.2
+lunge = 1.75
 arc_deg = 110.0
 warning = 0.85
 distance = Vector2(0.0, 2.7)
@@ -50,8 +56,8 @@ impact_sound = ExtResource("snd_blow_fist")
 script = ExtResource("r4")
 id = &"flame"
 shape = 3
-clip = ExtResource("r8")
-windup = 0.8
+clip = ExtResource("g_flame")
+windup = 1.1
 recover = 1.2
 damage = 89.0
 reach = 6.5
@@ -68,14 +74,15 @@ impact_sound = ExtResource("r11")
 script = ExtResource("r4")
 id = &"embers"
 shape = 1
-clip = ExtResource("r8")
-windup = 0.8
+clip = ExtResource("g_embers")
+windup = 1.15
 recover = 0.9
 damage = 64.0
 reach = 1.7
 warning = 1.15
 at_player = true
 scatter = 2.4
+thrown = true
 count = 3
 every = 0.55
 stays = 4.0
@@ -92,8 +99,9 @@ impact_sound = ExtResource("r11")
 script = ExtResource("r4")
 id = &"slam"
 shape = 1
-clip = ExtResource("r5")
-windup = 1.35
+clip = ExtResource("g_hammer")
+clip_b = ExtResource("g_hammer_b")
+windup = 1.15
 recover = 1.2
 damage = 89.0
 reach = 3.6
@@ -110,8 +118,9 @@ impact_sound = ExtResource("snd_slam_stone")
 script = ExtResource("r4")
 id = &"slams"
 shape = 1
-clip = ExtResource("r5")
-windup = 1.35
+clip = ExtResource("g_hammer")
+clip_b = ExtResource("g_hammer_b")
+windup = 1.15
 recover = 1.3
 damage = 89.0
 reach = 4.0

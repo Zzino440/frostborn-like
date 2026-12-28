@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
-[ext_resource type="Animation" path="res://assets/third_party/human_pack/strike_attack2h02.tres" id="r5"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_windup_slow.tres" id="r6"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="r7"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r8"]
@@ -35,7 +34,7 @@ hitstop = 0.0
 [sub_resource type="Resource" id="m_swing"]
 script = ExtResource("r4")
 id = &"swing"
-clip = ExtResource("r5")
+blow = 4
 windup = 0.76
 recover = 0.9
 damage = 87.0
@@ -51,7 +50,7 @@ impact_sound = ExtResource("r7")
 script = ExtResource("r4")
 id = &"cleave"
 shape = 2
-clip = ExtResource("r5")
+blow = 3
 windup = 0.76
 recover = 1.1
 damage = 97.0
@@ -69,7 +68,7 @@ impact_sound = ExtResource("snd_slam_stone")
 script = ExtResource("r4")
 id = &"slam"
 shape = 1
-clip = ExtResource("r5")
+blow = 5
 windup = 0.76
 recover = 1.1
 damage = 97.0

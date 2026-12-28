@@ -9,9 +9,7 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_shout.tres" id="r8"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r10"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_hurt.tres" id="r11"]
-[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_shout.tres" id="r12"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/wolf.tscn" id="r13"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/war_horn.tres" id="r14"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="r15"]
 [ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="r16"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/king/king_death.ogg" id="snd_death_a"]
@@ -21,6 +19,11 @@
 [ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_iron.tres" id="snd_body_iron"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup.tres" id="snd_king_windup"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_stone.tres" id="snd_slam_stone"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_swipe_v01.tres" id="g_swipe"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_swipe_b_v01.tres" id="g_swipe_b"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_charge_v01.tres" id="g_charge"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_howl_v01.tres" id="g_howl"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_howl.tres" id="snd_howl"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -33,11 +36,13 @@ hitstop = 0.0
 [sub_resource type="Resource" id="m_swing"]
 script = ExtResource("r4")
 id = &"swing"
-clip = ExtResource("r5")
-windup = 1.35
+clip = ExtResource("g_swipe")
+clip_b = ExtResource("g_swipe_b")
+windup = 0.85
 recover = 0.8
 damage = 33.0
 reach = 3.2
+lunge = 1.4
 arc_deg = 110.0
 warning = 0.85
 distance = Vector2(0.0, 2.7)
@@ -50,7 +55,7 @@ impact_sound = ExtResource("snd_blow_fist")
 script = ExtResource("r4")
 id = &"charge"
 shape = 5
-clip_name = &"idle"
+clip = ExtResource("g_charge")
 windup = 0.95
 recover = 1.2
 damage = 46.0
@@ -70,7 +75,7 @@ impact_sound = ExtResource("snd_slam_stone")
 script = ExtResource("r4")
 id = &"charges"
 shape = 5
-clip_name = &"idle"
+clip = ExtResource("g_charge")
 windup = 0.95
 recover = 1.6
 damage = 46.0
@@ -109,7 +114,7 @@ impact_sound = ExtResource("snd_slam_stone")
 script = ExtResource("r4")
 id = &"howl"
 shape = 6
-clip = ExtResource("r12")
+clip = ExtResource("g_howl")
 windup = 0.8
 recover = 0.9
 count = 2
@@ -120,7 +125,7 @@ phase = 2
 weight = 0.8
 summon = ExtResource("r13")
 summon_max = 2
-sound = ExtResource("r14")
+sound = ExtResource("snd_howl")
 
 [resource]
 script = ExtResource("r1")

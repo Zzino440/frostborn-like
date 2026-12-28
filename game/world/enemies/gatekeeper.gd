@@ -106,10 +106,6 @@ func _wear_land(meshes: Array) -> void:
 	spark = Color(GLOW[look], 0.5)
 
 
-func _bones() -> Skeleton3D:
-	return _model.find_child("GeneralSkeleton", true, false)
-
-
 # --- la porta -----------------------------------------------------------------------------------------------------------------------------
 
 func _guard() -> float:
@@ -307,11 +303,6 @@ func end_dash() -> void:
 		_lose_piece(-_flat(global_basis.z).normalized())
 
 
-func _against_wall() -> bool:
-	var hit := KinematicCollision3D.new()
-	return test_move(global_transform, _flat(global_basis.z).normalized() * 0.5, hit) and hit.get_collider() != _player and hit.get_normal().y < FLOOR_Y
-
-
 # --- i colpi arrivano ---------------------------------------------------------------------------------------------------------------------
 
 ## Il gesto torna alla sua velocità proprio quando il colpo tocca terra: qui quello che si vede.
@@ -322,8 +313,6 @@ func speed_up_gesture() -> void:
 		return
 	var ahead := _flat(global_basis.z).normalized()
 	match move.id:
-		&"charge":
-			_anim.speed_scale = move.speed / RUSH      # `Enemy` l'ha appena rimessa a 1
 		&"shove":
 			_dust_at(global_position + ahead * 1.0, 12, ahead * 2.2)
 			BarrowKit.shake(self, 0.2)

@@ -18,4 +18,6 @@ Clip: creature_lord_base_clips_v01.tres (fermo, camminata e corsa dei pacchetti 
   creature_lord_base_death_v01.tres) e colpo a due pugni creature_lord_base_smash_v01.tres: 2,5 s, impatto a 1,35 s
   (EnemyData.windup). Morte e colpo cotti da tools/godot/bake_heavy_clips.gd (lord_smash, lord_death).
   Sullo scheletro vanno anche i colpi di assets/third_party/human_pack/ (provati strike_attack2h02 e strike_chop02).
-Prova: tools/godot/test_lord.gd (LORD ok).
+Gesti dei re, uno per mossa (2026-12-28, da approvare): creature_lord_base_<gesto>_v01.tres, da tools/godot/bake_king_clips.gd
+  (docs/dungeon.md → «I gesti dei re»).
+Prova: tools/godot/test_lord.gd (LORD ok), tools/godot/test_king_moves.gd (KING MOVES ok).

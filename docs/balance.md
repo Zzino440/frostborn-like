@@ -558,6 +558,7 @@ L'utente: «boss più sfidanti», «necessario impegnarsi». Numeri di Claude, d
 - **Com'è fatto**: più vita, perché le fasi abbiano il tempo di farsi vedere (Vemund da 800 a 1350, Ketill da 2150 a 2700, Skarde da 2850 a 3000, Senza Nome da 4300 a 6700), colpi più pesanti (+4%, +23%, ×2,1, ×2,5: il vestito epico adesso ne toglie il 60%) e pause più corte (Ketill 2,7 s, Skarde 2,5, Senza Nome 1,9).
 - **Nessun colpo solo ammazza**: il più forte toglie il 22, 30, 44 e 39% della vita col grado giusto, al massimo due terzi con uno in meno.
 - **Il giocatore automatico guarda il lampo**: i colpi trattenuti e il ritmo che cambia ([combat.md](combat.md) → «Nemici meno a memoria») a lui non costano niente, a una persona sì. Per questo si sta dalla parte facile dei traguardi.
+- **Coi gesti nuovi non cambia** (2026-12-28, un gesto per mossa e un passo nel colpo): Vemund 15 su 20 in 45 s (grado 2: 12 su 12, 31 s), Ketill 16 su 20 in 56 s, Skarde 16 su 20 in 57 s, Senza Nome 16 su 20 in 66 s. Nessun numero toccato.
 - **Per giudicare un re servono almeno 12 semi, meglio 24**: con 12 il caso sposta il risultato di 15 punti. Il primo re si misura anche con `--whole`: davanti alla sala si arriva con parte delle cure già usate.
 - **La settima discesa bloccata** della misura del 2026-12-22 era un difetto di `king_arena.gd`, non del gioco: portava il giocatore oltre la porta ad anelli senza aprirla, e sulla soglia la sala si spegneva col re dentro. Corretto.
 - **Cura man mano** (2026-12-24): scelti circa 10 punti al secondo; a 7 il primo re diventava un muro (0 su 3).

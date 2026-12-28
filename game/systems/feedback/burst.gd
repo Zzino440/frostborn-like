@@ -1,11 +1,12 @@
 class_name Burst
 extends CPUParticles3D
 ## Uno sbuffo di particelle usa e getta: polvere della schivata, faville, scintille, nebbia. Poche (≤ 40), un materiale solo per
-## tipo, si toglie da sé.
+## tipo, si toglie da sé. `way` = un getto da quella parte, largo `spread` gradi, invece che attorno; `pull` = si raccolgono verso il
+## centro invece di scappare.
 ##   Burst.spawn(map, at, {count = 12, color = Color("8a8577"), size = 0.35, speed = 1.6, seconds = 0.5})
 
 const DEFAULTS := {count = 12, color = Color.WHITE, end = Color.TRANSPARENT, size = 0.2, speed = 2.0, seconds = 0.6, fall = -1.5,
-		radius = 0.25, lift = 0.35, spread = 180.0, drag = 1.5, glow = false}
+		radius = 0.25, lift = 0.35, spread = 180.0, drag = 1.5, glow = false, way = Vector3.ZERO, pull = 0.0}
 
 static var _materials := {}            ## luminoso (true) o no → materiale
 
@@ -21,11 +22,13 @@ static func spawn(parent: Node, at: Vector3, wish: Dictionary) -> Burst:
 	me.lifetime_randomness = 0.4
 	me.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	me.emission_sphere_radius = opt.radius
-	me.direction = Vector3(0.0, opt.lift, 0.0) if opt.lift > 0.0 else Vector3.UP
+	me.direction = opt.way if opt.way != Vector3.ZERO else Vector3(0.0, opt.lift, 0.0) if opt.lift > 0.0 else Vector3.UP
 	me.spread = opt.spread
 	me.initial_velocity_min = opt.speed * 0.45
 	me.initial_velocity_max = opt.speed
 	me.gravity = Vector3(0.0, opt.fall, 0.0)
+	me.radial_accel_min = -opt.pull
+	me.radial_accel_max = -opt.pull
 	me.damping_min = opt.drag * 0.5
 	me.damping_max = opt.drag
 	me.scale_amount_min = opt.size * 0.55

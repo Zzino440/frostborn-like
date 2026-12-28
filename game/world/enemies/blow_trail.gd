@@ -42,17 +42,18 @@ func _process(_delta: float) -> void:
 			set_process(false)
 	elif not _on:
 		_on = true
-		_start(left)
+		var move := _me.move_now()
+		if not _me.data.ranged and (not move or (move.trail and not move.shape in [EnemyMoveData.Shape.PROJECTILE, EnemyMoveData.Shape.CHARGE])):
+			strike(left)
 	if _limbs.size() == 2:
 		var roads := [_limbs[0].road(), _limbs[1].road()]
 		_limbs[0].visible = roads[0] > roads[1] * BOTH
 		_limbs[1].visible = roads[1] > roads[0] * BOTH
 
 
-func _start(left: float) -> void:
+## L'arma, o la mano, arriva fra `left` secondi: per una carica lo dice Enemy, se finisce con un colpo (il Balzo).
+func strike(left: float) -> void:
 	var move := _me.move_now()
-	if _me.data.ranged or (move and (not move.trail or move.shape in [EnemyMoveData.Shape.PROJECTILE, EnemyMoveData.Shape.CHARGE])):
-		return
 	var tint := CALM if not _me.after_player() else Telegraph.FROST if move and move.icy else WARM
 	var hand := _skeleton.get_node_or_null(^"HandR")
 	if hand and hand.get_child_count() > 0:
@@ -76,7 +77,7 @@ func _reach_out() -> void:
 		_skeleton.add_child(spot)
 		_bones.append(spot)
 		var trail := WeaponTrail.new()
-		trail.limb = (CLAWS if paws else FIST) * maxf(_me.data.bar_height / BlowSign.MAN, 0.7)
-		trail.claws = paws
+		trail.claws = paws or _me.claws
+		trail.limb = (CLAWS if trail.claws else FIST) * maxf(_me.data.bar_height / BlowSign.MAN, 0.7)
 		add_child(trail)
 		_limbs.append(trail)

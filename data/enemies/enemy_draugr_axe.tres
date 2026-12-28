@@ -19,6 +19,8 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_idle.tres" id="snd_idle_a"]
 [ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_bone.tres" id="snd_body_bone"]
+[ext_resource type="Animation" path="res://assets/creatures/draugr/creature_draugr_axe_swing_v01.tres" id="g_swing"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_windup.tres" id="snd_windup"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -31,8 +33,8 @@ hitstop = 0.0
 [sub_resource type="Resource" id="m_swing"]
 script = ExtResource("r4")
 id = &"swing"
-clip = ExtResource("r5")
-windup = 0.76
+clip = ExtResource("g_swing")
+windup = 0.6
 recover = 0.8
 damage = 37.0
 reach = 2.55
@@ -41,7 +43,7 @@ distance = Vector2(0.0, 2.0)
 weight = 2.0
 then = Array[StringName]([&"swing", &"slam"])
 then_chance = 0.2
-sound = ExtResource("r6")
+sound = ExtResource("snd_windup")
 impact_sound = ExtResource("r7")
 
 [sub_resource type="Resource" id="m_slam"]

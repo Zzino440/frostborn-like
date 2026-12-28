@@ -12,6 +12,7 @@ const PILE_AT := 0.35                  ## parte dello sgretolarsi a cui il mucch
 const PUFFS := 3                       ## nuvolette per osso, una dopo l'altra
 const EARTH := Color(0.1, 0.085, 0.065)   ## in cosa si disfa un corpo svuotato dove non c'è neve
 const DROP := 0.16                     ## secondi in cui l'arma, uscita di mano, si stende a terra
+const STREAK := 0.25                   ## secondi in cui la polvere segue una spaccatura fino in fondo
 const DUST := {speed = 0.55, lift = 0.35, size = 0.3, life = 1.25, fall = 1.2, drag = 1.3, spread = 0.12, bits = 0.35}
 ## Ossa da cui esce la polvere, nel profilo umanoide; chi ha altri nomi (lupo, orso) ne prende a caso.
 const JOINTS: Array[StringName] = [&"Hips", &"Spine", &"Chest", &"UpperChest", &"Head", &"LeftUpperArm", &"RightUpperArm", &"LeftLowerArm",
@@ -71,6 +72,34 @@ static func land(enemy: Enemy, model: Node3D, away: Vector3, snowy: bool) -> voi
 		Flurry.puff(at, 18, {color = Color(EARTH * 2.0, 0.32), ahead = away * 0.7, speed = 1.3, lift = 0.5, size = 0.42, life = 0.8, fall = 1.0,
 				spread = Vector3(0.5, 0.05, 0.5), bits = 0.25})
 	_let_go(enemy, model, DROP)
+
+
+## Quello che si alza dal suolo dove batte una mano, un piede o un'arma: neve dove ce n'è, polvere di pietra al chiuso, terra altrove.
+## `push` = verso cui è buttato.
+static func stir(enemy: Enemy, at: Vector3, many: int, push := Vector3.ZERO, wide := 0.3) -> void:
+	var spot := Vector3(at.x, enemy.global_position.y + 0.08, at.z)
+	var around := Vector3(wide, 0.05, wide)
+	if on_snow(enemy):
+		Flurry.puff(spot, many, {ahead = push, speed = 1.3, lift = 1.2, size = 0.22, life = 0.8, spread = around, bits = 0.55})
+	else:
+		Flurry.puff(spot, many, {color = Color(Flurry.STONE, 0.42) if GroundMarks.here == null else Color(EARTH * 2.0, 0.4), ahead = push, speed = 1.3,
+				lift = 0.5, size = 0.36, life = 1.0, fall = 1.2, spread = around, bits = 0.45})
+
+
+## La stessa cosa che corre via tutto attorno, fino a circa `reach` metri: una botta a terra, un grido.
+static func ring(enemy: Enemy, at: Vector3, reach: float) -> void:
+	for i in 28:
+		var way := Vector3.BACK.rotated(Vector3.UP, TAU * i / 28.0)
+		stir(enemy, at + way * randf_range(0.2, 0.9), 1, way * reach * randf_range(0.4, 1.7), 0.15)
+
+
+## E lungo una spaccatura che corre, da `at` verso `way`.
+static func streak(enemy: Enemy, at: Vector3, way: Vector3, far: float) -> void:
+	var steps := ceili(far / 0.6)
+	for i in steps:
+		enemy.get_tree().create_timer(STREAK * i / steps, false).timeout.connect(func() -> void:
+			if is_instance_valid(enemy):
+				stir(enemy, at + way * far * (i + 0.5) / steps, 3, way * 0.8, 0.25))
 
 
 ## Quello che ha in mano resta a terra, disteso di piatto: nel pugno di chi è caduto si pianterebbe nel suolo.

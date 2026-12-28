@@ -17,6 +17,7 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_attack_slow.tres" id="snd_attack"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_claw.tres" id="snd_blow_claw"]
 [ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_flesh.tres" id="snd_body_flesh"]
+[ext_resource type="Animation" path="res://assets/creatures/bear/creature_bear_base_charge_v01.tres" id="g_charge"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -61,7 +62,7 @@ impact_sound = ExtResource("r9")
 script = ExtResource("r4")
 id = &"charge"
 shape = 5
-clip_name = &"bear_idle"
+clip = ExtResource("g_charge")
 windup = 1.0
 recover = 1.1
 damage = 76.0

@@ -3,11 +3,15 @@
 [ext_resource type="PackedScene" path="res://game/world/enemies/lord.tscn" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/enemy_king_smith.tres" id="2"]
 [ext_resource type="Material" path="res://assets/creatures/lord/creature_lord_ember_v01.tres" id="3"]
+[ext_resource type="Script" path="res://game/world/enemies/lord_king.gd" id="king"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_kindle_v01.tres" id="fury"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/remains_bones.tscn" id="remains"]
 
 [node name="KingSmith" instance=ExtResource("1")]
+script = ExtResource("king")
+soul = 1
 data = ExtResource("2")
-clip_dash = &"run"
+fury = ExtResource("fury")
 hit_fx = null
 run_step_times = PackedFloat32Array(0.06, 0.43)
 step_volume_db = -8.0

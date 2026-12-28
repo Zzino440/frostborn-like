@@ -248,6 +248,8 @@ func _flash() -> void:
 			await physics_frame
 			if foe._impacts.size() == 1 and foe.data.more_impacts.size() == 1 or foe._moves and foe._moves._strikes.is_empty():
 				break
+			if _player.health.health < _player.health.max_health:   # di una serie basta il primo: due di fila ammazzano
+				break
 		var waited := (Engine.get_physics_frames() - from) / 60.0
 		_check(waited >= 0.58, "%s: il colpo si legge per %.2f s" % [id, waited])
 		_check(lit >= 30 and closes and last < 0.12, "%s: lampo e pulsante accesi per %.2f s, fino al colpo (%.2f)" % [id, lit / 60.0, last])

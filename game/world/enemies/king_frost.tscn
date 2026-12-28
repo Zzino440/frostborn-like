@@ -2,9 +2,13 @@
 
 [ext_resource type="PackedScene" path="res://game/world/enemies/lord.tscn" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/enemy_king_frost.tres" id="2"]
+[ext_resource type="Script" path="res://game/world/enemies/lord_king.gd" id="king"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_shatter_v01.tres" id="fury"]
 
 [node name="KingFrost" instance=ExtResource("1")]
+script = ExtResource("king")
+soul = 2
 data = ExtResource("2")
-clip_dash = &"run"
+fury = ExtResource("fury")
 run_step_times = PackedFloat32Array(0.06, 0.43)
 step_volume_db = -8.0

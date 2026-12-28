@@ -6,7 +6,9 @@ extends SceneTree
 ## [--fps=25] (lo stesso di --fixed-fps) [--seconds=9] [--at=0.5,2,3.5] (solo questi istanti: la partenza è la prima mossa del coperchio) [--seed=5] [--weapon=weapon_axe_war] (in mano al PG:
 ## il Senza Nome la copia) [--z=5.5] (metri dal sarcofago a cui sta il PG).
 ## [--fight=shove,plant,charge,flank,hew,smash,sweep,kill] poi si battono: le mosse in quest'ordine, il PG le schiva; `flank` = lo prende
-## di lato finché non cambia fase, `kill` = lo abbatte. [--skip] = si filma solo lo scontro. [--rel=0,3.4,5.6] = camera che lo segue da lì.
+## di lato finché non cambia fase, `kill` = lo abbatte, `fury` = lo porta sotto la soglia (i re), `stand` = la mossa dopo il PG non la
+## schiva. [--skip] = si filma solo lo scontro. [--rel=0,3.4,5.6] = camera che lo segue da lì.
+## [--foe=raider_chief] = al posto del re, nella sua sala, questo nemico già in piedi.
 
 var _asked := {place = "frost", out = "user://coffin", seconds = "9", seed = "5", weapon = "weapon_sword_steel", z = "5.5", fps = "25"}
 
@@ -52,7 +54,8 @@ func _run() -> void:
 	world.add_child(map)
 	map.enter(player)
 	map._omen.set_process(false)
-	player.health.invulnerable = true
+	player.health.max_health = 1.0e6          # si fa colpire quanto serve
+	player.health.reset()
 	var room: Node3D = map.rooms[-1]
 	for i in map.rooms.size() - 1:
 		for enemy: Node in map.rooms[i].enemies:
@@ -73,15 +76,23 @@ func _run() -> void:
 		var from := Vector3(4.4, 3.4, 5.8) if _asked.has("near") else Vector3(6.4, 1.6, 1.2)
 		camera.global_position = room.to_global(coffin + from)
 		camera.look_at(room.to_global(coffin + Vector3(0.0, 1.05, 1.0)))
+	var foe: Node3D = null
+	if _asked.has("foe"):
+		room._started = true
+		await room._light_up()
+		foe = load("res://game/world/enemies/%s.tscn" % _asked.foe).instantiate()
+		foe.position = coffin + Vector3(0.0, 0.0, 3.0)
+		room.add_child(foe)
+		foe.wake(true)
 	var still := lid.transform
 	var waited := 0
-	while lid.transform.is_equal_approx(still) and waited < 900:
+	while not foe and lid.transform.is_equal_approx(still) and waited < 900:
 		await process_frame
 		waited += 1
 	var fps := float(_asked.fps)
 	var only := Array(String(_asked.get("at", "")).split(",", false)).map(func(at: String) -> int: return roundi(float(at) * fps))
 	if _asked.has("fight"):
-		_duel(player, room.dead.bodies[0])
+		_duel(player, foe if foe else room.dead.bodies[0] if crypt else room.king)
 	if _asked.has("skip"):
 		while not _on:
 			await process_frame
@@ -104,6 +115,7 @@ var _over := false                     ## è finita
 var _pg: Node3D
 var _foe: Node3D
 var _middle := Vector3.ZERO            ## il mezzo della sala
+var _stands := false                   ## la prossima non la schiva
 
 
 func _duel(player: Node3D, foe: Node3D) -> void:
@@ -119,12 +131,28 @@ func _duel(player: Node3D, foe: Node3D) -> void:
 	for beat: String in String(_asked.fight).split(","):
 		if beat in ["flank", "kill"]:
 			await _press(beat)
-		else:
+		elif beat == "fury":
+			await _enrage()
+		elif beat != "stand":
 			await _dodge(StringName(beat))
+		_stands = beat == "stand"
 	_steer(Vector3.ZERO)
 	for i in 60 * 3:
 		await physics_frame
 	_over = true
+
+
+## Un colpo che lo porta appena sotto la prossima soglia: s'infuria.
+func _enrage() -> void:
+	for move in _foe._moves._moves:
+		_foe._moves._ready_at[move] = INF
+	var limits: PackedFloat32Array = _foe.data.phases
+	var life: float = _foe.health.max_health * limits[_foe._moves.phase - 1]
+	_foe.health.damage(_foe.health.health - life + 1.0, _pg.global_position, _pg)
+	for i in 60 * 5:
+		await physics_frame
+		if _foe._held <= 0.0 and i > 5:
+			break
 
 
 ## Una mossa sola pronta: gliela fa fare, e si scansa quando sta per arrivare.
@@ -135,22 +163,34 @@ func _dodge(id: StringName, and_go := false) -> void:
 		moves._ready_at[move] = INF
 		if move.id == id:
 			wanted = move
+	if wanted == null:
+		print("FILM: %s non ha «%s»" % [_foe.data.id, id])
+		return
+	_pg.health.max_health = 1.0e6             # chi sale di livello la ricalcola
+	_pg.health.reset()
+	var runs: bool = wanted.shape == 5
 	var near: float = clampf(wanted.distance.y - 0.7, 1.5, 4.0)
 	for i in 60 * 6:
 		if moves.current:
 			break
-		var side := Vector3(0.35, 0.0, 1.0) if id != &"charge" else Vector3(-1.0, 0.0, -0.9)      # davanti alla camera, col posto per scansarsi; la carica va verso il muro in fondo, dove si vede lo schianto
+		var side := Vector3(0.35, 0.0, 1.0) if not runs else Vector3(-1.0, 0.0, -0.9)      # davanti alla camera, col posto per scansarsi; la carica va verso il muro in fondo, dove si vede lo schianto
 		var spot: Vector3 = _foe.global_position + side.normalized() * near
-		if id != &"charge" and (spot - _middle).length() > 4.5:
+		if not runs and (spot - _middle).length() > 4.5:
 			spot = _foe.global_position + (_middle - _foe.global_position).normalized() * near
 		var to := (spot - _pg.global_position) * Vector3(1, 0, 1)
 		_steer(to.normalized() if to.length() > 0.35 else Vector3.ZERO)
-		if to.length() < 0.5 or i > 150:           # parte solo quando il PG è al suo posto
+		if to.length() < 0.5 or i > 150:           # parte solo quando il PG è al suo posto: prima lo aspetta fermo
 			moves._ready_at[wanted] = 0.0
+			_foe._cooldown = 0.0
+		else:
+			_foe._held = 0.05
+			_foe.turn_to_prey(1.0 / 60.0)
+			if _foe._anim.current_animation in [_foe.clip_run, _foe.clip_walk]:
+				_foe._anim.play(_foe.clip_idle, 0.2)
 		await physics_frame
 	_steer(Vector3.ZERO)
 	while moves.current == wanted and (not moves.has_hit() or moves._dash_left > 0.0):
-		if moves.blow_left(true) < 0.27:
+		if not _stands and moves.blow_left(true) < 0.27:
 			var out: Vector3 = _foe.global_basis.x
 			if (_pg.global_position + out * 3.0 - _middle).length() > (_pg.global_position - out * 3.0 - _middle).length():
 				out = -out

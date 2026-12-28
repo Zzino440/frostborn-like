@@ -127,7 +127,7 @@ Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al t
 | Draugr di brina | rosso | 380 | 4 s | 11% a pugno · scoppio 18% | attorno a lui si va piano; dove cade scoppia dopo 1,2 s |
 | Guardiano caduto | rosso | 330 | 3 s | 15% | lo scudo ferma il 70% da davanti: si colpisce di lato, dopo il suo colpo o mentre è stordito; dopo la botta di scudo può affondare |
 | Capitano della guardia, forte | rosso | 1160 | 12 s | 20 · fendente 23% | striscia lunga, spesso in fila coi colpi normali; sotto metà vita cerchio di gelo |
-| Vemund il Cacciatore | tumulo verde | 1350 | 50 s | 15 · 22% | cariche (tre di fila nella fase 2) che finiscono in un fendente, schianto, da metà vita il corno che chiama due lupi |
+| Vemund il Cacciatore | tumulo verde | 1350 | 50 s | 15 · 22% | cariche (tre di fila nella fase 2) che finiscono in un fendente, schianto, da metà vita l'ululato che chiama due lupi |
 | Ketill il Fabbro | tumulo arancione | 2700 | 60 s | 21 · 30% | fiammata, braci che restano a terra, doppio schianto, uno dopo l'altro |
 | Skarde il Gelido | tumulo rosso | 3000 | 65 s | 27 · 44% | lama di ghiaccio che resta, gelo sotto i piedi, anello; nella fase 2 chiama due draugr di brina |
 | Il Senza Nome | tumulo senza nome | 6700 | 65 s | 22 · 39% | ha in mano **la tua arma**, scarta i tuoi colpi e risponde, usa il tuo urlo; tre fasi, fino a quattro mosse di fila nell'ultima |

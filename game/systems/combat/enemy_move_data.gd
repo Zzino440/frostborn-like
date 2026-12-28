@@ -10,27 +10,37 @@ extends Resource
 ## STEP scarto di lato · LEAP salta e cade sul cerchio (con `at_player` sotto il PG). In coda: i .tres salvano il numero.
 enum Shape { MELEE, CIRCLE, LINE, CONE, PROJECTILE, CHARGE, SUMMON, RALLY, STEP, LEAP }
 
+## Per chi ha un'arma in mano come il PG (HumanoidModel): gli stessi gesti che ci fa lui, qualunque arma sia.
+## OWN niente, vale `clip` · FIRST, SECOND, THIRD un colpo della catena · CHAIN la catena, un colpo dopo l'altro · LEAP il Balzo: sul
+## posto, o lungo la carica · ROLL la schivata, girato da quella parte · SHOUT l'urlo. In coda: i .tres salvano il numero.
+enum Blow { OWN, FIRST, SECOND, THIRD, CHAIN, LEAP, ROLL, SHOUT }
+
 const READ := 0.6                      ## secondi per leggere un colpo: in mischia ci mette almeno tanto (chi ha il gesto più svelto lo carica di più), e da qui si accende il lampo (BlowSign)
 
 @export var id := &""
 @export var shape := Shape.MELEE
 @export_group("Gesto")
+@export var blow := Blow.OWN
 @export var clip: Animation            ## clip del gesto; null = quella col nome qui sotto
+@export var clip_b: Animation          ## lo stesso colpo dall'altra mano: a turno
 @export var clip_name := &"enemy/attack"   ## clip che il modello ha già (`wolf_idle1`: l'ululato)
-@export var windup := 0.4              ## secondi della clip all'impatto: con un avviso la clip va più piano (o più svelta) e ci arriva insieme
+## Secondi della clip all'impatto: con un avviso si carica più piano e ci arriva insieme. Con `blow` lo sa l'arma, e questo è quanto
+## ci mette senza avviso.
+@export var windup := 0.4
 @export var one_gesture := false       ## i colpi di `count` stanno tutti nella stessa clip (pugno destro e sinistro): non riparte
 @export var trail := true              ## la scia dietro l'arma; no se colpisce con altro (una spallata, una porta)
 @export var recover := 0.7             ## secondi in cui resta scoperto dopo l'ultimo colpo: è il momento per colpirlo
 @export_group("Colpo")
 @export var damage := 10.0
 @export var reach := 1.8               ## metri: ventaglio e cono, raggio del cerchio, lunghezza di striscia, carica e volo della freccia, scarto
-@export var lunge := 0.0               ## MELEE senza avviso: passo avanti massimo prima dell'impatto (m), quanto basta ad arrivarci con la punta
+@export var lunge := 0.0               ## MELEE: passo avanti massimo prima dell'impatto (m), quanto basta ad arrivarci con la punta. Con un avviso `reach` lo comprende già
 @export var width := 1.4               ## metri: larghezza di striscia e carica
 @export var arc_deg := 90.0            ## gradi: ventaglio e cono
 @export var warning := 0.0             ## secondi di avviso a terra (0 = nessuno; almeno 0,7 se si evita solo muovendosi)
 @export var ahead := 0.0               ## CIRCLE: metri davanti a chi colpisce (schiacciata) invece che attorno
 @export var at_player := false         ## CIRCLE: sotto i piedi del PG invece che attorno a chi colpisce
 @export var scatter := 0.0             ## CIRCLE sotto il PG: metri di scarto a caso (braci lanciate attorno)
+@export var thrown := false            ## CIRCLE sotto il PG: la lancia lui, e si vede volare dalla sua mano fin lì (ThrownEmber)
 @export var count := 1                 ## quanti di fila: fendenti, cariche, cerchi, compagni chiamati
 @export var every := 0.7               ## secondi tra l'inizio di uno e del successivo
 @export var stays := 0.0               ## secondi in cui la forma resta a terra dopo il colpo (braci, ghiaccio)
