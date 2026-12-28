@@ -25,7 +25,7 @@ const TIERS := [
 	{name = "arancioni", level = 12, kings = ["enemy_king_hunter"], gear = "studded", weapon = "weapon_sword_steel", groups = [
 		["bear"], ["wolf_black", "wolf_black"], ["wolf_black", "wolf_black", "wolf_black"], ["raider", "raider"],
 		["raider", "raider", "archer"], ["raider_chief", "raider"]]},
-	{name = "rosse", level = 18, kings = ["enemy_king_hunter", "enemy_king_smith"], gear = "explorer", weapon = "weapon_sword_warden", groups = [
+	{name = "rosse", level = 18, kings = ["enemy_king_hunter", "enemy_king_smith"], gear = "explorer", weapon = "weapon_sword_raven", groups = [
 		["wolf_frost", "wolf_frost", "wolf_frost"], ["draugr_frost", "draugr_frost", "draugr_frost"], ["undead_guard", "undead_guard"],
 		["undead_guard", "undead_guard", "draugr_frost"], ["guard_chief", "undead_guard", "undead_guard"]]},
 ]

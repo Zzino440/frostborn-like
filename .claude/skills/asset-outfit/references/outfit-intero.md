@@ -24,6 +24,9 @@ icone; storia e numeri in `docs/meshy.md` → «Prova Tripo: outfit `seidr` inte
 Comandi: `<B>` = `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe"`, `<G>` = Godot console, percorsi assoluti `Z:/...`
 per Blender.
 
+> **Esempi `warden` e `runekeeper`**: tolti dal progetto il 2026-12-28, i loro file (glb, texture, note `.txt`) sono solo nella storia di git
+> (ultimo commit con tutti e due: il genitore di quello che toglie il guardiano). Il metodo descritto resta valido.
+>
 > **Corpo v09.** Questi script lavorano ancora sul v09 (`char_body_base_male_v09.blend`, mesh `char_body_base_male_v09_game`),
 > mentre in gioco c'è il v10 e `finish_wear.py` controlla su quello: prima del prossimo outfit vanno portati sul v10. Viste base
 > tarate su Klein in `art/blender/characters/body_views_v09/` (copiate in ComfyUI come `v09_*.png`).
@@ -39,10 +42,7 @@ per Blender.
 La rarità si legge soprattutto dagli accessori: la stessa base può servire a più outfit. Il `raider` resta fatto tutto insieme.
 
 **Prima di partire: c'è già una base?** (tabella in `3dbuilds.md`, passo 0)
-- **Stesso taglio di `warden`** (giaco trapuntato lungo, guanti a polsino lungo, braghe aderenti, stivali alti; corpo v09, senza
-  colore): si saltano i passi 1–4 e si parte dal colore (README della base). Proponilo all'utente col risparmio: niente
-  viste, forma Tripo né ritocchi.
-- **Ogni altro taglio**: prima si propone la strada principale, un outfit disegnato sopra la base `hunter` (corpo v10), senza crediti.
+- Prima si propone la strada principale, un outfit disegnato sopra la base `hunter` (corpo v10), senza crediti.
 
 ## 1. Viste dell'outfit (Klein, gratis)
 

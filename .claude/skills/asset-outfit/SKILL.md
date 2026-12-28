@@ -40,7 +40,7 @@ sempre `tools/godot/godot_bg.sh` al suo posto. Percorsi assoluti `Z:/...` per i 
 
 > **Corpo in uso: v10** (dal 2026-12-22, `art/blender/characters/char_body_base_male_v10.blend`): ci lavorano la strada principale
 > e `finish_wear.py`. Gli script di Tripo sono ancora sul v09 (note in testa a `references/outfit-intero.md`). I capi vecchi sono
-> fuori dal gioco (`data/_archivio/wear/`) e le quote nei loro diari sono del v07: in dubbio valgono le linee stampate da
+> fuori dal progetto (dal 2026-12-28 solo nella storia di git) e le quote nei loro diari sono del v07: in dubbio valgono le linee stampate da
 > `wear_check.py` (`LINES`).
 
 ## Come chiedere le scelte

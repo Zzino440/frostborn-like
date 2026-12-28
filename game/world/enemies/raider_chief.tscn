@@ -7,10 +7,10 @@
 [ext_resource type="PackedScene" path="res://assets/characters/human/hair/char_hair_long_model_v01.glb" id="5"]
 [ext_resource type="PackedScene" path="res://assets/characters/human/beard/char_beard_braided_model_v01.glb" id="beard"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
-[ext_resource type="Resource" path="res://data/items/wear/wear_trousers_warden.tres" id="7"]
-[ext_resource type="Resource" path="res://data/items/wear/wear_boots_warden.tres" id="8"]
-[ext_resource type="Resource" path="res://data/items/wear/wear_coat_warden.tres" id="9"]
-[ext_resource type="Resource" path="res://data/items/wear/wear_bracers_warden.tres" id="10"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_trousers_studded.tres" id="7"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_boots_studded.tres" id="8"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_coat_studded.tres" id="9"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_bracers_studded.tres" id="10"]
 [ext_resource type="Resource" path="res://data/items/weapons/weapon_axe_war.tres" id="axe"]
 [ext_resource type="Animation" path="res://assets/third_party/human_pack/shout_word3.tres" id="fury"]
 
@@ -35,7 +35,6 @@ fury = ExtResource("fury")
 [node name="Model" parent="." index="1"]
 transform = Transform3D(-1.14, 0, 0, 0, 1.14, 0, 0, 0, -1.14, 0, 0, 0)
 wear = Array[ExtResource("6")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
-wear_tint = Color(1.9, 1.05, 0.65, 1)
 weapon = ExtResource("axe")
 appearance = SubResource("look")
 

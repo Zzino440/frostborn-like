@@ -244,7 +244,7 @@ func _check_fanfares(sounds: EventSounds, fanfare: AudioStreamPlayer, bar: Node)
 	await process_frame
 	await process_frame
 	_expect(not fanfare.playing, "l'argento fa festa")
-	for id: String in ["weapon_sword_warden", "weapon_sword_runekeeper", "weapon_axe_warden"]:
+	for id: String in ["weapon_bow_raven", "weapon_hammer_smith", "weapon_axe_war"]:
 		events.looted.emit(load("res://data/items/weapons/%s.tres" % id), 1)
 	await process_frame
 	await process_frame

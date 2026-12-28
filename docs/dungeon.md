@@ -99,18 +99,20 @@ Richiesta dell'utente: «animazioni corrette ed effetti per tutti i boss, come p
 ## Ricompense
 
 - Ogni stanza ha al massimo un contenitore; lo scrigno del re dà sempre **argento del tumulo** e materiali dell'anello dopo.
-- **Il pezzo del re** (`BarrowData.uniques`): garantito entro la quinta volta, la probabilità sale a ogni giro a vuoto (1 su 5, 2 su 5…). Si decide quando il re cade: entrare e morire non fa avanzare né perdere la garanzia. La finestra del tumulo lo nomina («Il re può lasciare: Ascia del custode»).
+- **Il pezzo del re** (`BarrowData.uniques`): garantito entro la quinta volta, la probabilità sale a ogni giro a vuoto (1 su 5, 2 su 5…). Si decide quando il re cade: entrare e morire non fa avanzare né perdere la garanzia. La finestra del tumulo lo nomina («Il re può lasciare: Martello di Ketill»).
 
   | Vemund | Ketill | Skarde | Senza Nome |
   |---|---|---|---|
-  | Spada di ferro | Martello di Ketill | Ascia del custode (2026-12-27) | Spada o Lancia del custode (2026-12-27) |
+  | Spada di ferro | Martello di Ketill | Cappuccio del signore dei lupi (2026-12-28, provvisorio) | Elmo o Braghe dello jarl (2026-12-28, provvisori) |
+
+  Skarde e il Senza Nome davano le armi del custode, tolte il 2026-12-28: finché non hanno armi loro lasciano un pezzo epico già pronto.
 
 - **Prove**: battuto il re, davanti alla porta si accendono da zero a tre bracieri fra quattro: *Sangue* (nemici +40%), *Ritorno* (chi cade si rialza una volta con metà vita), *Digiuno* (cibo, bende e unguenti non curano), *Buio* (torce a meno di metà). Ognuno dà +35% di argento e, dal 2026-12-27, **vale una discesa a vuoto in più per il pezzo del re**: con tre è 4 su 5 subito e sicuro alla seconda, e la porta lo dice mentre si accendono. Valgono per una discesa sola, mai un obbligo.
 - **Le altre forze del re** (2026-12-24, di Claude, da confermare; prima se ne prendeva una sola per sempre): battuto di nuovo con due bracieri accesi ne cede una seconda, con tre l'ultima (tre subito valgono per tutte e due). Lo dicono la porta, prima di entrare, e il suo riquadro in Eroe → «Forze dei re». Così ridiscendere ha uno scopo oltre all'argento, e la prima scelta resta quella che si usa per ore. Non vale nel tumulo senza fondo. Codice: `Progress.GIFT_TRIALS`, `beat_king(re, bracieri)`; i tetti delle statistiche contano tutti i doni (`test_runes.gd`).
 
 ## Il tumulo senza fondo
 
-Dopo il finale, dalla modale del tumulo del Senza Nome: «Scendi oltre la sala del re», senza sigilli. A ogni piano 2–3 stanze e una scala; i nemici crescono del 12% a piano, l'argento del 10%; ogni cinque piani un re già visto e da lì in poi una regola delle prove in più. Tra un piano e l'altro **un aiuto fra tre** (dodici in tutto, si sommano, valgono fino all'uscita) o l'uscita col bottino. Si esce anche risalendo la scala. Il record sta nella modale (parte di salvataggio `depths`); ogni piano finito manda `GameEvents.happened(&"floor")`. Coi numeri del 2026-12-27 i morti dei piani pesano come prima (un colpo toglie il 15% al primo piano, il 50% al decimo, senza aiuti); i re adesso pesano quanto loro, prima erano la parte facile del piano. Anche i re dei piani possono lasciare le armi del Senza Nome, con lo stesso conto ma senza l'aiuto delle regole in più: una ogni due o tre re, cioè ogni dodici piani circa.
+Dopo il finale, dalla modale del tumulo del Senza Nome: «Scendi oltre la sala del re», senza sigilli. A ogni piano 2–3 stanze e una scala; i nemici crescono del 12% a piano, l'argento del 10%; ogni cinque piani un re già visto e da lì in poi una regola delle prove in più. Tra un piano e l'altro **un aiuto fra tre** (dodici in tutto, si sommano, valgono fino all'uscita) o l'uscita col bottino. Si esce anche risalendo la scala. Il record sta nella modale (parte di salvataggio `depths`); ogni piano finito manda `GameEvents.happened(&"floor")`. Coi numeri del 2026-12-27 i morti dei piani pesano come prima (un colpo toglie il 15% al primo piano, il 50% al decimo, senza aiuti); i re adesso pesano quanto loro, prima erano la parte facile del piano. Anche i re dei piani possono lasciare i pezzi del Senza Nome, con lo stesso conto ma senza l'aiuto delle regole in più: una ogni due o tre re, cioè ogni dodici piani circa.
 
 ## Sulla mappa
 
@@ -225,7 +227,7 @@ Richiesta dell'utente: «forme molto squadrate, tutto molto artificiale… il pi
 
 ## La sala del Fabbro (2026-12-24, pilota)
 
-`BarrowForgeHall` (estende `BarrowHall`, scelta da `BarrowData.hall`). Al posto degli otto bracieri: una gola vuota ai piedi del muro, quattro forni a torre come pilastri, lo stampo di una spada lunga quattro metri in mezzo. Al primo colpo di maglio due teste di bestia versano il metallo, che corre lungo i muri e chiude la sala; prendono i forni, si riempie lo stampo, il re si alza. Caduto lui, si raffredda. Il pavimento dove si combatte resta libero e scuro: i segni a terra dei suoi colpi si leggono come prima. Prove con `king_arena.gd` (guardiano, spada del guardiano, livello 12, quattro semi): quattro vittorie in 72–89 s, nessuno incastrato.
+`BarrowForgeHall` (estende `BarrowHall`, scelta da `BarrowData.hall`). Al posto degli otto bracieri: una gola vuota ai piedi del muro, quattro forni a torre come pilastri, lo stampo di una spada lunga quattro metri in mezzo. Al primo colpo di maglio due teste di bestia versano il metallo, che corre lungo i muri e chiude la sala; prendono i forni, si riempie lo stampo, il re si alza. Caduto lui, si raffredda. Il pavimento dove si combatte resta libero e scuro: i segni a terra dei suoi colpi si leggono come prima. Prove con `king_arena.gd` (vestiti e spada del guardiano, tolti il 2026-12-28, livello 12, quattro semi): quattro vittorie in 72–89 s, nessuno incastrato.
 
 ## Le scene (2026-12-24, approvate il 2026-12-25)
 
@@ -522,4 +524,4 @@ Segnalati dall'utente: porte ed enigmi troppo forti, lupi e vento a caso, il vec
 ## Da decidere con l'utente
 
 - Musica del tumulo (manca: serve un brano; per ora letto cupo, gocce e braci).
-- Armi col nome dei re: il posto nello scrigno e la garanzia entro cinque discese ci sono (`BarrowData.uniques`). Il Fabbro dà il **martello di Ketill** (2026-12-25, da provare con F5; prima l'ascia da guerra): il terzo colpo lascia braci a terra come le sue ([combat.md](combat.md) → «Schianti»). Per ora il Cacciatore dà la spada d'acciaio; il Gelido e il Senza Nome quelle del custode (2026-12-27), finché non hanno le loro. Proposta (2026-12-24): ogni arma di re con un effetto solo suo, da fare insieme ai modelli.
+- Armi col nome dei re: il posto nello scrigno e la garanzia entro cinque discese ci sono (`BarrowData.uniques`). Il Fabbro dà il **martello di Ketill** (2026-12-25, da provare con F5; prima l'ascia da guerra): il terzo colpo lascia braci a terra come le sue ([combat.md](combat.md) → «Schianti»). Per ora il Cacciatore dà la spada d'acciaio; il Gelido e il Senza Nome dal 2026-12-28 un pezzo epico da vestire al posto delle armi del custode, tolte, finché non hanno le loro. Proposta (2026-12-24): ogni arma di re con un effetto solo suo, da fare insieme ai modelli.

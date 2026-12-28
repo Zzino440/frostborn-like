@@ -13,7 +13,7 @@ extends Node3D
 ##
 ## Screenshot da riga di comando (per Claude), una striscia di viste in un PNG, poi esce:
 ##   Godot_console.exe --path <progetto> res://playground/character_viewer/character_viewer.tscn -- \
-##     --shot=C:/percorso/out.png [--outfit=runekeeper] [--wear=wear_helmet_runekeeper,wear_coat_runekeeper] [--hold=tool_axe_base] \
+##     --shot=C:/percorso/out.png [--outfit=raven] [--wear=wear_helmet_raven,wear_coat_raven] [--hold=tool_axe_base] \
 ##     [--clip=strike_mining] [--time=0.8] [--views=front,right,back,head] [--body=game|visible|hidden|bare] [--studio] [--ui]
 ## Viste: full, front, back, left, right, threequarter, head, head_front, head_side, head_back, head_game, head_game_back, torso, torso_back, hands, feet, game.
 
@@ -178,7 +178,7 @@ func _wear(slot: int, item: ItemData) -> void:
 	_apply_body_mode()
 
 
-## Outfit completo: per ogni slot il capo il cui id finisce con "_<set>" (es. wear_tunic_base → set "base").
+## Outfit completo: per ogni slot il capo il cui id finisce con "_<set>" (es. wear_coat_raven → set "raven").
 func _wear_set(set_name: String) -> void:
 	for slot in SLOT_NAMES:
 		var match_item: ItemData = null

@@ -11,15 +11,15 @@ enum Kind { SIMPLE, GUARDED, GOOD, SACK }
 
 const RESOURCES := "res://data/items/resources/res_%s.tres"
 const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
-const TIER_WEAR := [[], ["hunter"], ["studded", "bulwark"], ["explorer", "raven"], ["runekeeper", "wolf", "jarl"]]   ## outfit di ogni grado: più d'uno = si sceglie
+const TIER_WEAR := [[], ["hunter"], ["studded", "bulwark"], ["explorer", "raven"], ["wolf", "jarl"]]   ## outfit di ogni grado: più d'uno = si sceglie
 const WEAR := {                        ## pezzo → casella del corpo
 	"helmet": ItemData.Slot.HEAD, "bracers": ItemData.Slot.HANDS, "trousers": ItemData.Slot.LEGS, "boots": ItemData.Slot.FEET}
 const GEAR := [                        ## armi e attrezzi di ogni grado (0 = i primi, di legno e pietra)
 	["weapons/weapon_spear_base", "tools/tool_axe_base", "tools/tool_pickaxe_base"],
 	["weapons/weapon_spear_bone", "weapons/weapon_bow_base"],
 	["weapons/weapon_sword_steel", "weapons/weapon_seax_iron", "weapons/weapon_axe_war", "weapons/weapon_bow_horn", "tools/tool_axe_iron", "tools/tool_pickaxe_iron"],
-	["weapons/weapon_spear_warden", "weapons/weapon_sword_warden", "weapons/weapon_axe_warden", "weapons/weapon_bow_raven", "tools/tool_axe_hard", "tools/tool_pickaxe_hard"],
-	["weapons/weapon_spear_runekeeper", "weapons/weapon_sword_runekeeper", "weapons/weapon_axe_runekeeper"],
+	["weapons/weapon_sword_raven", "weapons/weapon_bow_raven", "tools/tool_axe_hard", "tools/tool_pickaxe_hard"],
+	[],                                ## le armi del grado 4 sono da rifare (TODO.md → «Scala di progressione da rifare»)
 ]
 const TIER_LEVEL := [1, 2, 8, 13, 19]  ## da questo livello di Fama il grado è a portata…
 const TIER_KINGS := [0, 0, 0, 1, 2]    ## …e dopo tanti re: come le terre che ne danno i materiali
@@ -92,7 +92,7 @@ static func _put(items: Dictionary, item: ItemData, count: Vector2i, rng: Random
 	items[item] = items.get(item, 0) + rng.randi_range(count.x, count.y)
 
 
-## Il grado di equipaggiamento a portata di chi gioca, in quell'anello di terre (una terra verde non dà mai roba del guardiano).
+## Il grado di equipaggiamento a portata di chi gioca, in quell'anello di terre (una terra verde non dà mai roba rara).
 static func tier_of(ring: int, reach: Dictionary) -> int:
 	var tier := 0
 	for t in TIER_LEVEL.size():

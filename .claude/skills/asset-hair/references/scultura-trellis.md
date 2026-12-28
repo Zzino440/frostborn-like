@@ -77,7 +77,7 @@ Un solo corpo per tutte le acconciature: se ne convivono più d'una, la maschera
 4. `hair`/`beard` nell'aspetto di `game/player/player.tscn` e `playground/character_viewer/character_viewer.tscn`
    (ext_resource con l'uid del `.import`). Di' all'utente di ricaricare il progetto nell'editor.
 5. Prova: `Godot…console.exe --path . res://playground/character_viewer/character_viewer.tscn -- --shot=<scratchpad>/h.png --views=head,threequarter,back`
-   e con `--outfit=runekeeper` (capelli spariti sotto l'elmo); `tools/godot/check_character.gd` → `CHECK ok`. Corsa e
+   e con `--outfit=raven` (capelli spariti sotto l'elmo); `tools/godot/check_character.gd` → `CHECK ok`. Corsa e
    colpi li guarda l'utente (F6).
 
 ## 5. Approvazione (solo con ok esplicito)

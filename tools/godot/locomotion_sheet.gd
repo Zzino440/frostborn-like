@@ -3,7 +3,7 @@ extends SceneTree
 ## Serve una finestra (non --headless). Predefinito: un ciclo intero alla velocità data.
 ##
 ##   Godot_console.exe --path . --script tools/godot/locomotion_sheet.gd -- --out=C:/percorso/corsa.png [--speed=3.2] [--phases=12]
-##     [--views=side,front,quarter,game] [--outfit=warden] [--hold=res://data/items/….tres] [--cell=200x260] [--ortho=2.3]
+##     [--views=side,front,quarter,game] [--outfit=raven] [--hold=res://data/items/….tres] [--cell=200x260] [--ortho=2.3]
 ##   --path="0:0;0.3:3.2;1.2:3.2,90;1.8:0"   al posto del ciclo: secondo:velocità[,verso in gradi] come li chiede il giocatore; il corpo
 ##                                           accelera e si volta con i valori di player.gd. --every=0.0667 = secondi fra due colonne
 ##   --strike=0.5                            nel percorso: a quel secondo parte il gesto dell'oggetto in mano (o quello di --action=res://….tres)

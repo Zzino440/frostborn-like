@@ -1,0 +1,6 @@
+weapon_sword raven v01: spada rara del corvo (grado 3), forma approvata dall'utente il 2026-12-28
+origine: senza concept, disegnata da script nello stile dell'arco e dell'outfit del corvo; lama a penna, guardia ad ali chiuse, pomo col granato, niente testa di corvo
+script: tools/blender/make_sword_raven.py -- <out.glb> (1024), poi slim_model.py --tex 512; senza crediti
+risultato: 1.004 tris, 3 texture 512 (colore, ORM, normale), 0,12 MB, 0,23 x 0,05 x 0,94 m
+presa: Grip a 0,10 m dal pomo, manico 5 cm, piatto della lama lungo X
+versione alta (icona, solo in locale): art/blender/items/weapons/sword/weapon_sword_raven_model_v01_hires.glb = --fine --px 2048, 1.616 tris

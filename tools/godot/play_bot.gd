@@ -32,10 +32,10 @@ const STARTS := {
 			"weapons/weapon_sword_steel", "tools/tool_pickaxe_iron", "tools/tool_axe_iron", "bags/bag_backpack_base"]},
 	3: {level = 17, hearth = 5, kings = ["enemy_king_hunter", "enemy_king_smith"], minutes = 300.0,
 		gear = ["wear/wear_helmet_explorer", "wear/wear_coat_explorer", "wear/wear_bracers_explorer", "wear/wear_trousers_explorer", "wear/wear_boots_explorer",
-			"weapons/weapon_sword_warden", "tools/tool_pickaxe_hard", "tools/tool_axe_hard", "bags/bag_backpack_base"]},
+			"weapons/weapon_sword_raven", "tools/tool_pickaxe_hard", "tools/tool_axe_hard", "bags/bag_backpack_base"]},
 	4: {level = 23, hearth = 6, kings = ["enemy_king_hunter", "enemy_king_smith", "enemy_king_frost"], minutes = 480.0, cures = ["con_potion_frost"],
-		gear = ["wear/wear_helmet_runekeeper", "wear/wear_coat_runekeeper", "wear/wear_bracers_runekeeper", "wear/wear_trousers_runekeeper", "wear/wear_boots_runekeeper",
-			"weapons/weapon_sword_runekeeper", "tools/tool_pickaxe_hard", "tools/tool_axe_hard", "bags/bag_backpack_base"]},
+		gear = ["wear/wear_helmet_wolf", "wear/wear_coat_wolf", "wear/wear_bracers_wolf", "wear/wear_trousers_wolf", "wear/wear_boots_wolf",
+			"weapons/weapon_hammer_smith", "tools/tool_pickaxe_hard", "tools/tool_axe_hard", "bags/bag_backpack_base"]},
 }
 
 var _main: Node

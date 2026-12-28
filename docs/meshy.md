@@ -1,6 +1,6 @@
 # Meshy nel flusso degli asset: piano di prova
 
-Le prove su `huscarl` e `seidr` riguardano outfit archiviati il 2026-12-16 (corpo v07, `data/_archivio/wear/`); i percorsi in `art/_inbox/` citati qui non esistono più (inbox vuota).
+Le prove su `huscarl` e `seidr` riguardano outfit fuori dal gioco dal 2026-12-16 (corpo v07) e tolti dal progetto il 2026-12-28 (storia di git); i percorsi in `art/_inbox/` citati qui non esistono più (inbox vuota).
 
 > Script e riferimenti dei metodi vecchi (`tools/_archivio/`, `references/archivio/`, `tools/blender/meshy_outfit.py`, UltraTex) eliminati il 2026-12-23: dove sono citati qui sotto è storia, i file si ritrovano in git al commit `ac24ba46`.
 

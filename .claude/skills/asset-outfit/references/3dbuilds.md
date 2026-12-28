@@ -20,11 +20,9 @@ ogni altezza, già provate addosso al corpo e nei gesti. Taglio, strati e pezzi 
 | Base | Corpo | Taglio | Sculture e generatore | Capi pronti |
 |---|---|---|---|---|
 | `hunter` | v10 | casacca a metà coscia, maniche, braghe, stivali alti col risvolto, guanti lunghi | `sculpt/`, `gen_hunter.py` | 4 `.glb` colorati |
-| `warden` | v09 | giaco trapuntato lungo, guanti a polsino lungo, braghe aderenti, stivali alti | nessuno (viene da Tripo) | 4 `.glb` senza colore |
 
 - Outfit aderente o di volume simile (cuoio, maglia, imbottito): si parte da `hunter`, passo 2.
 - Stesso taglio di `hunter`, altri colori: niente forma nuova, basta una copia di `paint_hunter.py` con altre tinte.
-- Stesso taglio di `warden`: è della strada con crediti, si ricolora con Tripo (README di `warden`).
 - Base nuova, passo 1: solo se cambia il corpo o il volume è un altro (veste lunga, gonna larga).
 
 ## 1. Base nuova

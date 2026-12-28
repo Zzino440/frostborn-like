@@ -9,8 +9,8 @@
 [ext_resource type="PackedScene" path="res://assets/characters/human/hair/char_hair_tail_model_v01.glb" id="7"]
 [ext_resource type="PackedScene" path="res://assets/characters/human/beard/char_beard_short_model_v01.glb" id="8"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="9"]
-[ext_resource type="Resource" path="res://data/items/wear/wear_trousers_warden.tres" id="10"]
-[ext_resource type="Resource" path="res://data/items/wear/wear_boots_warden.tres" id="11"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_trousers_studded.tres" id="10"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_boots_studded.tres" id="11"]
 [ext_resource type="Resource" path="res://data/items/weapons/weapon_sword_steel.tres" id="12"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_raider.tres" id="mm_icon"]
@@ -52,7 +52,6 @@ script = ExtResource("2")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("4")
 wear = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11")])
-wear_tint = Color(1.9, 1.4, 1, 1)
 weapon = ExtResource("12")
 appearance = SubResource("look")
 

@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://game/world/barrow/barrow_data.gd" id="1"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
-[ext_resource type="Resource" path="res://data/items/weapons/weapon_sword_runekeeper.tres" id="unique_0"]
-[ext_resource type="Resource" path="res://data/items/weapons/weapon_spear_runekeeper.tres" id="unique_1"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_helmet_jarl.tres" id="unique_0"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_trousers_jarl.tres" id="unique_1"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/king_nameless.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_catacomb.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_gallery.tscn" id="5"]

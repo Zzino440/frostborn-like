@@ -21,7 +21,7 @@ from mathutils.geometry import convex_hull_2d
 
 sys.path.insert(0, str(Path(__file__).parent))
 from atlas_paint import noise, smoothstep
-from long_piece import LongPiece, braid, mix, path, plume, plume_arc, plume_half, ring, rope, swatch
+from long_piece import LongPiece, braid, bronze, mix, path, plume, plume_arc, plume_half, ring, rope, swatch
 
 args = sys.argv[sys.argv.index("--") + 1:]
 out, kind = args[:2]
@@ -288,13 +288,6 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 piece.unwrap(px, {BRONZE: 1.35})
 color, height = np.zeros((px, px, 3), np.float32), np.zeros((px, px), np.float32)
 rough, metal = np.full((px, px), 0.6, np.float32), np.zeros((px, px), np.float32)
-
-
-def bronze(p: np.ndarray, arc: np.ndarray, s: np.ndarray) -> tuple:
-    ratio, fleck = swatch("bronze", arc + 0.2, s, 0.16, 1.0)
-    old = smoothstep(0.48, 0.76, noise(p, 38, 51, 4))
-    c = mix(mix((0.310, 0.222, 0.112), (0.530, 0.400, 0.215), noise(p, 30, 52, 3)), (0.190, 0.135, 0.075), 0.60 * old) * ratio
-    return c, 0.0007 * np.clip(fleck - 1, -0.7, 0.7), 0.44 + 0.22 * old, 0.42 - 0.20 * old
 
 
 def cracked(c: np.ndarray, h: np.ndarray, p: np.ndarray, lip: tuple, dark: tuple) -> tuple:

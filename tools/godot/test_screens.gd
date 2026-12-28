@@ -74,11 +74,11 @@ func _late_game() -> void:
 	root.get_node(^"Hearth")._load({"level": 6})
 	_player.inventory.clear()
 	_player.inventory.grow_to(35)
-	for path: String in ["weapons/weapon_axe_runekeeper", "tools/tool_axe_hard", "consumables/con_stew_hunter"]:
+	for path: String in ["weapons/weapon_hammer_smith", "tools/tool_axe_hard", "consumables/con_stew_hunter"]:
 		_player.inventory.add_item(load("res://data/items/%s.tres" % path))
 	for id: String in ["wood_base", "stone_base", "plank_base", "ingot_iron_base", "leather_base", "silver_barrow", "ore_iron_base", "hide_wolf"]:
 		_player.inventory.add_item(load("res://data/items/resources/res_%s.tres" % id), 57)
-	_player.hold_item(load("res://data/items/weapons/weapon_sword_runekeeper.tres"))
+	_player.hold_item(load("res://data/items/weapons/weapon_sword_steel.tres"))
 
 
 # --- schermate ---------------------------------------------------------------------------------------------------------------
@@ -92,7 +92,7 @@ func _bag() -> void:
 	await _frames(3)
 	for path in _files("res://data/items"):
 		var item := load(path) as ItemData
-		if item == null or "_archivio" in path:
+		if item == null:
 			continue
 		text.text = item.description
 		if item.can_wear() or item.can_equip():   # dei pezzi qui si leggono i numeri: la descrizione intera sta nella scheda a pressione lunga

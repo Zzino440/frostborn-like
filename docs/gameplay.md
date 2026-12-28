@@ -26,6 +26,7 @@ Si raccolgono risorse e loot nelle zone, si combattono i mostri, si torna alla b
     - Un'arma nuova è solo dati, un bersaglio nuovo è un nodo con `Health`.
   - **Spada d'acciaio** (`data/items/weapons/weapon_sword_steel.tres`, 2026-12-14): prima arma non comune (`rarity` 1, fondo verde negli slot). Fendente dal pacchetto (`docs/character.md` → «Spada a una mano»), danno 47 (lancia 25), ventaglio 110° (lancia 70°: il fendente spazza in diagonale), portata 1,6 m come la lancia; un colpo ogni ~0,63 s tenendo premuto (lancia ~0,55 s): circa 75 danni al secondo contro i 45 della lancia di legno e i 58 di quella d'osso: scala unica in `docs/balance.md` → «Armi». Nello zaino iniziale per provarla.
   - **Seax di ferro** (`data/items/weapons/weapon_seax_iron.tres`, 2026-12-25, da provare con F5): seconda lama non comune, più svelta e più corta della spada; fucina, livello 9, anche nei bauli e in mano ai viandanti. Vale per il passo della saga «Una spada di ferro». Numeri in `docs/balance.md` → «Armi».
+  - **Spada del corvo** (`data/items/weapons/weapon_sword_raven.tres`, 2026-12-28, da provare con F5): spada rara (`rarity` 2), gesti della spada di ferro; si fa all'incudine dalla spada di ferro o dal seax, livello 16, anche nei bauli e in mano ai viandanti delle terre rosse. Vale, come l'arco del corvo, per il passo della saga «Un'arma del corvo» (`made_set`: varrà da sola anche con lancia e ascia del corvo). Numeri in `docs/balance.md` → «Armi».
   - **Ascia da guerra** (`data/items/weapons/weapon_axe_war.tres`, 2026-12-15): prima arma rara (`rarity` 2, fondo blu negli slot) e primo oggetto a due mani; schiacciata `Attack2H02` del pacchetto (`docs/character.md` → «Ascia da guerra a due mani»), danno 71, ventaglio 120°, portata 2,1 m; un colpo ogni ~0,85 s tenendo premuto (~78 danni al secondo: lenta e pesante, ma larga; `docs/balance.md` → «Armi»). Nello zaino iniziale e nel sandbox (5) per provarla.
   - **Martello di Ketill** (`data/items/weapons/weapon_hammer_smith.tres`, 2026-12-25, da provare con F5): arma epica a due mani, solo dallo scrigno del Fabbro; gesti dell'ascia da guerra, il terzo colpo lascia braci a terra. Vale per l'impresa «Mano pesante». Per provarla: menu Cheat → Corredo di prova.
   - **Manichino** (`game/world/dummy/training_dummy.tscn`, modello `prop_training_dummy` v01 dal 2026-12-23: si muove `Body`, i sassi restano a terra): vita 100, la lancia fa 25. Mostra il danno, si schiarisce appena (0,18 s) e oscilla di 4°; a vita zero si piega, dopo 1,5 s torna su con la vita piena. Dal 2026-12-24 è un arredo come gli altri (`build_dummy_straw`): si crea dal Crafting, si sposta, si smantella. Chi comincia ne ha tre nell'angolo in fondo del recinto (`BasePlot.DUMMIES`); prima erano nodi fissi nel prato, e una partita di allora li ritrova lì, una volta sola.
@@ -123,7 +124,7 @@ Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al t
 | Arciere | arancione | 210 | 3 s | 17% | tiene 5–9 m, linea di mira 0,95 s prima della freccia, a volte ne tira una seconda; scappa se gli vai addosso |
 | Orso | arancione | 530 | 7 s | 21 · carica 26% | carica dritta e poi zampata, schianto |
 | Capo dei predoni, forte | arancione | 830 | 11 s | 20 · carica 25% | sprona gli altri, carica e colpisce; sotto il 55% schianta |
-| Lupo del gelo | rosso | 360 | 4 s (spada del guardiano) | 15 · balzo 19% | il morso rallenta 1,5 s; dal 2026-12-27 balza da lontano come il capobranco |
+| Lupo del gelo | rosso | 360 | 4 s (con un'arma del grado 3) | 15 · balzo 19% | il morso rallenta 1,5 s; dal 2026-12-27 balza da lontano come il capobranco |
 | Draugr di brina | rosso | 380 | 4 s | 11% a pugno · scoppio 18% | attorno a lui si va piano; dove cade scoppia dopo 1,2 s |
 | Guardiano caduto | rosso | 330 | 3 s | 15% | lo scudo ferma il 70% da davanti: si colpisce di lato, dopo il suo colpo o mentre è stordito; dopo la botta di scudo può affondare |
 | Capitano della guardia, forte | rosso | 1160 | 12 s | 20 · fendente 23% | striscia lunga, spesso in fila coi colpi normali; sotto metà vita cerchio di gelo |
@@ -132,7 +133,7 @@ Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al t
 | Skarde il Gelido | tumulo rosso | 3000 | 65 s | 27 · 44% | lama di ghiaccio che resta, gelo sotto i piedi, anello; nella fase 2 chiama due draugr di brina |
 | Il Senza Nome | tumulo senza nome | 6700 | 65 s | 22 · 39% | ha in mano **la tua arma**, scarta i tuoi colpi e risponde, usa il tuo urlo; tre fasi, fino a quattro mosse di fila nell'ultima |
 
-La quota di vita è con l'abito e il livello che si hanno arrivando lì (cacciatore liv. 6, battitore liv. 12, esploratore liv. 18, custode liv. 24; dai re 8, 15, 22 e 25); il tempo per i nemici è a colpi continui, per i re la durata media di uno scontro vinto, da quando si alza a quando cade. **Numeri del 2026-12-27**: vita circa +10%, colpi più pesanti quanto i vestiti nuovi tolgono in più, i re di più. Misure, vittorie e perché: [balance.md](balance.md) → «Quanto costa uno scontro» e «I re misurati». Serie, colpi trattenuti e pause che cambiano: [combat.md](combat.md) → «Nemici meno a memoria».
+La quota di vita è con l'abito e il livello che si hanno arrivando lì (cacciatore liv. 6, battitore liv. 12, esploratore liv. 18, lupo o jarl liv. 24; dai re 8, 15, 22 e 25); il tempo per i nemici è a colpi continui, per i re la durata media di uno scontro vinto, da quando si alza a quando cade. **Numeri del 2026-12-27**: vita circa +10%, colpi più pesanti quanto i vestiti nuovi tolgono in più, i re di più. Misure, vittorie e perché: [balance.md](balance.md) → «Quanto costa uno scontro» e «I re misurati». Serie, colpi trattenuti e pause che cambiano: [combat.md](combat.md) → «Nemici meno a memoria».
 
 Bottino in secondi di lavoro, coi prezzi dei materiali nuovi: verde 40–47, arancione 69–80, rosso 145–162, i forti circa il triplo dei loro (130–140, 219, 490), i re 375, 550, 720 e 930 (`docs/balance.md`). I `.tres` stanno in `data/enemies/`, le scene in `game/world/enemies/`.
 
@@ -571,7 +572,7 @@ Richiesta dell'utente: «Giocatori IA nelle zone: fanno le stesse cose del gioca
 | Ce n'è uno | 7 visite su 10 (due, 1,5 su 10) | 4,5 su 10 | 3,5 su 10 |
 | Ce l'ha col PG da subito | 1 su 10 | 3 su 10 | 4,5 su 10 |
 | Vita e colpi, rispetto a un predone | 62% | uguali | +20% |
-| Porta | cacciatore, lancia | battitore o veterano, spada o ascia | esploratore, corvo o lupo, armi del guardiano |
+| Porta | cacciatore, lancia | battitore o veterano, spada o ascia | esploratore, corvo o lupo; spada del corvo, seax o ascia da guerra (dal 2026-12-28) |
 | Fama di chi ha attaccato lui | 30 | 50 | 80 |
 
 - **Fa quello che fa il giocatore**, coi suoi gesti e i suoi tempi: taglia, spacca, raccoglie da terra (e quello che prende non c'è più), mangia quando è ferito. Prende solo roba comune (legna, pietra, fibre, bacche): minerali, legno duro, funghi e bauli li lascia al PG, e non tocca quello che il PG ha davanti.
@@ -593,6 +594,7 @@ Allineato ai dati di Frostborn (wiki dei fan: 15 caselle di base, massimo 30, za
 - **Primo zaino** `bag_backpack_base` (`data/items/bags/`): a mano nel Crafting con 2 tessuti, 2 funi, 2 cuoi (come in Frostborn), 4 s. «Usa» dallo Zaino lo consuma e porta lo Zaino a **20 caselle per sempre** (`ItemData.bag_size` = caselle dopo l'uso; uno zaino non più grande non fa nulla e resta). Non si perde alla morte (si perde il contenuto, non le caselle). Salvato in `player.inventory_size`; i salvataggi vecchi senza tornano a 15 (le caselle oltre la 15 si perdono: per le prove, nuova partita).
 - Traguardo «Primo zaino» (telaio + zaino) in `balance_report.gd`: 6 minuti di lavoro attivo, `BALANCE ok`.
 - **Pile al massimo 20** per tutti i materiali (prima 100); attrezzi e armi 1, bauli 4. Da rivedere quando arriveranno livelli e abilità (un potenziamento delle pile è un'idea, non deciso).
+- Gli zaini dopo il primo (di cuoio, del guardiano, del custode) sono stati tolti il 2026-12-28: confermato solo questo, gli altri si rifanno → `TODO.md` → «Scala di progressione da rifare».
 - Poi: sacco da +10 (30 caselle) più avanti; icona e modello dello zaino da fare (oggi segnaposto col nome).
 - Prova headless `tools/godot/test_backpack.gd` (`BACKPACK ok`).
 

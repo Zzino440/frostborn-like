@@ -38,8 +38,8 @@ Come cresce chi gioca, dal primo ramo raccolto al proprio nome inciso nella piet
 | 0:10–0:30 | prima uscita nel bosco, banco, baule | prima runa, richieste dei corvi | 3–5 | la fucina |
 | 0:30–1:00 | Pietraia, fucina, abiti da cacciatore, primo urlo | conceria, primo sigillo | 5–8 | primo attrezzo di ferro |
 | 1:00–2:30 | ferro: attrezzi, spada, abito del battitore o del veterano; tre sigilli | **Tumulo del Cacciatore** | 8–12 | Vemund, il primo re |
-| 2:30–5:00 | Bosco cupo, Gola delle rocce: legno duro, rame, orsi, predoni | telaio, mercante, incudine, seconda parola degli urli | 12–18 | abito dell'esploratore o del corvo, armi del guardiano, Ketill |
-| 5:00–8:00 | Foresta morta, Picchi di ferro: acciaio, cristalli di gelo | pietra delle rune, terza parola degli urli | 18–23 | abito del custode, del signore dei lupi o dello jarl, armi del custode, Skarde |
+| 2:30–5:00 | Bosco cupo, Gola delle rocce: legno duro, rame, orsi, predoni | telaio, mercante, incudine, seconda parola degli urli | 12–18 | abito dell'esploratore o del corvo, arco del corvo, Ketill |
+| 5:00–8:00 | Foresta morta, Picchi di ferro: acciaio, cristalli di gelo | pietra delle rune, terza parola degli urli | 18–23 | abito del signore dei lupi o dello jarl, Skarde |
 | 8:00–9:00 | il tumulo senza nome | il finale, il nome | 23–25 | — |
 | dopo | tumulo senza fondo, prove più dure, **giuramenti** nelle terre (dal gradino 6 del focolare, ~5 h), trofei | rune mancanti, record | 25+ | quanto in fondo arrivi, tre anelli per ogni terra, le sei terre tue |
 
@@ -71,8 +71,8 @@ Ogni gradino costa 2,5–3 volte il precedente e chiede un materiale della terra
 |---|---|---|---|
 | 1 comune | **da cacciatore** 8 / 15% | lancia 25, lancia d'osso 32 | ossa, fune, tessuto, pelli |
 | 2 non comune | **del battitore** (`studded`) o, dal 2026-12-24, **del veterano** (`bulwark`) 12 / 30% | spada di ferro 78, ascia da guerra 105 | ferro, cuoio, chiodi |
-| 3 raro | **dell'esploratore** (`explorer`, dal 2026-12-23 al posto del guardiano; armi e zaino restano del guardiano) o, dal 2026-12-24, **del corvo** (`raven`) 16 / 45% | spada 100, ascia 135, lancia 54 | rame, legno duro, pelliccia d'orso (corvo: ferro), argento del tumulo |
-| 4 epico | **del custode** (`runekeeper`) o, dal 2026-12-24, **del signore dei lupi** (`wolf`) o, dal 2026-12-25, **dello jarl** (`jarl`) 20 / 60% | spada 132, ascia 175, lancia 70 | acciaio, cristalli di gelo, schegge runiche, argento |
+| 3 raro | **dell'esploratore** (`explorer`, dal 2026-12-23) o, dal 2026-12-24, **del corvo** (`raven`) 16 / 45% | spada e arco del corvo; lancia e ascia da rifare (`TODO.md` → «Scala di progressione da rifare») | rame, legno duro, pelliccia d'orso (corvo: ferro), argento del tumulo |
+| 4 epico | **del signore dei lupi** (`wolf`, 2026-12-24) o **dello jarl** (`jarl`, 2026-12-25) 20 / 60% (il custode `runekeeper` è stato tolto il 2026-12-28) | solo il martello di Ketill; le altre da rifare | acciaio, cristalli di gelo, schegge runiche, argento |
 
 - **Il vestito è il salto più grosso** (2026-12-27): ogni gradino toglie 15 punti in più ai colpi, e i nemici della terra dopo picchiano in proporzione. La serie del guerriero ha più difesa (16 · 22 · 28) → [balance.md](balance.md) → «Quattro gradi di equipaggiamento».
 - **Forza** = livello + quello che dà ogni pezzo (`ItemData.power`): circa 20 a gradino pieno. Verde, ambra o rossa accanto a quella consigliata dal luogo.

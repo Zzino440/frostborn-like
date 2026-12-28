@@ -27,7 +27,7 @@ func _scene(glb: PackedScene, albedo: String, out: String, root_name: String) ->
 	var subs := ""
 	var nodes := ""
 	var root := glb.instantiate()
-	var main := ""   # only the first material's texture is replaced: runekeeper pieces have a second one (plates, runes)
+	var main := ""   # only the first material's texture is replaced: some pieces have a second one (fur)
 	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		nodes += "\n[node name=\"%s\" parent=\"%s\" index=\"%d\"]\n" % [mesh.name, root.get_path_to(mesh.get_parent()), mesh.get_index()]
 		for s in mesh.mesh.get_surface_count():
