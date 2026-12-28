@@ -367,10 +367,10 @@ def bank(path: str, files: list[str], pitch=1.05, volume=1.5, lands=0.0):
     out.write_text(head_ + ext + body)
 
 
-def licence(folder: Path, script: str, extra="", file="LICENSE.txt", heard=False):
+def licence(folder: Path, script: str, extra="", file="LICENSE.txt", heard=False, when="2026-12-22"):
     """LICENSE.txt della cartella: per ogni gruppo di file che cosa è, da quali registrazioni e la licenza. `heard` = scelti a orecchio
     dall'utente fra i candidati della pagina d'ascolto del 2026-12-25."""
-    lines = [f"Suoni montati da {script} (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0",
+    lines = [f"Suoni montati da {script} ({when}). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0",
              "(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti",
              "con le misure (forma d'onda, spettro, livello), non ancora a orecchio.", ""]
     if heard:

@@ -382,7 +382,7 @@ Foto di una cripta: `barrow_shot.gd` con `--place=<terra>` (es. `stone_field`, `
 
 ## Cripte (2026-12-22)
 
-Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto che ha ancora il suo nome. Codice `game/world/crypt/`, dati `data/crypts/`.
+Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto che ha ancora il suo nome (→ «Le figure delle cripte»). Codice `game/world/crypt/`, dati `data/crypts/`.
 
 - **Dove**: la scala è un luogo unico della terra (`CryptEntrance`, scelta da `CryptLog`; una forma per terra: «Gli ingressi»): mai alla prima visita, sempre alla seconda, poi circa 6 volte su 10. Sotto, la cripta si costruisce a 400 m nella stessa mappa: morire, uscire e salvare seguono le regole della terra, e risalendo fuori non è cambiato niente.
 - **Chi c'è**: dodici morti con un nome e un modo loro di combattere (`data/crypts/dead/`, mosse in `moves/`), pescati senza ripetersi subito. Chi si avvicina alla bara lo sveglia e la grata si chiude; caduto lui sale il corredo e si toglie la sbarra alla porta in fondo, dietro cui c'è la scala.
@@ -410,15 +410,20 @@ Richieste dell'utente: «che stiano meglio con tutto il resto», poi «appena me
 - **Foschia della terra** (`air_fog`, `air_reach`): due parametri globali degli shader che `ambience.gd` scrive, così il fondo della trincea sbiadisce come il resto.
 - Prova: `test_crypts.gd`. Foto: `tools/godot/crypt_shot.gd`. Costo: `docs/optimization.md` → «Tumuli».
 
-## Le tre figure delle cripte (2026-12-27, la prima fatta, da approvare)
+## Le figure delle cripte (2026-12-27 e 28, da approvare)
 
-Richiesta dell'utente: i guerrieri in fondo alle cripte erano «semplicemente draugr vestiti in modo diverso», quello con lo scudo il peggiore. Al loro posto tre figure con modello, movimenti, attacchi ed effetti solo loro, uguali in tutte le terre ma segnate da quella in cui sono sepolte. I re dei tumuli non cambiano. Una alla volta: la seconda dopo l'ok sulla prima. Vita e danni dei morti restano quelli di `CryptData`.
+Richieste dell'utente: i guerrieri in fondo alle cripte erano «semplicemente draugr vestiti in modo diverso»; e per chi non è il Portachiusa «altri modelli ed animazioni», «cerchiamo di variare un po'», «con mosse modelli e animazioni nuovi». Al loro posto quattro figure con modello, movimenti, attacchi ed effetti solo loro, uguali in tutte le terre ma segnate da quella in cui sono sepolte (`CryptData.look`). Due morti che usano la stessa figura non combattono mai allo stesso modo. I re dei tumuli non cambiano.
 
 | Figura | Chi | Stato |
 |---|---|---|
-| **Il Portachiusa** | chi aveva lo scudo (Ottar, Bersi) | fatto, da provare con F5 |
-| **Lo Scarno**: magro, a quattro zampe, artigli | chi combatte a mani nude | proposto |
-| **Il Veglio**: alto, avvolto nelle bende, chiama gli altri | chi chiama e comanda | proposto |
+| **Il Portachiusa**: largo, la porta della sua tomba al braccio | chi si ripara (Ottar, Bersi) | fatto, da provare con F5 |
+| **Lo Scarno**: pelle e ossa, a quattro zampe, artigli | chi salta (Orm, Vigdis) e chi beve (Snorri, Gunnhild) | fatto, da provare con F5 e ascoltare |
+| **Il Veglio**: alto, fasciato da capo a piedi | chi chiama (Thordis, Hrolf) e chi ha le braci (Brand, Asgerd) | in lavorazione |
+| **I Legati**: due morti alla stessa catena | i gemelli (Hadd e Hake, Embla e Ulfrun) | proposto |
+
+**Per farne un'altra**: modello e clip da script (`tools/sculpt/README.md` → «Una figura nuova»), la scena eredita da `CryptFigure` (terra, luce, polvere, risveglio), il corpo va in `CryptData.bodies` e in `CryptDeadData.Build`, le mosse di tutti nella scheda `enemy_<figura>.tres`, quelle di un morto solo in `data/crypts/moves/`.
+
+**Vita e colpi dei morti col nome** (2026-12-28; `CryptData.dead_health`, `dead_damage`): cadevano in 5–10 secondi, prima di far vedere le mosse. Ora 17–34 col grado giusto e una o due cure → [balance.md](balance.md) → «I morti delle cripte».
 
 **Il Portachiusa** (`Gatekeeper`, `game/world/enemies/gatekeeper.gd`, modello e clip da script: `tools/sculpt/README.md`). Al braccio la porta della sua tomba, in mano la sbarra che la chiudeva. Movimenti pensati dal peso («naturali e non meccanici», richiesta dell'utente): il bacino parte, l'arma arriva per ultima.
 
@@ -430,6 +435,17 @@ Richiesta dell'utente: i guerrieri in fondo alle cripte erano «semplicemente dr
 - **La terra** (`CryptData.look`): verde muschio e radici, luce verde; arancione cenere e luce di brace; rossa ghiaccio addosso e sulla porta, luce azzurra.
 - Prova: `test_gatekeeper.gd` → `GATEKEEPER ok`. Filmato dello scontro: `coffin_film.gd -- --dead=ottar --skip --fight=plant,charge,flank,hew,smash,sweep,kill`; con `--headless` controlla solo la scena, in 5 secondi.
 - Suoni presi da quelli che c'erano (scudo, schianti, legno): da giudicare a orecchio.
+
+**Lo Scarno** (`Gaunt`, `game/world/enemies/gaunt.gd`). Murato vivo e morto di fame: le vertebre bucano la pelle, le braccia sono troppo lunghe e nere fino al gomito, al collo un ferro con la catena strappata. Va a quattro zampe; le scapole escono dalla schiena quando il braccio regge.
+
+- **Risveglio**: esce dalla bara in piedi, come tutti. Poi la testa si piega di lato, le ossa scrocchiano e cade in avanti sulle mani (`take_up`).
+- **Tutti e due**: *artigliata* doppia da vicino; sotto metà vita urla e aggiunge la *raffica* di quattro, dopo cui resta a testa bassa senza fiato.
+- **Chi salta** (capelli lunghi, sudario di traverso): *salto* addosso a chi si allontana, da 3 a 13 metri; *scarto* di lato quando lo si carica, e spesso riparte da lì; in furia *tre salti di fila*, poi è sfinito per due secondi.
+- **Chi beve** (calvo, vene rosse accese sotto la pelle, che battono): *tuffo* lungo una striscia che finisce raschiando la pietra, *morso* che strattona, *aspirata* a ventaglio che tira dentro aria e polvere. Quello che toglie al PG gli corre in bocca e diventa vita (`CryptDead.DRUNK`).
+- **Schivarlo mentre si sfianca** tronca la serie e lo lascia scoperto subito (`SPENT`).
+- **La terra**: muschio e radici con luce verde, cenere con luce di brace, cristalli di ghiaccio sulla schiena con luce azzurra. Le vene di chi beve sono rosse ovunque.
+- **Voci sue** (`tools/audio/build_crypt_sounds.py`, CC0, montate sui tempi delle clip, **da ascoltare**): aria in una gola secca, mai un ringhio; urla sottili, ossa che schioccano, unghie sulla pietra.
+- Prova: `test_gaunt.gd` → `GAUNT ok`. Filmati: `coffin_film.gd -- --dead=orm --skip --seconds=21 --fight=leap,rake,run,leap,fury,run,leaps,frenzy,kill`; chi beve `--dead=snorri --fight=inhale,stand,bite,pounce,fury,frenzy`.
 
 ## Suoni (2026-12-27, da ascoltare)
 

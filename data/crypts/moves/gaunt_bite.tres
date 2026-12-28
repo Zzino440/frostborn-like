@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyMoveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e1"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/gaunt_bite.tres" id="e2"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_bite_flesh.tres" id="e3"]
+
+[resource]
+script = ExtResource("e1")
+id = &"bite"
+shape = 3
+clip_name = &"bite"
+windup = 0.56
+trail = false
+recover = 0.9
+damage = 1.2
+reach = 2.5
+lunge = 1.0
+arc_deg = 70.0
+warning = 0.8
+distance = Vector2(0, 2.4)
+recharge = 3.0
+weight = 1.5
+then = Array[StringName]([&"rake"])
+then_chance = 0.3
+sound = ExtResource("e2")
+impact_sound = ExtResource("e3")

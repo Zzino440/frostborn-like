@@ -5,15 +5,20 @@ extends "res://tools/godot/play_bot.gd"
 ##       --weapon=sword_runekeeper [--skill=0.6] [--seed=1] [--food=4] [--whole] [--moves=0: senza Giro e Balzo]
 ##       [--cures=bandage_base:6,stew_hunter:3,potion_frost:2]   (proprio queste, al posto di `food` unguenti, bende e carni)
 ##       [--life=1.2] [--hurt=1.1] [--hp=0.85]   (prova: vita e danni del re moltiplicati; vita con cui ci si arriva)
+##   --dead=orm --land=dark_wood al posto di --king: il morto col nome in fondo alla cripta di quella terra (urli e doni sono quelli
+##       di chi non ha ancora battuto il re di quell'anello). Riga `RE orm …`.
 ## Riga finale: `RE frost gear … VINTO|PERSO in … s, vita …, al re resta …%` (secondi di scontro: da quando il re si alza a quando uno dei
 ## due cade). FUGA = ha finito le cure e scappa: vale come persa.
 ## Il re è quello vero nella sua sala. Le stanze prima si saltano e si entra a vita piena; con `--whole` si fa tutto il tumulo e al
 ## re si arriva con la vita e il cibo rimasti: è il «primo tentativo» vero.
 
 const ORDER := ["hunter", "smith", "frost", "nameless"]
+const RING := {pine_forest = "hunter", stone_field = "hunter", dark_wood = "smith", rock_gorge = "smith", dead_forest = "frost", iron_peaks = "frost"}
 const SONGS := {hunter = ["flame"], smith = ["flame", "shout", "roots"], frost = ["flame", "shout", "roots", "stoneskin"], nameless = ["flame", "shout", "roots", "stoneskin", "lightning"]}
 
 var _king_name := "frost"
+var _dead := ""                        ## il morto di una cripta (data/crypts/dead/) al posto del re…
+var _land := "pine_forest"             ## …e la terra che ci sta sopra
 var _gear := "runekeeper"
 var _weapon := ""
 var _level := 21
@@ -31,6 +36,8 @@ func _run() -> void:
 		var value := arg.get_slice("=", 1)
 		match arg.get_slice("=", 0):
 			"--king": _king_name = value
+			"--dead": _dead = value
+			"--land": _land = value
 			"--gear": _gear = value
 			"--weapon": _weapon = value
 			"--level": _level = value.to_int()
@@ -43,6 +50,8 @@ func _run() -> void:
 			"--life": _life = value.to_float()
 			"--hurt": _hurt = value.to_float()
 			"--hp": _hp = value.to_float()
+	if _dead:
+		_king_name = RING[_land]
 	_quiet = true
 	DirAccess.make_dir_recursive_absolute(DIR)
 	for f in DirAccess.get_files_at(DIR):
@@ -65,13 +74,21 @@ func _run() -> void:
 		await process_frame
 	process_frame.connect(_tick)
 	_dress()
+	var log_script = load("res://game/world/crypt/crypt_log.gd")
+	log_script.always = _dead != ""
+	root.get_node("Saga").tallies["place:place_" + _land] = 6      # non è una prima uscita (Seasons.FIRST_VISITS)
+	log_script.met.assign(log_script.everyone().filter(func(one: Resource) -> bool: return one.id != _dead).map(func(one: Resource) -> StringName: return one.id))
 	_main.map.queue_free()
-	_main._load_place(load("res://data/places/place_barrow_%s.tres" % _king_name))
+	_main._load_place(load("res://data/places/place_%s.tres" % (_land if _dead else "barrow_" + _king_name)))
 	await _frames(10)
 	while _player.process_mode == Node.PROCESS_MODE_DISABLED:
 		await process_frame
 	var map: Node = _main.map
-	if not _whole:
+	if _dead:
+		var way: Node = map.find_children("*", "CryptEntrance", true, false)[0]
+		await way.go_down(_player)
+		map = way.crypt
+	if not _whole or _dead:
 		for i in map.rooms.size() - 1:
 			for foe: Variant in map.rooms[i].enemies.duplicate():
 				if is_instance_valid(foe):
@@ -88,32 +105,50 @@ func _run() -> void:
 			await _frames(8)
 	_player.health.reset()
 	_player.health.health = _player.health.max_health * _hp
-	var hall: Node3D = map.hall
 	var power: int = _player.power()
-	var king: Node3D = hall.king
-	king.be_worth(_hurt)
-	king.health.max_health *= _life / _hurt
-	king.health.health = king.health.max_health
+	var kings: Array = map.vault.dead.bodies.duplicate() if _dead else [map.hall.king]      # i gemelli sono due
 	var ends := [1.0, 0.0, 0.0]            # vita del re alla fine; quando si è svegliato, quando uno dei due è caduto
 	load("res://game/systems/events/game_events.gd").boss_started.connect(func(who: Node) -> void:
-		if who == king and ends[1] == 0.0:
+		if who in kings and ends[1] == 0.0:
 			ends[1] = _clock)
-	king.health.health_changed.connect(func(now: float, whole: float) -> void: ends[0] = now / whole)
 	var by := {arma = 0.0, mosse = 0.0, altro = 0.0}   # chi gli ha tolto la vita: catena, Giro e Balzo, urlo e rune
-	king.health.damaged.connect(func(amount: float, _from: Vector3) -> void:
-		by["altro" if not _player._striking else ("mosse" if _player._move else "arma")] += amount)
-	for one: Object in [king.health, _player.health]:
-		one.died.connect(func() -> void: ends[2] = _clock if ends[2] == 0.0 else ends[2])
-	if _whole:
-		await _barrow()
+	for king: Node3D in kings:
+		king.be_worth(_hurt * king.might)
+		king.health.max_health *= _life / _hurt
+		king.health.health = king.health.max_health
+		king.health.health_changed.connect(func(now: float, whole: float) -> void: ends[0] = now / whole)
+		king.health.damaged.connect(func(amount: float, _from: Vector3) -> void:
+			by["altro" if not _player._striking else ("mosse" if _player._move else "arma")] += amount)
+	var fell := func() -> void: ends[2] = _clock if ends[2] == 0.0 else ends[2]
+	_player.health.died.connect(fell)
+	if _dead:
+		map.vault.dead.fell.connect(fell)
+		await _grave(map.vault)
 	else:
-		await _king(map)
-	var won: bool = _progress.has_beaten(StringName("enemy_king_" + _king_name))
+		kings[0].health.died.connect(fell)
+		if _whole:
+			await _barrow()
+		else:
+			await _king(map)
+	var won: bool = not map.vault.dead.is_up() if _dead else _progress.has_beaten(StringName("enemy_king_" + _king_name))
 	var seconds: float = (ends[2] if ends[2] > 0.0 else _clock) - ends[1]   # lo scontro e basta: né il risveglio né il bottino
-	print("RE %s %s liv %d forza %d abilità %.2f seme %d: %s in %.0f s, colpi %d (%d), schivate %d, pasti %d, vita %d/%d, al re resta %d%%, mosse %d%% del danno %s" % [_king_name, _gear, _level, power,
+	print("RE %s %s liv %d forza %d abilità %.2f seme %d: %s in %.0f s, colpi %d (%d), schivate %d, pasti %d, vita %d/%d, al re resta %d%%, mosse %d%% del danno %s" % [_dead if _dead else _king_name, _gear, _level, power,
 			_skill, _rng.seed, "VINTO" if won else ("PERSO" if _player.dead or ends[2] > 0.0 else "FUGA"), seconds, _count.hits, _count.damage, _count.get("dodges", 0), _count.get("meals", 0),
 			_player.health.health, _player.health.max_health, 0 if won else roundi(ends[0] * 100.0), roundi(by.mosse / maxf(by.arma + by.mosse + by.altro, 1.0) * 100.0), _at_door])
 	quit(0)
+
+
+## In fondo a una cripta: prima chi si è alzato alla chiamata; di due gemelli quello che ha più vita, così cadono insieme.
+func _grave(vault: Node3D) -> void:
+	_player.global_position = vault.global_position + Vector3(0.0, 0.1, -4.5)
+	await _until(func() -> bool: return vault.dead.bodies.all(func(b: Node) -> bool: return b.is_in_group(ENEMY_GROUP) and b.state != 0) or _player.dead, 25.0)
+	var from := _clock
+	while is_instance_valid(vault) and vault.dead.is_up() and not _player.dead and _clock < from + 300.0:
+		var named: Array = vault.dead.bodies.filter(_alive)
+		var pack := _nearest_of(get_nodes_in_group(ENEMY_GROUP).filter(func(e: Node) -> bool: return not e in named and e.has_method(&"unaware") and _alive(e) and not e.unaware() and _flat(e.global_position) < 9.0))
+		named.sort_custom(func(a: Node, b: Node) -> bool: return a.health.health > b.health.health)
+		if not await _fight(pack if pack else named[0], 20.0 if pack else 3.0):
+			break
 
 
 func _king(map: Node) -> void:

@@ -812,14 +812,15 @@ func _prepare_moves() -> void:
 	var library := AnimationLibrary.new()
 	for move in data.moves:
 		var ways: Array[Array] = []
+		var snap := EnemyMoves.FLIGHT if move.shape == EnemyMoveData.Shape.LEAP else SNAP      # il volo dura quello, comunque si carichi
 		if move.blow != EnemyMoveData.Blow.OWN:
 			ways = _model.blows(move.blow)
 		elif move.clip:
-			ways = [[move.clip, move.windup, SNAP]]
+			ways = [[move.clip, move.windup, snap]]
 			if move.clip_b:
-				ways.append([move.clip_b, move.windup, SNAP])
+				ways.append([move.clip_b, move.windup, snap])
 		else:
-			ways = [[null, _model.impact_time() if move.clip_name == ATTACK_CLIP and _model is HumanoidModel else move.windup, SNAP]]
+			ways = [[null, _model.impact_time() if move.clip_name == ATTACK_CLIP and _model is HumanoidModel else move.windup, snap]]
 		_gestures[move] = []
 		for i in ways.size():
 			var clip := move.clip_name

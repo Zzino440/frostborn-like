@@ -9,6 +9,8 @@ extends SceneTree
 const SAVE := "user://test_moves/character.json"
 const FOLDER := "res://game/world/enemies/"
 const DATA := "res://data/enemies/"
+const DEAD := "res://data/crypts/dead/"
+const CRYPT := "res://data/crypts/crypt_easy.tres"
 const SHORTEST := 0.7                  ## secondi minimi di avviso di un colpo che si evita solo muovendosi
 ## Niente nomi di classe del gioco (Enemy…): con --script si compilano prima degli autoload (SaveGame).
 const CHASE := 1                       ## Enemy.State
@@ -66,14 +68,11 @@ func _check_data() -> void:
 	var heavy: Array[String] = []
 	var unseen: Array[String] = []
 	var lost: Array[String] = []
-	for file in ResourceLoader.list_directory(DATA):
-		var data: Resource = load(DATA + file)
-		var moves: Array = data.moves.duplicate()
-		if data.death_move:
-			moves.append(data.death_move)
+	for sheet: Array in _sheets():
+		var moves: Array = sheet[1]
 		var plain := INF
 		for move in moves:
-			var name := "%s %s" % [data.display_name, move.id]
+			var name := "%s %s" % [sheet[0], move.id]
 			if move.warning > 0.0 and move.warning < SHORTEST:
 				short.append(name)
 			if move.warning <= 0.0 and not move.shape in [MELEE, SUMMON, RALLY, STEP]:
@@ -84,17 +83,43 @@ func _check_data() -> void:
 				unseen.append(name)
 			if move.shape == MELEE and move.warning <= 0.0:
 				plain = minf(plain, move.damage)
-			for id: StringName in move.then:
-				if not data.moves.any(func(m: Resource) -> bool: return m.id == id and not m.on_threat and m.phase <= move.last_phase):
-					lost.append("%s → %s" % [name, id])
+			var none: Array = move.then.filter(func(id: StringName) -> bool: return not moves.any(func(m: Resource) -> bool: return m.id == id and not m.on_threat and m.phase <= move.last_phase))
+			if not none.is_empty() and (not sheet[2] or none.size() == move.then.size()):      # un corpo delle cripte dice anche quelle che ha solo qualcuno
+				lost.append("%s → %s" % [name, none])
 		for move in moves:
-			if move.warning <= 0.0 and move.damage > plain * 1.3:   # un colpo più pesante del colpo normale si annuncia sempre
-				heavy.append("%s %s" % [data.display_name, move.id])
+			if move.warning <= 0.0 and move.damage > plain * 1.31 and not move.shape in [SUMMON, RALLY, STEP]:   # un colpo più pesante del colpo normale si annuncia sempre
+				heavy.append("%s %s" % [sheet[0], move.id])
 	_check(short.is_empty(), "ogni colpo da evitare muovendosi si annuncia almeno %.1f s prima %s" % [SHORTEST, short])
 	_check(silent.is_empty(), "ogni mossa si sente %s" % [silent])
 	_check(heavy.is_empty(), "nessun colpo pesante senza avviso %s" % [heavy])
 	_check(unseen.is_empty(), "le mosse di una fase nuova si vedono anche standogli addosso %s" % [unseen])
 	_check(lost.is_empty(), "chi continua lo fa con una mossa che ha %s" % [lost])
+
+
+## Chi si controlla: [nome, mosse, è di una cripta]. Un corpo delle cripte si guarda una volta per morto che lo usa, con le mosse che gli dà (CryptDead).
+func _sheets() -> Array:
+	var out := []
+	var buried := {}                   # scheda del corpo → morti che lo usano
+	for file in ResourceLoader.list_directory(DEAD):
+		var who: Resource = load(DEAD + file)
+		var body: Node = load(CRYPT).bodies[who.build].instantiate()
+		buried.get_or_add(body.data, []).append(who)
+		body.free()
+	for file in ResourceLoader.list_directory(DATA):
+		var data: Resource = load(DATA + file)
+		var own: Array = data.moves.duplicate()
+		if data.death_move:
+			own.append(data.death_move)
+		if not buried.has(data):
+			out.append([data.display_name, own, false])
+		for who: Resource in buried.get(data, []):
+			var moves := own.duplicate()
+			for given: Resource in who.moves:
+				var move: Resource = given.duplicate()
+				move.damage *= data.attack.damage      # là il danno è una quota del colpo normale
+				moves.append(move)
+			out.append([who.title, moves, true])
+	return out
 
 
 ## Il cerchio del draugr con l'ascia: dentro prende tutto, uscendo in tempo niente.

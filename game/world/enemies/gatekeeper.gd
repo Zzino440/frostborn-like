@@ -1,12 +1,10 @@
 class_name Gatekeeper
-extends Enemy
-## Il Portachiusa (docs/dungeon.md → «Le tre figure delle cripte»): un guerriero grosso che combatte con la porta della sua tomba al
+extends CryptFigure
+## Il Portachiusa (docs/dungeon.md → «Le figure delle cripte»): un guerriero grosso che combatte con la porta della sua tomba al
 ## braccio e la sbarra che la chiudeva in mano. Finché la porta regge, di fronte passa poco: spinge, gira la sbarra da fuori, la
 ## pianta e la terra si apre, carica rannicchiato là dietro (contro un muro ci resta stordito). Ogni colpo che la porta non ferma (di
 ## fianco, o quando è scoperto dopo una mossa) ne porta via un pezzo; finiti quelli, o sotto metà vita, la porta scoppia e lui impugna la sbarra a due mani: più svelto, scoperto, colpi larghi.
 ## Modello e clip da script (tools/sculpt). Le mosse stanno in data/enemies/enemy_gatekeeper.tres: fase 1 la porta, fase 2 la furia.
-
-enum Look { MOSS, ASH, FROST }         ## la terra in cui è sepolto: radici e muschio, cenere e braci, ghiaccio
 
 const UPPER := [3, 4, 5]               ## i pezzi alti della porta, i primi ad andarsene (0–2 sono quelli bassi)
 const GUARD := 0.5                     ## quanto ferma la porta con un pezzo solo di quelli alti: intera ferma `EnemyData.guard`
@@ -18,16 +16,12 @@ const SLAMS := 1.2                     ## …e in cui la pianta davanti a sé
 const FURY_SPEED := 1.3
 const TURNS := 2.1                     ## rad/s: con la porta al braccio si volta piano, chi gli corre attorno gli arriva di lato
 const TURNS_FURY := 4.5
-const GLOW := {Look.MOSS: Color(0.42, 1.0, 0.38), Look.ASH: Color(1.0, 0.42, 0.1), Look.FROST: Color(0.3, 0.68, 1.0)}
-const TINT := {Look.MOSS: Color(1.42, 1.55, 1.28), Look.ASH: Color(1.95, 1.66, 1.5), Look.FROST: Color(1.35, 1.52, 1.75)}     ## sopra 1: laggiù c'è poca luce, come per i guardiani
-const EYES := 2.6                      ## quanto sono accesi gli occhi…
-const EYES_FURY := 5.0
+const EYES_FURY := 5.0                 ## gli occhi in furia (prima `EYES`)…
 const SEAL := 1.1                      ## …e il sigillo sulla porta
 const SEAL_FLASH := 4.0
 const WOOD := preload("res://game/world/enemies/sounds/door_crack.tres")
 const BURSTS := preload("res://assets/third_party/freesound/tree_fall_timber.ogg")
 
-@export var look := Look.MOSS
 @export var half := false              ## la porta è già rotta a metà (Bersi Mezzo-scudo)
 
 var broken := false                    ## la porta non c'è più
@@ -35,8 +29,6 @@ var broken := false                    ## la porta non c'è più
 var _pieces: Dictionary[int, MeshInstance3D] = {}
 var _growth: MeshInstance3D            ## quello che è cresciuto sulla porta
 var _bar: MeshInstance3D
-var _body_look: StandardMaterial3D
-var _seal: StandardMaterial3D
 var _laid: Array[MeshInstance3D] = []  ## porta e sbarra appoggiate alla bara, finché non le prende
 var _hits_left := 3                    ## colpi passati oltre la porta che le restano
 var _piece_in := 0.0
@@ -53,12 +45,9 @@ func _ready() -> void:
 		_pieces[i] = parts["Door%d" % i]
 	_bar = parts.Beam
 	for kind: String in ["Roots", "Ice"]:
-		var mine := kind == ("Roots" if look == Look.MOSS else "Ice" if look == Look.FROST else "")
-		parts[kind + "Body"].visible = mine
-		parts[kind + "Door"].visible = mine
-		if mine:
+		if GROWS[kind] == look:
 			_growth = parts[kind + "Door"]
-	_wear_land(parts.values())
+	_lit.door.emission_energy_multiplier = SEAL
 	if half:
 		_hits_left = 2
 		for i in [3, 5]:
@@ -83,27 +72,9 @@ func _ready() -> void:
 	health.died.connect(_drop_door)
 
 
-## I colori della terra in cui è sepolto, su copie dei materiali del modello.
-func _wear_land(meshes: Array) -> void:
-	var made := {}
-	for mesh: MeshInstance3D in meshes:
-		for i in mesh.mesh.get_surface_count():
-			var was := mesh.mesh.surface_get_material(i) as StandardMaterial3D
-			if not made.has(was):
-				var now := was.duplicate() as StandardMaterial3D
-				if not was.resource_name.ends_with("growth"):
-					now.albedo_color = TINT[look]
-				if now.emission_enabled:
-					now.emission = GLOW[look]
-					if was.resource_name.ends_with("door"):
-						_seal = now
-					else:
-						_body_look = now
-				made[was] = now
-			mesh.set_surface_override_material(i, made[was])
-	_body_look.emission_energy_multiplier = EYES
-	_seal.emission_energy_multiplier = SEAL
-	spark = Color(GLOW[look], 0.5)
+## La porta di Bersi è già rotta a metà.
+func dress(who: CryptDeadData) -> void:
+	half = who.half
 
 
 # --- la porta -----------------------------------------------------------------------------------------------------------------------------
@@ -200,9 +171,9 @@ func _shatter(way: Vector3) -> void:
 	_moves.phase = 2
 	_play_through(&"break")
 	var eyes := create_tween()
-	eyes.tween_property(_body_look, ^"emission_energy_multiplier", 0.4, 0.1)
+	eyes.tween_property(_lit.body, ^"emission_energy_multiplier", 0.4, 0.1)
 	eyes.tween_interval(0.9)
-	eyes.tween_property(_body_look, ^"emission_energy_multiplier", EYES_FURY, 0.35)
+	eyes.tween_property(_lit.body, ^"emission_energy_multiplier", EYES_FURY, 0.35)
 	eyes.parallel().tween_callback(func() -> void:
 		if health.is_alive():
 			_voice.cry(EnemyVoice.ROAR, data.phase_sound)
@@ -223,7 +194,7 @@ func _drop_door(way := Vector3.ZERO) -> void:
 	BarrowKit.shake(self, 0.5)
 	var door := _pieces.keys()
 	if door:
-		Burst.spawn(get_parent(), _where(_pieces[door[0]]).origin, {count = 26, color = Color(GLOW[look], 0.95), size = 0.09, speed = 3.4, seconds = 0.7, fall = -3.0, radius = 0.35, lift = 0.6, glow = true})
+		Burst.spawn(get_parent(), _where(_pieces[door[0]]).origin, {count = 26, color = Color(light(), 0.95), size = 0.09, speed = 3.4, seconds = 0.7, fall = -3.0, radius = 0.35, lift = 0.6, glow = true})
 	for i: int in door:
 		_fling(i, way.rotated(Vector3.UP, randf_range(-1.1, 1.1)) * randf_range(1.6, 3.6), 3.0)
 	if _growth:
@@ -231,8 +202,8 @@ func _drop_door(way := Vector3.ZERO) -> void:
 	for thing in _laid:
 		thing.queue_free()
 	_laid.clear()
-	_seal.emission_energy_multiplier = SEAL_FLASH      # lo stesso materiale dei pezzi che volano: si spengono in aria
-	create_tween().tween_property(_seal, ^"emission_energy_multiplier", 0.0, 0.8)
+	_lit.door.emission_energy_multiplier = SEAL_FLASH      # lo stesso materiale dei pezzi che volano: si spengono in aria
+	create_tween().tween_property(_lit.door, ^"emission_energy_multiplier", 0.0, 0.8)
 
 
 func _on_phase(_phase: int) -> void:
@@ -245,14 +216,6 @@ func _set_state(value: State) -> void:
 	super(value)
 	if broken and value == State.IDLE:
 		_moves.phase = 2
-
-
-## Una clip per intero, fermo e scoperto finché dura.
-func _play_through(clip: StringName) -> void:
-	hold(_anim.get_animation(clip).length - 0.05)
-	_anim.speed_scale = 1.0
-	_anim.play(clip, 0.1)
-	_anim.queue(clip_idle)
 
 
 func _physics_process(delta: float) -> void:
@@ -334,26 +297,17 @@ func speed_up_gesture() -> void:
 			BarrowKit.shake(self, 0.3)
 
 
-func _dust_at(at: Vector3, many: int, push: Vector3) -> void:
-	Flurry.puff(at + Vector3.UP * 0.08, many, {color = BarrowKit.DUST, ahead = push, speed = 1.5, lift = 0.45, size = 0.42, life = 1.0, fall = 1.2, spread = Vector3(0.35, 0.05, 0.35), bits = 0.35})
-
-
-func _motes(many: int, speed: float, off := Vector3.ZERO) -> void:
-	Burst.spawn(get_parent(), global_position + off + Vector3.UP * (0.3 if off else 1.4), {count = many, color = Color(GLOW[look], 0.9), size = 0.06, speed = speed, seconds = 1.3, fall = 0.4, radius = 0.5, lift = 0.8, drag = 0.8, glow = true})
-
-
 func _flash_seal(seconds: float) -> void:
 	if broken:
 		return
-	_seal.emission_energy_multiplier = SEAL_FLASH
-	create_tween().tween_property(_seal, ^"emission_energy_multiplier", SEAL, seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_flare(&"door", SEAL_FLASH, SEAL, seconds)
 
 
 # --- dalla bara ---------------------------------------------------------------------------------------------------------------------------
 
 ## Porta e sbarra stanno appoggiate ai piedi della bara, dove la clip `draw` va a prenderle, col sigillo spento.
 func bury() -> void:
-	_seal.emission_energy_multiplier = 0.0
+	_lit.door.emission_energy_multiplier = 0.0
 	_anim.play(&"draw", 0.0)
 	_anim.seek(GRABS, true)
 	var things: Array[MeshInstance3D] = [_bar]
@@ -399,7 +353,7 @@ func take_up() -> void:
 	BarrowKit.sound(self, BarrowKit.SLAB, front, 2.0, 0.85)
 	BarrowKit.shake(self, 0.8)
 	_dust_at(front, 30, Vector3.ZERO)
-	GroundCrack.split(get_parent(), front, global_basis.z, 1.7, 360.0, GLOW[look])
+	GroundCrack.split(get_parent(), front, global_basis.z, 1.7, 360.0, light())
 	_flash_seal(1.1)
 	_motes(14, 1.6)
 	await get_tree().create_timer(take_up_lasts() - SLAMS, false).timeout

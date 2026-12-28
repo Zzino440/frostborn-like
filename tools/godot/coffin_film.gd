@@ -6,8 +6,8 @@ extends SceneTree
 ## [--fps=25] (lo stesso di --fixed-fps) [--seconds=9] [--at=0.5,2,3.5] (solo questi istanti: la partenza è la prima mossa del coperchio) [--seed=5] [--weapon=weapon_axe_war] (in mano al PG:
 ## il Senza Nome la copia) [--z=5.5] (metri dal sarcofago a cui sta il PG).
 ## [--fight=shove,plant,charge,flank,hew,smash,sweep,kill] poi si battono: le mosse in quest'ordine, il PG le schiva; `flank` = lo prende
-## di lato finché non cambia fase, `kill` = lo abbatte, `fury` = lo porta sotto la soglia (i re), `stand` = la mossa dopo il PG non la
-## schiva. [--skip] = si filma solo lo scontro. [--rel=0,3.4,5.6] = camera che lo segue da lì.
+## di lato finché non cambia fase, `kill` = lo abbatte, `fury` = lo porta sotto la soglia, `stand` = la mossa dopo il PG non la
+## schiva, `run` = la evita correndo. [--skip] = si filma solo lo scontro. [--rel=0,3.4,5.6] = camera che lo segue da lì.
 ## [--foe=raider_chief] = al posto del re, nella sua sala, questo nemico già in piedi.
 
 var _asked := {place = "frost", out = "user://coffin", seconds = "9", seed = "5", weapon = "weapon_sword_steel", z = "5.5", fps = "25"}
@@ -116,6 +116,7 @@ var _pg: Node3D
 var _foe: Node3D
 var _middle := Vector3.ZERO            ## il mezzo della sala
 var _stands := false                   ## la prossima non la schiva
+var _runs := false                     ## …la evita correndo
 
 
 func _duel(player: Node3D, foe: Node3D) -> void:
@@ -133,9 +134,10 @@ func _duel(player: Node3D, foe: Node3D) -> void:
 			await _press(beat)
 		elif beat == "fury":
 			await _enrage()
-		elif beat != "stand":
+		elif beat not in ["stand", "run"]:
 			await _dodge(StringName(beat))
-		_stands = beat == "stand"
+		_stands = beat in ["stand", "run"]
+		_runs = beat == "run"
 	_steer(Vector3.ZERO)
 	for i in 60 * 3:
 		await physics_frame
@@ -168,7 +170,7 @@ func _dodge(id: StringName, and_go := false) -> void:
 		return
 	_pg.health.max_health = 1.0e6             # chi sale di livello la ricalcola
 	_pg.health.reset()
-	var runs: bool = wanted.shape == 5
+	var runs: bool = wanted.shape == 5 and wanted.id == &"charge"
 	var near: float = clampf(wanted.distance.y - 0.7, 1.5, 4.0)
 	for i in 60 * 6:
 		if moves.current:
@@ -198,6 +200,11 @@ func _dodge(id: StringName, and_go := false) -> void:
 			await physics_frame
 			_pg.dodge()
 			break
+		if _runs:
+			_steer(_away())
+		await physics_frame
+	while _runs and moves.current == wanted and not moves.is_open():      # i colpi dopo il primo
+		_steer(_away())
 		await physics_frame
 	for i in 26:
 		await physics_frame
@@ -210,6 +217,23 @@ func _dodge(id: StringName, and_go := false) -> void:
 		await physics_frame
 
 
+## Di corsa attorno al mezzo della sala, dalla parte dove lui non è.
+func _away() -> Vector3:
+	var out := (_pg.global_position - _middle) * Vector3(1, 0, 1)
+	var round := out.cross(Vector3.UP).normalized()
+	if round.dot(_pg.global_position - _foe.global_position) < 0.0:
+		round = -round
+	return (round - out * 0.25 * maxf(out.length() - 3.0, 0.0)).normalized()
+
+
+## Il primo colpo di mischia della fase in cui è.
+func _plain() -> StringName:
+	for move in _foe._moves._moves:
+		if move.shape == 0 and not move.on_threat and _foe._moves.phase >= move.phase and _foe._moves.phase <= move.last_phase:
+			return move.id
+	return &""
+
+
 ## Come si gioca: schiva la spinta passandogli di lato e lo colpisce mentre è scoperto, finché cambia fase o cade.
 func _press(until: String) -> void:
 	var over := func() -> bool: return not _foe.health.is_alive() or (until == "flank" and _foe._moves.phase > 1)
@@ -218,7 +242,7 @@ func _press(until: String) -> void:
 	for round in 6:
 		if over.call():
 			break
-		await _dodge(&"shove" if _foe._moves.phase == 1 else &"hew", true)
+		await _dodge(_plain(), true)
 		_pg.set_enemy_target(_foe.get_node(^"Health"), true)
 		for i in 130:
 			if over.call() or (_foe._moves.current and not _foe._moves.has_hit()):

@@ -1,5 +1,5 @@
 extends SceneTree
-## Prova headless del Portachiusa (docs/dungeon.md → «Le tre figure delle cripte»): la porta ferma i colpi di fronte e perde pezzi di
+## Prova headless del Portachiusa (docs/dungeon.md → «Le figure delle cripte»): la porta ferma i colpi di fronte e perde pezzi di
 ## fianco, contro un muro resta stordito, senza porta cambia mosse e passi, muore senza lasciare la porta in aria; ogni mossa arriva
 ## all'impatto della sua clip. Uso: timeout 120 godot --headless --path . --fixed-fps 60 --script tools/godot/test_gatekeeper.gd
 ## Riga finale `GATEKEEPER ok`.

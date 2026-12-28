@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="r1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="r7"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/gaunt_rake.tres" id="s1"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_claw.tres" id="s2"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/gaunt_alert.tres" id="s3"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/gaunt_hurt.tres" id="s4"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/gaunt_death.tres" id="s5"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/gaunt_idle.tres" id="s6"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/gaunt_step.tres" id="s7"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_bone.tres" id="s8"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/gaunt_frenzy.tres" id="s9"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/gaunt_shriek.tres" id="s10"]
+
+[sub_resource type="Resource" id="blow"]
+script = ExtResource("r2")
+damage = 40.0
+reach = 1.7
+arc_deg = 110.0
+lunge = 0.6
+hitstop = 0.0
+
+[sub_resource type="Resource" id="m_rake"]
+script = ExtResource("r4")
+id = &"rake"
+clip_name = &"rake"
+windup = 0.42
+one_gesture = true
+recover = 0.8
+damage = 26.0
+reach = 1.7
+lunge = 0.7
+arc_deg = 110.0
+count = 2
+every = 0.38
+distance = Vector2(0, 2.4)
+weight = 2.0
+then = Array[StringName]([&"bite", &"leap"])
+then_chance = 0.35
+sound = ExtResource("s1")
+impact_sound = ExtResource("s2")
+
+[sub_resource type="Resource" id="m_frenzy"]
+script = ExtResource("r4")
+id = &"frenzy"
+clip_name = &"frenzy"
+windup = 0.42
+one_gesture = true
+recover = 1.6
+damage = 20.0
+reach = 1.7
+lunge = 0.6
+arc_deg = 100.0
+count = 4
+every = 0.3
+distance = Vector2(0, 2.6)
+recharge = 7.0
+phase = 2
+weight = 2.0
+sound = ExtResource("s9")
+impact_sound = ExtResource("s2")
+
+[resource]
+script = ExtResource("r1")
+id = &"enemy_gaunt"
+display_name = "Scarno"
+fame = 110
+biped = true
+max_health = 600.0
+bar_height = 1.75
+speed = 3.4
+detect_range = 11.0
+leash_range = 25.0
+attack = SubResource("blow")
+attack_interval = 2.4
+windup = 0.42
+moves = Array[ExtResource("r4")]([SubResource("m_rake"), SubResource("m_frenzy")])
+phases = PackedFloat32Array(0.5)
+phase_pace = 0.8
+drops = Dictionary[ExtResource("r3"), int]({
+ExtResource("r5"): 2,
+ExtResource("r6"): 1
+})
+chance_drops = Dictionary[ExtResource("r3"), float]({
+ExtResource("r7"): 0.5
+})
+alert_sound = ExtResource("s3")
+attack_sound = ExtResource("s1")
+bite_hit_sound = ExtResource("s2")
+hit_sound = ExtResource("s4")
+body_sound = ExtResource("s8")
+death_sound = ExtResource("s5")
+step_sound = ExtResource("s7")
+idle_sound = ExtResource("s6")
+phase_sound = ExtResource("s10")
+idle_sound_every = Vector2(7, 16)

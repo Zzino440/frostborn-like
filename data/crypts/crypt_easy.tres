@@ -29,15 +29,16 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_05.ogg" id="snd_near_05"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_01.ogg" id="snd_far_01"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_03.ogg" id="snd_far_03"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/gaunt.tscn" id="gaunt"]
 
 [resource]
 script = ExtResource("e1")
 fights = Array[PackedScene]([ExtResource("e3"), ExtResource("e4")])
 niches = 3
-bodies = Array[PackedScene]([ExtResource("e5"), ExtResource("e6"), ExtResource("e7")])
+bodies = Array[PackedScene]([ExtResource("e5"), ExtResource("e6"), ExtResource("e7"), ExtResource("gaunt")])
 called = ExtResource("e5")
-dead_health = 380.0
-dead_damage = 26.0
+dead_health = 900.0
+dead_damage = 30.0
 dead_fame = 120
 homely = Array[ExtResource("e2")]([ExtResource("e8"), ExtResource("e9"), ExtResource("e10"), ExtResource("e11")])
 place = &""

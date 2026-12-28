@@ -1,0 +1,159 @@
+Suoni montati da tools/audio/build_crypt_sounds.py (2026-12-28). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+gaunt_idle_01.ogg: respiro sottile che entra e che esce, un osso che si assesta
+  "Zombie breathing" di Huminaatio - https://freesound.org/s/189281/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+gaunt_hurt_01.ogg: guaito corto, solo voce e un osso
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+gaunt_rake_01.ogg: urlo che sale, unghiate a 0,42 e 0,80 s
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  assets/third_party/freesound/blows/swing_blade_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_blade_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+gaunt_idle_02.ogg: respiro sottile che entra e che esce, un osso che si assesta
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  "Zombie breathing" di Huminaatio - https://freesound.org/s/189281/
+gaunt_hurt_02.ogg: guaito corto, solo voce e un osso
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+gaunt_rake_02.ogg: urlo che sale, unghiate a 0,42 e 0,80 s
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  assets/third_party/freesound/blows/swing_blade_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_blade_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+gaunt_idle_03.ogg: respiro sottile che entra e che esce, un osso che si assesta
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  "Zombie breathing" di Huminaatio - https://freesound.org/s/189281/
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+gaunt_hurt_03.ogg: guaito corto, solo voce e un osso
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+gaunt_rake_03.ogg: urlo che sale, unghiate a 0,42 e 0,80 s
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  assets/third_party/freesound/blows/swing_blade_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_blade_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+gaunt_alert_01.ogg: ti ha visto: urlo soffiato
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+gaunt_death_01.ogg: urlo che cade di tono, la schiena a terra a 0,95 s, l'aria che esce, l'ultimo scatto a 1,80 s
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  assets/third_party/freesound/blows/body_bone_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/bones_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+gaunt_leap_01.ogg: ginocchia che schioccano, urlo allo stacco, mani a terra a 1,05 s
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  assets/third_party/freesound/blows/swing_heavy_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+gaunt_pounce_01.ogg: quattro fiati di corsa, urlo, unghie a 0,95 s
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  assets/third_party/freesound/blows/swing_blade_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+gaunt_drink_01.ogg: beve: due sorsi e un sospiro
+  "R15-53-Blood Sucking.wav" di craigsmith - https://freesound.org/s/487070/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+gaunt_alert_02.ogg: ti ha visto: urlo soffiato
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+gaunt_death_02.ogg: urlo che cade di tono, la schiena a terra a 0,95 s, l'aria che esce, l'ultimo scatto a 1,80 s
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  assets/third_party/freesound/blows/body_bone_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/bones_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+gaunt_leap_02.ogg: ginocchia che schioccano, urlo allo stacco, mani a terra a 1,05 s
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  assets/third_party/freesound/blows/swing_heavy_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+gaunt_pounce_02.ogg: quattro fiati di corsa, urlo, unghie a 0,95 s
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  assets/third_party/freesound/blows/swing_blade_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+gaunt_drink_02.ogg: beve: due sorsi e un sospiro
+  "R15-53-Blood Sucking.wav" di craigsmith - https://freesound.org/s/487070/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+gaunt_frenzy_01.ogg: quattro unghiate a 0,42 0,72 1,02 1,32 s, poi senza fiato
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  assets/third_party/freesound/blows/swing_blade_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_blade_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_blade_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_blade_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+gaunt_leaps_01.ogg: tre salti, mani a terra a 1,05 2,15 3,25 s, poi senza fiato
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  assets/third_party/freesound/blows/swing_heavy_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  assets/third_party/freesound/blows/swing_heavy_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_heavy_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_08.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+gaunt_bite_01.ogg: aria presa di colpo, denti a 0,56 s
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  "R15-53-Blood Sucking.wav" di craigsmith - https://freesound.org/s/487070/
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+gaunt_inhale_01.ogg: aspira sempre più forte, il sorso a 1,20 s
+  "R15-53-Blood Sucking.wav" di craigsmith - https://freesound.org/s/487070/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+gaunt_shriek_01.ogg: la furia: tre gole insieme nella cripta
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  "screechyscreams.ogg" di insanity54 - https://freesound.org/s/196128/
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+gaunt_breath_01.ogg: la prima aria dopo secoli, gola secca
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  "Zombie breathing" di Huminaatio - https://freesound.org/s/189281/
+gaunt_drop_01.ogg: ossa che si rimontano, mani a terra a 1,18 s
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_08.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+gaunt_step_01.ogg: mano e unghie sulla pietra
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+gaunt_step_02.ogg: mano e unghie sulla pietra
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+gaunt_step_03.ogg: mano e unghie sulla pietra
+  assets/third_party/freesound/footstep_rock_08.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+gaunt_step_04.ogg: mano e unghie sulla pietra
+  assets/third_party/freesound/footstep_rock_12.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/

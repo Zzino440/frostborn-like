@@ -51,6 +51,10 @@ def V(*a):
     return np.array(a, F)
 
 
+def flip(p):
+    return p * V(-1, 1, 1)
+
+
 # --- forme ---------------------------------------------------------------------------------------------------------------------------
 
 def ball(p, c, r):
@@ -107,6 +111,41 @@ def turn(axis, degrees):
     c, s = np.cos(np.radians(degrees)), np.sin(np.radians(degrees))
     C = 1 - c
     return np.array([[c + x * x * C, x * y * C - z * s, x * z * C + y * s], [y * x * C + z * s, c + y * y * C, y * z * C - x * s], [z * x * C - y * s, z * y * C + x * s, c + z * z * C]])
+
+
+def crystals(spots):
+    """Cristalli di ghiaccio: prismi a sei facce da `a` a `b`, larghi `r` alla base. `spots` = [(a, b, r)]."""
+    def f(p):
+        out = np.full(len(p), 9.0, F)
+        for a, b, r in spots:
+            way = np.array(b) - np.array(a)
+            way = way / np.linalg.norm(way)
+            side = np.cross(way, (0, 0, 1.0))
+            side = side / np.linalg.norm(side)
+            up = np.cross(way, side)
+            t = np.clip((p - V(*a)) @ V(*way) / np.linalg.norm(np.array(b) - np.array(a)), -.4, 1)
+            u, v = (p - V(*a)) @ V(*side), (p - V(*a)) @ V(*up)
+            r2 = r * (1 - np.clip(t, 0, 1) * .97)
+            six = np.max(np.stack([np.abs(u * np.cos(k) + v * np.sin(k)) for k in (0, np.pi / 3, 2 * np.pi / 3)]), axis=0) - r2     # prisma a sei facce
+            far = (p - V(*b)) @ V(*way)
+            out = np.minimum(out, np.maximum(np.maximum(six * .9, far), -(p - V(*a)) @ V(*way) - .03))
+        return out
+    return f
+
+
+def vines(lines, fine, thick=.017):
+    """Radici che si assottigliano lungo ogni linea di `lines`. `fine()` = 1 per la forma da texture (il `D` della figura)."""
+    def f(p):
+        out = np.full(len(p), 9.0, F)
+        wob = (np.stack([noise(p, .06, 3), noise(p, .06, 5), noise(p, .06, 8)], 1) - .5) * .03
+        q = p + wob
+        for line in lines:
+            n = len(line) - 1
+            for i in range(n):
+                r0, r1 = thick * (1 - .6 * i / n), thick * (1 - .6 * (i + 1) / n)
+                out = join(out, limb(q, line[i], line[i + 1], r0, r1), .006)
+        return out - fine() * .003 * noise(p * V(1, 1, .5), .01, 4)
+    return f
 
 
 # --- insieme -------------------------------------------------------------------------------------------------------------------------

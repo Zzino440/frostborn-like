@@ -1,6 +1,10 @@
 [gd_resource type="Resource" script_class="CryptDeadData" format=3]
 
 [ext_resource type="Script" path="res://game/world/crypt/crypt_dead_data.gd" id="e1"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e2"]
+[ext_resource type="Resource" path="res://data/crypts/moves/gaunt_bite.tres" id="bite"]
+[ext_resource type="Resource" path="res://data/crypts/moves/gaunt_pounce.tres" id="pounce"]
+[ext_resource type="Resource" path="res://data/crypts/moves/gaunt_inhale.tres" id="inhale"]
 
 [resource]
 script = ExtResource("e1")
@@ -8,4 +12,5 @@ id = &"snorri"
 title = "Snorri Gola secca"
 line = "Ha sempre sete. Quello che perdi tu, lo guadagna lui."
 attitude = 3
-build = 0
+build = 3
+moves = Array[ExtResource("e2")]([ExtResource("bite"), ExtResource("pounce"), ExtResource("inhale")])

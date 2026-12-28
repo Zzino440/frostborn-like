@@ -465,6 +465,7 @@ timeout 590 $G --headless --fixed-fps 60 --path . --script tools/godot/fight_cos
 # Un re, un seme per lancio: si giudica su 12 semi, meglio 24
 timeout 400 $G --headless --fixed-fps 30 --path . --script tools/godot/king_arena.gd -- --king=smith --gear=studded \
     --level=14 --weapon=sword_steel --cures=bandage_base:6,stew_hunter:3,salve_base:4 --skill=0.6 --seed=1
+#   --dead=orm --land=dark_wood  (al posto di --king: il morto col nome di una cripta di quella terra)
 
 # Una partita intera (90 minuti di gioco, 10–15 veri); --from=2..4 parte da un atto avanti
 timeout 1500 $G --headless --fixed-fps 30 --path . --script tools/godot/play_bot.gd -- --new-game --minutes=90 --seed=2
@@ -563,6 +564,22 @@ L'utente: «boss più sfidanti», «necessario impegnarsi». Numeri di Claude, d
 - **La settima discesa bloccata** della misura del 2026-12-22 era un difetto di `king_arena.gd`, non del gioco: portava il giocatore oltre la porta ad anelli senza aprirla, e sulla soglia la sala si spegneva col re dentro. Corretto.
 - **Cura man mano** (2026-12-24): scelti circa 10 punti al secondo; a 7 il primo re diventava un muro (0 su 3).
 - **Livelli dell'atto III**: dal 17 al 24 in circa 30 minuti, uno ogni 4–5 minuti contro gli 8–9 dell'atto II.
+
+### I morti delle cripte (2026-12-28)
+
+Rifacendo le figure si è visto che i morti col nome cadevano in **5–10 secondi** col grado giusto, sempre, con una o due mosse: vita e colpi erano di prima dei quattro gradi. Numeri di Claude, da provare con F5. `king_arena.gd --dead=<nome> --land=<terra>`, abilità 0,6, tutti e dodici i morti (due per modo di combattere), quattro semi a riga.
+
+| Anello (vestiti, livello) | Vita · colpo prima | Ora | Vinti | Durata | Cure a chi vince |
+|---|---|---|---|---|---|
+| Verde (cacciatore, 6) | 380 · 26 | **900 · 30** | 40 su 40 | 18–25 s | 1–2 |
+| Arancione (grado 2, 13) | 830 · 48 | **1950 · 58** | 39 su 40 | 24–34 s | 1–3 |
+| Rosso (grado 3, 20) | 920 · 63 | **2900 · 98** | 24 su 24 | 26–34 s | 1–3 |
+| Un grado sotto, arancione (11) | | | 17 su 24 | 36–58 s | 3–7 |
+| Un grado sotto, rosso (17) | | | 19 su 24 | 32–52 s | 3–7 |
+
+- **Il posto giusto**: più di un capo, meno di un re (45–65 s). Col grado giusto si vince quasi sempre, perché la cripta è una deviazione e i sigilli delle terre rosse la prima volta passano da lì; il conto si paga in cure, dopo tre o quattro stanze di morti.
+- **Un grado sotto** si passa tre volte su quattro, a caro prezzo: più duri di tutti i gemelli (55% di quella vita a testa, ma picchiano in due) e chi beve, che si riprende quello che toglie.
+- Una figura nuova si misura così, su tutti e tre gli anelli.
 
 ### Con Giro e Balzo (2026-12-23)
 

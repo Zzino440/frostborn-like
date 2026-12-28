@@ -7,13 +7,13 @@ extends Resource
 enum Attitude {
 	CALLS,       ## a metà vita chiama altri due morti
 	EMBERS,      ## lancia braci: la terra brucia
-	LEAPS,       ## salta addosso a chi si allontana
-	DRINKS,      ## ogni colpo che va a segno gli ridà vita
+	LEAPS,       ## salta addosso a chi si allontana (Gaunt)
+	DRINKS,      ## ogni colpo che va a segno gli ridà vita (Gaunt)
 	SHIELD,      ## di fronte non passa niente, finché i colpi di fianco non gli fanno a pezzi la porta (Gatekeeper)
 	TWINS,       ## sono in due: chi cade si rialza, se l'altro è ancora in piedi
 }
 
-enum Build { BARE, ARMED, SHIELDED }
+enum Build { BARE, ARMED, SHIELDED, GAUNT }   ## quale dei corpi di CryptData.bodies
 
 @export var id := &""
 @export var title := ""                ## sulla barra e nell'annuncio

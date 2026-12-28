@@ -15,6 +15,7 @@ height = 1.7
 
 [node name="Gatekeeper" type="CharacterBody3D" groups=["enemies"]]
 script = ExtResource("1")
+size = 1.05
 data = ExtResource("3")
 clip_idle = &"idle"
 clip_run = &"run"

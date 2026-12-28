@@ -2,7 +2,7 @@ class_name CryptDead
 extends Node
 ## Il morto col nome in fondo a una cripta: il corpo di un nemico dell'anello, coi numeri di CryptData e il modo di combattere di
 ## CryptDeadData. Quello che si dice con una mossa sta nei suoi `moves`; qui il resto: chi si alza alla chiamata, la vita bevuta, i
-## gemelli. Il Portachiusa ha già tutto di suo (Gatekeeper). Figlio della stanza (CryptVault).
+## gemelli. Le figure delle cripte hanno già tutto di loro (CryptFigure). Figlio della stanza (CryptVault).
 
 signal fell                            ## caduto per davvero (i gemelli: tutti e due)
 
@@ -39,11 +39,11 @@ func _add_body(i: int, health_left: float) -> Enemy:
 	var body: Enemy = data.bodies[who.build].instantiate()
 	body.data = _numbers(body.data, i)
 	body.might = might
-	(body.get_node(^"Model") as Node3D).scale = Vector3.ONE * SIZE
-	if body is Gatekeeper:
-		(body.get_node(^"Model") as Node3D).scale *= 1.05      # il più grosso dei morti
-		body.look = data.look
-		body.half = who.half
+	var figure := body as CryptFigure
+	(body.get_node(^"Model") as Node3D).scale = Vector3.ONE * SIZE * (figure.size if figure else 1.0)
+	if figure:
+		figure.look = data.look
+		figure.dress(who)
 	get_parent().add_child(body)
 	body.health.health = body.health.max_health * health_left
 	if i < bodies.size():
@@ -139,6 +139,8 @@ func _on_player_hurt(amount: float, _from: Vector3) -> void:
 	if not is_instance_valid(body) or _player.health.attacker != body or not body.health.is_alive():
 		return
 	body.health.heal(amount * DRUNK)
+	if body is CryptFigure:
+		body.drank(_player.global_position)
 	DamageNumber.heal(get_parent(), body.global_position + Vector3.UP * (body.data.bar_height + 0.5), amount * DRUNK)
 
 

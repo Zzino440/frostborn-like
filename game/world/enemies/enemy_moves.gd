@@ -37,7 +37,8 @@ class Strike extends RefCounted:
 
 var phase := 1
 var current: EnemyMoveData             ## mossa in corso (null = nessuna)
-var lead := 0.0                        ## secondi dall'inizio al colpo, stavolta
+var lead := 0.0                        ## secondi dall'inizio al colpo, stavolta…
+var _late := 0.0                       ## …e quanti di questi sono il colpo trattenuto: i gesti dopo il primo partono più tardi, se no lo tagliano
 
 var _me: Enemy
 var _moves: Array[EnemyMoveData] = []
@@ -162,10 +163,12 @@ func start(move: EnemyMoveData, row := 0) -> void:
 	_settled = false
 	_next = null
 	lead = move.lead()
+	_late = 0.0
 	if move.warning > 0.0:
 		lead = maxf(lead * randf_range(1.0 - OFF_BEAT, 1.0 + OFF_BEAT), minf(lead, SHORTEST))
 	elif move.shape == EnemyMoveData.Shape.MELEE:
-		lead += _me.held_back()
+		_late = _me.held_back()
+		lead += _late
 	_rest = move.recover * (1.0 + SPENT * row)
 	_time = 0.0
 	_begun = 0
@@ -184,7 +187,7 @@ func start(move: EnemyMoveData, row := 0) -> void:
 ## Un passo della mossa in corso; falso = finita.
 func tick(delta: float) -> bool:
 	_time += delta
-	while _begun < _total and _time >= _begun * current.every:
+	while _begun < _total and _time >= _begun * current.every + (_late if _begun > 0 else 0.0):
 		_announce(_begun)
 		_begun += 1
 	for strike: Strike in _strikes.duplicate() if not _strikes.is_empty() else _strikes:
@@ -363,7 +366,7 @@ func _announce(index: int) -> void:
 	_strikes.append(strike)
 	_me.ready_step(_attacks[current])
 	if index == 0 or not (current.one_gesture or current.at_player):
-		_me.gesture(current, lead)
+		_me.gesture(current, lead - (_late if index > 0 else 0.0))
 		if index > 0:
 			_call_out(index, strike.at - _time)
 

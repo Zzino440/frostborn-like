@@ -6,6 +6,8 @@ import struct
 
 import numpy as np
 
+from bones import MIDDLE, PARENT
+
 FPS = 30.0
 
 
@@ -87,11 +89,13 @@ class Body:
     """Lo scheletro della figura: dalle maniglie (`pose`) alle ossa."""
     CHAIN = ("B-shoulder", "B-upperArm", "B-forearm", "B-hand")
 
-    def __init__(self, joints, parents, fingers, fist, props, handle, hanging):
+    def __init__(self, g):
+        """`g` = il file della figura (JOINTS, FINGERS, FIST, PROPS, HANGING)."""
+        joints, parents, fingers, fist, props, hanging = g.JOINTS, PARENT, g.FINGERS, g.FIST, g.PROPS, g.HANGING
         self.rest = {}
         self.up = {}
         for name, at in joints.items():
-            if name in ("B-root", "B-hips", "B-spine", "B-chest", "B-neck", "B-head", "B-jaw"):
+            if name in MIDDLE:
                 self.rest[name] = np.array(at, float)
                 self.up[name] = parents.get(name)
             else:
@@ -99,20 +103,24 @@ class Body:
                     self.rest[name + side] = np.array(at, float) * [s, 1, 1]
                     up = parents[name]
                     self.up[name + side] = up if up in joints and up in ("B-chest", "B-hips") else up + side
-        for name, (at, up) in props.items():
+        for name, (at, _, up) in props.items():
             self.rest[name] = np.array(at, float)
             self.up[name] = up
         self.fingers = fingers
-        self.hanging = {k: (np.array(a, float), np.array(b, float), up) for k, (a, b, up) in hanging.items()}
-        for k, (a, _, up) in self.hanging.items():
+        self.props = tuple(props)
+        self.hanging = {k: (np.array(a, float), np.array(b, float), up, kind[0] if kind else "cloth" if k.startswith("Cloth") else "beard") for k, (a, b, up, *kind) in hanging.items()}
+        for k, (a, _, up, _) in self.hanging.items():
             self.rest[k], self.up[k] = a, up
-        self.handle = np.array(handle, float)                       # la maniglia della porta, dal suo centro
+        self.handle = np.array(getattr(g, "DOOR_GRIP", (0, 0, 0)), float)       # la maniglia della porta, dal suo centro
         self.fist = {".L": np.array(fist, float), ".R": np.array(fist, float) * [-1, 1, 1]}      # dal polso al centro del pugno
         self.miss = {}
         self.low = 9.0
 
     def pose(self, c):
-        """`c` maniglie: p pr c h fl fr b bd br d dr lw(porta, sbarra) lf lp lo rw rf rp ro (vedi gatekeeper_clips.py)."""
+        """`c` maniglie, scarti dalla posa a T e angoli nel mondo:
+        p pr bacino (dove, girato) · c petto sul bacino · h testa · jaw bocca · kn ginocchia in fuori · fl fr piedi (x y z, gira, alza il
+        tallone) · lf rf mani (dove sta il polso) · lp rp (dita, dorso) · lc rc pugno 0–1 · le re da che parte guarda il gomito, sul petto ·
+        bl scapole che spingono in fuori dalla schiena (sinistra, destra). Chi ha una sbarra e una porta: vedi gatekeeper_clips.py."""
         Q, P, R = {}, {}, self.rest
         Q["B-root"], P["B-root"] = np.eye(3), R["B-root"]
         hips = ypr(c["pr"])
@@ -140,12 +148,11 @@ class Body:
             put(ankle, turn @ tip)
             put(toe, turn if foot[4] > 0 else turn @ tip)
         # oggetti e mani
-        bar = frame(c["bd"], np.array([1, 0, 0.0]) + .001 * unit(c["bd"]))                       # colonne: testa, lato, …
-        door = ypr(c["dr"])
+        door = ypr(c["dr"]) if "Door" in R else None
         for side, s in ((".R", -1), (".L", 1)):
             free = c["rf"] if s < 0 else c["lf"]
             points = c["rp"] if s < 0 else c["lp"]
-            weights = np.array([0, c["rw"][0]]) if s < 0 else c["lw"]
+            weights = (0, 0) if "Bar" not in R else (0, c["rw"][0]) if s < 0 else c["lw"]
             pole = c["re"] if s < 0 else c["le"]
             arm = [n + side for n in self.CHAIN]
             put(arm[0], chest)
@@ -171,7 +178,7 @@ class Body:
                 straight = chest @ (R[arm[1]] - R[arm[0]])
                 want = at - base
                 lift = frame(straight, chest @ np.array([0, 0, 1.0]))
-                toward = unit(unit(straight) + .32 * unit(want))
+                toward = unit(unit(straight) + .32 * unit(want) + chest @ np.array([0, float(c["bl"][int(s < 0)]) if "bl" in c else 0, 0.0]))
                 Q[arm[0]] = frame(toward, chest @ np.array([0, 0, 1.0])) @ lift.T @ chest
                 put(arm[1], chest)
                 self._two(Q, P, arm[1], arm[2], arm[3], at, chest @ np.asarray(pole, float) * [1, 1, 1], np.array([0, 1.0, 0]))
@@ -192,11 +199,15 @@ class Body:
                     axis = np.array([1, .5 * s, -.2 * s]) if name == "thumb" else np.array([0, s, 0.0])
                     q = q @ rot(axis, bend * curl)
                     put(f"B-{name}0{i + 1}{side}", q)
-        Q["Bar"] = frame(c["bd"], np.array([1, 0, 0.0])) @ frame(np.array([0, -1.0, 0]), np.array([1, 0, 0.0])).T @ rot((0, 1, 0), float(c["br"][0]))
-        P["Bar"] = P["B-hand.R"] + Q["B-hand.R"] @ self.fist[".R"] if c["rw"][0] > .99 else np.array(c["b"], float)
-        Q["Door"] = door
-        P["Door"] = P["B-hand.L"] + Q["B-hand.L"] @ self.fist[".L"] - door @ self.handle if c["lw"][0] > .99 else np.array(c["d"], float)
-        self.low = min(self.low, P["Door"][2] - .643 * abs(door[2, 2]) - .386 * abs(door[2, 0]))
+        if "Bar" in R:
+            Q["Bar"] = frame(c["bd"], np.array([1, 0, 0.0])) @ frame(np.array([0, -1.0, 0]), np.array([1, 0, 0.0])).T @ rot((0, 1, 0), float(c["br"][0]))
+            P["Bar"] = P["B-hand.R"] + Q["B-hand.R"] @ self.fist[".R"] if c["rw"][0] > .99 else np.array(c["b"], float)
+        if door is None:
+            self.low = min(self.low, *(P[n + side][2] for n in ("B-hand", "B-foot", "B-toe", "B-middleFinger03") for side in (".L", ".R")))
+        else:
+            Q["Door"] = door
+            P["Door"] = P["B-hand.L"] + Q["B-hand.L"] @ self.fist[".L"] - door @ self.handle if c["lw"][0] > .99 else np.array(c["d"], float)
+            self.low = min(self.low, P["Door"][2] - .643 * abs(door[2, 2]) - .386 * abs(door[2, 0]))
         return Q, P
 
     def _two(self, Q, P, a, b, c, at, pole, rest_pole):
@@ -226,15 +237,18 @@ def between(way, new):
     return rot(axis, np.degrees(np.arctan2(np.linalg.norm(axis), way @ new)))
 
 
+SWINGS = {"cloth": (70.0, 6.5, .7), "beard": (150.0, 9.0, .35), "hair": (60.0, 5.5, .85), "rag": (55.0, 5.0, .85), "chain": (110.0, 4.0, .95)}       # quanto tira la molla, quanto si smorza, quanto pesa verso terra
+
+
 def swing(body, out, loop):
-    """Quello che pende (barba, strisce di stoffa): una punta pesante tirata da dove l'ha messa il corpo, che arriva in ritardo, passa
-    oltre e si calma. La stoffa non entra nelle gambe."""
+    """Quello che pende (barba, capelli, stracci): una punta pesante tirata da dove l'ha messa il corpo, che arriva in ritardo, passa
+    oltre e si calma. La stoffa davanti e dietro (`cloth`) non entra nelle gambe, niente entra nel pavimento."""
     n = len(out["B-hips"][0])
-    for name, (pivot, tip, up) in body.hanging.items():
+    for name, (pivot, tip, up, kind) in body.hanging.items():
         Q, P = out[up]
         long = np.linalg.norm(tip - pivot)
-        cloth = name.startswith("Cloth")
-        stiff, damp, down = (70.0, 6.5, .7) if cloth else (150.0, 9.0, .35)
+        cloth = kind == "cloth"
+        stiff, damp, down = SWINGS[kind]
         at = P + np.einsum("nij,j->ni", Q, pivot - body.rest[up])
         own = np.einsum("nij,j->ni", Q, unit(tip - pivot))
         x, v = at[0] + own[0] * long, np.zeros(3)
@@ -262,6 +276,9 @@ def swing(body, out, loop):
                         reach = min(reach, 1.7)
                         if way[2] < -.05 and s * way[1] / -way[2] < reach:                      # la gamba la spinge fuori
                             way = unit(np.array([way[0], s * reach * -way[2], way[2]]))
+                    if not cloth and a[2] + way[2] * long < .02:                                 # striscia sul pavimento
+                        fall = max(-1.0, (.02 - a[2]) / long)
+                        way = np.append(unit(way[:2] + 1e-6) * np.sqrt(max(0, 1 - fall * fall)), fall)
                     y = a + way * long
                     v = (v + (y - x) * FPS * .8) if np.linalg.norm(y - x) > 1e-4 else v
                     v -= way * (v @ way)
@@ -269,6 +286,56 @@ def swing(body, out, loop):
                 ways[k] = way
         turns = np.array([between(own[i], ways[i]) @ Q[i] for i in range(n)])
         out[name] = (turns, at)
+
+
+LEADS = {"p": .055, "pr": .045, "c": .02, "h": -.035, "dr": -.02, "lf": -.03}     # secondi: il bacino parte prima, il petto lo segue, la testa e quello che è in mano arrivano dopo
+
+
+def drift(t, seed, size):
+    """Un tremolio lento e mai uguale: nessuno sta fermo come una statua."""
+    a = seed * 1.7
+    return size * (.5 * np.sin(t * 2.1 + a) + .3 * np.sin(t * 3.7 + 2.3 * a) + .2 * np.sin(t * 7.3 + 4.1 * a))
+
+
+def play(base, keys, hits=(), tense=()):
+    """`keys` [(tempo, {maniglia: valore})]; una maniglia non detta resta sull'ultima detta, e in fondo si torna alla posa di base.
+    `hits` [(tempo, forza)]: il contraccolpo che risale il corpo. `tense` [(da, a)]: lo sforzo che lo fa tremare."""
+    lanes = {k: [] for k in base}
+    for t, change in keys:
+        for k, v in change.items():
+            lanes[k].append((t, np.array(v, float)))
+    for k in lanes:
+        if not lanes[k] or lanes[k][0][0] > 0:
+            lanes[k].insert(0, (0.0, np.array(base[k], float)))
+    end = max(k[0] for k in keys)
+
+    def f(t):
+        edge = min(1.0, t / .12, (end - t) / .12) if end > t > 0 else 0.0                       # all'inizio e in fondo combacia col fermo
+        c = {k: np.array(curve(v, t + LEADS.get(k, 0) * edge)) for k, v in lanes.items()}
+        c["c"] = c["c"] + np.array([drift(t, 1, 1.6), drift(t, 2, 1.3), drift(t, 3, 1.2)]) * edge
+        c["h"] = c["h"] + np.array([drift(t, 4, 2.2), drift(t, 5, 1.8), drift(t, 6, 2.2)]) * edge
+        if "bd" in c:
+            c["bd"] = c["bd"] + np.array([drift(t, 7, .03), drift(t, 8, .03), 0]) * edge
+        if "dr" in c:
+            c["dr"] = c["dr"] + np.array([drift(t, 9, 1.2), drift(t, 10, .8), drift(t, 11, 1.0)]) * edge * min(1, max(0, (c["d"][2] - .70) / .05))
+        for a, b in tense:
+            k = min(1, max(0, (t - a) / .1)) * min(1, max(0, (b - t) / .06))
+            shake = np.sin(t * 95) * k
+            c["c"] = c["c"] + np.array([.5, .4, .6]) * shake
+            if "bd" in c:
+                c["bd"] = c["bd"] + np.array([.008, 0, .010]) * shake
+        for at, hard in hits:
+            u = t - at
+            if u > 0:
+                w = hard * np.exp(-u * 8.5) * np.sin(u * 30) * edge
+                c["p"] = c["p"] + np.array([0, .010, -.020]) * w
+                c["c"] = c["c"] + np.array([1.5, 4.0, 1.0]) * w
+                late = hard * np.exp(-max(0, u - .05) * 7) * np.sin(max(0, u - .05) * 24) * edge
+                c["h"] = c["h"] + np.array([1.0, 8.0, 2.5]) * late
+        # il peso va sul piede che resta a terra
+        c["p"] = c["p"] + np.array([.035 * (min(1, c["fr"][2] / .06) - min(1, c["fl"][2] / .06)), 0, 0])
+        return c
+    return f
 
 
 def bake(body, clip):
@@ -323,7 +390,7 @@ def write(glb, out, body, clips):
     doc["animations"] = []
     for name, clip in clips.items():
         times, bones = bake(body, clip)
-        print("CLIP %-12s %.2f s  mano fuori presa: S %.3f D %.3f  porta da terra %.3f" % (name, times[-1], body.miss.get(".L", 0), body.miss.get(".R", 0), body.low))
+        print("CLIP %-12s %.2f s  mano fuori presa: S %.3f D %.3f  il punto più basso %.3f" % (name, times[-1], body.miss.get(".L", 0), body.miss.get(".R", 0), body.low))
         clock = add(times.astype("<f4"), "SCALAR")
         channels, samplers = [], []
         full = {}
@@ -345,7 +412,7 @@ def write(glb, out, body, clips):
                     turns[k] = -turns[k]
             samplers.append({"input": clock, "output": add(turns.astype("<f4"), "VEC4"), "interpolation": "LINEAR"})
             channels.append({"sampler": len(samplers) - 1, "target": {"node": i, "path": "rotation"}})
-            if bone in ("B-hips", "Door", "Bar"):
+            if bone in ("B-hips", *body.props):
                 samplers.append({"input": clock, "output": add(local[:, :3, 3].astype("<f4"), "VEC3"), "interpolation": "LINEAR"})
                 channels.append({"sampler": len(samplers) - 1, "target": {"node": i, "path": "translation"}})
         doc["animations"].append({"name": name, "channels": channels, "samplers": samplers})
