@@ -57,10 +57,8 @@ func _run() -> void:
 		var clips: Array = [enemy.clip_idle, enemy.clip_run, enemy.clip_walk, enemy.clip_dead]
 		var data: Resource = enemy.data
 		for move in data.moves:
-			if move.clip:
-				clips.append(StringName("moves/" + move.id))
-			elif move.clip_name:
-				clips.append(move.clip_name)
+			for way: Array in enemy._gestures[move]:
+				clips.append(way[0])
 		var missing := clips.filter(func(clip: StringName) -> bool: return not anim.has_animation(clip))
 		_check(missing.is_empty() and data.id == StringName("enemy_" + one) and not data.moves.is_empty(),
 				"%s: dati suoi, %d mosse, clip tutte presenti %s" % [one, data.moves.size(), missing])

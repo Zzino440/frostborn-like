@@ -22,7 +22,7 @@
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 45.0
+damage = 56.0
 reach = 1.5
 arc_deg = 90.0
 lunge = 0.3
@@ -34,7 +34,7 @@ id = &"punches"
 windup = 0.39
 one_gesture = true
 recover = 0.9
-damage = 45.0
+damage = 56.0
 reach = 1.5
 lunge = 0.3
 arc_deg = 90.0
@@ -48,7 +48,7 @@ impact_sound = ExtResource("snd_blow_ice")
 script = ExtResource("r4")
 id = &"burst"
 shape = 1
-damage = 63.0
+damage = 80.0
 reach = 3.2
 warning = 1.2
 slow = 0.45
@@ -64,7 +64,7 @@ display_name = "Draugr di brina"
 rank = 0
 fame = 100
 biped = true
-max_health = 340.0
+max_health = 380.0
 bar_height = 2.15
 speed = 2.7
 detect_range = 10.0

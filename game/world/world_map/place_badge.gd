@@ -16,6 +16,7 @@ const HELMET := preload("res://assets/ui/icons/ui_helmet_base_icon_v01.svg")
 const SACK := preload("res://data/map_icons/map_icon_sack.tres")
 const SEAL := preload("res://assets/ui/map/map_seal.svg")
 const LOCK := preload("res://assets/ui/icons/ui_lock_base_icon_v01.svg")
+const FIRE := preload("res://assets/third_party/game_icons/campfire.svg")
 const READY := Color("8fe0a0")
 const BRONZE := Color("c9ab74")
 const CREAM := Color("e9dfc6")
@@ -73,8 +74,10 @@ func _init(data: PlaceData) -> void:
 
 	var open := Progress.is_open(data)
 	if open and data.kind == PlaceData.Kind.BARROW:
-		var words := BarrowCard.state(data).split(" ")   # «Sigilli 1/3», «Porta aperta»
-		_state = _chip(SEAL if "/" in words[1] else null, words[1], READY if BarrowCard.ready_to_open(data) else BRONZE, true)
+		var words := BarrowCard.state(data).split(" ")   # «Sigilli 1/3», «Porta aperta», «Sigilli 3/3 · Focolare 5/6»
+		var fire := words.size() > 2 and Progress.seals_counted(data) == Progress.seals_needed(data)   # coi sigilli in mano conta il fuoco
+		var word := words[-1] if fire else words[1]
+		_state = _chip(FIRE if fire else SEAL if "/" in word else null, word, READY if BarrowCard.ready_to_open(data) else BRONZE, true)
 	elif not open:
 		_state = _chip(LOCK if data.is_open() else null, "" if data.is_open() else "in arrivo", BRONZE, true)
 	var omen: OmenData = Seasons.omens.at(data)

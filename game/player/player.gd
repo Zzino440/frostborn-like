@@ -60,6 +60,8 @@ const DODGE_SPEED := 6.6               ## m/s mentre rotola
 const DODGE_TIME := 0.5                ## secondi di spostamento (3,3 m)
 const DODGE_SAFE := 0.35               ## secondi senza danni dall'inizio
 const DODGE_EVERY := 1.2               ## secondi da una schivata alla prossima
+const VIGOR := 3                       ## tacche di vigore: una a schivata; chi rotola a vuoto resta senza, chi schiva davvero un colpo la riprende
+const VIGOR_BACK := 3.0                ## secondi perché ne torni una
 const DODGE_MEMORY := 0.25             ## secondi in cui una schivata chiesta troppo presto resta in attesa e parte appena può
 const DODGE_COUNTS := 0.65             ## secondi dalla partenza in cui un colpo che arriva dov'era prima vale come schivato: chi è svelto non ci perde
 const DODGE_SLOW := Vector2(0.14, 0.35)   ## schivato davvero: secondi veri di rallentatore, e quanto
@@ -98,6 +100,7 @@ const FULL_BLOW_GOLD := Vector2i(4, 8) ## …e con l'oro dell'impresa di quell'a
 const FULL_BLOW_FEATS := {ItemData.ToolFamily.AXE: &"feat_wood", ItemData.ToolFamily.PICKAXE: &"feat_ore"}
 const WEAPON_FEATS := {&"sword": &"feat_sword", &"seax": &"feat_sword", &"axe": &"feat_axe", &"hammer": &"feat_axe", &"spear": &"feat_spear"}   ## l'oro dimezza l'usura di quell'arma
 const DODGE_HEAL := 4.0                ## vita resa da ogni colpo schivato, con l'oro delle schivate
+const CURE_EVERY := 6.0                ## secondi fra una cura e la prossima finché qualcuno gli dà la caccia: conta quale si usa, non quante se ne hanno
 
 signal held_changed(item: ItemData)
 signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata (null = nessuno)
@@ -112,6 +115,8 @@ signal item_broken(item: ItemData)              ## consumato del tutto: è spari
 signal blow_done(hits: int)                     ## un colpo dell'arma è arrivato all'impatto: quanti ne ha presi (0 = a vuoto)
 signal dodged(wait: float)                      ## è rotolato: la prossima fra `wait` secondi (DodgeButton)
 signal dodge_back                               ## la schivata è tornata prima del tempo (ArmorSet, Passo di lupo)
+signal out_of_vigor                             ## Schivata toccata senza più vigore: non parte (DodgeButton)
+signal cured(wait: float)                       ## usata una cura nello scontro: la prossima fra `wait` secondi (0 = può di nuovo)
 
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
 @onready var model: CharacterModel = $Visual/CharacterModel
@@ -217,6 +222,8 @@ var _dodge_left := 0.0
 var _dodge_counts := 0.0               ## secondi in cui un colpo che arriva in `_dodge_from` vale ancora come schivato
 var _dodge_from := Vector3.ZERO
 var _dodge_wait := 0.0
+var _vigor := float(VIGOR)             ## tacche di vigore, compreso il pezzo di quella che sta tornando
+var _cure_wait := 0.0                  ## secondi alla prossima cura
 var _struck := false                   ## un colpo preso: chi stava aprendo qualcosa lascia (_work_on)
 var _dodge_asked := 0.0                ## secondi in cui una schivata chiesta troppo presto è ancora valida
 var _dodge_dir := Vector3.ZERO
@@ -304,6 +311,7 @@ func _on_avoided() -> void:
 		health.heal(DODGE_HEAL)
 		word += " +%d" % DODGE_HEAL
 	DamageNumber.word(get_parent(), global_position + Vector3.UP * 2.3, word, GOLD)
+	_vigor = minf(_vigor + 1.0, VIGOR)
 	runes.slipped()
 	if armor.slipped():
 		_dodge_wait = 0.0
@@ -1253,7 +1261,7 @@ func _grab(node: ResourceNode, left: bool) -> void:
 ## la posa sfuma mentre si è già liberi (vero = è andata così).
 func _end_gesture(leavable := true) -> bool:
 	while model.is_striking():
-		if leavable and (_move_input() or (_dodge_asked > 0.0 and _dodge_asked >= _dodge_wait)):
+		if leavable and (_move_input() or (_dodge_asked > 0.0 and _dodge_asked >= dodge_left())):
 			model.stop_strike()
 			_stop_glide()
 			return true
@@ -1350,7 +1358,7 @@ func _work_on(loot: LootContainer, seconds: float, gesture: ActionData) -> bool:
 			clip = gesture.chain_from
 			model.chain_strike(clip)
 		if _struck or dead or frozen or not can_process() or get_viewport().disable_3d or not is_instance_valid(loot) \
-				or (spent > HANDS_ON and (_move_input() or attacking or _attack_pressed)) or (_dodge_asked > 0.0 and _dodge_asked >= _dodge_wait):
+				or (spent > HANDS_ON and (_move_input() or attacking or _attack_pressed)) or (_dodge_asked > 0.0 and _dodge_asked >= dodge_left()):
 			if gesture:
 				model.stop_strike()
 				_stop_glide()
@@ -1404,7 +1412,7 @@ func can_use_now(item: ItemData) -> bool:
 		return false
 	if item.bag_size > 0:
 		return item.bag_size > inventory.slots.size()
-	if item.heal > 0.0 and (fasting or Hearth.oaths.forbids(&"heal")):
+	if item.heal > 0.0 and (_cure_wait > 0.0 or fasting or Hearth.oaths.forbids(&"heal")):
 		return false
 	return (item.heal > 0.0 and health.health + health.mending() < health.limit()) or (item.thaw > 0.0 and health.frost > 0.0) or not item.buffs.is_empty()
 
@@ -1421,6 +1429,8 @@ func why_not(item: ItemData) -> String:
 		return "Hai giurato di non curarti finché non torni"
 	if item.heal > 0.0 and fasting:
 		return "Col braciere del digiuno acceso non cura"
+	if item.heal > 0.0 and _cure_wait > 0.0:
+		return "Un'altra cura fra %d s" % ceili(_cure_wait)
 	return "La vita è già piena" if health.health >= health.limit() else "Ti stai già curando: la vita sta tornando"
 
 
@@ -1452,11 +1462,19 @@ func _consume(item: ItemData) -> void:
 	health.frost -= item.thaw
 	sound_at(DRINK_SOUND if item.is_drink else EAT_SOUND if item.is_food else SALVE_SOUND, global_position + Vector3.UP, -4.0)
 	if item.heal > 0.0:
+		if _hunted(INF):
+			_cure_wait = CURE_EVERY
+			cured.emit(_cure_wait)
 		health.mend(_healing(item.heal), item.heal_time)
 		Motes.over(self, HEALING if not item.is_food else EMBER, Vector3.UP * 0.8, Vector3(0.28, 0.6, 0.28), maxf(item.heal_time, 0.8))
 	if not item.buffs.is_empty():
 		stats.add_buff(&"food", item.display_name, item.icon, item.buffs, Saga.feats.buff_time(item))
 	GameEvents.used.emit(item)
+
+
+## Secondi che mancano alla prossima cura (0 = può adesso).
+func cure_left() -> float:
+	return _cure_wait
 
 
 ## Vita resa subito (rune), col numero verde sopra la testa. Cibo e cure la rendono man mano (`Health.mend`, scelta dell'utente
@@ -1606,7 +1624,7 @@ func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swi
 
 
 func _can_dodge() -> bool:
-	return not dead and not frozen and _dodge_wait <= 0.0 and (not _busy or _looping) and not _leaping()
+	return not dead and not frozen and _dodge_wait <= 0.0 and _vigor >= 1.0 and (not _busy or _looping) and not _leaping()
 
 
 ## Serve adesso: può partire subito.
@@ -1616,18 +1634,30 @@ func can_dodge() -> bool:
 
 ## Secondi che mancano alla prossima schivata.
 func dodge_left() -> float:
-	return _dodge_wait
+	return maxf(_dodge_wait, (1.0 - _vigor) * _vigor_back())
+
+
+## Tacche di vigore che restano (0–VIGOR), compreso il pezzo di quella che sta tornando.
+func vigor() -> float:
+	return _vigor
+
+
+func _vigor_back() -> float:
+	return runes.dodge_wait(VIGOR_BACK)
 
 
 ## Schivata: capriola verso il joystick (fermo = dove si esce dal colpo in arrivo, se no via dal bersaglio agganciato o dove
 ## guarda), DODGE_SAFE secondi senza danni.
 ## Interrompe un colpo d'arma o d'attrezzo (il suo impatto non arriva più), un urlo o un boccone; una raccolta da terra solo
 ## dopo la presa. Chiesta quando non si può resta in attesa DODGE_MEMORY secondi (_physics_process).
+## Costa una tacca di vigore: chi rotola di continuo resta senza e deve aspettare; un colpo schivato davvero la rende (_on_avoided).
 func dodge() -> void:
 	if dead or frozen:
 		return
 	if not _can_dodge():
 		_dodge_asked = DODGE_MEMORY
+		if (1.0 - _vigor) * _vigor_back() > DODGE_MEMORY:
+			out_of_vigor.emit()
 		return
 	_dodge_asked = 0.0
 	_stop_glide()
@@ -1655,6 +1685,7 @@ func dodge() -> void:
 	_dodge_from = global_position
 	_slipped = false
 	_dodge_wait = runes.dodge_wait(DODGE_EVERY)
+	_vigor -= 1.0
 	runes.dodged()
 	dodged.emit(_dodge_wait)
 	visual.rotation.y = atan2(-_dodge_dir.x, -_dodge_dir.z)
@@ -1813,11 +1844,11 @@ func _show_gather_ring() -> void:
 	_gather_ring.follow_body(node, 0.0 if not node else TargetRing.diameter_of_model(node) if by_hand else TargetRing.diameter_around(node))
 
 
-## Un nemico dà la caccia, colpisce o marcia entro GATHER_DANGER.
-func _hunted() -> bool:
+## Un nemico dà la caccia, colpisce o marcia entro tanti metri (INF = è ancora in uno scontro).
+func _hunted(within := GATHER_DANGER) -> bool:
 	for body in get_tree().get_nodes_in_group(Targeting.GROUP):
 		var enemy := body as Enemy
-		if enemy and enemy.after_player() and _flat_distance(enemy) <= GATHER_DANGER:
+		if enemy and enemy.after_player() and _flat_distance(enemy) <= within:
 			return true
 	return false
 
@@ -2046,6 +2077,12 @@ func _physics_process(delta: float) -> void:
 		if _shield_left <= 0.0:
 			shield(0.0)
 	_dodge_wait = maxf(_dodge_wait - delta, 0.0)
+	if _dodge_left <= 0.0:
+		_vigor = minf(_vigor + delta / _vigor_back(), VIGOR)
+	if _cure_wait > 0.0:               # finito lo scontro non c'è più niente da aspettare
+		_cure_wait = maxf(_cure_wait - delta, 0.0) if _hunted(INF) else 0.0
+		if _cure_wait <= 0.0:
+			cured.emit(0.0)
 	_dodge_counts -= delta
 	if _dodge_left > 0.0:
 		_dodge_left -= delta

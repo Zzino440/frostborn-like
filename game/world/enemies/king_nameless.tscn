@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://assets/characters/human/body/char_body_base_male_profile.tres" id="body"]
 [ext_resource type="PackedScene" path="res://assets/characters/human/hair/char_hair_short_model_v04.glb" id="hair"]
 [ext_resource type="PackedScene" path="res://assets/characters/human/beard/char_beard_boxed_model_v04.glb" id="beard"]
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/shout_word3.tres" id="fury"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -32,6 +33,7 @@ skin_color = Color(0.5, 0.58, 0.52, 1)
 data = ExtResource("2")
 run_clip_speed = 3.5
 walk_clip_speed = 2.2
+fury = ExtResource("fury")
 wander_radius = 0.0
 remains = ExtResource("remains")
 
@@ -41,7 +43,7 @@ wear = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource(
 weapon = ExtResource("axe")
 mirrors_player = true
 off_hand = null
-left_arm_pose = null
+arms_pose = null
 wear_tint = Color(1, 1, 1, 1)
 appearance = SubResource("face")
 

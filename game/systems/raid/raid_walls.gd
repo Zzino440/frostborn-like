@@ -8,7 +8,7 @@ extends Node
 
 signal fell(piece: Node3D)
 
-const BLOW := 0.6                          ## quota del danno di un colpo che passa al legno
+const BLOW := 0.5                          ## quota del danno di un colpo che passa al legno (il legno non mette vestiti migliori)
 const STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 const WALL_TOLL := 4.0                     ## quante caselle di giro vale non doverlo abbattere…
 const LIFE_TOLL := 0.08                    ## …più queste per ogni punto di vita che gli resta

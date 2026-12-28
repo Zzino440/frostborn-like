@@ -1,12 +1,15 @@
 [gd_resource type="Resource" script_class="CryptDeadData" format=3]
 
 [ext_resource type="Script" path="res://game/world/crypt/crypt_dead_data.gd" id="e1"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e0"]
+[ext_resource type="Resource" path="res://data/crypts/moves/bound_mow.tres" id="mow"]
 
 [resource]
 script = ExtResource("e1")
 id = &"hadd_hake"
 title = "Hadd e Hake"
-line = "Gemelli. Uno non muore senza l'altro: falli cadere insieme."
+line = "Gemelli, una catena per due. Chi cade lo rialza l'altro: falli cadere insieme."
 attitude = 5
-build = 0
+build = 5
 names = Array[String](["Hadd", "Hake"])
+moves = Array[ExtResource("e0")]([ExtResource("mow")])

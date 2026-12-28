@@ -1,6 +1,7 @@
 extends SceneTree
 ## Prova headless delle rune che valgono nello scontro (docs/progression.md → «Rune»): ognuna misurata da sola su un nemico
-## vero o sul PG, con e senza, poi il peso dei colpi, la cura che vuole un attimo, i fatti che lo schermo racconta.
+## vero o sul PG, con e senza, poi il peso dei colpi, la cura che vuole un attimo e quella dopo che fa aspettare, i fatti che lo
+## schermo racconta.
 ## timeout 170 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_battle_runes.gd
 ## Deve dare `BATTLE RUNES ok`.
 
@@ -45,6 +46,7 @@ func _run() -> void:
 	await _life_and_songs()
 	await _weight()
 	await _eating()
+	await _next_cure()
 	print("BATTLE RUNES ok" if _fails == 0 else "BATTLE RUNES %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
 
@@ -230,6 +232,54 @@ func _eating() -> void:
 	await _frames(30)
 	_check(other.mending() == 0.0 and not other.is_alive(), "la morte sì")
 	other.queue_free()
+
+
+## Fra una cura e l'altra: finché qualcuno gli dà la caccia si aspetta (Player.CURE_EVERY), fuori dagli scontri no. Ogni cura
+## rende più di quella prima, e la pozione rende subito.
+func _next_cure() -> void:
+	var health: Node = _player.health
+	var cures: Array = ["salve_base", "bandage_base", "potion_frost"].map(func(n: String) -> Resource: return load("res://data/items/consumables/con_%s.tres" % n))
+	var bandage: Resource = cures[1]
+	var brew: Resource = load("res://data/items/consumables/con_brew_berserker.tres")
+	var slots: Control = _main.get_node("Hud").find_children("*", "HBoxContainer", true, false).filter(func(n: Node) -> bool: return n.has_method(&"fits"))[0]
+	_check(cures[0].heal * 3.0 <= bandage.heal and bandage.heal * 1.4 <= cures[2].heal, "ogni cura rende molto più di quella prima: %s" % [cures.map(func(c: Resource) -> float: return c.heal)])
+	health.reset()
+	_player.inventory.clear()
+	_player.inventory.add_item(bandage, 5)
+	_player.inventory.add_item(cures[2], 1)
+	_player.inventory.add_item(brew, 1)
+	var told := []
+	var tell := func(wait: float) -> void: told.append(wait)
+	_player.cured.connect(tell)
+	health.health = 10.0
+	_player.use_item(bandage)
+	await _frames(45)
+	_check(_player.cure_left() == 0.0 and told.is_empty() and _player.can_use_now(bandage), "senza nemici addosso un'altra benda si usa subito")
+	var foe := await _foe("wolf")
+	foe.set_physics_process(false)       # gli dà la caccia, ma resta dov'è
+	foe.state = 2
+	_check(_player._hunted(INF), "un lupo gli dà la caccia")
+	health._stop_mending()
+	health.health = 10.0
+	await _until_dodge()
+	_player.use_item(bandage)
+	await _frames(45)
+	_check(told == [_player.CURE_EVERY] and _player.cure_left() > _player.CURE_EVERY - 1.0 and slots.is_processing(), "nello scontro la prossima fra %.1f s, e gli slot lo mostrano" % _player.cure_left())
+	_check(not _player.can_use_now(cures[2]) and _player.why_not(cures[2]).contains("Un'altra cura fra"), "nemmeno la pozione: «%s»" % _player.why_not(cures[2]))
+	_check(_player.can_use_now(brew), "un infuso che non cura sì")
+	await _frames(ceili(_player.CURE_EVERY * 60.0))
+	_check(_player.cure_left() == 0.0 and told == [_player.CURE_EVERY, 0.0] and not slots.is_processing(), "passata l'attesa torna")
+	health._stop_mending()
+	health.health = 10.0
+	_player.use_item(cures[2])
+	await _frames(40)
+	_check(health.health >= minf(10.0 + cures[2].heal, health.limit()) - 0.1 and health.mending() == 0.0, "la pozione rende %.0f di vita subito (%.0f)" % [cures[2].heal, health.health])
+	_check(_player.cure_left() > 0.0, "e poi si aspetta di nuovo")
+	foe.queue_free()
+	await _frames(3)
+	_check(_player.cure_left() == 0.0, "finito lo scontro non si aspetta più")
+	_player.cured.disconnect(tell)
+	health.reset()
 
 
 # --- attrezzi -------------------------------------------------------------

@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
-[ext_resource type="Animation" path="res://assets/third_party/human_pack/strike_attack1h04.tres" id="r5"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_windup.tres" id="r6"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="r7"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_alert.tres" id="r8"]
@@ -19,10 +18,11 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_idle.tres" id="snd_idle_a"]
 [ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_iron.tres" id="snd_body_iron"]
+[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_shield_bash.tres" id="g_bash"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 55.0
+damage = 70.0
 reach = 1.9
 arc_deg = 90.0
 lunge = 0.3
@@ -31,10 +31,10 @@ hitstop = 0.0
 [sub_resource type="Resource" id="m_cut"]
 script = ExtResource("r4")
 id = &"cut"
-clip = ExtResource("r5")
+blow = 4
 windup = 0.43
 recover = 1.5
-damage = 55.0
+damage = 70.0
 reach = 1.9
 lunge = 0.3
 arc_deg = 90.0
@@ -47,16 +47,18 @@ impact_sound = ExtResource("r7")
 script = ExtResource("r4")
 id = &"bash"
 shape = 5
-clip_name = &"idle"
+clip = ExtResource("g_bash")
 windup = 0.85
 recover = 1.6
-damage = 55.0
+damage = 70.0
 reach = 5.0
 width = 1.5
 warning = 0.85
 speed = 10.0
 distance = Vector2(2.4, 5.0)
 recharge = 6.0
+then = Array[StringName]([&"cut"])
+then_chance = 0.4
 sound = ExtResource("r8")
 impact_sound = ExtResource("r9")
 
@@ -67,7 +69,7 @@ display_name = "Guardiano caduto"
 rank = 0
 fame = 110
 biped = true
-max_health = 300.0
+max_health = 330.0
 bar_height = 2.15
 speed = 2.4
 detect_range = 10.0

@@ -472,6 +472,16 @@ Esploratore, signore dei lupi e veterano avevano 45 texture intere nella memoria
 - **Quanto aiuta: non dimostrato.** I cambi di volume sono molti meno (misurato nella prova), ma nel gioco accelerato, con pause provocate di 8 ms, le cadute non sono calate: 2 su 40 prima, 4 su 40 dopo; numeri troppo piccoli per dire altro. A velocità vera col codice di prima: 0 su 12 partite da 12 s, con 2.197 pause provocate da 40 ms. Il difetto resta nel motore: da qui si riducono le occasioni, non si toglie.
 - Prova: `test_sound_keeper.gd` (il comportamento dei suoni, non il crash).
 
+## Gioco piantato da un raggio guasto
+
+(2026-12-27) In una partita del giocatore automatico il gioco si è fermato uscendo di casa: un core al 100%, nessun errore, nessun crash. È un difetto di Godot 4.7.2, riprodotto in un progetto vuoto.
+
+- **Cosa succede**: un raggio con dentro un numero che non esiste (NaN) lanciato contro una griglia di altezze (`HeightMapShape3D`, il terreno) non finisce mai. Con un punto lontanissimo o infinito invece finisce.
+- **Chi lo lancia**: il motore, da solo. A ogni passo della fisica cerca quale corpo 3D sta sotto il puntatore, per i segnali `input_event` e `mouse_entered` dei corpi: il gioco non li usa mai (un tocco su un nemico si risolve sullo schermo, in `Targeting`).
+- **Cosa facciamo noi**: ricerca spenta (`physics/common/enable_object_picking=false` in `project.godot`), anche una ricerca in meno a ogni passo. Chi un giorno vuole un corpo 3D da toccare la riaccende sul suo `Viewport` (`physics_object_picking`).
+- **Da dove venga il NaN non si sa ancora**: posizione del PG o della camera, che gli va dietro. Visto di sicuro una volta sola, in una partita accelerata. `play_bot.gd` adesso controlla tutte e due a ogni passo: se succede scrive «POSIZIONE GUASTA» coi valori ed esce col codice 3.
+- Prova: `test_screens.gd` controlla che la ricerca resti spenta.
+
 ## Pioggia (2026-12-25, su PC, **da misurare sul telefono**)
 
 Bosco di pini, 3216×1440, tre punti, due giri, tempi di GPU: coperto 0,79–0,88 ms, **pioggia 0,85–0,92 (+7%)**, temporale 0,75–0,82 (niente ombre del sole), bufera 0,69–0,76. CPU uguale.

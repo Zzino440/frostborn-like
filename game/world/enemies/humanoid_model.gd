@@ -8,15 +8,20 @@ extends CharacterModel
 @export var attack_action: ActionData        ## un altro gesto al posto di quello dell'arma
 @export var off_hand: PackedScene            ## arco o scudo nella mano sinistra
 @export var off_hand_at := Transform3D.IDENTITY   ## come sta nella mano (spazio dell'osso LeftHand: +Y dita)
-@export var left_arm_pose: Animation         ## posa del braccio sinistro da fermo e in movimento (scudo tenuto davanti)
+@export var arms_pose: Animation             ## posa delle braccia finché non colpisce (scudo davanti e spada di fianco; l'arco nel pugno)
 @export var mirrors_player := false          ## in mano ha l'arma del PG (il Senza Nome); `weapon` = se il PG è a mani vuote
 @export var wear_tint := Color.WHITE         ## moltiplica la texture dei vestiti
 @export var eye_glow := Color(0, 0, 0, 0)    ## alfa > 0 = occhi accesi (non morti)
 
 const HELD_CLIPS := [&"idle", &"walk", &"run"]   ## qui le mani seguono le pose, non la clip
+const LEAP := preload("res://data/actions/action_move_leap.tres")
+const LEAPS_AT := 0.07                       ## secondo in cui il Balzo stacca da terra: prima è accucciato, l'arma alta
+const ROLL := preload("res://data/actions/action_dodge.tres")
+const SHOUT := preload("res://data/actions/action_galdr_cast_3.tres")   ## la terza parola: la più forte
 
 var _in_front := false                       ## la sua arma si porta davanti al corpo con tutte e due le mani (_carry_in_front)
 var _carrying := true                        ## sta suonando una di HELD_CLIPS
+var _fitted: Dictionary[Animation, Animation] = {}   ## `fit_clip`: clip → la sua per questo corpo
 
 
 func _ready() -> void:
@@ -44,7 +49,7 @@ func _ready() -> void:
 	var library := AnimationLibrary.new()
 	for id: StringName in [&"idle", &"walk", &"run", &"hit", &"death"]:
 		var held := id in HELD_CLIPS
-		library.add_animation(id, _held_clip(body.get("weapon_" + id if held and _in_front else id), held))
+		library.add_animation(id, _held_clip(body.get("weapon_" + id if held and _in_front else id), held, id != &"death"))
 	player.add_animation_library(&"", library)
 	if _in_front:
 		player.current_animation_changed.connect(_on_clip)
@@ -69,9 +74,34 @@ func impact_time() -> float:
 	return _blow().impact_time
 
 
-## Un gesto (EnemyMoveData.clip) per questo corpo: misure della mano e dita chiuse sull'arma.
+## I gesti di una mossa (EnemyMoveData.blow) con l'arma che ha in mano, da fare a turno: [clip, secondo dell'impatto, quanti secondi
+## prima di quello la clip va com'è] (un salto non si può rallentare in aria).
+func blows(which: EnemyMoveData.Blow) -> Array[Array]:
+	var links := _blow().links()
+	var steps: Array[ActionData] = []
+	match which:
+		EnemyMoveData.Blow.FIRST, EnemyMoveData.Blow.SECOND, EnemyMoveData.Blow.THIRD:
+			steps = [links[mini(which - EnemyMoveData.Blow.FIRST, links.size() - 1)]]
+		EnemyMoveData.Blow.CHAIN:
+			steps = links
+		EnemyMoveData.Blow.LEAP:
+			steps = [LEAP]
+		EnemyMoveData.Blow.ROLL:
+			steps = [ROLL]
+		EnemyMoveData.Blow.SHOUT:
+			steps = [SHOUT]
+	var out: Array[Array] = []
+	for step in steps:
+		out.append([step.two_handed if _in_front and step.two_handed else step.clip, step.impact_time,
+				step.impact_time - LEAPS_AT if step == LEAP else Enemy.SNAP])
+	return out
+
+
+## Un gesto (EnemyMoveData.clip) per questo corpo: misure della mano e dita chiuse sull'arma. Lo stesso per più mosse è uno solo.
 func fit_clip(clip: Animation) -> Animation:
-	return _held_clip(clip, false)
+	if not _fitted.has(clip):
+		_fitted[clip] = _held_clip(clip, false)
+	return _fitted[clip]
 
 
 ## Con l'arma portata davanti, entrando in un gesto o uscendone busto e braccia li raccorda HaftBlend, come nel PG.
@@ -82,9 +112,9 @@ func _on_clip(clip: StringName) -> void:
 	_carrying = carrying
 
 
-## Copia della clip (Enemy ne cambia il loop) con sopra le pose delle mani: dita destre chiuse sull'arma, e nelle clip di
-## fermo e passo attrezzo a due mani in spalla e braccio sinistro nella sua posa.
-func _held_clip(source: Animation, moving: bool) -> Animation:
+## Copia della clip (Enemy ne cambia il loop) con sopra le pose delle mani: dita destre chiuse sull'arma, nelle clip di fermo e
+## passo l'attrezzo a due mani in spalla, e le braccia nella loro posa finché regge quello che porta (`ready`).
+func _held_clip(source: Animation, moving: bool, ready := false) -> Animation:
 	var clip := for_body(source).duplicate() as Animation
 	if weapon:
 		_lay_pose(clip, body.grip_hands, "Right")
@@ -92,8 +122,9 @@ func _held_clip(source: Animation, moving: bool) -> Animation:
 			_rest_weapon(clip)
 		elif moving and body.carry_two_handed and _held.has_node(^"Grip2"):
 			_lay_pose(clip, body.carry_two_handed, "Right")
-	if moving and left_arm_pose:
-		_lay_pose(clip, left_arm_pose, "Left")
+	if ready and arms_pose:
+		_lay_pose(clip, arms_pose, "Left")
+		_lay_pose(clip, arms_pose, "Right")
 	return clip
 
 
@@ -110,7 +141,7 @@ static func _lay_pose(clip: Animation, pose: Animation, side: String) -> void:
 			clip.remove_track(old)
 		var track := clip.add_track(Animation.TYPE_ROTATION_3D)
 		clip.track_set_path(track, path)
-		clip.rotation_track_insert_key(track, 0.0, pose.track_get_key_value(t, 0))
+		clip.rotation_track_insert_key(track, 0.0, (pose.track_get_key_value(t, 0) as Quaternion).normalized())
 
 
 ## I gesti non muovono l'osso dell'arma: qui lo si mette a riposo, con la destra su `Grip`. L'AnimationPlayer lo lascerebbe dove

@@ -144,6 +144,7 @@ func bind(player: Node) -> void:
 	player.inventory.changed.connect(_refresh)
 	player.held_changed.connect(_refresh.unbind(1))
 	player.equipment.changed.connect(_refresh)
+	player.cured.connect(_refresh.unbind(1))   # «Usa» si spegne finché la prossima cura non può
 	_refresh()
 
 

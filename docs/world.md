@@ -114,7 +114,7 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
   | | Bosco cupo | Gola delle rocce | Foresta morta | Picchi di ferro |
   |---|---|---|---|---|
   | Si apre con | 1 re | 1 re | 2 re | 2 re |
-  | Forza consigliata | 38 | 48 | 76 | 88 |
+  | Forza consigliata (le arancioni 38 e 48 fino al 2026-12-27) | 44 | 52 | 76 | 84 |
   | Materiale | **legno duro**: 5–7 querce, accetta di ferro | **rame**: 3–4 giacimenti (e 1–2 di ferro) | **schegge di runa** dai nemici e dai bauli, 2–3 querce secche | **cristalli di gelo**: 3–4 giacimenti, piccone di grado 3 (e 3–4 di ferro) |
   | Suolo | sottobosco scuro, muschio e pozze di terra, felci alte | terra ocra e ghiaia tra pareti di roccia | terra grigia crepata con un velo di brina, niente verde | roccia e ghiaia sotto la neve, tutto l'anno |
   | Alberi | pini vecchi, alti e fitti (≤ 42) | pochi (≤ 12) | pini bruciati e spezzati (≤ 34) | ≤ 9, secchi |

@@ -1,7 +1,10 @@
-"""Il Portachiusa, morto delle cripte (docs/dungeon.md → «Le tre figure delle cripte»): largo, ferro arrugginito, elmo a occhiali,
+"""Il Portachiusa, morto delle cripte (docs/dungeon.md → «Le figure delle cripte»): largo, ferro arrugginito, elmo a occhiali,
 catene col lucchetto sul petto; al braccio la porta della sua tomba, in mano la sbarra che la chiudeva. Forme e colori; la mesh e le
 texture le fa `build.py`. Misure in metri, corpo in posa a T alto 1,87 con l'elmo: in gioco lo ingrandisce CryptDead."""
 import numpy as np
+
+from bones import arm as arm_weights, hand, leg as leg_weights, ramp, spine, whole
+from paint import flat, mix, rgb
 from sdf import *
 
 D = 1.0    # 1 = forma fine (texture), 0 = forma grossa (mesh)
@@ -12,23 +15,12 @@ JOINTS = {   # solo la sinistra: la destra è lo specchio
     "B-thigh": (.125, -.012, .86), "B-shin": (.165, -.03, .475), "B-foot": (.17, .015, .09), "B-toe": (.175, -.15, .02),
 }
 HAND = 1.32    # le mani rispetto a quelle del corpo v10
-_v10_hand = np.array((.735, .008, 1.461))
-_v10 = {"indexFinger": [(.847, -.034, 1.459), (.876, -.038, 1.457), (.902, -.042, 1.452), (.928, -.045, 1.447)], "middleFinger": [(.849, -.01, 1.465), (.888, -.013, 1.464), (.918, -.016, 1.458), (.947, -.018, 1.452)],
-        "ringFinger": [(.848, .012, 1.462), (.882, .012, 1.461), (.91, .01, 1.457), (.937, .009, 1.451)], "pinky": [(.842, .035, 1.459), (.866, .035, 1.459), (.884, .035, 1.456), (.905, .034, 1.452)],
-        "thumb": [(.774, -.031, 1.448), (.801, -.049, 1.435), (.834, -.068, 1.42), (.862, -.085, 1.408)]}
-FINGERS = {}
-for name, points in _v10.items():
-    FINGERS[name] = [tuple((np.array(q) - _v10_hand) * HAND + np.array(JOINTS["B-hand"])) for q in points]
-    for i in range(3):
-        JOINTS[f"B-{name}0{i + 1}"] = FINGERS[name][i]
+FINGERS = hand(JOINTS["B-hand"], HAND)
+JOINTS.update({f"B-{n}0{i + 1}": q[i] for n, q in FINGERS.items() for i in range(3)})
 
 
 # quello che pende e oscilla per conto suo: perno, punta, chi lo porta (motion.py → `swing`)
 HANGING = {"Beard": ((0, -.20, 1.47), (0, -.262, 1.30), "B-head"), "ClothF": ((0, -.24, .96), (0, -.31, .44), "B-hips"), "ClothB": ((0, .21, .96), (0, .29, .48), "B-hips")}
-
-
-def flip(p):
-    return p * V(-1, 1, 1)
 
 
 # --- busto ---------------------------------------------------------------------------------------------------------------------------
@@ -491,13 +483,6 @@ def wrap(p):
 
 # --- quello che cresce, per terra -----------------------------------------------------------------------------------------------------------
 
-def _thorns(p, roots, wide):
-    out = np.full(len(p), 9.0, F)
-    for a, b, r in roots:
-        out = np.minimum(out, limb(p, a, b, r, r * .12))
-    return out
-
-
 ICE = {
     "torso": [((-.2, .02, 1.55), (-.27, .05, 1.71), .03), ((-.27, -.03, 1.54), (-.37, -.05, 1.66), .026), ((-.24, .08, 1.52), (-.31, .17, 1.67), .028), ((.22, .05, 1.52), (.29, .1, 1.63), .024),
               ((0, .2, 1.42), (.02, .33, 1.53), .03), ((.1, .2, 1.36), (.16, .3, 1.44), .022), ((-.1, .2, 1.34), (-.15, .31, 1.42), .024), ((.17, .02, 1.53), (.18, .03, 1.62), .02)],
@@ -505,25 +490,6 @@ ICE = {
     "door": [((-.36, -.01, .68), (-.4, -.02, .9), .034), ((-.27, -.02, .7), (-.25, -.05, .84), .026), ((.12, .0, .74), (.15, -.01, .89), .03), ((.2, -.02, .7), (.27, -.05, .83), .026), ((-.1, .0, .73), (-.08, .0, .84), .022),
              ((-.44, -.02, -.2), (-.55, -.05, -.1), .026), ((-.44, -.02, -.32), (-.53, -.04, -.4), .02), ((.40, -.04, .44), (.5, -.1, .52), .024), ((-.2, -.04, -.55), (-.22, -.13, -.63), .024), ((.05, -.04, -.6), (.07, -.12, -.7), .022)],
 }
-
-
-def ice(where):
-    def f(p):
-        out = np.full(len(p), 9.0, F)
-        for a, b, r in ICE[where]:
-            way = np.array(b) - np.array(a)
-            way = way / np.linalg.norm(way)
-            side = np.cross(way, (0, 0, 1.0))
-            side = side / np.linalg.norm(side)
-            up = np.cross(way, side)
-            t = np.clip((p - V(*a)) @ V(*way) / np.linalg.norm(np.array(b) - np.array(a)), -.4, 1)
-            u, v = (p - V(*a)) @ V(*side), (p - V(*a)) @ V(*up)
-            r2 = r * (1 - np.clip(t, 0, 1) * .97)
-            six = np.max(np.stack([np.abs(u * np.cos(k) + v * np.sin(k)) for k in (0, np.pi / 3, 2 * np.pi / 3)]), axis=0) - r2     # prisma a sei facce
-            far = (p - V(*b)) @ V(*way)
-            out = np.minimum(out, np.maximum(np.maximum(six * .9, far), -(p - V(*a)) @ V(*way) - .03))
-        return out
-    return f
 
 
 ROOTS = {
@@ -535,25 +501,7 @@ ROOTS = {
 }
 
 
-def roots(where):
-    def f(p):
-        out = np.full(len(p), 9.0, F)
-        wob = (np.stack([noise(p, .06, 3), noise(p, .06, 5), noise(p, .06, 8)], 1) - .5) * .03
-        q = p + wob
-        for line in ROOTS[where]:
-            n = len(line) - 1
-            for i in range(n):
-                r0, r1 = .017 * (1 - .6 * i / n), .017 * (1 - .6 * (i + 1) / n)
-                out = join(out, limb(q, line[i], line[i + 1], r0, r1), .006)
-        return out - D * .003 * noise(p * V(1, 1, .5), .01, 4)
-    return f
-
-
 # --- i pezzi --------------------------------------------------------------------------------------------------------------------------
-
-def of(*shapes):
-    return lambda p: np.minimum.reduce([s(p) for s in shapes])
-
 
 DOOR_SIZE = .84            # la porta è disegnata a grandezza vera e poi rimpicciolita: sopra il bordo si devono vedere gli occhi
 
@@ -595,8 +543,113 @@ PARTS = {   # nome: (forme e il loro materiale, scatola, passo della griglia, tr
     "shoulder_l": ([(small_shoulder, "iron")], (.1, -.2, 1.32), (.46, .22, 1.58), .0055, 260, "body"),
     **{f"door_{i}": ([(sized(shard(i, s)), m) for s, m in DOOR_SHAPES], (-.48, -.13, -.7), (.48, .14, .7), .005, (400, 420, 330, 300, 260, 280)[i], "door") for i in range(6)},
     "bar": ([(beam, "oak"), (bands, "iron"), (wrap, "strap")], (-.13, -.13, -.5), (.13, .13, 1.08), .005, 420, "door"),
+    "ice_torso": ([(crystals(ICE["torso"]), "ice")], (-.42, -.1, 1.28), (.34, .36, 1.75), .006, 190, "growth"), "ice_head": ([(crystals(ICE["head"]), "ice")], (-.2, -.06, 1.7), (.1, .2, 1.98), .005, 90, "growth"), "ice_door": ([(sized(crystals(ICE["door"])), "ice")], (-.52, -.14, -.64), (.48, .06, .8), .007, 230, "growth"),
+    "roots_torso": ([(vines(ROOTS["torso"], lambda: D), "root")], (-.36, -.36, .72), (.34, .32, 1.6), .007, 560, "growth"), "roots_head": ([(vines(ROOTS["head"], lambda: D), "root")], (-.19, -.14, 1.54), (.16, .12, 1.92), .006, 170, "growth"), "roots_door": ([(sized(vines(ROOTS["door"], lambda: D)), "root")], (-.45, -.1, -.7), (.45, .12, .7), .007, 620, "growth"),
 }
-GROWTH = {
-    "ice_torso": (ice("torso"), (-.42, -.1, 1.28), (.34, .36, 1.75), .006, 190), "ice_head": (ice("head"), (-.2, -.06, 1.7), (.1, .2, 1.98), .005, 90), "ice_door": (sized(ice("door")), (-.52, -.14, -.64), (.48, .06, .8), .007, 230),
-    "roots_torso": (roots("torso"), (-.36, -.36, .72), (.34, .32, 1.6), .007, 560), "roots_head": (roots("head"), (-.19, -.14, 1.54), (.16, .12, 1.92), .006, 170), "roots_door": (sized(roots("door")), (-.45, -.1, -.7), (.45, .12, .7), .007, 620),
-}
+ATLASES = {"body": 1.0, "door": 1.0, "growth": .5}                              # texture, e quanto è grande rispetto alla misura chiesta
+DENSITY = {"head": 1.45, "arm": 1.05, "leg": .85, "skirt": .85}                   # la testa vale più texture
+MIRRORED = ("arm", "leg")
+FINE = ("head", "arm")
+THIN = tuple(n for n in PARTS if n.startswith(("door", "bar")))
+NEAR = {"torso": ["torso", "pelt", "skirt", "head"], "skirt": ["skirt", "torso", "leg"], "pelt": ["pelt", "torso", "head", "shoulder_r", "shoulder_l"], "head": ["head", "pelt", "torso"], "arm": ["arm", "shoulder_l"],
+        "leg": ["leg", "skirt"], "shoulder_r": ["shoulder_r", "pelt", "arm"], "shoulder_l": ["shoulder_l", "pelt", "arm"], **{f"door_{i}": [f"door_{k}" for k in range(6)] for i in range(6)}}
+
+
+# --- colori suoi (gli altri in paint.py) ------------------------------------------------------------------------------------------------
+
+def paint_cloth(p, edge, deep, up):
+    n = len(p)
+    c = mix(flat(rgb(112, 44, 34), n), flat(rgb(78, 34, 30), n), fbm(p, .08, 3))
+    c = mix(c, flat(rgb(120, 92, 66), n), smooth(.52, .75, fbm(p, .05, 9)) * .55)                   # stinta
+    c = mix(c, flat(rgb(48, 34, 28), n), smooth(.62, .42, p[:, 2]) * .65)                           # terra in fondo
+    weave = .9 + .2 * (np.sin(p[:, 2] * 1400) * np.sin(p[:, 0] * 1400) > 0)
+    a = np.abs(np.abs(np.arctan2(p[:, 0], -p[:, 1])) % np.pi)
+    a = np.minimum(a, np.pi - a)
+    line = smooth(.008, .004, np.abs(np.abs(a - .31) * .28 - .0)) * (noise(p, .03, 2) > .3)          # bordo tessuto
+    c = mix(c * weave[:, None], flat(rgb(168, 132, 74), n), line * .7)
+    return mix(c, c * .35, np.clip(deep, 0, .8)), np.full(n, .95), np.zeros(n), 0
+
+
+def paint_beard(p, edge, deep, up):
+    n = len(p)
+    s = np.stack([p[:, 0] + .2 * np.abs(p[:, 0]), p[:, 1], p[:, 2] * .12], 1)
+    c = mix(flat(rgb(118, 114, 106), n), flat(rgb(206, 202, 192), n), smooth(.3, .75, noise(s, .006, 7)))
+    c = mix(c, flat(rgb(110, 90, 66), n), smooth(1.42, 1.28, p[:, 2]) * .45)
+    return mix(c, flat(rgb(44, 40, 38), n), np.clip(deep * 1.4, 0, .85)), np.full(n, .95), np.zeros(n), 0
+
+
+def paint_skin(p, edge, deep, up):
+    n = len(p)
+    c = mix(flat(rgb(140, 146, 132), n), flat(rgb(104, 112, 106), n), fbm(p, .05, 3))
+    c = mix(c, flat(rgb(96, 84, 92), n), smooth(.52, .72, fbm(p, .035, 11)) * .6)                   # livido
+    c = mix(c, flat(rgb(62, 58, 60), n), smooth(.98, 1.09, p[:, 0]) * .75)                          # dita nere di gelo
+    c = mix(c, flat(rgb(44, 40, 42), n), np.clip(deep * 1.3, 0, .85))
+    socket = np.minimum(np.linalg.norm(p - V(.043, -.15, 1.688), axis=1), np.linalg.norm(p - V(-.043, -.15, 1.688), axis=1))
+    c = mix(c, flat(rgb(16, 14, 16), n), smooth(.05, .036, socket))
+    return mix(c, flat(rgb(186, 188, 170), n), np.clip(edge * .8 - .1, 0, .5)), np.full(n, .7), np.zeros(n), 0
+
+
+PAINT = {"cloth": paint_cloth, "beard": paint_beard, "skin": paint_skin}
+
+
+def lights(name, q, n):
+    """Quello che arde oltre agli occhi: il segno inciso sulla porta."""
+    if not name.startswith("door_"):
+        return 0.0
+    return smooth(.004, -.004, carve(q / DOOR_SIZE * V(1, 0, 1) + V(0, -.03, 0))) * (n[:, 1] < -.5)
+
+
+# --- ossa e pesi (bones.py) ---------------------------------------------------------------------------------------------------------------
+
+FIST = (.10, -.008, -.03)                                                       # dal polso al centro del pugno
+_w = np.array(JOINTS["B-hand"])
+PROPS = {   # cosa tiene, in posa a T: dove, come è girato (colonne: i suoi assi), chi lo porta. La porta davanti al polso sinistro, la sbarra nel pugno destro, in avanti
+    "Door": ((_w[0] - .02, -.16, _w[2]), np.eye(3), "B-hand.L"), "Bar": ((-_w[0] - FIST[0], _w[1] + FIST[1], _w[2] + FIST[2]), np.array([(1, 0, 0), (0, 0, -1), (0, 1, 0)]), "B-hand.R")}
+HELD = {n: "Door" if "door" in n else "Bar" for n in PARTS if "door" in n or n == "bar"}
+
+
+def _torso(v):
+    w = spine(v, (.93, 1.04), (1.08, 1.24), (1.46, 1.56))
+    arm = ramp(.19, .30, np.abs(v[:, 0])) * ramp(1.24, 1.38, v[:, 2]) * .35
+    w = {k: x * (1 - arm) for k, x in w.items()}
+    w["B-shoulder.L"], w["B-shoulder.R"] = arm * (v[:, 0] > 0), arm * (v[:, 0] < 0)
+    return w
+
+
+def _skirt(v):
+    down = ramp(.90, .55, v[:, 2])
+    left = ramp(-.10, .10, v[:, 0])
+    leg = down * .72
+    knee = ramp(.60, .42, v[:, 2]) * .35
+    a = np.arctan2(v[:, 0], -v[:, 1])
+    strip = ramp(.62, .40, np.minimum(np.abs(a), np.pi - np.abs(a))) * ramp(.94, .74, v[:, 2])      # le strisce di stoffa
+    front = v[:, 1] < 0
+    leg = leg * (1 - strip)
+    return {"ClothF": strip * front, "ClothB": strip * ~front, "B-hips": (1 - strip) - leg, "B-thigh.L": leg * left * (1 - knee), "B-thigh.R": leg * (1 - left) * (1 - knee), "B-shin.L": leg * left * knee, "B-shin.R": leg * (1 - left) * knee}
+
+
+def _pelt(v):
+    arm = ramp(.13, .26, np.abs(v[:, 0])) * ramp(1.2, 1.36, v[:, 2]) * .55
+    return {"B-chest": 1 - arm, "B-shoulder.L": arm * (v[:, 0] > 0), "B-shoulder.R": arm * (v[:, 0] < 0)}
+
+
+def _head(v):
+    low = ramp(1.60, 1.50, v[:, 2]) * ramp(-.12, -.04, v[:, 1])       # il fondo della cotta resta sulle spalle
+    tip = ramp(1.52, 1.36, v[:, 2]) * ramp(-.12, -.18, v[:, 1])
+    chest = low * .6
+    return {"B-head": 1 - chest - tip, "B-chest": chest, "Beard": tip}
+
+
+def _shoulder(side):
+    def f(v):
+        w = .30 + .40 * ramp(.24, .42, np.abs(v[:, 0]))
+        return {"B-shoulder." + side: 1 - w, "B-upperArm." + side: w}
+    return f
+
+
+WEIGHTS = {"torso": _torso, "skirt": _skirt, "pelt": _pelt, "head": _head, "arm": lambda v: arm_weights(v, FINGERS, (.20, .32), (.49, .60), (.79, .85), (.905, .008, 1.376), (.07, .055, .03)),
+           "leg": lambda v: leg_weights(v, (.93, .82), (.54, .42), (.16, .08), (-.12, -.17)), "shoulder_r": _shoulder("R"), "shoulder_l": _shoulder("L"),
+           "ice_torso": _pelt, "ice_head": whole("B-head"), "roots_torso": _torso, "roots_head": whole("B-head"), **{n: whole(p) for n, p in HELD.items()}}
+OBJECTS = {"Body": ["torso", "skirt", "pelt", "head", "arm", "leg", "shoulder_r", "shoulder_l"], "Beam": ["bar"], **{f"Door{i}": [f"door_{i}"] for i in range(6)},
+           "IceBody": ["ice_torso", "ice_head"], "IceDoor": ["ice_door"], "RootsBody": ["roots_torso", "roots_head"], "RootsDoor": ["roots_door"]}
+UNLIT = ("growth",)                                                              # texture senza niente che arda

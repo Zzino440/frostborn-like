@@ -30,6 +30,7 @@ func _run() -> void:
 	await _veteran()
 	await _full_plot()
 	await _unknown()
+	await _red_seals()
 	print("OLD SAVE ok" if _fails == 0 else "OLD SAVE: %d errori" % _fails)
 	quit(1 if _fails else 0)
 
@@ -90,6 +91,16 @@ func _unknown() -> void:
 	_check(Array(DirAccess.get_files_at(DIR)).any(func(f: String) -> bool: return f.begins_with("character.2")), "e il file di prima è tenuto da parte")
 
 
+## Chi aveva già tre sigilli rossi quando il gioco non segnava ancora da quale terra venivano: il Tumulo del Gelo si apre come allora.
+func _red_seals() -> void:
+	await _open([], [null], {"progress": {"level": 21, "kings": ["enemy_king_hunter", "enemy_king_smith"], "seals": {"3": 3}, "firsts": ["ring:3"]}})
+	var progress: Node = root.get_node("Progress")
+	var frost: Resource = load("res://data/places/place_barrow_frost.tres")
+	_check(progress.can_open(frost), "tre sigilli rossi di prima: la porta si apre")
+	await _reopen()
+	_check(progress.can_open(frost) and progress.firsts.has("seal:place_iron_peaks"), "e da qui in poi si segna da dove vengono")
+
+
 # --- aiuti ----------------------------------------------------------------
 
 func _house() -> Array:
@@ -113,7 +124,7 @@ func _in_chests(plot: Node, item: Resource) -> int:
 	return total
 
 
-func _open(pieces: Array, bag: Array) -> void:
+func _open(pieces: Array, bag: Array, parts := {}) -> void:
 	if _main:
 		_main.queue_free()
 		await process_frame
@@ -121,7 +132,7 @@ func _open(pieces: Array, bag: Array) -> void:
 		DirAccess.remove_absolute(DIR + f)
 	var file := FileAccess.open(SAVE, FileAccess.WRITE)
 	file.store_string(JSON.stringify({"version": 1, "player": {"inventory": bag, "inventory_size": 15, "worn": {}, "held": WAR_AXE,
-			"pos": [-2.0, 4.0], "place": "res://data/places/place_base.tres"}, "base": {"pieces": pieces}, "world": {}}))
+			"pos": [-2.0, 4.0], "place": "res://data/places/place_base.tres"}, "base": {"pieces": pieces}, "world": {}}.merged({"parts": parts} if parts else {})))
 	file.close()
 	await _start()
 

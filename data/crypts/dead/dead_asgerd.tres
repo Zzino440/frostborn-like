@@ -2,7 +2,10 @@
 
 [ext_resource type="Script" path="res://game/world/crypt/crypt_dead_data.gd" id="e1"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e2"]
-[ext_resource type="Resource" path="res://data/crypts/moves/crypt_embers.tres" id="e3"]
+[ext_resource type="Resource" path="res://data/crypts/moves/swathed_palms.tres" id="palms"]
+[ext_resource type="Resource" path="res://data/crypts/moves/swathed_fling.tres" id="fling"]
+[ext_resource type="Resource" path="res://data/crypts/moves/swathed_ash.tres" id="ash"]
+[ext_resource type="Resource" path="res://data/crypts/moves/swathed_pyre.tres" id="pyre"]
 
 [resource]
 script = ExtResource("e1")
@@ -10,5 +13,5 @@ id = &"asgerd"
 title = "Asgerd della Cenere"
 line = "Le hanno bruciato la casa. Da allora brucia tutto il resto."
 attitude = 1
-build = 1
-moves = Array[ExtResource("e2")]([ExtResource("e3")])
+build = 4
+moves = Array[ExtResource("e2")]([ExtResource("palms"), ExtResource("fling"), ExtResource("ash"), ExtResource("pyre")])

@@ -10,6 +10,7 @@ const AMOUNT := 360                    ## insieme al massimo: oltre, le nuove si
 const SNOW := Color(0.62, 0.69, 0.8, 0.75)
 const WATER := Color(0.55, 0.62, 0.7, 0.55)
 const BREATH := Color(0.74, 0.79, 0.86, 0.34)
+const STONE := Color(0.62, 0.55, 0.47, 0.6)        ## polvere di pietra: `light` la scurisce, nei tumuli non c'è il cielo
 const INDOORS := 0.3                   ## quanta luce prendono nei tumuli
 const KICK_FROM := 0.4                 ## neve mostrata da cui un passo ne alza un po'
 const LOOK := {color = SNOW, speed = 1.2, lift = 0.6, ahead = Vector3.ZERO, spread = 0.12, size = 0.16, life = 0.7, fall = 3.5, drag = 1.6, bits = 0.4}

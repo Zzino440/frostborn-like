@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyMoveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="e2"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_raise.tres" id="e3"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_toll.tres" id="e4"]
+
+[resource]
+script = ExtResource("e1")
+id = &"tolls"
+shape = 1
+clip_name = &"tolls"
+windup = 1.0
+one_gesture = true
+trail = false
+recover = 1.7
+damage = 1.05
+reach = 1.9
+warning = 1.0
+at_player = true
+count = 3
+every = 0.75
+fx = ExtResource("e2")
+distance = Vector2(0, 12)
+recharge = 9.0
+phase = 2
+weight = 2.5
+sound = ExtResource("e3")
+impact_sound = ExtResource("e4")

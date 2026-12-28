@@ -2,7 +2,11 @@
 
 [ext_resource type="Script" path="res://game/world/crypt/crypt_dead_data.gd" id="e1"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e2"]
-[ext_resource type="Resource" path="res://data/crypts/moves/crypt_call.tres" id="e3"]
+[ext_resource type="Resource" path="res://data/crypts/moves/swathed_crack.tres" id="crack"]
+[ext_resource type="Resource" path="res://data/crypts/moves/swathed_toll.tres" id="toll"]
+[ext_resource type="Resource" path="res://data/crypts/moves/swathed_jab.tres" id="jab"]
+[ext_resource type="Resource" path="res://data/crypts/moves/swathed_tolls.tres" id="tolls"]
+[ext_resource type="Resource" path="res://data/crypts/moves/swathed_call.tres" id="call"]
 
 [resource]
 script = ExtResource("e1")
@@ -10,6 +14,5 @@ id = &"hrolf"
 title = "Hrolf senza sonno"
 line = "Non dorme da trecento inverni, e non lascia dormire gli altri."
 attitude = 0
-build = 1
-moves = Array[ExtResource("e2")]([ExtResource("e3")])
-phases = PackedFloat32Array(0.5)
+build = 4
+moves = Array[ExtResource("e2")]([ExtResource("crack"), ExtResource("toll"), ExtResource("jab"), ExtResource("tolls"), ExtResource("call")])

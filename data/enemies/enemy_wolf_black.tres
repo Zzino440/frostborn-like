@@ -19,7 +19,7 @@
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 38.0
+damage = 47.0
 reach = 1.5
 arc_deg = 60.0
 lunge = 0.6
@@ -30,7 +30,7 @@ script = ExtResource("r4")
 id = &"bite"
 windup = 0.38
 recover = 0.7
-damage = 38.0
+damage = 47.0
 reach = 1.5
 lunge = 0.6
 arc_deg = 60.0
@@ -44,7 +44,7 @@ script = ExtResource("r4")
 id = &"worry"
 windup = 0.38
 recover = 0.9
-damage = 38.0
+damage = 47.0
 reach = 1.5
 lunge = 0.6
 arc_deg = 60.0
@@ -61,7 +61,7 @@ display_name = "Lupo nero"
 rank = 0
 fame = 40
 biped = false
-max_health = 220.0
+max_health = 245.0
 bar_height = 1.75
 speed = 4.2
 detect_range = 11.0

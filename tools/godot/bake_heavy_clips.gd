@@ -6,6 +6,7 @@ extends SceneTree
 ##   lord_death = la caduta dei pacchetti Human col peso di un gigante, alzata perché resti sopra il terreno.
 ##   bear_slam  = `bear_rear_slam` (libreria Meshy): si alza di più sulle zampe dietro, cala, resta giù un attimo e
 ##                torna indietro una coppia di zampe alla volta.
+##   bear_charge = il suo fermo mentre prepara la carica: arretra, abbassa la testa e raspa due volte.
 ## Stampa l'impatto (EnemyData.windup), misurato su mani o zampe.
 ##
 ## Godot --headless --path . --script tools/godot/bake_heavy_clips.gd [-- lord_smash bear_slam …]   (niente = tutte)
@@ -15,7 +16,9 @@ const LORD := "res://assets/creatures/lord/creature_lord_base_"
 const BEAR := "res://assets/creatures/bear/creature_bear_base_"
 const FPS := 30.0
 ## warp: istante nuovo → istante della clip di partenza. shift: istante → spostamento dell'osso radice (m, +Z = avanti).
-## bend: istante → gradi in avanti, divisi tra le ossa di `bent`. fade: s per lasciare la prima posa del fermo e per tornarci.
+## bend: istante → gradi in avanti, divisi tra le ossa di `bent`. turns: osso → la stessa tabella, solo per lui. planted: gambe (o paws:
+## [spalla, piede] di una zampa) che restano dov'erano mentre il corpo si sposta. fade: s per lasciare la prima posa del fermo e per
+## tornarci. cues: [secondo, cosa, osso], per Enemy.cue.
 const RECIPES := {
 	"lord_smash": {
 		"model": LORD + "model_v01.glb", "source": PACK + "strike_mining.tres", "idle": PACK + "locomotion_idle01_guard.tres",
@@ -39,6 +42,19 @@ const RECIPES := {
 		"bend": {0.25: 0.0, 0.80: -16.0, 0.98: 6.0, 1.25: 0.0}, "bent": {"spine2": 0.5, "spine_03": 0.5, "neck_01": -0.6},
 		"late": ["clavicle.R", "front*.R*", "rear*.L*"], "early": ["clavicle.L", "front*.L*", "rear*.R*"],
 		"marks": ["frontToe.L", "frontToe.R"],
+	},
+	"bear_charge": {
+		"model": BEAR + "model_v01.glb", "source": "bear_idle", "idle": "bear_idle",
+		"out": BEAR + "charge_v01.tres", "fade": Vector2(0.0, 0.3), "warp": {0.0: 0.0, 1.4: 1.4},
+		"shift": {0.0: Vector3.ZERO, 0.35: Vector3(0, -0.05, -0.20), 0.95: Vector3(0, -0.09, -0.28), 1.08: Vector3(0, -0.02, 0.14), 1.4: Vector3.ZERO},
+		"paws": [["frontUpr.L", "frontFoot.L"], ["frontUpr.R", "frontFoot.R"], ["rearUpr.L", "rearFoot.L"], ["rearUpr.R", "rearFoot.R"]],
+		"turns": {
+			"neck_01": {0.0: 0.0, 0.35: 26.0, 0.95: 34.0, 1.08: 4.0}, "neck1": {0.0: 0.0, 0.35: 18.0, 0.95: 22.0, 1.08: 0.0},
+			"head": {0.0: 0.0, 0.35: -16.0, 0.95: -34.0, 1.08: -8.0}, "jaw": {0.0: 0.0, 0.2: 20.0, 0.95: 30.0, 1.4: 0.0},
+			"frontUpr.R": {0.0: 0.0, 0.18: -52.0, 0.36: 34.0, 0.54: -54.0, 0.74: 36.0, 0.92: 0.0},
+			"frontLwr.R": {0.0: 0.0, 0.10: 62.0, 0.20: 34.0, 0.36: 0.0, 0.46: 66.0, 0.56: 34.0, 0.74: 0.0, 0.84: 40.0, 0.92: 0.0},
+		},
+		"cues": [[0.26, &"scrape", &"frontToe.R"], [0.63, &"scrape", &"frontToe.R"]],
 	},
 }
 
@@ -93,7 +109,8 @@ func _cook(recipe_name: String, r: Dictionary) -> void:
 		elif source.track_get_type(track) == Animation.TYPE_POSITION_3D and (moved < 0 or sk.get_bone_parent(bone) < 0):
 			moved = bone
 
-	for bone_name: String in r.get("bent", {}):   # l'import toglie le tracce ferme: l'osso piegato può non averne
+	for bone_name: String in r.get("bent", {}).keys() + r.get("turns", {}).keys() + r.get("paws", []).reduce(func(all: Array, paw: Array) -> Array: return all + paw, []):
+		# l'import toglie le tracce ferme: l'osso piegato può non averne
 		if not sk.find_bone(bone_name) in turned:
 			turned.append(sk.find_bone(bone_name))
 
@@ -130,6 +147,8 @@ func _cook(recipe_name: String, r: Dictionary) -> void:
 	clip.track_set_path(hips, prefix + sk.get_bone_name(moved))
 	for i in count:
 		clip.position_track_insert_key(hips, i / FPS, shifts[i])
+	if r.has("cues"):
+		clip.set_meta(&"cues", r.cues)
 	var error := ResourceSaver.save(clip, r.out)
 	library.add_animation(&"out", clip)
 	print("CLIP %s err=%d  %.2f s  tracce %d%s" % [recipe_name, error, length, clip.get_track_count(),
@@ -185,16 +204,32 @@ func _adjust(sk: Skeleton3D, r: Dictionary, moved: int, time: float) -> void:
 	var ankles := {}
 	for side: String in r.get("planted", []):
 		ankles[side] = sk.get_bone_global_pose(sk.find_bone(side + "Foot"))
+	var feet: Array = r.get("paws", []).map(func(paw: Array) -> Transform3D: return sk.get_bone_global_pose(sk.find_bone(paw[1])))
 	if r.has("shift"):
 		sk.set_bone_pose_position(moved, sk.get_bone_pose_position(moved) + (_table(r.shift, time) as Vector3))
 	if r.has("bend"):
-		var degrees: float = _table(r.bend, time)
 		for bone_name: String in r.bent:
-			var bone := sk.find_bone(bone_name)
-			var axis := (sk.get_bone_global_pose(bone).basis.inverse() * Vector3.RIGHT).normalized()
-			sk.set_bone_pose_rotation(bone, sk.get_bone_pose_rotation(bone) * Quaternion(axis, deg_to_rad(degrees * r.bent[bone_name])))
+			_tilt(sk, bone_name, float(_table(r.bend, time)) * r.bent[bone_name])
+	for i in feet.size():
+		_swing(sk, sk.find_bone(r.paws[i][0]), sk.find_bone(r.paws[i][1]), feet[i])
+	for bone_name: String in r.get("turns", {}):
+		_tilt(sk, bone_name, _table(r.turns[bone_name], time))
 	for side: String in ankles:
 		_plant(sk, side, ankles[side])
+
+
+## Una zampa ha troppe ossa per `_plant`: gira tutta dalla spalla verso dov'era il piede (`was`), che resta piatto.
+func _swing(sk: Skeleton3D, upper: int, foot: int, was: Transform3D) -> void:
+	var hip := sk.get_bone_global_pose(upper).origin
+	_aim(sk, upper, sk.get_bone_global_pose(foot).origin - hip, was.origin - hip)
+	_face_as(sk, foot, was)
+
+
+## Piega un osso in avanti di `degrees`.
+func _tilt(sk: Skeleton3D, bone_name: String, degrees: float) -> void:
+	var bone := sk.find_bone(bone_name)
+	var axis := (sk.get_bone_global_pose(bone).basis.inverse() * Vector3.RIGHT).normalized()
+	sk.set_bone_pose_rotation(bone, sk.get_bone_pose_rotation(bone) * Quaternion(axis, deg_to_rad(degrees)))
 
 
 ## Gamba a due ossa: la caviglia torna in `ankle`, il ginocchio resta dalla sua parte.
@@ -214,8 +249,13 @@ func _plant(sk: Skeleton3D, side: String, ankle: Transform3D) -> void:
 	var new_knee := hip + dir * along + outward * sqrt(maxf(thigh * thigh - along * along, 0.0))
 	_aim(sk, upper, knee - hip, new_knee - hip)
 	_aim(sk, lower, sk.get_bone_global_pose(foot).origin - new_knee, hip + dir * reach - new_knee)
-	var parent := sk.get_bone_global_pose(lower).basis.get_rotation_quaternion()
-	sk.set_bone_pose_rotation(foot, parent.inverse() * ankle.basis.get_rotation_quaternion())
+	_face_as(sk, foot, ankle)
+
+
+## Un osso girato nel mondo com'era.
+func _face_as(sk: Skeleton3D, bone: int, was: Transform3D) -> void:
+	var parent := sk.get_bone_global_pose(sk.get_bone_parent(bone)).basis.get_rotation_quaternion()
+	sk.set_bone_pose_rotation(bone, parent.inverse() * was.basis.get_rotation_quaternion())
 
 
 ## Gira un osso (nello spazio dello scheletro) da una direzione a un'altra.

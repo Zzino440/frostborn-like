@@ -12,6 +12,7 @@ const WAKE := 7.2                      ## metri dalla bara a cui comincia
 
 var dead := CryptDead.new()
 var loot := {}                         ## oggetto → quantità del suo baule
+var worn := {}                         ## e quanto è già consumato quello che si consuma (RuinChest.fill)
 
 var _coffins: Array[BarrowCoffin] = []
 var door := BarrowDoor.new()           ## verso la luce: sbarrata finché chi ci sta non è caduto
@@ -35,6 +36,8 @@ func build(seed_value: int, mirrored := false) -> void:
 	door.opening.connect(unveil)
 	_coffins.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.position.x < b.position.x)
 	for i in mini(_coffins.size(), dead.bodies.size()):      # senza `prepare` la stanza si monta vuota (prove)
+		if i == 0 and dead.bodies[i] is Bound:
+			_coffins[i].scale.x = -1.0         # uno è lo specchio dell'altro: i coperchi cadono in fuori, in mezzo c'è la catena
 		_coffins[i].lay(dead.bodies[i])
 
 
@@ -81,6 +84,6 @@ func _on_fell() -> void:
 	var chest := CHEST.instantiate()
 	BarrowKit.dress_chest(chest)
 	_raise(chest, where, 0.0)
-	chest.fill(loot)
+	chest.fill(loot, worn)
 	await _wait(1.0)
 	door.unbar()

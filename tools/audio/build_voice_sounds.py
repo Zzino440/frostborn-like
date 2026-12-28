@@ -4,7 +4,7 @@ All'utente sembravano «versi strani» (il primo: la schermata iniziale). Qui so
 pietra, arpa corda per corda. Versioni consigliate dopo le misure, prese dall'utente dalla pagina d'ascolto; rifiniture in futuro.
 I tempi che contano: il tamburo di king_rise a 2,45 s, il colpo di song_learn a 1,9 s.
 
-Uso: AUDIO_SRC=<cartella delle sorgenti> python3 tools/audio/build_voice_sounds.py [title|cast|shout|learn|rise|king_shout|door|fallen|notes|dark|breath|gold]
+Uso: AUDIO_SRC=<cartella delle sorgenti> python3 tools/audio/build_voice_sounds.py [title|cast|shout|learn|rise|king_shout|king_howl|door|fallen|notes|dark|breath|gold]
 """
 import sys
 
@@ -92,6 +92,22 @@ def king_shout():
         out(f"king/king_shout_{i:02d}", place(p, 2.5, 0.6), -14.5, "urlo del re: grido d'uomo enorme", "cripta", -12, 0.5)
 
 
+def king_howl():
+    """Vemund chiama i suoi lupi con la sua gola, non con la loro (là sotto nessun lupo ulula: test_audio.gd): un lamento di lupo tirato
+    giù all'altezza del suo grido, attorno a 235 Hz, col petto un'ottava sotto e la raschiatura del grido sopra. Bocca aperta a 0,60 s."""
+    way = [(0, -7), (0.28, 0), (0.85, 0.5), (1.45, -8)]
+    files = []
+    for i, (n, a, st) in enumerate(((3, 0.9, -9), (2, 1.5, -8)), 1):
+        def tone(low):
+            return L(fade(bend(own(f"third_party/freesound/wolf/wolf_howl_{n:02d}.ogg", a, 2.0, st + low), way)[:int(1.5 * SR)], 0.07, 0.6))
+        rough = L(fade(own(f"third_party/freesound/king/king_shout_{i:02d}.ogg", 0.42, 1.1, af="highpass=f=150"), 0.18, 0.5))
+        gulp = L(fade(rec(511256, (38.0, 45.12)[i - 1], 0.45, -5, af="highpass=f=200,lowpass=f=6000")[:int(0.42 * SR)], 0.1, 0.08))
+        p = [(gulp, 0, -13), (tone(0), 0.34, 2), (tone(-12), 0.35, -5), (rough, 0.44, -4)]
+        out(f"king/king_howl_{i:02d}", place(p, 2.3, 0.5), -14.5, "Vemund ulula: gola d'uomo che sale e cade, a bocca aperta a 0,60 s", "cripta", -12, 0.6, lead=None)
+        files.append(f"assets/third_party/freesound/king/king_howl_{i:02d}.ogg")
+    bank("game/world/enemies/sounds/king_howl.tres", files, lands=0.6)
+
+
 def door():
     breath = lambda a: L(fade(rec(850702, a, 1.3, -6), 0.4, 0.6))
     p = [(breath(1.35), 0.3, 0), (breath(5.35), 2.6, -2), (drag(16.2, 1.2, -5, 0.3, 0.4), 1.5, -8)]
@@ -132,7 +148,7 @@ SCRIPTS = {"progress": "tools/audio/build_progress_sounds.py, build_reward_sound
            "barrow": "tools/audio/build_barrow_sounds.py", "story": "tools/audio/build_story_sounds.py, build_reward_sounds.py"}
 KEEP = {"progress": "goal_done, level_up, rune_ready, rune_carve, recipe_new, find_epic e seal_get (build_reward_sounds.py): scelti a orecchio il 2026-12-26.",
         "story": "story_chisel, story_slab e story_sign: scelti a orecchio il 2026-12-25; story_name (build_reward_sounds.py) il 2026-12-26."}
-for folder, builds in {"progress": (title, fallen), "galdr": (cast, shout, learn), "king": (rise, king_shout), "barrow": (door,), "story": (notes, dark, breath, gold)}.items():
+for folder, builds in {"progress": (title, fallen), "galdr": (cast, shout, learn), "king": (rise, king_shout, king_howl), "barrow": (door,), "story": (notes, dark, breath, gold)}.items():
     todo = [b for b in builds if not ONLY or b.__name__ in ONLY]
     for build in todo:
         build()

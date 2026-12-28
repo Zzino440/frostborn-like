@@ -1,9 +1,12 @@
 extends SceneTree
 ## Quanto costa uno scontro tipico di ogni terra a chi ci arriva col gradino giusto (docs/balance.md → «Quanto costa uno scontro»):
 ## vita persa in % di quella intera, senza mai curarsi. Tre mani: chi tiene premuto Attacco e basta; una mano normale, che schiva metà
-## dei colpi diretti a lui (riflessi 0,42 ± 0,09 s dal lampo) e usa Giro e Balzo; una brava, che ne schiva nove su dieci.
+## dei colpi diretti a lui (riflessi 0,42 ± 0,09 s dal lampo) e usa Giro e Balzo; una brava, che ne schiva nove su dieci. Una quarta,
+## a richiesta, rotola appena può senza guardare il colpo, e intanto attacca (`--hands=raffica`): quella che il vigore deve fermare.
 ##   timeout 590 godot --headless --fixed-fps 60 --path . --script tools/godot/fight_cost.gd -- [verdi|arancioni|rosse] [--runs=5]
-##       [--group=raider,archer] [--gear=studded,bulwark,raven] [--weapon=weapon_bow_horn] [--trace]
+##       [--group=raider,archer] [--gear=studded,bulwark,raven] [--weapon=weapon_bow_horn] [--hands=normale,raffica] [--trace]
+##       [--life=1.2] [--hurt=1.1] [--tireless] [--bare]   (prova: vita e danni dei nemici moltiplicati; schivate senza vigore; i
+##       vestiti non proteggono, come col giuramento «Petto nudo»)
 ## `--weapon`: quest'arma in tutte le terre.
 ## `--gear`: l'abito di ogni terra (verdi, arancioni, rosse) al posto di quello del cacciatore.
 ## `--group`: solo quel gruppetto (nomi delle scene in game/world/enemies/). `--trace`: cosa fa ogni nemico, istante per istante.
@@ -11,8 +14,9 @@ extends SceneTree
 ## Niente nomi di classe del gioco che usano gli autoload: con --script si compilano prima.
 
 const FOLDER := "res://game/world/enemies/"
+const Stats := preload("res://game/items/stat_modifier.gd")
 const FLASH := 0.6                     ## EnemyMoveData.READ: quanto prima del colpo si accende il lampo
-const HANDS := [["solo Attacco", 0.0, false], ["normale", 0.5, true], ["brava", 0.9, true]]
+const HANDS := [["solo Attacco", 0.0, false], ["normale", 0.5, true], ["brava", 0.9, true], ["raffica", -1.0, true]]
 const LONGEST := 90.0
 const TIERS := [
 	{name = "verdi", level = 6, kings = [], gear = "hunter", weapon = "weapon_spear_bone", groups = [
@@ -36,6 +40,11 @@ var _trace := false
 var _only := []
 var _gear := []
 var _weapon := ""                      ## al posto di quella della terra
+var _hands := HANDS.slice(0, 3)
+var _life := 1.0
+var _hurt := 1.0
+var _tireless := false
+var _bare := false
 var _now := 0.0
 var _taken := 0.0
 var _hits := 0
@@ -61,12 +70,22 @@ func _run() -> void:
 			_gear = Array(arg.get_slice("=", 1).split(","))
 		elif arg.begins_with("--weapon="):
 			_weapon = arg.get_slice("=", 1)
+		elif arg.begins_with("--hands="):
+			_hands = HANDS.filter(func(hand: Array) -> bool: return hand[0] in arg.get_slice("=", 1).split(","))
+		elif arg.begins_with("--life="):
+			_life = arg.get_slice("=", 1).to_float()
+		elif arg.begins_with("--hurt="):
+			_hurt = arg.get_slice("=", 1).to_float()
+		elif arg == "--tireless":
+			_tireless = true
+		elif arg == "--bare":
+			_bare = true
 		elif arg == "--trace":
 			_trace = true
 		else:
 			names.append(arg)
 	await _start()
-	print("%-10s %-38s | %s" % ["terre", "gruppetto", " | ".join(HANDS.map(func(hand: Array) -> String:
+	print("%-10s %-38s | %s" % ["terre", "gruppetto", " | ".join(_hands.map(func(hand: Array) -> String:
 		return "%-12s vita persa (peggio) · presi · schivati" % hand[0]))])
 	for tier: Dictionary in TIERS:
 		await _dress(tier)
@@ -77,7 +96,7 @@ func _run() -> void:
 				_player.health.damage_reduction * 100.0, _player.power()])
 		for group: Array in tier.groups if _only.is_empty() else [_only]:
 			var cells := []
-			for hand: Array in HANDS:
+			for hand: Array in _hands:
 				cells.append(await _measure(group, hand, full))
 			print("%-10s %-38s | %s" % [tier.name, " + ".join(group), " | ".join(cells)])
 	quit()
@@ -136,6 +155,10 @@ func _dress(tier: Dictionary) -> void:
 	while _player.model.is_striking():      # a colpo in corso l'arma non si cambia
 		await physics_frame
 	_player.hold_item(load("res://data/items/weapons/%s.tres" % (_weapon if _weapon else tier.weapon)))
+	if _bare:                              # come fa Oaths._bare
+		_player.armor.off = true
+		_player.stats.add_source(&"bare", func(stat: int) -> float:
+			return -_player.equipment.get_stat(stat) if stat in [Stats.Stat.DEFENSE, Stats.Stat.DAMAGE_REDUCTION] else 0.0)
 	for i in 20:
 		await physics_frame
 	_player.update_max_health()
@@ -177,6 +200,7 @@ func _fight(group: Array, hand: Array, run: int) -> float:
 	_player.stats.refresh()
 	_player.health.max_health = 1.0e6
 	_player.moves.refill()
+	_player._vigor = float(_player.VIGOR)
 	var foes: Array[Node3D] = []
 	var away := Vector3.FORWARD.rotated(Vector3.UP, TAU * run / _runs + 0.3)
 	for i in group.size():
@@ -187,6 +211,9 @@ func _fight(group: Array, hand: Array, run: int) -> float:
 		enemy.position = there             # prima di metterlo in scena: spostato dopo, passerebbe addosso al PG a 480 m/s
 		_enemies.add_child(enemy)
 		enemy.home = at
+		enemy.be_worth(_hurt)
+		enemy.health.max_health *= _life / _hurt
+		enemy.health.health = enemy.health.max_health
 		enemy.hunt()
 		foes.append(enemy)
 	_taken = 0.0
@@ -200,6 +227,8 @@ func _fight(group: Array, hand: Array, run: int) -> float:
 		await physics_frame
 		_now += 1.0 / 60.0
 		_player.health.health = 1.0e6
+		if _tireless:
+			_player._vigor = float(_player.VIGOR)
 		foes = foes.filter(func(enemy: Variant) -> bool: return is_instance_valid(enemy) and enemy.health.is_alive())
 		if foes.is_empty():
 			break
@@ -220,6 +249,10 @@ func _fight(group: Array, hand: Array, run: int) -> float:
 
 ## Vede il lampo di un colpo che lo prenderebbe e, se lo coglie (`share`), preme Schivata coi suoi riflessi.
 func _react(foes: Array[Node3D], share: float) -> void:
+	if share < 0.0:                        # a raffica: rotola appena può, basta che qualcuno sia vicino
+		if _player._can_dodge() and foes.any(func(enemy: Node3D) -> bool: return _far(enemy) < 3.5):   # non `can_dodge`: qui il quadro 3D è spento
+			_player.dodge()
+		return
 	for enemy in foes:
 		var left: float = enemy.blow_left(true)
 		if left == INF:

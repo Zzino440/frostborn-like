@@ -13,7 +13,7 @@ value = 2.5
 [sub_resource type="Resource" id="reduction"]
 script = ExtResource("2")
 stat = 1
-value = 0.05
+value = 0.08
 
 [sub_resource type="Resource" id="mark"]
 script = ExtResource("2")

@@ -1,7 +1,8 @@
 extends SceneTree
-## Fin dove arriva davvero la punta di un colpo (muso, pugno, lama) attorno all'impatto: il vertice più avanti del modello, in
-## metri dal centro del nemico, da 4 fotogrammi prima a 4 dopo `windup`. Da qui si ricavano `AttackData.reach` (punta + 0,15)
-## e TIPS in test_blows.gd; se il massimo non cade su +0 è `windup` a essere sbagliato. docs/combat.md → «I colpi dei nemici».
+## Fin dove arriva davvero la punta di ogni colpo in mischia (muso, pugno, lama) attorno all'impatto: il vertice più avanti del
+## modello, in metri dal centro del nemico, da 4 fotogrammi prima a 4 dopo. Da qui si ricavano `AttackData.reach` (punta + 0,15)
+## e TIPS in test_blows.gd; se il massimo non cade su +0 è l'istante dell'impatto a essere sbagliato. Un colpo che si fa in più modi
+## (catena, due mani) dà una riga per modo. docs/combat.md → «I colpi dei nemici».
 ## Serve la grafica (in headless le mesh sono vuote), non lo schermo: su Linux `xvfb-run -a` e il driver opengl3.
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility --script tools/godot/measure_reach.gd -- wolf bear
 
@@ -32,18 +33,24 @@ func _run() -> void:
 		e.set_physics_process(false)
 		await process_frame
 		e._model.basis = e._rest_basis
-		var move: Resource = e.data.moves[0] if not e.data.moves.is_empty() else null
-		var windup: float = move.windup if move else e.data.windup
-		e._anim.play("moves/" + move.id if move and move.clip else (move.clip_name if move else &"enemy/attack"))
-		e._anim.speed_scale = 0.0
-		var line := ""
-		for k in range(-4, 5):
-			e._anim.seek(windup + k / 60.0, true)
-			await process_frame
-			await process_frame
-			var tip := _farthest(e)
-			line += "  %+d: %.2f (alto %.1f, di lato %.1f)" % [k, tip.z, tip.y, tip.x]
-		print("%-13s impatto a %.2f s %s" % [id, windup, line])
+		var ways: Array[Array] = []        # [nome, clip, secondo dell'impatto, portata nei dati]
+		for move in e.data.moves:
+			if move.shape == 0:            # MELEE
+				for way: Array in e._gestures[move]:
+					ways.append([move.id, way[0], way[1], move.reach])
+		if ways.is_empty():
+			ways.append(["morso", &"enemy/attack", e.data.windup, e.data.attack.reach])
+		for way in ways:
+			e._anim.play(way[1], 0.0)
+			e._anim.speed_scale = 0.0
+			var line := ""
+			for k in range(-4, 5):
+				e._anim.seek(way[2] + k / 60.0, true)
+				await process_frame
+				await process_frame
+				var tip := _farthest(e)
+				line += "  %+d: %.2f (alto %.1f, di lato %.1f)" % [k, tip.z, tip.y, tip.x]
+			print("%-13s %-8s impatto a %.2f s, portata %.2f %s" % [id, way[0], way[2], way[3], line])
 		e.free()
 	quit()
 

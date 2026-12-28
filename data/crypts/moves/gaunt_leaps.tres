@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyMoveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="e2"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/gaunt_leaps.tres" id="e3"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_stone.tres" id="e4"]
+
+[resource]
+script = ExtResource("e1")
+id = &"leaps"
+shape = 9
+clip_name = &"leaps"
+windup = 1.05
+one_gesture = true
+recover = 2.4
+damage = 0.95
+reach = 2.1
+warning = 1.05
+at_player = true
+count = 3
+every = 1.1
+fx = ExtResource("e2")
+distance = Vector2(0, 13)
+recharge = 7.0
+phase = 2
+weight = 3.0
+sound = ExtResource("e3")
+impact_sound = ExtResource("e4")

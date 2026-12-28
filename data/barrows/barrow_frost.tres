@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/world/barrow/barrow_data.gd" id="1"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_axe_runekeeper.tres" id="unique"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/king_frost.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_catacomb.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_gallery.tscn" id="5"]
@@ -35,6 +36,7 @@ king = ExtResource("3")
 tale = &"frost"
 deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 rooms = 4
+uniques = Array[ExtResource("2")]([ExtResource("unique")])
 stone_dark = Color(0.401, 0.429, 0.458, 1)
 stone_light = Color(0.445, 0.476, 0.507, 1)
 fire = Color(0.38, 0.7, 1.0, 1)

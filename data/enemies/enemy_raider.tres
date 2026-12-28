@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
-[ext_resource type="Animation" path="res://assets/third_party/human_pack/strike_attack1h04.tres" id="r5"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_effort.tres" id="r6"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="r7"]
 [ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="r8"]
@@ -19,7 +18,7 @@
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 42.0
+damage = 53.0
 reach = 1.9
 arc_deg = 90.0
 lunge = 0.2
@@ -28,10 +27,10 @@ hitstop = 0.0
 [sub_resource type="Resource" id="m_chain"]
 script = ExtResource("r4")
 id = &"chain"
-clip = ExtResource("r5")
+blow = 4
 windup = 0.43
 recover = 1.0
-damage = 42.0
+damage = 53.0
 reach = 1.9
 lunge = 0.2
 arc_deg = 90.0
@@ -45,14 +44,15 @@ impact_sound = ExtResource("r7")
 [sub_resource type="Resource" id="m_cut"]
 script = ExtResource("r4")
 id = &"cut"
-clip = ExtResource("r5")
+blow = 4
 windup = 0.43
 recover = 0.7
-damage = 42.0
+damage = 53.0
 reach = 1.9
 lunge = 0.2
 arc_deg = 90.0
 distance = Vector2(0.0, 1.8)
+then = Array[StringName]([&"chain"])
 sound = ExtResource("r6")
 impact_sound = ExtResource("r7")
 
@@ -60,14 +60,16 @@ impact_sound = ExtResource("r7")
 script = ExtResource("r4")
 id = &"side_step"
 shape = 8
-clip_name = &"run"
+blow = 6
 windup = 0.03
 recover = 0.05
-reach = 2.0
-speed = 8.0
+reach = 2.6
+speed = 6.5
 distance = Vector2(0.0, 3.0)
 recharge = 5.0
 on_threat = true
+then = Array[StringName]([&"cut"])
+then_chance = 0.5
 sound = ExtResource("snd_step_a")
 
 [resource]
@@ -77,7 +79,7 @@ display_name = "Predone"
 rank = 0
 fame = 45
 biped = true
-max_health = 270.0
+max_health = 300.0
 bar_height = 2.1
 speed = 3.0
 detect_range = 10.0

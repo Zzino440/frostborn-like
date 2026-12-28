@@ -18,7 +18,7 @@
 
 [sub_resource type="Resource" id="punch"]
 script = ExtResource("2")
-damage = 24.0
+damage = 26.0
 reach = 1.5
 arc_deg = 80.0
 lunge = 0.15
@@ -30,7 +30,7 @@ id = &"enemy_draugr"
 fame = 25
 biped = true
 display_name = "Draugr"
-max_health = 170.0
+max_health = 185.0
 bar_height = 2.15
 speed = 2.6
 detect_range = 9.0

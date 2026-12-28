@@ -124,12 +124,13 @@ func _show_king() -> void:
 func _king_hint(state: Dictionary, step: ObjectiveData) -> String:
 	if state.open:
 		return "La porta è aperta: %s ti aspetta in fondo." % Saga.king_name(state.place.king)
-	if state.have >= state.need:
+	var needs := SealBearer.needs(state.place)
+	if needs.is_empty():
 		return "Hai i sigilli: toccalo sulla mappa del mondo e apri la porta."
-	var bearer := get_tree().get_first_node_in_group(SealBearer.GROUP)
-	if bearer:
+	var bearer := get_tree().get_first_node_in_group(SealBearer.GROUP) as SealBearer
+	if bearer and Progress.wants_seal(state.place, bearer.land):
 		return "Un sigillo è qui: %s, col chiarore azzurro ai piedi." % bearer.get_parent().data.display_name
-	return "" if step and step.event == &"seal" else SealBearer.where(state.place.difficulty)
+	return "" if step and step.event == &"seal" and not Progress.hearth_missing(state.place) else needs[0]
 
 
 ## Scrive una riga; se il conto di quella stessa cosa è cambiato, sobbalza e per un attimo si schiarisce.

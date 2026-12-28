@@ -1,0 +1,4 @@
+Origine: modello da script tools/blender/make_cures.py (rotolo di lino in piedi legato con una striscia rossa), niente concept e niente modello nel gioco
+Set: tools/blender/render_icon.py <con_bandage_base.glb> <icona> --prop
+Risultato: 256x256 PNG RGBA
+Approvata dall'utente il 2026-12-27 (versione B, al posto della v01 coi due rotoli e la croce rossa)

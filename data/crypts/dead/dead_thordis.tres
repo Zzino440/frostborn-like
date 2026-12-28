@@ -2,7 +2,10 @@
 
 [ext_resource type="Script" path="res://game/world/crypt/crypt_dead_data.gd" id="e1"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e2"]
-[ext_resource type="Resource" path="res://data/crypts/moves/crypt_call.tres" id="e3"]
+[ext_resource type="Resource" path="res://data/crypts/moves/swathed_wail.tres" id="wail"]
+[ext_resource type="Resource" path="res://data/crypts/moves/swathed_lash.tres" id="lash"]
+[ext_resource type="Resource" path="res://data/crypts/moves/swathed_jab.tres" id="jab"]
+[ext_resource type="Resource" path="res://data/crypts/moves/swathed_call.tres" id="call"]
 
 [resource]
 script = ExtResource("e1")
@@ -10,6 +13,5 @@ id = &"thordis"
 title = "Thordis la Voce"
 line = "Chiamava le pecore dal monte. Adesso, se la fai arrabbiare, le rispondono altri."
 attitude = 0
-build = 0
-moves = Array[ExtResource("e2")]([ExtResource("e3")])
-phases = PackedFloat32Array(0.5)
+build = 4
+moves = Array[ExtResource("e2")]([ExtResource("wail"), ExtResource("lash"), ExtResource("jab"), ExtResource("call")])

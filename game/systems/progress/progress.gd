@@ -31,6 +31,8 @@ const WORDS := 3                        ## parole di un urlo: la prima dalla pie
 const GIFT_TRIALS: Array[int] = [0, 2, 3]   ## bracieri accesi con cui deve cadere un re per la sua prima, seconda e terza forza
 const SEALS_FIRST := 3                  ## sigilli per aprire un tumulo la prima volta
 const SEALS_AGAIN := 1                  ## e ogni volta dopo
+## Le terre da cui una porta vuole almeno un sigillo la prima volta: tumulo → terre, ognuna con come si dice.
+const SEALS_FROM := {&"place_barrow_frost": {&"place_dead_forest": "dalla Foresta morta", &"place_iron_peaks": "dai Picchi di ferro"}}
 const LEVEL_ICONS := 5                  ## caselle nell'annuncio del livello
 const RUNE_ICON := preload("res://assets/third_party/game_icons/rune_stone.svg")
 const NAME_MAX := 18                    ## lettere del nome scelto (deve stare nella schermata Eroe e nel salvataggio)
@@ -418,8 +420,11 @@ func seals_of(ring: PlaceData.Difficulty) -> int:
 	return int(seals.get(ring, 0))
 
 
-func add_seal(ring: PlaceData.Difficulty) -> void:
+## `land` = la terra da cui viene (`SEALS_FROM`): si ricorda fra le prime volte.
+func add_seal(ring: PlaceData.Difficulty, land := &"") -> void:
 	seals[ring] = seals_of(ring) + 1
+	if land != &"":
+		first("seal:" + land)
 	SaveGame.save_soon()
 	GameEvents.happened.emit(&"seal", StringName(str(ring)))   # la saga li conta per anello
 	seals_changed.emit()
@@ -432,12 +437,41 @@ func seals_needed(place: PlaceData) -> int:
 	return SEALS_AGAIN if firsts.has("open:" + place.id) else SEALS_FIRST
 
 
-## Spende i sigilli e apre la porta; falso = non bastano.
+## Le terre da cui quella porta aspetta ancora un sigillo: id → come si dice.
+func lands_missing(place: PlaceData) -> Dictionary:
+	var out := {}
+	if place.id in SEALS_FROM and not firsts.has("open:" + place.id):
+		for land: StringName in SEALS_FROM[place.id]:
+			if not firsts.has("seal:" + land):
+				out[land] = SEALS_FROM[place.id][land]
+	return out
+
+
+## Quanti dei sigilli che si hanno contano per quella porta: un posto resta vuoto per ogni terra che manca.
+func seals_counted(place: PlaceData) -> int:
+	return mini(seals_of(place.difficulty), seals_needed(place) - lands_missing(place).size())
+
+
+## Un sigillo di quella terra farebbe salire il conto di quella porta.
+func wants_seal(place: PlaceData, land: PlaceData) -> bool:
+	var missing := lands_missing(place)
+	return missing.has(land.id) or seals_of(place.difficulty) < seals_needed(place) - missing.size()
+
+
+## Il gradino del focolare che la porta chiede e la casa non ha ancora (0 = va bene così). Solo la prima volta.
+func hearth_missing(place: PlaceData) -> int:
+	return 0 if Hearth.level >= place.hearth_needed or firsts.has("open:" + place.id) else place.hearth_needed
+
+
+func can_open(place: PlaceData) -> bool:
+	return seals_counted(place) >= seals_needed(place) and hearth_missing(place) == 0
+
+
+## Spende i sigilli e apre la porta; falso = manca ancora qualcosa.
 func open_barrow(place: PlaceData) -> bool:
-	var needed := seals_needed(place)
-	if seals_of(place.difficulty) < needed:
+	if not can_open(place):
 		return false
-	seals[place.difficulty] = seals_of(place.difficulty) - needed
+	seals[place.difficulty] = seals_of(place.difficulty) - seals_needed(place)
 	first("open:" + place.id)
 	SaveGame.save_soon()
 	seals_changed.emit()
@@ -584,6 +618,11 @@ func _load(saved: Dictionary) -> void:
 	if saved_firsts is Array:
 		for key in saved_firsts:
 			firsts[str(key)] = true
+	for id: StringName in SEALS_FROM:          # un salvataggio di prima non sa da dove vengono i suoi sigilli: se bastavano, bastano
+		var barrow := Catalog.place(id)
+		if seals_of(barrow.difficulty) >= SEALS_FIRST and lands_missing(barrow).size() == SEALS_FROM[id].size():
+			for land: StringName in SEALS_FROM[id]:
+				firsts["seal:" + land] = true
 	won_runes = maxi(int(saved.get("won_runes", 0)), 0)
 	_name = _trimmed(str(saved.get("name", "")))   # non dal setter: leggere un salvataggio non deve farne scrivere un altro
 	_recount()

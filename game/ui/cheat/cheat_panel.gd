@@ -158,9 +158,10 @@ func _progress_tab() -> Control:
 	box.add_child(_button("+5 livelli", func() -> void:
 		for i in 5:
 			Progress.add(Progress.cost() - Progress.fame)))
-	box.add_child(_button("+1 sigillo di ogni tumulo", func() -> void:
-		for ring in [PlaceData.Difficulty.EASY, PlaceData.Difficulty.MEDIUM, PlaceData.Difficulty.HARD]:
-			Progress.add_seal(ring)))
+	box.add_child(_button("+1 sigillo da ogni terra (due per tumulo)", func() -> void:
+		for land in Catalog.places():
+			if land.difficulty != PlaceData.Difficulty.NONE and land.kind != PlaceData.Kind.BARROW:
+				Progress.add_seal(land.difficulty, land.id)))
 	box.add_child(_button("Abbatti il prossimo re (apre le terre dopo)", func() -> void:
 		for king: StringName in Progress.KINGS:
 			if not Progress.has_beaten(king):

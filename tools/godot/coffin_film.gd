@@ -6,7 +6,10 @@ extends SceneTree
 ## [--fps=25] (lo stesso di --fixed-fps) [--seconds=9] [--at=0.5,2,3.5] (solo questi istanti: la partenza è la prima mossa del coperchio) [--seed=5] [--weapon=weapon_axe_war] (in mano al PG:
 ## il Senza Nome la copia) [--z=5.5] (metri dal sarcofago a cui sta il PG).
 ## [--fight=shove,plant,charge,flank,hew,smash,sweep,kill] poi si battono: le mosse in quest'ordine, il PG le schiva; `flank` = lo prende
-## di lato finché non cambia fase, `kill` = lo abbatte. [--skip] = si filma solo lo scontro. [--rel=0,3.4,5.6] = camera che lo segue da lì.
+## di lato finché non cambia fase, `kill` = lo abbatte, `fury` = lo porta sotto la soglia, `stand` = la mossa dopo il PG non la
+## schiva, `run` = la evita correndo, `drop` = cade l'altro dei due (Legati). [--skip] = si filma solo lo scontro. [--rel=0,3.4,5.6] = camera che lo segue da lì.
+## [--foe=raider_chief] = al posto del re, nella sua sala, questo nemico già in piedi.
+## Con l'audio del gioco: `--write-movie <file>.avi` fra le opzioni di Godot; l'audio del filmato comincia al secondo scritto in `VIA`.
 
 var _asked := {place = "frost", out = "user://coffin", seconds = "9", seed = "5", weapon = "weapon_sword_steel", z = "5.5", fps = "25"}
 
@@ -52,7 +55,8 @@ func _run() -> void:
 	world.add_child(map)
 	map.enter(player)
 	map._omen.set_process(false)
-	player.health.invulnerable = true
+	player.health.max_health = 1.0e6          # si fa colpire quanto serve
+	player.health.reset()
 	var room: Node3D = map.rooms[-1]
 	for i in map.rooms.size() - 1:
 		for enemy: Node in map.rooms[i].enemies:
@@ -73,19 +77,28 @@ func _run() -> void:
 		var from := Vector3(4.4, 3.4, 5.8) if _asked.has("near") else Vector3(6.4, 1.6, 1.2)
 		camera.global_position = room.to_global(coffin + from)
 		camera.look_at(room.to_global(coffin + Vector3(0.0, 1.05, 1.0)))
+	var foe: Node3D = null
+	if _asked.has("foe"):
+		room._started = true
+		await room._light_up()
+		foe = load("res://game/world/enemies/%s.tscn" % _asked.foe).instantiate()
+		foe.position = coffin + Vector3(0.0, 0.0, 3.0)
+		room.add_child(foe)
+		foe.wake(true)
 	var still := lid.transform
 	var waited := 0
-	while lid.transform.is_equal_approx(still) and waited < 900:
+	while not foe and lid.transform.is_equal_approx(still) and waited < 900:
 		await process_frame
 		waited += 1
 	var fps := float(_asked.fps)
 	var only := Array(String(_asked.get("at", "")).split(",", false)).map(func(at: String) -> int: return roundi(float(at) * fps))
 	if _asked.has("fight"):
-		_duel(player, room.dead.bodies[0])
+		_duel(player, foe if foe else room.dead.bodies[0] if crypt else room.king)
 	if _asked.has("skip"):
 		while not _on:
 			await process_frame
 	var last: int = only.max() if only else roundi(float(_asked.seconds) * fps)
+	print("VIA %.3f" % (Engine.get_frames_drawn() / fps))
 	for frame in last + 1:
 		if DisplayServer.get_name() != "headless" and (only.is_empty() or frame in only):      # senza schermo: solo la prova della scena
 			root.get_texture().get_image().save_jpg("%s/%04d.jpg" % [_asked.out, frame], 0.93)
@@ -104,6 +117,8 @@ var _over := false                     ## è finita
 var _pg: Node3D
 var _foe: Node3D
 var _middle := Vector3.ZERO            ## il mezzo della sala
+var _stands := false                   ## la prossima non la schiva
+var _runs := false                     ## …la evita correndo
 
 
 func _duel(player: Node3D, foe: Node3D) -> void:
@@ -119,45 +134,98 @@ func _duel(player: Node3D, foe: Node3D) -> void:
 	for beat: String in String(_asked.fight).split(","):
 		if beat in ["flank", "kill"]:
 			await _press(beat)
-		else:
+		elif beat == "fury":
+			await _enrage()
+		elif beat == "drop":
+			_foe.twin.health.damage(1.0e6, _pg.global_position, _pg)
+			for i in 60 * 2:
+				await physics_frame
+		elif beat not in ["stand", "run"]:
 			await _dodge(StringName(beat))
+		_stands = beat in ["stand", "run"]
+		_runs = beat == "run"
 	_steer(Vector3.ZERO)
 	for i in 60 * 3:
 		await physics_frame
 	_over = true
 
 
+## Un colpo che lo porta appena sotto la prossima soglia: s'infuria.
+func _enrage() -> void:
+	for move in _foe._moves._moves:
+		_foe._moves._ready_at[move] = INF
+	var limits: PackedFloat32Array = _foe.data.phases
+	var life: float = _foe.health.max_health * limits[_foe._moves.phase - 1]
+	_foe.health.damage(_foe.health.health - life + 1.0, _pg.global_position, _pg)
+	for i in 60 * 5:
+		await physics_frame
+		if _foe._held <= 0.0 and i > 5:
+			break
+
+
 ## Una mossa sola pronta: gliela fa fare, e si scansa quando sta per arrivare.
 func _dodge(id: StringName, and_go := false) -> void:
 	var moves = _foe._moves
 	var wanted: Resource = null
+	for one: Node3D in _pair():
+		for move in one._moves._moves:
+			one._moves._ready_at[move] = INF
 	for move in moves._moves:
-		moves._ready_at[move] = INF
 		if move.id == id:
 			wanted = move
+	if wanted == null:
+		print("FILM: %s non ha «%s»" % [_foe.data.id, id])
+		return
+	wanted.on_threat = false                  # uno scarto parte a comando, non solo contro un colpo
+	_pg.health.max_health = 1.0e6             # chi sale di livello la ricalcola
+	_pg.health.reset()
+	var runs: bool = wanted.shape == 5 and wanted.id == &"charge"
 	var near: float = clampf(wanted.distance.y - 0.7, 1.5, 4.0)
-	for i in 60 * 6:
+	for i in 60 * 8:
 		if moves.current:
 			break
-		var side := Vector3(0.35, 0.0, 1.0) if id != &"charge" else Vector3(-1.0, 0.0, -0.9)      # davanti alla camera, col posto per scansarsi; la carica va verso il muro in fondo, dove si vede lo schianto
+		var side := Vector3(0.35, 0.0, 1.0) if not runs else Vector3(-1.0, 0.0, -0.9)      # davanti alla camera, col posto per scansarsi; la carica va verso il muro in fondo, dove si vede lo schianto
 		var spot: Vector3 = _foe.global_position + side.normalized() * near
-		if id != &"charge" and (spot - _middle).length() > 4.5:
+		if not runs and (spot - _middle).length() > 4.5:
 			spot = _foe.global_position + (_middle - _foe.global_position).normalized() * near
+		var both: bool = id in [&"snap", &"yank", &"mow", &"whirl"]
+		if both:                                   # in due: dove c'è posto, poi ci si mettono loro
+			spot = _foe._the_stage() + Vector3(0.0, 0.0, 1.6)
 		var to := (spot - _pg.global_position) * Vector3(1, 0, 1)
 		_steer(to.normalized() if to.length() > 0.35 else Vector3.ZERO)
-		if to.length() < 0.5 or i > 150:           # parte solo quando il PG è al suo posto
+		if to.length() < 0.5 or i > 220:           # parte solo quando il PG è al suo posto: prima lo aspetta fermo
 			moves._ready_at[wanted] = 0.0
+			_foe._cooldown = 0.0
+			if both:
+				_foe._sets = 0.1
+				_foe._next = id
+			elif _pair().size() == 2:
+				_foe._calm = 0.0
+		elif both:
+			_foe._calm = 0.0
+		else:
+			_foe._held = 0.05
+			_foe.turn_to_prey(1.0 / 60.0)
+			if _foe._anim.current_animation in [_foe.clip_run, _foe.clip_walk]:
+				_foe._anim.play(_foe.clip_idle, 0.2)
 		await physics_frame
 	_steer(Vector3.ZERO)
-	while moves.current == wanted and (not moves.has_hit() or moves._dash_left > 0.0):
-		if moves.blow_left(true) < 0.27:
+	while moves.current == wanted and (not moves.has_hit() or moves._dash_left > 0.0 or moves._sweep_left > 0.0):
+		if not _stands and moves.blow_left(true) < 0.27:
 			var out: Vector3 = _foe.global_basis.x
 			if (_pg.global_position + out * 3.0 - _middle).length() > (_pg.global_position - out * 3.0 - _middle).length():
 				out = -out
-			_steer(out if wanted.shape in [2, 5] else (out + _foe.global_basis.z * 0.8).normalized())
+			if id == &"mow":
+				out = _foe.way_out()
+			_steer(out if wanted.shape in [2, 5, 10] else (out + _foe.global_basis.z * 0.8).normalized())
 			await physics_frame
 			_pg.dodge()
 			break
+		if _runs:
+			_steer(_away())
+		await physics_frame
+	while _runs and moves.current == wanted and not moves.is_open():      # i colpi dopo il primo
+		_steer(_away())
 		await physics_frame
 	for i in 26:
 		await physics_frame
@@ -170,6 +238,29 @@ func _dodge(id: StringName, and_go := false) -> void:
 		await physics_frame
 
 
+## Lui, e l'altro se sono in due e sta ancora in piedi.
+func _pair() -> Array:
+	var twin: Node3D = _foe.get(&"twin")
+	return [_foe, twin] if twin and twin.health.is_alive() else [_foe]
+
+
+## Di corsa attorno al mezzo della sala, dalla parte dove lui non è.
+func _away() -> Vector3:
+	var out := (_pg.global_position - _middle) * Vector3(1, 0, 1)
+	var round := out.cross(Vector3.UP).normalized()
+	if round.dot(_pg.global_position - _foe.global_position) < 0.0:
+		round = -round
+	return (round - out * 0.25 * maxf(out.length() - 3.0, 0.0)).normalized()
+
+
+## Il primo colpo di mischia della fase in cui è.
+func _plain() -> StringName:
+	for move in _foe._moves._moves:
+		if move.shape == 0 and not move.on_threat and _foe._moves.phase >= move.phase and _foe._moves.phase <= move.last_phase:
+			return move.id
+	return &""
+
+
 ## Come si gioca: schiva la spinta passandogli di lato e lo colpisce mentre è scoperto, finché cambia fase o cade.
 func _press(until: String) -> void:
 	var over := func() -> bool: return not _foe.health.is_alive() or (until == "flank" and _foe._moves.phase > 1)
@@ -178,7 +269,7 @@ func _press(until: String) -> void:
 	for round in 6:
 		if over.call():
 			break
-		await _dodge(&"shove" if _foe._moves.phase == 1 else &"hew", true)
+		await _dodge(_plain(), true)
 		_pg.set_enemy_target(_foe.get_node(^"Health"), true)
 		for i in 130:
 			if over.call() or (_foe._moves.current and not _foe._moves.has_hit()):
@@ -208,7 +299,8 @@ func _follow(from: Vector3) -> void:
 	camera.set_process(false)
 	var at := _foe.global_position
 	while is_instance_valid(_foe) and not _over:
-		at = at.lerp(_foe.global_position.lerp(_pg.global_position, 0.35), 0.06)
+		var pair := _pair()
+		at = at.lerp((pair[0].global_position as Vector3).lerp(pair[-1].global_position, 0.5).lerp(_pg.global_position, 0.35), 0.06)
 		camera.global_position = at + from
 		camera.look_at(at + Vector3.UP * 1.0)
 		await process_frame

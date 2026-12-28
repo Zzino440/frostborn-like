@@ -26,7 +26,7 @@ const SHADER := preload("res://game/world/enemies/seal_glow.gdshader")
 
 static var _registered := false
 
-var ring := PlaceData.Difficulty.EASY
+var land: PlaceData                    ## da dove viene il sigillo che porta
 
 var _bearer: Enemy
 var _terrain: Terrain3D
@@ -44,22 +44,42 @@ static func expected(place: PlaceData) -> bool:
 	return BARROWS.has(place.difficulty) and place.kind != PlaceData.Kind.BARROW and Progress.firsts.has("ring:%d" % place.difficulty)
 
 
-## Da chi e dove si prendono i sigilli di un anello: «Un sigillo a uscita dal nemico più forte: Bosco di pini o Pietraia.»
-static func where(of: PlaceData.Difficulty) -> String:
+## Cosa manca a quella porta, una frase per cosa: il focolare, i sigilli. Vuoto = si apre, o è già aperta.
+static func needs(barrow: PlaceData) -> PackedStringArray:
+	var out := PackedStringArray()
+	if BarrowLog.is_open(barrow):
+		return out
+	if Progress.hearth_missing(barrow):
+		out.append("La porta vuole il focolare al gradino %d." % barrow.hearth_needed)
+	if Progress.seals_counted(barrow) < Progress.seals_needed(barrow):
+		out.append(_where(barrow))
+	return out
+
+
+## Da chi e dove si prendono i sigilli che mancano: «Un sigillo a uscita dal nemico più forte: Bosco di pini o Pietraia.», o le
+## terre da cui la porta ne aspetta ancora uno. Sta nelle due righe del segnalatore (SagaTracker.HINT_MOST).
+static func _where(barrow: PlaceData) -> String:
+	var from: Array = Progress.lands_missing(barrow).values()
+	var left := Progress.seals_needed(barrow) - Progress.seals_counted(barrow)
+	if from.size() > 1:
+		return "Almeno un sigillo %s." % " e uno ".join(from)
+	if from.size() == 1:
+		return "Ne manca uno %s: ce l'ha il nemico più forte." % from[0] if left == 1 \
+				else "Ne mancano due, almeno uno %s: li ha il nemico più forte." % from[0]
 	var lands := Catalog.places().filter(func(place: PlaceData) -> bool:
-		return place.difficulty == of and place.kind != PlaceData.Kind.BARROW and Progress.is_open(place))
+		return place.difficulty == barrow.difficulty and place.kind != PlaceData.Kind.BARROW and Progress.is_open(place))
 	return "Un sigillo a uscita dal nemico più forte: %s." % " o ".join(lands.map(func(place: PlaceData) -> String: return place.title))
 
 
 static func _dress(props: ZoneProps, place: PlaceData) -> void:
 	if expected(place):
-		props.ready.connect(_appoint.bind(props, place.difficulty), CONNECT_ONE_SHOT)
+		props.ready.connect(_appoint.bind(props, place), CONNECT_ONE_SHOT)
 	elif BARROWS.has(place.difficulty) and place.kind != PlaceData.Kind.BARROW:
 		Progress.first("ring:%d" % place.difficulty)   # la prima uscita nell'anello: si impara la terra, il sigillo dopo
 
 
 ## La zona è disposta: uno dei nemici lontani lascia il posto al più forte della sua gente, i più vicini gli fanno la guardia.
-static func _appoint(props: ZoneProps, difficulty: PlaceData.Difficulty) -> void:
+static func _appoint(props: ZoneProps, place: PlaceData) -> void:
 	var group := props.get_node_or_null(^"Enemies")
 	if not group:
 		return
@@ -86,9 +106,9 @@ static func _appoint(props: ZoneProps, difficulty: PlaceData.Difficulty) -> void
 	chosen.queue_free()
 	group.add_child(strong)
 	var seal := SealBearer.new()
-	seal.ring = difficulty
+	seal.land = place
 	strong.add_child(seal)
-	_gather_guards(props, group, strong, GUARDS[difficulty])
+	_gather_guards(props, group, strong, GUARDS[place.difficulty])
 
 
 ## Le guardie: i nemici comuni più vicini, spostati accanto a lui dove non c'è niente in mezzo. Se era in un branco, chi è di
@@ -165,30 +185,42 @@ func _process(_delta: float) -> void:
 func _on_died() -> void:
 	set_process(false)
 	remove_from_group(GROUP)
-	hand_over(ring)
+	hand_over(land)
 	GameEvents.happened.emit(&"bearer", _bearer.data.id)
 	var tween := create_tween()
 	tween.tween_property(self, ^"scale", Vector3.ONE * 0.01, FADE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tween.tween_callback(queue_free)
 
 
-## Quanti ne chiede adesso il tumulo di quell'anello.
-static func needed(of: PlaceData.Difficulty) -> int:
-	return Progress.SEALS_AGAIN if Progress.firsts.has("open:" + BARROWS[of]) else Progress.SEALS_FIRST
+## La porta a cui servono adesso i sigilli di quell'anello: la prima ancora da aprire fra quelle a cui si arriva (caduto Skarde, il
+## tumulo senza nome); aperte tutte, quella che si riapre.
+static func door(ring: PlaceData.Difficulty) -> PlaceData:
+	for place in Catalog.places():
+		if place.kind == PlaceData.Kind.BARROW and place.difficulty == ring and Progress.is_open(place) \
+				and not Progress.firsts.has("open:" + place.id):
+			return place
+	return Catalog.place(BARROWS[ring])
 
 
 ## Un pezzo di sigillo passa al PG, da chi lo portava o da una cripta: si conta e si dice quanti ne mancano. Quello che apre un
 ## tumulo per la prima volta si annuncia in grande.
-static func hand_over(of: PlaceData.Difficulty) -> void:
-	Progress.add_seal(of)
-	var have := Progress.seals_of(of)
-	var need := needed(of)
-	var barrow := Catalog.place(BARROWS[of])
+static func hand_over(from: PlaceData) -> void:
+	var barrow := door(from.difficulty)
+	var could := Progress.can_open(barrow)
+	Progress.add_seal(from.difficulty, from.id)
+	var all := Progress.seals_of(from.difficulty)
+	var have := Progress.seals_counted(barrow)
+	var need := Progress.seals_needed(barrow)
 	var again := Progress.firsts.has("open:" + barrow.id)
 	var text := "Il %s si può %s" % [barrow.title, "riaprire" if again else "aprire"]
 	if have < need:
-		text = "Ancora %s e si apre il %s" % ["uno" if need - have == 1 else "due", barrow.title]
-	GameEvents.notice.emit(NOTICE_ICON, "Sigillo %d/%d" % [have, need] if have <= need else "Hai %d sigilli" % have, text)
-	if have == need and not again:
+		var one := need - have == 1
+		var lands: Array = Progress.lands_missing(barrow).values()
+		var where_from: String = "" if lands.is_empty() else " " + lands[0] if one else ", almeno uno %s," % lands[0]
+		text = "Ancora %s%s e si apre il %s" % ["uno" if one else "due", where_from, barrow.title]
+	elif Progress.hearth_missing(barrow):
+		text = "Per il %s manca il focolare %d" % [barrow.title, barrow.hearth_needed]
+	GameEvents.notice.emit(NOTICE_ICON, "Sigillo %d/%d" % [have, need] if have < need or all == need else "Hai %d sigilli" % all, text)
+	if Progress.can_open(barrow) and not could and not again:
 		GameEvents.announced.emit("Si apre il %s" % barrow.title,
 				"Toccalo sulla mappa del mondo: in fondo ti aspetta %s" % Saga.king_name(barrow.king))

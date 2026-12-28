@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyMoveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e1"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_wail.tres" id="e2"]
+
+[resource]
+script = ExtResource("e1")
+id = &"wail"
+shape = 3
+clip_name = &"wail"
+windup = 1.1
+trail = false
+recover = 1.3
+damage = 1.05
+reach = 6.0
+arc_deg = 75.0
+warning = 1.1
+slow = 0.4
+slow_time = 2.2
+distance = Vector2(0, 5.5)
+recharge = 8.0
+weight = 2.0
+then = Array[StringName]([&"lash"])
+then_chance = 0.3
+sound = ExtResource("e2")

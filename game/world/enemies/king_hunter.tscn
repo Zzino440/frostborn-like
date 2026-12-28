@@ -2,11 +2,25 @@
 
 [ext_resource type="PackedScene" path="res://game/world/enemies/lord_wind.tscn" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/enemy_king_hunter.tres" id="2"]
+[ext_resource type="Script" path="res://game/world/enemies/lord_king.gd" id="king"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_rage_v01.tres" id="fury"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_charge_run_v01.tres" id="run"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_brake_v01.tres" id="brake"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_crash_v01.tres" id="crash"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/remains_bones.tscn" id="remains"]
 
 [node name="KingHunter" instance=ExtResource("1")]
+script = ExtResource("king")
+dashes = Dictionary[StringName, Animation]({
+&"brake": ExtResource("brake"),
+&"crash": ExtResource("crash"),
+&"run": ExtResource("run")
+})
 data = ExtResource("2")
-clip_dash = &"run"
+clip_dash = &"dash/run"
+dash_clip_speed = 14.0
+fury = ExtResource("fury")
+claws = true
 hit_fx = null
 run_step_times = PackedFloat32Array(0.06, 0.43)
 step_volume_db = -8.0

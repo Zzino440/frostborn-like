@@ -7,7 +7,7 @@ import sys
 import numpy as np
 
 import gatekeeper as g
-from motion import Body, curve, unit, write
+from motion import Body, play, write
 
 IMPACT = {"shove": .62, "swing": .74, "plant": 1.0, "charge": .9, "smash": 1.0, "sweep": .85, "hew": .66}
 
@@ -16,53 +16,6 @@ DOOR = dict(p=(0, .03, -.075), pr=(-20, 5, 0), c=(-6, 10, 0), h=(4, 9, 0), jaw=(
             rw=(1,), rf=(-.4, -.2, 1.0), rp=(0, -1, 0, -1, 0, 0), rc=(1,), re=(-.75, .6, -.6), flip=(0,))
 FURY = dict(DOOR, p=(0, .02, -.055), pr=(-8, 6, 0), c=(-8, 12, 0), h=(2, 8, 0), fl=(.06, -.15, 0, 10, 0), fr=(-.08, .19, 0, -28, 0),
             b=(-.16, -.37, 1.04), bd=(-.38, -.22, .90), d=(.7, .4, .8), dr=(0, 0, 0), lw=(0, 1), ls=(-.31,), lf=(.45, -.15, .95), le=(.8, .4, -.6))
-
-
-LEADS = {"p": .055, "pr": .045, "c": .02, "h": -.035, "dr": -.02, "lf": -.03}     # il bacino parte prima, il petto lo segue, la testa e quello che è in mano arrivano dopo
-
-
-def drift(t, seed, size):
-    """Un tremolio lento e mai uguale: nessuno sta fermo come una statua."""
-    a = seed * 1.7
-    return size * (.5 * np.sin(t * 2.1 + a) + .3 * np.sin(t * 3.7 + 2.3 * a) + .2 * np.sin(t * 7.3 + 4.1 * a))
-
-
-def play(base, keys, hits=(), tense=()):
-    """`keys` [(tempo, {maniglia: valore})]; una maniglia non detta resta sull'ultima detta, e in fondo si torna alla posa di base.
-    `hits` [(tempo, forza)]: il contraccolpo che risale il corpo. `tense` [(da, a)]: lo sforzo che lo fa tremare."""
-    lanes = {k: [] for k in base}
-    for t, change in keys:
-        for k, v in change.items():
-            lanes[k].append((t, np.array(v, float)))
-    for k in lanes:
-        if not lanes[k] or lanes[k][0][0] > 0:
-            lanes[k].insert(0, (0.0, np.array(base[k], float)))
-    end = max(k[0] for k in keys)
-
-    def f(t):
-        edge = min(1.0, t / .12, (end - t) / .12) if end > t > 0 else 0.0                       # all'inizio e in fondo combacia col fermo
-        c = {k: np.array(curve(v, t + LEADS.get(k, 0) * edge)) for k, v in lanes.items()}
-        c["c"] = c["c"] + np.array([drift(t, 1, 1.6), drift(t, 2, 1.3), drift(t, 3, 1.2)]) * edge
-        c["h"] = c["h"] + np.array([drift(t, 4, 2.2), drift(t, 5, 1.8), drift(t, 6, 2.2)]) * edge
-        c["bd"] = c["bd"] + np.array([drift(t, 7, .03), drift(t, 8, .03), 0]) * edge
-        c["dr"] = c["dr"] + np.array([drift(t, 9, 1.2), drift(t, 10, .8), drift(t, 11, 1.0)]) * edge * min(1, max(0, (c["d"][2] - .70) / .05))
-        for a, b in tense:
-            k = min(1, max(0, (t - a) / .1)) * min(1, max(0, (b - t) / .06))
-            shake = np.sin(t * 95) * k
-            c["c"] = c["c"] + np.array([.5, .4, .6]) * shake
-            c["bd"] = c["bd"] + np.array([.008, 0, .010]) * shake
-        for at, hard in hits:
-            u = t - at
-            if u > 0:
-                w = hard * np.exp(-u * 8.5) * np.sin(u * 30) * edge
-                c["p"] = c["p"] + np.array([0, .010, -.020]) * w
-                c["c"] = c["c"] + np.array([1.5, 4.0, 1.0]) * w
-                late = hard * np.exp(-max(0, u - .05) * 7) * np.sin(max(0, u - .05) * 24) * edge
-                c["h"] = c["h"] + np.array([1.0, 8.0, 2.5]) * late
-        # il peso va sul piede che resta a terra
-        c["p"] = c["p"] + np.array([.035 * (min(1, c["fr"][2] / .06) - min(1, c["fl"][2] / .06)), 0, 0])
-        return c
-    return f
 
 
 def idle(base, long=5.2):
@@ -121,7 +74,7 @@ def gait(base, long, stride, lift, bob, sway, lean, stance=.62, drag=0.0, turn=8
     return long, f, True
 
 
-def clips():
+def clips(_only=None):
     out = {}
     out["idle"] = idle(DOOR)
     out["walk"] = gait(DOOR, 1.20, .62, .10, .020, .035, 8)
@@ -280,14 +233,5 @@ def clips():
     return out
 
 
-def body():
-    return Body(g.JOINTS, PARENT, g.FINGERS, (.10, -.008, -.03), PROPS, g.DOOR_GRIP, g.HANGING)
-
-
-PARENT = {"B-root": None, "B-hips": "B-root", "B-spine": "B-hips", "B-chest": "B-spine", "B-neck": "B-chest", "B-head": "B-neck", "B-jaw": "B-head", "B-shoulder": "B-chest", "B-upperArm": "B-shoulder", "B-forearm": "B-upperArm",
-          "B-hand": "B-forearm", "B-thigh": "B-hips", "B-shin": "B-thigh", "B-foot": "B-shin", "B-toe": "B-foot", **{f"B-{n}0{i}": "B-hand" if i == 1 else f"B-{n}0{i - 1}" for n in g.FINGERS for i in (1, 2, 3)}}
-_w = np.array(g.JOINTS["B-hand"])
-PROPS = {"Door": ((_w[0] - .02, -.16, _w[2]), "B-hand.L"), "Bar": ((-_w[0] - .10, _w[1] - .008, _w[2] - .03), "B-hand.R")}
-
 if __name__ == "__main__":
-    write(sys.argv[1], sys.argv[2], body(), clips())
+    write(sys.argv[1], sys.argv[2], Body(g), clips())

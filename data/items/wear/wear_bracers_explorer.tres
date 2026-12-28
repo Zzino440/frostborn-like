@@ -13,7 +13,7 @@ value = 2.0
 [sub_resource type="Resource" id="reduction"]
 script = ExtResource("2")
 stat = 1
-value = 0.04
+value = 0.06
 
 [sub_resource type="Resource" id="warmth"]
 script = ExtResource("2")

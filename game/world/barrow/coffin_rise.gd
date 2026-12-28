@@ -77,7 +77,7 @@ static func of(who: Node3D, idle: Animation, size := Vector3.ONE) -> CoffinRise:
 
 func _read(who: Node3D, idle: Animation, size: Vector3) -> void:
 	_skeleton = who.find_child("GeneralSkeleton", true, false)
-	_scale = (who.global_transform.affine_inverse() * _skeleton.global_transform).basis.get_scale().y
+	_scale = absf((who.global_transform.affine_inverse() * _skeleton.global_transform).basis.get_scale().y)      # allo specchio (Bound) è negativa
 	_in = INSIDE * size
 	_rim = OUTSIDE * size
 	out = _rim.z + STEP_OUT

@@ -77,9 +77,9 @@ static func seen_at(place: PlaceData) -> Seen:
 	return seen if seen_in == place.id else Seen.NOTHING
 
 
-## Serve ancora un sigillo per il tumulo di quell'anello? Se no, nel baule c'è argento.
+## Serve ancora un sigillo di quella terra? Se no, nel baule c'è argento.
 static func wants_seal(place: PlaceData) -> bool:
-	return SealBearer.BARROWS.has(place.difficulty) and Progress.seals_of(place.difficulty) < SealBearer.needed(place.difficulty)
+	return SealBearer.BARROWS.has(place.difficulty) and Progress.wants_seal(SealBearer.door(place.difficulty), place)
 
 
 ## Il morto è a terra: il suo pezzo di sigillo, e la voce che gira.
@@ -89,7 +89,7 @@ static func beaten(place: PlaceData, who: CryptDeadData) -> void:
 	if not who.id in beaten_names:
 		beaten_names.append(who.id)
 	if wants_seal(place):
-		SealBearer.hand_over(place.difficulty)
+		SealBearer.hand_over(place)
 	GameEvents.happened.emit(&"crypt", who.id)
 	SaveGame.save_soon()
 

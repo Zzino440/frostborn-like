@@ -200,7 +200,7 @@ func _run() -> void:
 	saved = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 	_check(saved.world.base.enemies.get(key) == "gone", "salvato: gone")
 
-	# 8. La carne cura 25 (a vita piena non si mangia)
+	# 8. La carne cura poco (a vita piena non si mangia)
 	health = _player.health
 	health.reset()
 	_player.use_item(MEAT)
@@ -208,7 +208,7 @@ func _run() -> void:
 	health.health = 50.0
 	_player.use_item(MEAT)
 	await _frames(45 + ceili(MEAT.heal_time * 60.0))   # il gesto di mangiare, poi la vita torna man mano
-	_check(is_equal_approx(health.health, 75.0) and not _player.inventory.has_item(MEAT), "la carne cura 25 (%.1f)" % health.health)
+	_check(is_equal_approx(health.health, 50.0 + MEAT.heal) and not _player.inventory.has_item(MEAT), "la carne cura %d (%.1f)" % [MEAT.heal, health.health])
 
 	# 9. La vita non torna da sola, nemmeno stando fermi
 	health.health = 50.0

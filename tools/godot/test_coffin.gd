@@ -28,7 +28,7 @@ func _run() -> void:
 	await process_frame
 	for tomb: String in ["hunter", "smith", "frost", "nameless"]:
 		await _body(world, "king_" + tomb, load("res://data/barrows/barrow_%s.tres" % tomb).king_coffin, 0.0)
-	for dead: String in ["draugr", "draugr_frost", "draugr_axe", "undead_guard", "gatekeeper"]:
+	for dead: String in ["draugr", "draugr_frost", "draugr_axe", "undead_guard", "gatekeeper", "gaunt", "swathed", "bound"]:
 		await _body(world, dead, Vector3.ONE, load("res://game/world/crypt/crypt_dead.gd").SIZE)
 	await _hall(world)
 	print("COFFIN ok" if _bad == 0 else "COFFIN NO: %d" % _bad)
@@ -41,7 +41,7 @@ func _body(world: Node3D, called: String, size: Vector3, scale: float) -> void:
 	world.add_child(who)
 	who.set_physics_process(false)
 	if scale > 0.0:
-		who.get_node(^"Model").scale = Vector3.ONE * scale * (1.05 if called == "gatekeeper" else 1.0)      # come CryptDead
+		who.get_node(^"Model").scale = Vector3.ONE * scale * (who.size if "size" in who else 1.0)      # come CryptDead
 	await process_frame
 	var began := Time.get_ticks_usec()
 	var rise = rise_script.of(who, who.idle_clip(), size)
@@ -84,8 +84,8 @@ func _body(world: Node3D, called: String, size: Vector3, scale: float) -> void:
 			var at: Vector3 = skeleton.global_transform * _global(skeleton, i).origin
 			if skeleton.get_bone_parent(i) < 0 and skeleton.get_bone_name(i) != "Hips":
 				continue                   # la radice sta dove scende, per terra
-			if skeleton.get_bone_name(i).begins_with("Cloth"):
-				continue                   # i lembi della veste del Portachiusa: seduto stanno sotto di lui, dentro la vasca
+			if ["Cloth", "Gown", "Train", "Rod", "Rope", "Links", "Hair"].any(func(what: String) -> bool: return skeleton.get_bone_name(i).begins_with(what)):
+				continue                   # quello che pende: seduto sta sotto di lui, dentro la vasca. La verga del Veglio: è per terra lì accanto
 			var over: float = at.y - (rise.INSIDE.y * size.y if at.z < rise.INSIDE.z * size.z else 0.0)
 			if over < low[0]:
 				low = [over, skeleton.get_bone_name(i), t]

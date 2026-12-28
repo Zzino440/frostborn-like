@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/items/wear/wear_coat_warden.tres" id="9"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_bracers_warden.tres" id="10"]
 [ext_resource type="Resource" path="res://data/items/weapons/weapon_axe_war.tres" id="axe"]
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/shout_word3.tres" id="fury"]
 
 [sub_resource type="Resource" id="look"]
 script = ExtResource("3")
@@ -29,6 +30,7 @@ height = 1.7
 data = ExtResource("2")
 run_clip_speed = 3.65
 walk_clip_speed = 2.28
+fury = ExtResource("fury")
 
 [node name="Model" parent="." index="1"]
 transform = Transform3D(-1.14, 0, 0, 0, 1.14, 0, 0, 0, -1.14, 0, 0, 0)

@@ -1,5 +1,5 @@
 extends SceneTree
-## Prova headless del Portachiusa (docs/dungeon.md → «Le tre figure delle cripte»): la porta ferma i colpi di fronte e perde pezzi di
+## Prova headless del Portachiusa (docs/dungeon.md → «Le figure delle cripte»): la porta ferma i colpi di fronte e perde pezzi di
 ## fianco, contro un muro resta stordito, senza porta cambia mosse e passi, muore senza lasciare la porta in aria; ogni mossa arriva
 ## all'impatto della sua clip. Uso: timeout 120 godot --headless --path . --fixed-fps 60 --script tools/godot/test_gatekeeper.gd
 ## Riga finale `GATEKEEPER ok`.
@@ -70,9 +70,9 @@ func _clips() -> void:
 	foe.free()
 
 
-func _hurt(foe: Node3D, dir: float) -> float:
+func _hurt(foe: Node3D, dir: float, much := 40.0) -> float:
 	var before: float = foe.health.health
-	foe.health.damage(40.0, foe.global_position + foe.global_basis.z * dir)
+	foe.health.damage(much, foe.global_position + foe.global_basis.z * dir)
 	return before - foe.health.health
 
 
@@ -84,17 +84,22 @@ func _door() -> void:
 		foe.health.damage_reduction = foe.data.guard
 		var front := _hurt(foe, 1.5)
 		_check(front < 17.0 and foe._pieces.size() == (4 if half else 6), "%s: di fronte passano %.0f su 40 e la porta resta com'è" % ["mezza porta" if half else "porta intera", front])
-		_hurt(foe, -1.5)
-		_hurt(foe, -1.5)
-		_check(foe._pieces.size() == (3 if half else 5), "due colpi di fila di lato: un pezzo solo")
+		foe.health.damage_reduction = 0.0
+		var side: float = foe.health.max_health * 0.07
+		_hurt(foe, -1.5, side)
+		_check(foe._pieces.size() == (4 if half else 6) and _shards() == 0, "un colpo di lato la scheggia e basta")
+		_hurt(foe, -1.5, side)
+		_hurt(foe, -1.5, side)
+		_check(foe._pieces.size() == (3 if half else 5), "qualche colpo di fila di lato: un pezzo solo")
 		_check(_shards() == 1, "e il pezzo vola via")
 		foe._piece_in = 0.0
-		_hurt(foe, -1.5)
+		_hurt(foe, -1.5, side)
 		if not half:
 			_check(not foe.broken, "al secondo regge ancora")
 			foe._piece_in = 0.0
-			_hurt(foe, -1.5)
-		_check(foe.broken and foe._pieces.is_empty() and foe._moves.phase == 2 and foe._anim.current_animation == &"break", "poi va in pezzi: seconda fase")
+			_hurt(foe, -1.5, side)
+			_hurt(foe, -1.5, side)
+		_check(foe.broken and foe._pieces.is_empty() and foe._moves.phase == 2 and foe._anim.current_animation == &"break", "poi va in pezzi: seconda fase, con %d%% di vita" % roundi(100.0 * foe.health.health / foe.health.max_health))
 		foe.set_physics_process(true)
 		await _frames(150)
 		foe.health.damage_reduction = 0.0

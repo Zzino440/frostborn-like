@@ -1,7 +1,7 @@
 extends SceneTree
 ## Prova headless della schivata (docs/combat.md → «Schivata»): verso dove e di quanto si sposta, i decimi senza danni, la
-## ricarica, il colpo d'arma interrotto prima dell'impatto, il muro che la ferma, i comandi che tornano, pulsante e tasto; il
-## lampo di chi sta per colpire e quello che si guadagna a schivare.
+## ricarica, il vigore (chi rotola di continuo resta senza, chi schiva davvero no), il colpo d'arma interrotto prima dell'impatto,
+## il muro che la ferma, i comandi che tornano, pulsante e tasto; il lampo di chi sta per colpire e quello che si guadagna a schivare.
 ## timeout 170 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_dodge.gd
 ## Deve dare `DODGE ok`.
 
@@ -47,6 +47,7 @@ func _run() -> void:
 	await _embers()
 	await _control_back()
 	await _remembered()
+	await _vigor()
 	await _walk_and_run()
 	await _button()
 	print("DODGE ok" if _fails == 0 else "DODGE %d errori" % _fails)
@@ -247,6 +248,8 @@ func _flash() -> void:
 			await physics_frame
 			if foe._impacts.size() == 1 and foe.data.more_impacts.size() == 1 or foe._moves and foe._moves._strikes.is_empty():
 				break
+			if _player.health.health < _player.health.max_health:   # di una serie basta il primo: due di fila ammazzano
+				break
 		var waited := (Engine.get_physics_frames() - from) / 60.0
 		_check(waited >= 0.58, "%s: il colpo si legge per %.2f s" % [id, waited])
 		_check(lit >= 30 and closes and last < 0.12, "%s: lampo e pulsante accesi per %.2f s, fino al colpo (%.2f)" % [id, lit / 60.0, last])
@@ -323,7 +326,7 @@ func _embers() -> void:
 	_player.health.reset()
 	var foe := await _foe("archer", 9.0, 4)
 	foe.hold(30.0)
-	var move: Resource = load("res://data/crypts/moves/crypt_embers.tres").duplicate()
+	var move: Resource = load("res://data/crypts/moves/swathed_fling.tres").duplicate()
 	move.stay_damage = 5.0
 	foe._moves._leave_on_ground(load("res://game/systems/combat/telegraph.gd").circle(_main.map, _player.global_position, 8.0, 0.05), move)
 	await _frames(20)
@@ -407,7 +410,7 @@ func _remembered() -> void:
 	var count := func(_wait: float) -> void: times[0] += 1
 	_player.dodged.connect(count)
 	_to_start()
-	await _frames(80)
+	await _rest()
 	_player.dodge()
 	await _frames(30)
 	_player.dodge()                    # mancano 0,7 s: troppo presto
@@ -420,7 +423,7 @@ func _remembered() -> void:
 	await _frames(16)
 	_check(times[0] == 3, "e parte da sola appena può")
 	for how: String in ["comandi lasciati", "comandi fermi"]:
-		await _frames(90)
+		await _rest()
 		times[0] = 0
 		_player.dodge()
 		await _frames(62)
@@ -438,6 +441,53 @@ func _remembered() -> void:
 	_check(_player.is_free(), "e il PG è libero")
 
 
+## Tre tacche: rotolando di continuo se ne fanno tre, la quarta no finché non ne torna una; toccando lo stesso il pulsante lo dice.
+## Un colpo schivato davvero rende la sua.
+func _vigor() -> void:
+	var button: Control = _main.get_node("Hud").get_node("%DodgeButton").get_child(0)
+	var times := [0, 0]
+	var count := func(_wait: float) -> void: times[0] += 1
+	var refused := func() -> void: times[1] += 1
+	_player.dodged.connect(count)
+	_player.out_of_vigor.connect(refused)
+	_to_start()
+	await _rest()
+	_check(_player.vigor() == _player.VIGOR and button.filled == _player.VIGOR, "riposato: %d tacche piene" % _player.VIGOR)
+	for i in 5 * 60:                   # cinque secondi a premere sempre
+		_player.dodge()
+		await physics_frame
+	_check(times[0] == 4, "in 5 s di pressioni continue rotola %d volte (prima cinque)" % times[0])
+	_check(times[1] > 0, "e quando non ne ha più lo dice")
+	_player.release_buttons()
+	await _rest()
+	var before: int = times[0]
+	for i in _player.VIGOR:
+		_player.dodge()
+		await _frames(75)
+	_check(times[0] - before == _player.VIGOR and _player.vigor() < 1.0 + 75.0 / 60.0 / _player.VIGOR_BACK, "tre di fila: resta con %.2f tacche" % _player.vigor())
+	await _rest()
+	_player.health.reset()
+	var foe := await _foe("wolf", 1.5)
+	while foe.blow_left() > 0.3:
+		await physics_frame
+	_player.dodge()
+	await _frames(20)
+	_check(_player._slipped and _player.vigor() == _player.VIGOR, "schivato davvero un morso: la tacca torna subito (%.2f)" % _player.vigor())
+	foe.free()
+	_player.dodged.disconnect(count)
+	_player.out_of_vigor.disconnect(refused)
+
+
+## Finché il vigore non è di nuovo tutto.
+func _rest() -> void:
+	await _until_free()
+	await _frames(90)
+	for i in 900:
+		if _player.vigor() >= _player.VIGOR:
+			return
+		await physics_frame
+
+
 func _frames_to_free() -> int:
 	for i in 90:
 		if _player.is_free():
@@ -449,7 +499,7 @@ func _frames_to_free() -> int:
 ## Pulsante e tasto dell'HUD: grandi abbastanza e collegati.
 func _button() -> void:
 	_to_start()
-	await _frames(30)
+	await _rest()
 	var holder: Control = _main.get_node("Hud").get_node("%DodgeButton") if _main.get_node("Hud").has_node("%DodgeButton") else null
 	_check(holder != null and holder.size.x >= 72.0 and holder.is_visible_in_tree(), "pulsante della schivata grande almeno 72 px")
 	var times := [0]

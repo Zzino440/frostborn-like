@@ -294,27 +294,33 @@ func _every_dead() -> void:
 		_player.shield(INF)
 		var crypt = door.crypt
 		_check(crypt.who == who, "%s tocca a lui, l'unico mai visto" % who.id)
+		if at <= 3:
+			_ready_gear(crypt)
 		_bars.clear()
 		var vault = crypt.vault
 		_player.global_position = vault.global_position + Vector3(0, 0.2, -4.5)
 		var fell := [0]
 		vault.fell.connect(func() -> void: fell[0] += 1)
-		await _seconds(12.5 if who.attitude == TWINS else 13.5 if who.attitude == SHIELD else 11.5)
+		await _seconds(15.5 if who.attitude == TWINS else 13.5)
 		_check(_bars.size() >= 1 and _bars[0] in ([who.title] + Array(who.names)), "%s: la barra dice «%s»" % [who.id, _bars[0] if _bars else "-"])
 		var body = vault.dead.bodies[0]
 		match int(who.attitude):
 			CALLS:
 				body.health.damage(body.health.max_health * 0.55, _player.global_position)
-				await _seconds(6.0)
+				_check(await _uses(body, &"call"), "  strappate le bende, batte la verga")
+				await _seconds(2.5)
 				var friends: Array = vault.get_children().filter(func(n: Node) -> bool: return n.has_method(&"wake") and not n in vault.dead.bodies)
 				_check(friends.size() == 2 and friends[0].might < 1.0, "  a metà vita ne chiama %d, più deboli" % friends.size())
 			EMBERS:
-				_check(await _uses(body, &"embers"), "  lancia braci che restano a terra")
+				_check(await _uses(body, &"fling"), "  lancia braci che restano a terra")
 			LEAPS:
 				var up := 0.0
+				var away := -90                    # l'ultima volta che il PG si è allontanato
 				for i in 1200:
-					if i % 90 == 0 and body.state != 2:
+					if i - away >= 90 and body.state != 2:
+						away = i
 						_player.global_position = body.global_position + Vector3(0, 0.1, 6.0 if body.global_position.z < vault.global_position.z - 8.0 else -5.0)
+						body._cooldown = 0.0          # se no gli è già addosso quando può colpire, e da lì artiglia
 					up = maxf(up, body.get_node("Model").position.y)
 					await physics_frame
 					if up > 1.2:
@@ -337,9 +343,10 @@ func _every_dead() -> void:
 				body.health.damage(40.0, body.global_position + body.global_basis.z * 1.5)
 				var front: float = full - body.health.health
 				var hits := 0
+				body.health.damage_reduction = 0.0
 				while not body.broken and hits < 5:
 					hits += 1
-					body.health.damage(10.0, body.global_position - body.global_basis.z * 1.5)
+					body.health.damage(body.health.max_health * 0.13, body.global_position - body.global_basis.z * 1.5)
 					body._piece_in = 0.0
 				_check(front < 17.0 and body.data.guard == 0.0 and hits == (2 if who.half else 3), "  di fronte passano %d su 40, al colpo di fianco numero %d la porta va in pezzi" % [roundi(front), hits])
 				full = body.health.health
@@ -359,6 +366,28 @@ func _every_dead() -> void:
 		_check(fell[0] == 1, "  caduto una volta sola")
 	_log.always = false
 	_log._load({})
+
+
+## Nelle terre rosse, una volta su quattro, il suo corredo ha un pezzo già pronto e già usato; mai la casacca, e altrove mai.
+func _ready_gear(crypt: Node) -> void:
+	var progress: Node = root.get_node("Progress")
+	var before: Dictionary = JSON.parse_string(JSON.stringify(progress._save()))
+	progress._load({"level": 20, "kings": ["enemy_king_hunter", "enemy_king_smith"]})
+	var found := {}
+	var many := 0
+	for i in 400:
+		for item: Resource in crypt._dead_loot():
+			if String(item.id).get_slice("_", 0) in ["weapon", "tool", "wear"]:
+				found[item] = true
+				many += 1
+	progress._load(before)
+	if crypt.land.difficulty < 3:
+		_check(many == 0, "  %s: nel corredo nessun pezzo pronto" % crypt.land.title)
+		return
+	_check(many > 70 and many < 130 and found.size() > 8, "  %s: un pezzo pronto %d volte su 400, di %d tipi" % [crypt.land.title, many, found.size()])
+	_check(found.keys().all(func(item: Resource) -> bool: return not "coat" in item.id and (not item.wears_out() or crypt.vault.worn[item] > 0.5)),
+			"  mai la casacca, e quello che si consuma è già usato")
+	crypt.vault.loot = crypt._dead_loot()
 
 
 ## La mossa la sceglie il caso, e in 25 secondi può non uscire mai: le altre si mettono a riposo, così tocca a lei.

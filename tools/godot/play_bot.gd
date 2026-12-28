@@ -21,6 +21,7 @@ const ENEMY_ATTACK := 2          ## Enemy.State.ATTACK
 const DODGE_SHARE := 0.6         ## quota dei colpi non annunciati che schiva, per `--skill`
 const ON_HIM := 2.6              ## metri: un nemico più vicino di così gli è addosso
 const BARROW := 3                ## PlaceData.Kind.BARROW
+const STRONGER := 4              ## Forza in più prima di tornare dove è morto: un pezzo migliore, un paio di livelli
 const SPARE_LIFE := 150.0        ## vita da avere da parte in cibo e cure: sotto, bacche e fibre si prendono passando
 const BARROWS := "res://game/world/barrow/barrow_log.gd"
 ## Come si arriva all'inizio di ogni atto (docs/progression.md → «Tabella di marcia»): livello, gradino del focolare, re caduti,
@@ -32,7 +33,7 @@ const STARTS := {
 	3: {level = 17, hearth = 5, kings = ["enemy_king_hunter", "enemy_king_smith"], minutes = 300.0,
 		gear = ["wear/wear_helmet_explorer", "wear/wear_coat_explorer", "wear/wear_bracers_explorer", "wear/wear_trousers_explorer", "wear/wear_boots_explorer",
 			"weapons/weapon_sword_warden", "tools/tool_pickaxe_hard", "tools/tool_axe_hard", "bags/bag_backpack_base"]},
-	4: {level = 23, hearth = 6, kings = ["enemy_king_hunter", "enemy_king_smith", "enemy_king_frost"], minutes = 480.0,
+	4: {level = 23, hearth = 6, kings = ["enemy_king_hunter", "enemy_king_smith", "enemy_king_frost"], minutes = 480.0, cures = ["con_potion_frost"],
 		gear = ["wear/wear_helmet_runekeeper", "wear/wear_coat_runekeeper", "wear/wear_bracers_runekeeper", "wear/wear_trousers_runekeeper", "wear/wear_boots_runekeeper",
 			"weapons/weapon_sword_runekeeper", "tools/tool_pickaxe_hard", "tools/tool_axe_hard", "bags/bag_backpack_base"]},
 }
@@ -62,6 +63,8 @@ var _count := {deaths = 0, kills = 0, visits = {}, stuck = 0, hits = 0, damage =
 var _place_sources := {}         ## id del luogo → { id oggetto: [famiglia, gradino] }
 var _places: Array = []
 var _last_visit := {}
+var _failed := {}                ## tumuli in cui non ce l'ha fatta
+var _beaten := {}                ## id della terra → Forza con cui ci riprova, dopo esserci morto
 var _tries := 0                        ## attese davanti a una porta che non si sblocca
 var _avoid: Array[Node] = []     ## cose a cui non è riuscito ad arrivare in questa visita
 var _started_ms := 0
@@ -124,6 +127,7 @@ func _run() -> void:
 	if not _packs:
 		load("res://game/world/zones/zone_rules.gd").add(_scatter)
 	process_frame.connect(_tick)
+	physics_frame.connect(_watch)
 	_player.health.damaged.connect(func(amount: float, _from: Vector3) -> void:
 		_count.hits += 1
 		_count.damage += amount
@@ -146,6 +150,16 @@ func _tick() -> void:
 	_clock += root.get_process_delta_time()
 	# Le stazioni lavorano con l'orologio vero: si sposta di quanto il gioco corre più del tempo vero.
 	_station_script.clock_offset = _clock - (Time.get_unix_time_from_system() - _unix_start)
+
+
+## Una posizione guasta (NaN) pianta il motore al primo raggio contro il terreno: si dice di chi è, e la partita finisce lì.
+func _watch() -> void:
+	var camera := root.get_camera_3d()
+	if _player.global_position.is_finite() and (camera == null or camera.global_transform.is_finite()):
+		return
+	print("%6.1f    POSIZIONE GUASTA in %s: PG %s, passo %s, camera %s di %s, punto %s, distanza %s, inclinazione %s, sporta %s verso %s" % [_clock / 60.0, _main.place.id, _player.global_position,
+			_player.velocity, camera.global_position, camera.get_path(), camera.get(&"_focus"), camera.get(&"distance"), camera.get(&"pitch_deg"), camera.get(&"_glance"), camera.get(&"_glance_at")])
+	quit(3)
 
 
 func _listen() -> void:
@@ -175,6 +189,7 @@ func _listen() -> void:
 	events.gathered.connect(func(item: Resource, n: int) -> void: _count.gathered[item.id] = _count.gathered.get(item.id, 0) + n)
 	events.player_died.connect(func(place: Resource) -> void:
 		_count.deaths += 1
+		_beaten[place.id] = _player.power() + STRONGER
 		_note("MORTO in %s (vita massima %d, Forza %d)" % [place.title, _player.health.max_health, _player.power()]))
 
 
@@ -346,9 +361,9 @@ func _ready_barrow() -> Resource:
 	var place := _next_barrow()
 	if not place or _player.power() < place.power * _nerve:
 		return null
-	if not load(BARROWS).is_open(place) and _progress.seals_of(place.difficulty) < _progress.seals_needed(place):
+	if place.id in _failed and _life_in_store() < SPARE_LIFE * 2.0:   # già respinto: ci torna con le scorte rifatte, come farebbe chiunque
 		return null
-	return place
+	return place if load(BARROWS).is_open(place) or _progress.can_open(place) else null
 
 
 ## Una discesa: una stanza dopo l'altra, il re, il suo baule, la luce in fondo.
@@ -442,6 +457,7 @@ func _barrow() -> void:
 		_mark("esce da %s dopo %.1f min" % [place.title, (_clock - from) / 60.0])
 	else:
 		_nerve += 0.08
+		_failed[place.id] = true
 		_mark("non ce la fa in %s: stanza %d di %d, %.1f min" % [place.title, map.here + 1 if is_instance_valid(map) and _main.map == map else 0,
 				map.rooms.size() if is_instance_valid(map) and _main.map == map else 0, (_clock - from) / 60.0])
 	if _main.map == map and not _player.dead:
@@ -552,7 +568,7 @@ func _start_later(state: Dictionary) -> void:
 			_player.inventory.grow_to(item.bag_size)
 		else:
 			_stash[item] = 1
-	for name: String in ["con_salve_base", "con_bandage_base", "con_meat_roast"]:   # chi è arrivato fin qui ne ha da parte
+	for name: String in ["con_salve_base", "con_bandage_base", "con_meat_roast"] + state.get("cures", []):   # chi è arrivato fin qui ne ha da parte
 		if ResourceLoader.exists("res://data/items/consumables/%s.tres" % name):
 			_stash[load("res://data/items/consumables/%s.tres" % name)] = 8
 		else:
@@ -572,6 +588,7 @@ func _start_later(state: Dictionary) -> void:
 ## Le cose da fare in ordine d'importanza: attrezzi e arma, focolare, stazioni, equipaggiamento migliore, cure.
 func _goals() -> Array:
 	var out := []
+	var barrow := _next_barrow()
 	for family in [2, 1]:            # accetta, poi piccone: senza non si va avanti
 		var tool: Resource = _best_makeable(func(item: Resource) -> bool: return item.tool_family == family, func(item: Resource) -> float: return item.tool_tier)
 		if tool:
@@ -583,7 +600,11 @@ func _goals() -> Array:
 	if weapon:
 		out.append({what = "arma", item = weapon})
 	if _hearth.can_raise():
-		out.append({what = "focolare", cost = _hearth.next().cost})
+		var fire := {what = "focolare", cost = _hearth.next().cost}
+		if barrow and _progress.hearth_missing(barrow):   # la prossima porta lo vuole: prima quello
+			out.push_front(fire)
+		else:
+			out.append(fire)
 	for piece: Resource in _pieces:
 		if piece.kind == SPOT_STATION and piece.unlock_tier <= _hearth.level and not _has_station_piece(piece):
 			out.append({what = "costruisci", piece = piece, cost = piece.cost})
@@ -707,9 +728,11 @@ func _tool_tier(family: int) -> int:
 
 ## Fa la prima cosa possibile con quello che c'è a casa; falso = manca materiale per tutto.
 func _do_something_useful() -> bool:
-	for goal: Dictionary in _goals():
+	var goals := _goals()
+	var kept := _door_fire(goals)
+	for goal: Dictionary in goals:
 		var cost: Dictionary = goal.cost if goal.has("cost") else {goal.item: _stock(goal.item) + 1}
-		var plan := _plan(cost)
+		var plan := _plan(cost, kept.used if kept and goal != goals[0] else {})
 		if not plan.raw.is_empty():
 			continue
 		var steps: Array = plan.steps.filter(func(s: Array) -> bool: return not s[0].queued)
@@ -736,9 +759,15 @@ func _do_something_useful() -> bool:
 	return false
 
 
-## Cosa manca per avere `cost`: materiali grezzi da trovare e ricette da fare, in ordine.
-func _plan(cost: Dictionary) -> Dictionary:
-	var plan := {raw = {}, steps = [], used = {}}
+## Il piano del focolare che la prossima porta vuole, se è quello che manca: la sua roba non si spende in altro.
+func _door_fire(goals: Array) -> Dictionary:
+	var barrow := _next_barrow()
+	return _plan(goals[0].cost) if barrow and _progress.hearth_missing(barrow) and goals and goals[0].what == "focolare" else {}
+
+
+## Cosa manca per avere `cost`: materiali grezzi da trovare e ricette da fare, in ordine. `kept` = quello che è già promesso ad altro.
+func _plan(cost: Dictionary, kept := {}) -> Dictionary:
+	var plan := {raw = {}, steps = [], used = kept.duplicate()}
 	for item: Resource in cost:
 		_expand(item, cost[item], plan, 0)
 	return plan
@@ -768,6 +797,9 @@ func _raw_needs() -> Dictionary:
 	var goals := _goals()
 	_goal_text = "punta a " + ", ".join(goals.slice(0, 3).map(func(g: Dictionary) -> String:
 		return g.item.display_name if g.has("item") else (g.piece.display_name if g.has("piece") else "focolare %d" % (_hearth.level + 1))))
+	var fire := _door_fire(goals)
+	if fire:
+		_goal_text += " (al focolare della porta manca %s)" % ", ".join(fire.raw.keys().map(func(item: Resource) -> String: return "%d %s" % [fire.raw[item], item.display_name]))
 	var cures := _cures()
 	if _life_in_store() < SPARE_LIFE and not cures.is_empty():   # bacche e fibre si prendono passando, prima di restare senza
 		var simplest: Resource = cures.back()
@@ -788,18 +820,21 @@ func _choose_place(need: Dictionary) -> Resource:
 	var best: Resource
 	var best_value := -INF
 	var barrow := _next_barrow()
+	var fire: Dictionary = _door_fire(_goals()).get("raw", {})
 	for place: Resource in _places:
 		if not place.map_scene or place.difficulty == 0 or place.kind == BARROW or not _progress.is_open(place):
 			continue
 		var gap: float = maxf(place.power - _player.power(), 0.0)
 		var value: float = -gap * 0.2 - _count.visits.get(place.id, 0) * 0.05
-		if barrow and place.difficulty == barrow.difficulty and _progress.seals_of(barrow.difficulty) < _progress.seals_needed(barrow):
-			value += 2.0                 # lì c'è chi porta i sigilli che mancano
+		if gap > 0.0 and (_player.power() < _beaten.get(place.id, 0) or _life_ahead() < _player.health.max_health * 0.5):
+			value -= 10.0                # troppo forte per lui: non ci torna con la stessa roba, né ferito. Prima si rinforza altrove
+		if barrow and place.difficulty == barrow.difficulty and _progress.wants_seal(barrow, place):
+			value += 4.0 if _progress.lands_missing(barrow).has(place.id) else 2.0     # lì c'è chi porta i sigilli che mancano
 		var sources := _sources(place)
 		for item: Resource in need:
 			var needs: Variant = sources.get(item.id)
 			if needs and (needs[0] == 0 or _tool_tier(needs[0]) >= needs[1]):
-				value += 3.0
+				value += 6.0 if fire.has(item) else 3.0
 		if value > best_value:
 			best = place
 			best_value = value
@@ -1158,13 +1193,20 @@ func _fight(enemy: Node3D, seconds := 60.0) -> bool:
 		return false
 	var end := _clock + seconds
 	var dodged := {}
+	var backing := false             ## aspetta che la cura torni, lontano dai colpi
 	while is_instance_valid(enemy) and _alive(enemy) and not _player.dead and _clock < end:
 		_player.set_enemy_target(enemy.get_node(^"Health"), true)
-		_player.attacking = true
 		var share: float = _life_ahead() / _player.health.max_health
-		if share < 0.6 and not await _heal() and share < 0.3 and not _holding:   # la cura arriva man mano: si mangia presto. Davanti al suo fuoco non scappa
+		if share < 0.6 and not await _heal(true) and share < 0.3 and not _holding and _best_cure() == null:   # la cura arriva man mano: si mangia presto. Davanti al suo fuoco non scappa
 			_player.attacking = false
 			return await _flee()
+		if share < 0.35 and _player.cure_left() > 0.0 and is_instance_valid(enemy):   # la prossima cura deve ancora tornare: tiene le distanze finché può
+			backing = true
+			_steer(((_player.global_position - enemy.global_position) * Vector3(1, 0, 1)).normalized())
+		elif backing:
+			backing = false
+			_release()
+		_player.attacking = not backing
 		_sing()
 		if _moves:
 			_use_moves(enemy)
@@ -1183,6 +1225,8 @@ func _fight(enemy: Node3D, seconds := 60.0) -> bool:
 					_release()
 		await physics_frame
 	_player.attacking = false
+	if backing:
+		_release()
 	return true
 
 
@@ -1260,9 +1304,24 @@ func _life_ahead() -> float:
 	return _player.health.health + _player.health.mending()
 
 
-func _heal() -> bool:
+## La cura più forte che ha addosso, anche se adesso deve aspettare (null = nessuna).
+func _best_cure() -> Resource:
+	var best: Resource
 	for slot in _player.inventory.slots:
-		if slot.is_empty() or slot.item.heal <= 0.0 or not _player.can_use_now(slot.item):
+		if not slot.is_empty() and slot.item.heal > 0.0 and (best == null or slot.item.heal > best.heal):
+			best = slot.item
+	return best
+
+
+## In uno scontro (`strong`) la cura più forte che non va sprecata, perché la prossima fa aspettare; fuori, la più debole.
+func _heal(strong := false) -> bool:
+	var lost: float = _player.health.limit() - _life_ahead()
+	var slots: Array = _player.inventory.slots.filter(func(slot: Object) -> bool: return not slot.is_empty() and slot.item.heal > 0.0)
+	slots.sort_custom(func(a: Object, b: Object) -> bool: return a.item.heal > b.item.heal if strong else a.item.heal < b.item.heal)
+	if strong:                       # quelle che renderebbero più di quanto manca, in fondo
+		slots = slots.filter(func(slot: Object) -> bool: return slot.item.heal * 0.8 <= lost) + slots.filter(func(slot: Object) -> bool: return slot.item.heal * 0.8 > lost)
+	for slot in slots:
+		if not _player.can_use_now(slot.item):
 			continue
 		_player.attacking = false        # si mangia camminando: smette di colpire e si allontana un attimo
 		_player.gathering = false

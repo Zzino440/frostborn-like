@@ -1,0 +1,3 @@
+Origine: modello da script tools/blender/make_cures.py (boccetta col cristallo di gelo che si scioglie), niente concept e niente modello nel gioco
+Set: tools/blender/render_icon.py <con_potion_frost.glb> <icona> --prop
+Risultato: 256x256 PNG RGBA

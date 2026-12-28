@@ -1,5 +1,5 @@
 extends PanelContainer
-## Primi passi: una riga accanto al comando che serve in quel momento (joystick, Raccogli, Crafting, Attacco, Schivata, le mosse, Eroe, Zaino, urlo). Una sola
+## Primi passi: una riga accanto al comando che serve in quel momento (joystick, Raccogli, Crafting, Attacco, Schivata, il vigore finito, le mosse, Eroe, Zaino, urlo). Una sola
 ## alla volta, sparisce appena la cosa è fatta e non torna più (parte `hints` del salvataggio). Dice *come* si fa: *cosa* fare
 ## lo dice la saga, e un aiuto non la scavalca mai: il Crafting si indica solo a fuoco acceso, lo Zaino dopo il Crafting.
 ## Sta in Root/Play dell'HUD: sotto i pannelli e in costruzione non si vede.
@@ -8,6 +8,7 @@ const LOOK_EVERY := 0.25               ## secondi tra un controllo e l'altro
 const STEPS := 2.5                     ## metri camminati: il joystick è imparato
 const FULL_BAG := 3                    ## caselle occupate nello zaino perché valga la pena di aprirlo
 const CROWD := 3.0                     ## metri entro cui due nemici fanno vedere il Giro
+const RESTED := 2.0                    ## tacche di vigore tornate perché la riga che ne parla se ne vada: il tempo di leggerla
 const GAP := 14.0                      ## dal comando
 const MARGIN := 16.0                   ## dal bordo dello schermo
 const POINT := 10.0                    ## la punta verso il comando
@@ -17,6 +18,7 @@ const HINTS := {
 	&"move": "Trascina qui per muoverti",
 	&"weapon": "A mani nude non si combatte: serve un'arma",
 	&"attack": "Tieni premuto per colpire",
+	&"vigor": "Vigore finito: torna col tempo, o se schivi un colpo",
 	&"flash": "Schiva quando vedi il lampo rosso",
 	&"leap": "Salta addosso al bersaglio e lo stordisce",
 	&"spin": "Gira la lama: prende tutti quelli attorno",
@@ -40,7 +42,7 @@ var _fade: Tween
 @onready var _text: Label = $Text
 @onready var _controls := {
 	&"move": owner.get_node(^"Joystick"), &"gather": owner.get_node(^"%Gather"), &"craft": owner.get_node(^"%Crafting"),
-	&"rune": owner.get_node(^"%Hero"), &"bag": owner.get_node(^"%Backpack"), &"weapon": owner.get_node(^"%Attack"), &"attack": owner.get_node(^"%Attack"), &"flash": owner.get_node(^"%DodgeButton"),
+	&"rune": owner.get_node(^"%Hero"), &"bag": owner.get_node(^"%Backpack"), &"weapon": owner.get_node(^"%Attack"), &"attack": owner.get_node(^"%Attack"), &"flash": owner.get_node(^"%DodgeButton"), &"vigor": owner.get_node(^"%DodgeButton"),
 	&"shout": owner.get_node(^"%GaldrButtons").button, &"leap": owner.get_node(^"%LeapButton"), &"spin": owner.get_node(^"%SpinButton"),
 }
 
@@ -75,8 +77,8 @@ func bind(player: Node) -> void:
 	set_process(_done.size() < HINTS.size())
 
 
-## Chi aveva già una partita prima che esistessero sa già muoversi: gli restano la schivata, le mosse e le parole degli urli, che
-## sono nuove.
+## Chi aveva già una partita prima che esistessero sa già muoversi: gli restano la schivata col suo vigore, le mosse e le parole
+## degli urli, che sono nuove.
 func _restore(state: Dictionary) -> void:
 	_done.clear()
 	for id: String in state.get("done", []):
@@ -84,7 +86,7 @@ func _restore(state: Dictionary) -> void:
 			_done[StringName(id)] = true
 	if state.is_empty() and SaveGame.has_progress():
 		for id: StringName in HINTS:
-			if id not in [&"flash", &"leap", &"spin", &"shout"]:
+			if id not in [&"vigor", &"flash", &"leap", &"spin", &"shout"]:
 				_done[id] = true
 
 
@@ -98,6 +100,8 @@ func _process(delta: float) -> void:
 		_finish(&"weapon")
 	if _enemy and _player.attacking:
 		_finish(&"attack")
+	if _now == &"vigor" and _player.vigor() >= RESTED:
+		_finish(&"vigor")
 	var next := &""
 	for id: StringName in HINTS:
 		if not _done.has(id) and _wanted(id):
@@ -131,6 +135,8 @@ func _wanted(id: StringName) -> bool:
 			return _enemy != null and not _enemy.harmless
 		&"attack":
 			return _enemy != null and _player.can_attack()
+		&"vigor":
+			return _player.vigor() < (RESTED if _now == id else 1.0)
 		&"flash":
 			return _hurt and _enemy != null
 		&"leap", &"spin":                 # il Giro quando ce n'è più d'uno
@@ -180,7 +186,7 @@ func _show_hint(id: StringName) -> void:
 	var place := Vector2(target.get_center().x - size.x / 2.0, above if above >= MARGIN else target.end.y + GAP)   # in alto: sotto il pulsante
 	if target.get_center().x > area.x * 0.75:   # fra i pulsanti di destra si allarga verso il centro: non copre quelli accanto
 		place.x = minf(place.x, target.end.x - size.x)
-		if id == &"flash" and _controls[&"shout"].is_visible_in_tree():   # sopra la schivata c'è l'urlo: la riga gli sta accanto
+		if id in [&"flash", &"vigor"] and _controls[&"shout"].is_visible_in_tree():   # sopra la schivata c'è l'urlo: la riga gli sta accanto
 			place.x = _rect_of(&"shout").position.x - GAP - size.x
 	position = place.clamp(Vector2.ONE * MARGIN, area - size - Vector2.ONE * MARGIN)
 	queue_redraw()

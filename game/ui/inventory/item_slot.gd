@@ -130,11 +130,15 @@ func _ready() -> void:
 		material = RIM
 
 
+func icon_rect() -> Rect2:
+	return Rect2(-ICON_SPILL.x, -ICON_SPILL.y, size.x + ICON_SPILL.x + ICON_SPILL.z, size.y + ICON_SPILL.y + ICON_SPILL.w)
+
+
 func _draw() -> void:
 	if ghost and not item:
 		draw_texture_rect(ghost, Rect2(Vector2.ZERO, size).grow(-size.x * GHOST_INSET), false, GHOST)
 	if icon:
-		draw_texture_rect(icon, Rect2(-ICON_SPILL.x, -ICON_SPILL.y, size.x + ICON_SPILL.x + ICON_SPILL.z, size.y + ICON_SPILL.y + ICON_SPILL.w), false)
+		draw_texture_rect(icon, icon_rect(), false)
 	if item and condition < 0.995:
 		var track := Rect2(WEAR_SIDE, size.y - WEAR_BOTTOM - WEAR_HEIGHT, size.x - WEAR_SIDE * 2.0, WEAR_HEIGHT)
 		draw_rect(track, Color(0, 0, 0, 0.55))

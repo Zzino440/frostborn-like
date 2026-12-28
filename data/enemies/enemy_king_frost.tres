@@ -4,12 +4,10 @@
 [ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
-[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_smash_v01.tres" id="r5"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup_slow.tres" id="r6"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_ice.tscn" id="r8"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_hurt.tres" id="r9"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/ice_burst.tres" id="r10"]
-[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_shout.tres" id="r11"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_shout.tres" id="r12"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/ice_crack.tres" id="r13"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr_frost.tscn" id="r14"]
@@ -22,10 +20,15 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_ice.tres" id="snd_blow_ice"]
 [ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_iron.tres" id="snd_body_iron"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup.tres" id="snd_king_windup"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_scissor_v01.tres" id="g_scissor"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_ice_line_v01.tres" id="g_ice_line"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_freeze_v01.tres" id="g_freeze"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_dead_v01.tres" id="g_dead"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_ring_v01.tres" id="g_ring"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 59.0
+damage = 122.0
 reach = 3.2
 arc_deg = 110.0
 lunge = 0.0
@@ -34,16 +37,18 @@ hitstop = 0.0
 [sub_resource type="Resource" id="m_swing"]
 script = ExtResource("r4")
 id = &"swing"
-clip = ExtResource("r5")
-windup = 1.35
+clip = ExtResource("g_scissor")
+windup = 0.85
 recover = 0.8
-damage = 59.0
+damage = 122.0
 reach = 3.2
+lunge = 1.65
 arc_deg = 110.0
 warning = 0.85
 icy = true
 distance = Vector2(0.0, 2.7)
 weight = 1.4
+then = Array[StringName]([&"ring", &"ice_line"])
 sound = ExtResource("snd_king_windup")
 impact_sound = ExtResource("snd_blow_ice")
 
@@ -51,10 +56,10 @@ impact_sound = ExtResource("snd_blow_ice")
 script = ExtResource("r4")
 id = &"ice_line"
 shape = 2
-clip = ExtResource("r5")
-windup = 1.35
+clip = ExtResource("g_ice_line")
+windup = 1.1
 recover = 1.2
-damage = 87.0
+damage = 185.0
 reach = 10.0
 width = 2.0
 warning = 1.1
@@ -65,6 +70,7 @@ icy = true
 fx = ExtResource("r8")
 distance = Vector2(1.5, 10.0)
 recharge = 6.0
+then = Array[StringName]([&"swing"])
 sound = ExtResource("snd_king_windup")
 impact_sound = ExtResource("r10")
 
@@ -72,10 +78,10 @@ impact_sound = ExtResource("r10")
 script = ExtResource("r4")
 id = &"freeze"
 shape = 1
-clip = ExtResource("r11")
-windup = 0.8
+clip = ExtResource("g_freeze")
+windup = 1.05
 recover = 1.0
-damage = 73.0
+damage = 152.0
 reach = 1.8
 warning = 1.05
 at_player = true
@@ -88,6 +94,8 @@ icy = true
 fx = ExtResource("r8")
 distance = Vector2(2.0, 16.0)
 recharge = 8.0
+then = Array[StringName]([&"ice_line"])
+then_chance = 0.5
 sound = ExtResource("r12")
 impact_sound = ExtResource("r13")
 
@@ -95,7 +103,7 @@ impact_sound = ExtResource("r13")
 script = ExtResource("r4")
 id = &"dead"
 shape = 6
-clip = ExtResource("r11")
+clip = ExtResource("g_dead")
 windup = 0.8
 recover = 1.0
 count = 2
@@ -111,10 +119,10 @@ sound = ExtResource("r15")
 script = ExtResource("r4")
 id = &"ring"
 shape = 1
-clip = ExtResource("r5")
-windup = 1.35
+clip = ExtResource("g_ring")
+windup = 1.25
 recover = 1.3
-damage = 87.0
+damage = 185.0
 reach = 4.2
 warning = 1.25
 slow = 0.4
@@ -134,13 +142,13 @@ display_name = "Skarde il Gelido"
 rank = 3
 fame = 1000
 biped = true
-max_health = 2850.0
+max_health = 3000.0
 bar_height = 3.0
 speed = 2.8
 detect_range = 16.0
 leash_range = 60.0
 attack = SubResource("blow")
-attack_interval = 2.9
+attack_interval = 2.5
 windup = 1.35
 moves = Array[ExtResource("r4")]([SubResource("m_swing"), SubResource("m_ice_line"), SubResource("m_freeze"), SubResource("m_dead"), SubResource("m_ring")])
 phases = PackedFloat32Array(0.5)

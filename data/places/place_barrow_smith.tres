@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="11"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="12"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="13"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_hammer_smith.tres" id="14"]
 
 [resource]
 script = ExtResource("1")
@@ -14,6 +15,7 @@ title = "Tumulo del Fabbro"
 description = "Ketill portò sotto terra l'incudine e il fuoco. La pietra sopra il tumulo è calda anche con la neve."
 map_path = "res://game/world/barrow/barrow_smith.tscn"
 resources = Array[ExtResource("3")]([ExtResource("10")])
+chests = Array[ExtResource("3")]([ExtResource("14")])
 difficulty = 2
 kind = 3
 kings_needed = 1

@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
-[ext_resource type="Animation" path="res://assets/third_party/human_pack/strike_attack2h02.tres" id="r5"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_windup_slow.tres" id="r6"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="r7"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r8"]
@@ -26,7 +25,7 @@
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 68.0
+damage = 87.0
 reach = 2.6
 arc_deg = 100.0
 lunge = 0.0
@@ -35,14 +34,15 @@ hitstop = 0.0
 [sub_resource type="Resource" id="m_swing"]
 script = ExtResource("r4")
 id = &"swing"
-clip = ExtResource("r5")
+blow = 4
 windup = 0.76
 recover = 0.9
-damage = 68.0
+damage = 87.0
 reach = 2.6
 arc_deg = 100.0
 distance = Vector2(0.0, 2.1)
 weight = 2.0
+then = Array[StringName]([&"cleave", &"slam"])
 sound = ExtResource("r6")
 impact_sound = ExtResource("r7")
 
@@ -50,16 +50,17 @@ impact_sound = ExtResource("r7")
 script = ExtResource("r4")
 id = &"cleave"
 shape = 2
-clip = ExtResource("r5")
+blow = 3
 windup = 0.76
 recover = 1.1
-damage = 75.0
+damage = 97.0
 reach = 6.5
 width = 1.8
 warning = 1.0
 fx = ExtResource("r8")
 distance = Vector2(1.0, 6.2)
 recharge = 5.0
+then = Array[StringName]([&"swing"])
 sound = ExtResource("r9")
 impact_sound = ExtResource("snd_slam_stone")
 
@@ -67,10 +68,10 @@ impact_sound = ExtResource("snd_slam_stone")
 script = ExtResource("r4")
 id = &"slam"
 shape = 1
-clip = ExtResource("r5")
+blow = 5
 windup = 0.76
 recover = 1.1
-damage = 75.0
+damage = 97.0
 reach = 3.4
 warning = 1.05
 slow = 0.35
@@ -90,7 +91,7 @@ display_name = "Capitano della guardia"
 rank = 1
 fame = 260
 biped = true
-max_health = 1050.0
+max_health = 1160.0
 bar_height = 2.45
 speed = 2.6
 detect_range = 11.0

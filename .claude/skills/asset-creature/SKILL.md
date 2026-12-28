@@ -38,6 +38,7 @@ Id: `creature_<nome>` (prefisso `creature`, cartella `creatures/<nome>`, vedi `a
   scala di gioco**): carica → scatto all'impatto → ritorno.
 - `Godot --headless --path . --script tools/godot/bake_<…>.gd -- <modello.glb> assets/creatures/<nome>/<id>_base_<colpo>_v01.tres`
 - L'istante stampato dell'impatto va in `EnemyData.windup`. Si guarda col gioco (cheat F1 → nemico vicino) o nel `model_review`.
+- **Scheletro umanoide** (2026-12-28): niente script nuovo, una ricetta a pose chiave in `tools/godot/bake_king_clips.gd` (mani, piedi, busto; il corpo è `gesture_rig.gd`), un gesto per mossa. Chi tiene un'arma del PG non vuole clip: `blow` nella mossa. Prova `test_king_moves.gd` → `docs/dungeon.md` → «I gesti dei re».
 
 ## 5. Nel gioco
 1. Bottino: un `ItemData` per pezzo in `data/items/resources/` (es. `res_hide_wolf.tres`; `heal` > 0 = si mangia).

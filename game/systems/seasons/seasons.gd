@@ -19,8 +19,8 @@ const RAIN_MUSHROOMS := 1.5     ## funghi quando piove
 ## senza vestiti: si impara con pochi, e giovani, poi crescono con lui; con l'abito da cacciatore li trova come sono
 ## (docs/gameplay.md → «Primi passi»).
 const FIRST_VISITS := {
-	&"place_pine_forest": [[0.45, 0.52], [0.7, 0.7], [1.0, 0.8], [1.0, 0.9]],
-	&"place_stone_field": [[0.6, 0.62], [0.8, 0.76], [1.0, 0.85], [1.0, 0.93]],
+	&"place_pine_forest": [[0.45, 0.48], [0.7, 0.64], [1.0, 0.74], [1.0, 0.83]],
+	&"place_stone_field": [[0.6, 0.57], [0.8, 0.7], [1.0, 0.78], [1.0, 0.86]],
 }
 
 ## In quanti stanno insieme i nemici di una zona, da–a (`ZoneProps.enemy_pack`, docs/gameplay.md → «Nemici in gruppetti»): nelle

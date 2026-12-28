@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/enemies/gaunt.gd" id="1"]
+[ext_resource type="Script" path="res://game/systems/combat/health.gd" id="2"]
+[ext_resource type="Resource" path="res://data/enemies/enemy_gaunt.tres" id="3"]
+[ext_resource type="PackedScene" path="res://assets/creatures/gaunt/creature_gaunt_base_model_v01.glb" id="4"]
+[ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
+[ext_resource type="Resource" path="res://data/map_icons/map_icon_guard.tres" id="mm_icon"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/hit_fx_bone.tscn" id="fx"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/remains_bones.tscn" id="remains"]
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.45
+height = 1.3
+
+[node name="Gaunt" type="CharacterBody3D" groups=["enemies"]]
+script = ExtResource("1")
+size = 1.15
+pale = Vector3(0.88, 0.66, 0.86)
+data = ExtResource("3")
+clip_idle = &"idle"
+clip_run = &"run"
+clip_walk = &"walk"
+clip_dead = &"death"
+clip_dash = &"pounce_run"
+clip_idle_call = &""
+run_clip_speed = 5.57
+walk_clip_speed = 1.9
+dash_clip_speed = 11.4
+run_step_times = PackedFloat32Array(0.02, 0.05, 0.24, 0.29)
+walk_step_times = PackedFloat32Array(0.02, 0.18, 0.33, 0.51)
+step_volume_db = -7.0
+turn_speed = 7.0
+claws = true
+hit_fx = ExtResource("fx")
+wander_radius = 4.0
+remains = ExtResource("remains")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Model" parent="." instance=ExtResource("4")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("shape")
+
+[node name="MapMarker" type="Node3D" parent="."]
+script = ExtResource("mm_script")
+icon = ExtResource("mm_icon")

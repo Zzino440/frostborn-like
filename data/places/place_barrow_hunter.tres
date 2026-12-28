@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="11"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ore_copper_base.tres" id="12"]
 [ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="13"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_sword_steel.tres" id="14"]
 
 [resource]
 script = ExtResource("1")
@@ -14,6 +15,7 @@ title = "Tumulo del Cacciatore"
 description = "Vemund si fece seppellire coi suoi cani. Di notte li si sente ancora correre, sotto la collina."
 map_path = "res://game/world/barrow/barrow_hunter.tscn"
 resources = Array[ExtResource("3")]([ExtResource("10")])
+chests = Array[ExtResource("3")]([ExtResource("14")])
 difficulty = 1
 kind = 3
 kings_needed = 0

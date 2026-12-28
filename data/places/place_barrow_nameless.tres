@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="11"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="12"]
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="13"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_sword_runekeeper.tres" id="14"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_spear_runekeeper.tres" id="15"]
 
 [resource]
 script = ExtResource("1")
@@ -14,9 +16,11 @@ title = "Tumulo senza nome"
 description = "Sulla porta non c'è nessun segno. Nessuno ricorda chi ci sia dentro."
 map_path = "res://game/world/barrow/barrow_nameless.tscn"
 resources = Array[ExtResource("3")]([ExtResource("10")])
+chests = Array[ExtResource("3")]([ExtResource("14"), ExtResource("15")])
 difficulty = 3
 kind = 3
 kings_needed = 3
+hearth_needed = 6
 power = 105
 king = &"enemy_king_nameless"
 king_loot = Array[ExtResource("3")]([ExtResource("11"), ExtResource("12"), ExtResource("13")])

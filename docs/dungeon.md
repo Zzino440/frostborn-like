@@ -7,12 +7,12 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
 
 - Quattro tumuli, uno per re, ognuno con la sua pietra e il suo fuoco: arancione il Cacciatore, brace rossa il Fabbro, azzurro il Gelido, verde pallido il Senza Nome (le trappole restano arancioni, così si riconoscono). Si vedono sulla mappa del mondo dal primo giorno; la porta chiede i **sigilli** presi ai nemici forti delle terre attorno.
 - Dentro si scende: nicchie coi morti che si svegliano, trappole, un enigma, una stanza nascosta, la **porta ad anelli**, il re che si alza dal sarcofago. In fondo lo scrigno, la **pietra del canto** e una scorciatoia per uscire.
-- 6–8 minuti, 6–7 stanze, ogni volta in un ordine diverso. Un re la prima volta si combatte in 60–90 s.
+- 6–8 minuti, 6–7 stanze, ogni volta in un ordine diverso. Un re la prima volta si combatte in 50–70 s, da quando si alza a quando cade ([balance.md](balance.md) → «I re misurati»).
 - Dopo la storia il quarto tumulo diventa **senza fondo**: piani sempre più duri, un aiuto a scelta fra tre a ogni piano, il record di profondità.
 
 ## Il giro di un tumulo
 
-1. **La porta** (mappa del mondo): «Sigilli 2/3». Con quelli giusti il pulsante dice «Apri ed entra»; la porta resta aperta finché il re è in piedi (si può morire, uscire, tornare), poi ne chiede uno solo.
+1. **La porta** (mappa del mondo): «Sigilli 2/3», e sotto cosa manca; le ultime due la prima volta chiedono qualcosa in più ([progression.md](progression.md) → «Le terre» → *Le ultime due porte*). Con quelli giusti il pulsante dice «Apri ed entra»; la porta resta aperta finché il re è in piedi (si può morire, uscire, tornare), poi ne chiede uno solo.
 2. **La discesa**: si entra camminando dalla porta, col giorno alle spalle; una scala, i primi loculi («Entrare e uscire»).
 3. **Tre o quattro stanze** pescate dal mazzo del tumulo, mai due uguali nella stessa discesa e spesso specchiate:
    - *catacomba*: nicchie lungo i muri; chi corre li sveglia da 3 m, chi va piano da 1,5; svegliato uno, gli altri lo seguono uno alla volta, mai più di tre insieme;
@@ -57,20 +57,43 @@ Morire dentro: si torna a casa, la porta resta aperta (niente sigillo nuovo). Ch
 
 Regola: ogni attacco pericoloso si annuncia a terra (cerchio, linea, cono) almeno 0,7 s prima. A fasi, non a spugna: a metà vita cambia il ritmo, non i numeri.
 
+## I gesti dei re (2026-12-28, da approvare sui filmati)
+
+Richiesta dell'utente: «animazioni corrette ed effetti per tutti i boss, come per quello con lo scudo di legno». Prima le mosse di un re si dividevano due o tre clip, tirate per arrivare a tempo. Ora **ogni mossa ha il suo gesto**, e quello che si vede attorno esce da mani, bocca e piedi. Danni e avvisi a terra sono quelli di prima.
+
+| Chi | I suoi gesti |
+|---|---|
+| **Vemund** | artiglia ora con una mano ora con l'altra; raspa e carica a quattro zampe, poi frena scivolando o sbatte contro il muro; batte i pugni a terra; **ulula** per chiamare i lupi, con la sua voce e non con la loro (`king_howl`, 2026-12-28, da ascoltare; prima un corno) |
+| **Ketill** | manrovescio, pugni a terra come sull'incudine, fiammata dalla bocca; raccoglie le braci e le **lancia**: si vedono volare fin dove cadono |
+| **Skarde** | taglia con la mano di ghiaccio, tira su la lama da terra, gela sotto i piedi, chiude l'anello, chiama i suoi morti a braccia alzate |
+| **Il Senza Nome** | le mosse dell'arma che ha in mano, cioè della tua: catena di tre colpi, balzo, capriola, urlo |
+| **Capi, predoni, viandanti, guardie** | anche loro la catena, il balzo e l'urlo della loro arma. Il Guardiano caduto tiene lo scudo davanti e la botta di scudo è una spallata vera |
+
+- **La furia**: a ogni fase il re finisce la mossa, si raccoglie (gli occhi si spengono) ed esplode in un'onda del suo colore; 1,2–1,4 s in cui non attacca, poi gli occhi restano più accesi.
+- **Avanza nel colpo**: la mano arrivava a 1,3–1,8 m, la forma disegnata a 3,2. Ora negli ultimi decimi fa un passo (`lunge` = 3,2 meno la punta misurata e 0,15) e la mano arriva dove dice il disegno.
+- **Come è fatto**: le ricette sono pose chiave in `tools/godot/bake_king_clips.gd`, il corpo che le esegue è `gesture_rig.gd`; una clip porta con sé quando colpisce (`impact`) e quando il corpo fa qualcosa che si vede (`cues`). `LordKing` disegna gli effetti. Chi ha un'arma non vuole clip: basta `blow` nella mossa (`EnemyMoveData.Blow`).
+- Prova: `test_king_moves.gd` → `KING MOVES ok` (colpo e gesto insieme entro 0,04 s). Filmati: `coffin_film.gd -- --place=smith --near --skip --fight=…`.
+- Suoni presi da quelli che c'erano: da giudicare a orecchio.
+
 ## Ricompense
 
 - Ogni stanza ha al massimo un contenitore; lo scrigno del re dà sempre **argento del tumulo** e materiali dell'anello dopo.
-- Pezzo raro del re (arma o vestito col suo nome): garantito entro la quinta volta, la probabilità sale a ogni giro a vuoto. Si decide quando il re cade: entrare e morire non fa avanzare né perdere la garanzia.
-- **Prove**: battuto il re, davanti alla porta si accendono da zero a tre bracieri fra quattro: *Sangue* (nemici +40%), *Ritorno* (chi cade si rialza una volta con metà vita), *Digiuno* (cibo, bende e unguenti non curano), *Buio* (torce a meno di metà). Ognuno dà +35% di argento. Valgono per una discesa sola, mai un obbligo.
+- **Il pezzo del re** (`BarrowData.uniques`): garantito entro la quinta volta, la probabilità sale a ogni giro a vuoto (1 su 5, 2 su 5…). Si decide quando il re cade: entrare e morire non fa avanzare né perdere la garanzia. La finestra del tumulo lo nomina («Il re può lasciare: Ascia del custode»).
+
+  | Vemund | Ketill | Skarde | Senza Nome |
+  |---|---|---|---|
+  | Spada di ferro | Martello di Ketill | Ascia del custode (2026-12-27) | Spada o Lancia del custode (2026-12-27) |
+
+- **Prove**: battuto il re, davanti alla porta si accendono da zero a tre bracieri fra quattro: *Sangue* (nemici +40%), *Ritorno* (chi cade si rialza una volta con metà vita), *Digiuno* (cibo, bende e unguenti non curano), *Buio* (torce a meno di metà). Ognuno dà +35% di argento e, dal 2026-12-27, **vale una discesa a vuoto in più per il pezzo del re**: con tre è 4 su 5 subito e sicuro alla seconda, e la porta lo dice mentre si accendono. Valgono per una discesa sola, mai un obbligo.
 - **Le altre forze del re** (2026-12-24, di Claude, da confermare; prima se ne prendeva una sola per sempre): battuto di nuovo con due bracieri accesi ne cede una seconda, con tre l'ultima (tre subito valgono per tutte e due). Lo dicono la porta, prima di entrare, e il suo riquadro in Eroe → «Forze dei re». Così ridiscendere ha uno scopo oltre all'argento, e la prima scelta resta quella che si usa per ore. Non vale nel tumulo senza fondo. Codice: `Progress.GIFT_TRIALS`, `beat_king(re, bracieri)`; i tetti delle statistiche contano tutti i doni (`test_runes.gd`).
 
 ## Il tumulo senza fondo
 
-Dopo il finale, dalla modale del tumulo del Senza Nome: «Scendi oltre la sala del re», senza sigilli. A ogni piano 2–3 stanze e una scala; i nemici crescono del 12% a piano, l'argento del 10%; ogni cinque piani un re già visto e da lì in poi una regola delle prove in più. Tra un piano e l'altro **un aiuto fra tre** (dodici in tutto, si sommano, valgono fino all'uscita) o l'uscita col bottino. Si esce anche risalendo la scala. Il record sta nella modale (parte di salvataggio `depths`); ogni piano finito manda `GameEvents.happened(&"floor")`.
+Dopo il finale, dalla modale del tumulo del Senza Nome: «Scendi oltre la sala del re», senza sigilli. A ogni piano 2–3 stanze e una scala; i nemici crescono del 12% a piano, l'argento del 10%; ogni cinque piani un re già visto e da lì in poi una regola delle prove in più. Tra un piano e l'altro **un aiuto fra tre** (dodici in tutto, si sommano, valgono fino all'uscita) o l'uscita col bottino. Si esce anche risalendo la scala. Il record sta nella modale (parte di salvataggio `depths`); ogni piano finito manda `GameEvents.happened(&"floor")`. Coi numeri del 2026-12-27 i morti dei piani pesano come prima (un colpo toglie il 15% al primo piano, il 50% al decimo, senza aiuti); i re adesso pesano quanto loro, prima erano la parte facile del piano. Anche i re dei piani possono lasciare le armi del Senza Nome, con lo stesso conto ma senza l'aiuto delle regole in più: una ogni due o tre re, cioè ogni dodici piani circa.
 
 ## Sulla mappa
 
-I quattro tumuli stanno fra una terra e l'altra, ognuno con la forma del suo re (2026-12-27: [world.md](world.md) → «Mappa del mondo» → *Tumuli dei re*); entrando la camera scende dentro la porta, uscendo riparte da lì. Segnalino: una targhetta accanto al medaglione, «1/3» col segno del sigillo (verde quando bastano), «aperta», o il lucchetto. Un tumulo tenuto da un altro re dice chi deve cadere, per nome («Si apre quando cade Vemund il Cacciatore»: `Progress.why_closed`); il quarto dice solo «Nessun segno sulla porta». Caduto un re, la prima volta che si rivede la mappa la camera va sulle terre nuove, l'anello si accende e un avviso lo dice.
+I quattro tumuli stanno fra una terra e l'altra, ognuno con la forma del suo re (2026-12-27: [world.md](world.md) → «Mappa del mondo» → *Tumuli dei re*); entrando la camera scende dentro la porta, uscendo riparte da lì. Segnalino: una targhetta accanto al medaglione, «1/3» col segno del sigillo (verde quando bastano), «5/6» col fuoco se manca solo il focolare, «aperta», o il lucchetto. Un tumulo tenuto da un altro re dice chi deve cadere, per nome («Si apre quando cade Vemund il Cacciatore»: `Progress.why_closed`); il quarto dice solo «Nessun segno sulla porta». Caduto un re, la prima volta che si rivede la mappa la camera va sulle terre nuove, l'anello si accende e un avviso lo dice.
 
 ## Come è fatto (per chi ci lavora)
 
@@ -359,11 +382,11 @@ Foto di una cripta: `barrow_shot.gd` con `--place=<terra>` (es. `stone_field`, `
 
 ## Cripte (2026-12-22)
 
-Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto che ha ancora il suo nome. Codice `game/world/crypt/`, dati `data/crypts/`.
+Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto che ha ancora il suo nome (→ «Le figure delle cripte»). Codice `game/world/crypt/`, dati `data/crypts/`.
 
 - **Dove**: la scala è un luogo unico della terra (`CryptEntrance`, scelta da `CryptLog`; una forma per terra: «Gli ingressi»): mai alla prima visita, sempre alla seconda, poi circa 6 volte su 10. Sotto, la cripta si costruisce a 400 m nella stessa mappa: morire, uscire e salvare seguono le regole della terra, e risalendo fuori non è cambiato niente.
 - **Chi c'è**: dodici morti con un nome e un modo loro di combattere (`data/crypts/dead/`, mosse in `moves/`), pescati senza ripetersi subito. Chi si avvicina alla bara lo sveglia e la grata si chiude; caduto lui sale il corredo e si toglie la sbarra alla porta in fondo, dietro cui c'è la scala.
-- **Premio**: un sigillo (la prima volta per terra), poi argento quando ce ne sono abbastanza; ogni tanto una cosa per la casa.
+- **Premio**: un sigillo (la prima volta per terra), poi argento quando ce ne sono abbastanza; ogni tanto una cosa per la casa. **Nelle terre rosse, una volta su quattro, un pezzo già pronto** (2026-12-27; `CryptData.gear_odds`): stesse regole dei bauli buoni ([balance.md](balance.md) → «Bottino delle rovine»).
 - Dentro la nebbia delle terre è spenta (`ambience`): attorno alle stanze c'è la spaccatura («Oltre i muri»). Prova: `test_crypts.gd`.
 
 ## Gli ingressi (2026-12-27, da approvare)
@@ -387,26 +410,69 @@ Richieste dell'utente: «che stiano meglio con tutto il resto», poi «appena me
 - **Foschia della terra** (`air_fog`, `air_reach`): due parametri globali degli shader che `ambience.gd` scrive, così il fondo della trincea sbiadisce come il resto.
 - Prova: `test_crypts.gd`. Foto: `tools/godot/crypt_shot.gd`. Costo: `docs/optimization.md` → «Tumuli».
 
-## Le tre figure delle cripte (2026-12-27, la prima fatta, da approvare)
+## Le figure delle cripte (2026-12-27 e 28, da approvare)
 
-Richiesta dell'utente: i guerrieri in fondo alle cripte erano «semplicemente draugr vestiti in modo diverso», quello con lo scudo il peggiore. Al loro posto tre figure con modello, movimenti, attacchi ed effetti solo loro, uguali in tutte le terre ma segnate da quella in cui sono sepolte. I re dei tumuli non cambiano. Una alla volta: la seconda dopo l'ok sulla prima. Vita e danni dei morti restano quelli di `CryptData`.
+Richieste dell'utente: i guerrieri in fondo alle cripte erano «semplicemente draugr vestiti in modo diverso»; e per chi non è il Portachiusa «altri modelli ed animazioni», «cerchiamo di variare un po'», «con mosse modelli e animazioni nuovi». Al loro posto quattro figure con modello, movimenti, attacchi ed effetti solo loro, uguali in tutte le terre ma segnate da quella in cui sono sepolte (`CryptData.look`). Due morti che usano la stessa figura non combattono mai allo stesso modo. I re dei tumuli non cambiano.
 
 | Figura | Chi | Stato |
 |---|---|---|
-| **Il Portachiusa** | chi aveva lo scudo (Ottar, Bersi) | fatto, da provare con F5 |
-| **Lo Scarno**: magro, a quattro zampe, artigli | chi combatte a mani nude | proposto |
-| **Il Veglio**: alto, avvolto nelle bende, chiama gli altri | chi chiama e comanda | proposto |
+| **Il Portachiusa**: largo, la porta della sua tomba al braccio | chi si ripara (Ottar, Bersi) | fatto, da provare con F5 |
+| **Lo Scarno**: pelle e ossa, a quattro zampe, artigli | chi salta (Orm, Vigdis) e chi beve (Snorri, Gunnhild) | fatto, da provare con F5 e ascoltare |
+| **Il Veglio**: alto, fasciato da capo a piedi, due monete sugli occhi | chi chiama (Thordis, Hrolf) e chi ha le braci (Brand, Asgerd) | fatto, da provare con F5 e ascoltare |
+| **I Legati**: due impiccati alla stessa catena | i gemelli (Hadd e Hake, Embla e Ulfrun) | fatto, da provare con F5 e ascoltare |
+
+**Per farne un'altra**: modello e clip da script (`tools/sculpt/README.md` → «Una figura nuova»), la scena eredita da `CryptFigure` (terra, luce, polvere, risveglio), il corpo va in `CryptData.bodies` e in `CryptDeadData.Build`, le mosse di tutti nella scheda `enemy_<figura>.tres`, quelle di un morto solo in `data/crypts/moves/`.
+
+**Vita e colpi dei morti col nome** (2026-12-28; `CryptData.dead_health`, `dead_damage`): cadevano in 5–10 secondi, prima di far vedere le mosse. Ora 20–40 col grado giusto e da una a tre cure → [balance.md](balance.md) → «I morti delle cripte».
 
 **Il Portachiusa** (`Gatekeeper`, `game/world/enemies/gatekeeper.gd`, modello e clip da script: `tools/sculpt/README.md`). Al braccio la porta della sua tomba, in mano la sbarra che la chiudeva. Movimenti pensati dal peso («naturali e non meccanici», richiesta dell'utente): il bacino parte, l'arma arriva per ultima.
 
 - **Risveglio**: porta e sbarra stanno appoggiate ai piedi della bara. Sceso, le va a prendere e pianta la porta davanti a sé: il sigillo si accende (`bury`, `take_up`).
 - **Con la porta**: di fronte passa poco (`guard` 0,7), ma si volta piano. *Spinta* di spalla, *sbarrata* da fuori verso dentro (la porta si scosta), *carica* da lontano, *porta piantata* con la terra che si apre e le pietre che escono in fila.
-- **La porta perde pezzi**: ogni colpo che non ferma (di fianco, o mentre è scoperto dopo una mossa schivata) ne fa volare uno, e da lì ferma meno. Al terzo scoppia; al secondo per Bersi, che ce l'ha già a metà (`CryptDeadData.half`). Scoppia comunque sotto il 45% della vita.
+- **La porta perde pezzi**: i colpi che non ferma (di fianco, o mentre è scoperto dopo una mossa schivata) la scheggiano; ogni 12% di vita tolto così (`PIECE_TAKES`) ne vola via uno, e da lì ferma meno. Al terzo scoppia; al secondo per Bersi, che ce l'ha già a metà (`CryptDeadData.half`). Scoppia comunque sotto il 45% della vita. Dura circa metà scontro: contava i colpi, e con la vita nuova (2026-12-28) se ne andava in 2 secondi.
 - **Contro un muro** la carica finisce in uno schianto: stordito 2,2 s, un pezzo in meno. È il modo più svelto di aprirlo.
 - **Senza porta**: si guarda la mano vuota, impugna la sbarra a due mani e urla. Più svelto del 30%, niente difesa, tre colpi larghi (di taglio, dall'alto con le pietre, giro largo). Non torna indietro, nemmeno se si scappa.
 - **La terra** (`CryptData.look`): verde muschio e radici, luce verde; arancione cenere e luce di brace; rossa ghiaccio addosso e sulla porta, luce azzurra.
 - Prova: `test_gatekeeper.gd` → `GATEKEEPER ok`. Filmato dello scontro: `coffin_film.gd -- --dead=ottar --skip --fight=plant,charge,flank,hew,smash,sweep,kill`; con `--headless` controlla solo la scena, in 5 secondi.
 - Suoni presi da quelli che c'erano (scudo, schianti, legno): da giudicare a orecchio.
+
+**Lo Scarno** (`Gaunt`, `game/world/enemies/gaunt.gd`). Murato vivo e morto di fame: le vertebre bucano la pelle, le braccia sono troppo lunghe e nere fino al gomito, al collo un ferro con la catena strappata. Va a quattro zampe; le scapole escono dalla schiena quando il braccio regge.
+
+- **Risveglio**: esce dalla bara in piedi, come tutti. Poi la testa si piega di lato, le ossa scrocchiano e cade in avanti sulle mani (`take_up`).
+- **Tutti e due**: *artigliata* doppia da vicino; sotto metà vita urla e aggiunge la *raffica* di quattro, dopo cui resta a testa bassa senza fiato.
+- **Chi salta** (capelli lunghi, sudario di traverso): *salto* addosso a chi si allontana, da 3 a 13 metri; *scarto* di lato quando lo si carica, e spesso riparte da lì; in furia *tre salti di fila*, poi è sfinito per due secondi.
+- **Chi beve** (calvo, vene rosse accese sotto la pelle, che battono): *tuffo* lungo una striscia che finisce raschiando la pietra, *morso* che strattona, *aspirata* a ventaglio che tira dentro aria e polvere. Quello che toglie al PG gli corre in bocca e diventa vita (`CryptDead.DRUNK`).
+- **Schivarlo mentre si sfianca** tronca la serie e lo lascia scoperto subito (`SPENT`).
+- **La terra**: muschio e radici con luce verde, cenere con luce di brace, cristalli di ghiaccio sulla schiena con luce azzurra. Le vene di chi beve sono rosse ovunque.
+- **Voci sue** (`tools/audio/build_crypt_sounds.py`, CC0, montate sui tempi delle clip, **da ascoltare**): aria in una gola secca, mai un ringhio; urla sottili, ossa che schioccano, unghie sulla pietra.
+- Prova: `test_gaunt.gd` → `GAUNT ok`. Filmati: `coffin_film.gd -- --dead=orm --skip --seconds=21 --fight=leap,rake,run,leap,fury,run,leaps,frenzy,kill`; chi beve `--dead=snorri --fight=inhale,stand,bite,pounce,fury,frenzy`.
+
+**Il Veglio** (`Swathed`, `game/world/enemies/swathed.gd`). Sepolto con riguardo, bende e monete, e sveglio lo stesso: alto, la veste fino a terra, lo strascico dietro. Lento e di lunga portata, il contrario dello Scarno.
+
+- **Tutti e due**: a chi gli sta addosso risponde con lo *strattone*: una benda si aggrappa lontano e lo tira via di lato, spesso con un colpo subito dopo. A metà vita **il petto si strappa**: brandelli, le monete che cadono, dentro arde.
+- **Chi chiama** (cappuccio, bende chiare, una verga coi sonagli) non fa vedere i passi: striscia. Tocco di verga doppio da vicino. **Thordis** è voce e benda: *lamento* a ventaglio che rallenta, *benda* che spazza e resta attorno alle gambe di chi prende. **Hrolf** è peso: *frusta* dritta lungo una striscia, *rintocco* della verga tutto attorno, in furia tre rintocchi sotto i piedi del PG. In furia tutti e due battono la verga tre volte e arrivano due draugr.
+- **Chi ha le braci** (bruciato, niente cappuccio, le mani accese) zoppica e si butta: due *schiaffi*. **Brand** lancia tre *braci* che restano a terra e *corre* a braccia tese lasciando il fuoco dietro. **Asgerd** *soffia* cenere rovente che resta un momento. In furia si aprono e bruciano tutto attorno.
+- **Risveglio**: la verga è a terra accanto alla bara, una benda gliela porta in mano. Chi ha le braci si alza spento e stringe i pugni finché non prendono.
+- **Le bende** (`LinenBand`) sono una striscia sola piegata dallo shader: partono dalla mano vera e arrivano dove dice l'avviso.
+- **La terra**: solo la luce e la tinta; radici e ghiaccio crescono su chi chiama, mai su chi arde.
+- **Suoni suoi** (`build_crypt_sounds.py swathed`, CC0, **da ascoltare**): sussurro doppio, vento in un camino, stoffa, ferri che tintinnano, fuoco.
+- Prova: `test_swathed.gd` → `SWATHED ok`. Filmati: `coffin_film.gd -- --dead=thordis --skip --seconds=30 --fight=wail,lash,drag,fury,call,kill`; `--dead=hrolf --fight=crack,jab,toll,fury,tolls`; `--dead=brand --fight=palms,fling,rush,fury,pyre`; `--dead=asgerd --fight=ash,palms,fury,pyre`.
+
+**I Legati** (`Bound`, `game/world/enemies/bound.gd`; la catena è `GraveChain`). Un sacco in testa, i ferri ai polsi, e sei metri di catena vera che va dall'uno all'altro: pende, striscia, si tende, si accende. In tutto il gioco sono gli unici due che combattono come uno.
+
+- **Risveglio**: la catena esce dalle due bare e sta per terra in mezzo, si vede entrando. In piedi, uno strattona, dall'altra parte rispondono, e i colli si raddrizzano con uno schiocco.
+- **Il ritmo**: picchiano un po' per uno coi *pugni legati*, mai insieme; ogni tre secondi scuotono la catena, che si accende, si mettono ai loro posti e la usano. Mai due volte di fila la stessa mossa.
+- **Tutti**: la *tendono di scatto* col PG in mezzo (danno, e per poco si va piano); uno *tira* e l'altro arriva volando.
+- **Hadd e Hake**, fratelli, a petto nudo: si mettono in riga e gliela *corrono addosso* tesa.
+- **Embla e Ulfrun**, sorelle, in camicia, i capelli fuori dal sacco: una fa da perno e fa *girare* l'altra per aria. Da vicino tre *frustate* col pezzo di catena che pende dall'altro polso.
+- **Chi cade non si sgretola**: resta a terra, attaccato. L'altro urla e da lì combatte con lui: se lo trascina dietro, lo fa *girare*, se lo carica in spalla e lo *sbatte* giù. Dopo 8 secondi lo rimette in piedi con metà vita (nell'ultimo la luce gli corre incontro lungo la catena). Caduti tutti e due, si sgretolano insieme.
+- **Fermarne uno** (Balzo, urli) spezza la mossa in due; intanto l'altro picchia da solo.
+- **Dove si gira**: appena svegli cercano una volta il punto della sala con più posto (`_the_stage`), e ci vanno per girare. Una sala nuova vuole almeno 3,3 m liberi da qualche parte.
+- **La terra**: radici o ghiaccio addosso, cenere, e la luce negli occhi del sacco e nel segno sul petto.
+- **Suoni suoi** (`build_crypt_sounds.py bound`, CC0, **da ascoltare**): voci soffocate dalla tela, la corda che scricchiola, ferro che si tende e striscia.
+- Prova: `test_bound.gd` → `BOUND ok`. Filmati: `coffin_film.gd -- --dead=hadd_hake --skip --seconds=46 --fight=mow,cuffs,yank,drop,slam,kill`; le sorelle `--dead=embla_ulfrun --seconds=52 --fight=whirl,flog,snap,drop,flail,yank,drop,kill`.
+
+**Lo scarto di lato** (`STEP`: Veglio, Scarno, capriole dei predoni) ora sceglie davvero la parte libera: la prova si fermava alla prima gobba del terreno e non vedeva il muro dietro (`Enemy.blocked`).
 
 ## Suoni (2026-12-27, da ascoltare)
 
@@ -433,5 +499,9 @@ Segnalati dall'utente: porte ed enigmi troppo forti, lupi e vento a caso, il vec
 
 ## Da decidere con l'utente
 
+- **Tumuli meno lineari** (richiesta dell'utente del 2026-12-27). Oggi le stanze stanno in fila, una porta sola avanti. Due forme proposte, stessa durata (6–8 minuti) e stesse stanze:
+  - **sala centrale** (consigliata): si arriva subito in una sala con la porta ad anelli del re, chiusa. I tre segni stanno in tre ali, nell'ordine che si vuole; a ogni segno trovato si accende un braciere e qualcuno si sveglia; in fondo a un'ala una scorciatoia riporta alla sala. Ali di una stanza nel primo tumulo, fino a due nell'ultimo;
+  - **bivio**: due porte col loro segno, si sceglie una strada, l'altra resta lì per chi vuole il suo baule; poi si ricongiungono.
+  - Nel codice (vale per tutte e due): `Barrow` dà per scontata la fila. `here` si legge solo da quanto a nord sta il PG, `doors[i]` unisce la stanza i alla i+1, e così `_show_rooms`, `_in_sight`, `_way_open`, `_know`, `floor_plan`, la spaccatura (`BarrowRift.shut`), `barrow_omen.gd` e `perf_probe.gd`. Serve: stanza trovata con `BarrowRoom.holds`, porte per collegamento, stanze viste come insieme, uscite a est e a ovest nelle piante; poi il giro del bot e `test_barrow.gd`. Restano in fila corridoi, cripte e senza fondo.
 - Musica del tumulo (manca: serve un brano; per ora letto cupo, gocce e braci).
-- Oggetti unici dei re: il posto nello scrigno e la garanzia entro cinque discese ci sono (`BarrowData.uniques`). Il Fabbro dà il **martello di Ketill** (2026-12-25, da provare con F5; prima l'ascia da guerra): il terzo colpo lascia braci a terra come le sue ([combat.md](combat.md) → «Schianti»). Per ora il Cacciatore dà la spada d'acciaio; il Gelido e il Senza Nome aspettano le loro armi. Proposta (2026-12-24): ogni arma di re con un effetto solo suo, da fare insieme ai modelli.
+- Armi col nome dei re: il posto nello scrigno e la garanzia entro cinque discese ci sono (`BarrowData.uniques`). Il Fabbro dà il **martello di Ketill** (2026-12-25, da provare con F5; prima l'ascia da guerra): il terzo colpo lascia braci a terra come le sue ([combat.md](combat.md) → «Schianti»). Per ora il Cacciatore dà la spada d'acciaio; il Gelido e il Senza Nome quelle del custode (2026-12-27), finché non hanno le loro. Proposta (2026-12-24): ogni arma di re con un effetto solo suo, da fare insieme ai modelli.

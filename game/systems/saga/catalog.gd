@@ -6,18 +6,18 @@ class_name Catalog
 
 const ITEM_DIRS := {res = "resources", con = "consumables", tool = "tools", weapon = "weapons", wear = "wear", bag = "bags", build = "build"}
 const STATION_PIECES := {&"runes": &"build_rune_altar"}   ## stazioni il cui pezzo non si chiama build_<stazione>
-const PLACES := {                               ## titolo, anello, re da abbattere prima, chi ci sta in fondo
-	&"place_base": ["Accampamento", 0, 0, &""],
-	&"place_pine_forest": ["Bosco di pini", 1, 0, &""],
-	&"place_stone_field": ["Pietraia", 1, 0, &""],
-	&"place_barrow_hunter": ["Tumulo del Cacciatore", 1, 0, &"enemy_king_hunter"],
-	&"place_dark_wood": ["Bosco cupo", 2, 1, &""],
-	&"place_rock_gorge": ["Gola delle rocce", 2, 1, &""],
-	&"place_barrow_smith": ["Tumulo del Fabbro", 2, 1, &"enemy_king_smith"],
-	&"place_dead_forest": ["Foresta morta", 3, 2, &""],
-	&"place_iron_peaks": ["Picchi di ferro", 3, 2, &""],
-	&"place_barrow_frost": ["Tumulo del Gelo", 3, 2, &"enemy_king_frost"],
-	&"place_barrow_nameless": ["Tumulo senza nome", 3, 3, &"enemy_king_nameless"],
+const PLACES := {                               ## titolo, anello, re da abbattere prima, chi ci sta in fondo, focolare che la sua porta vuole
+	&"place_base": ["Accampamento", 0, 0, &"", 0],
+	&"place_pine_forest": ["Bosco di pini", 1, 0, &"", 0],
+	&"place_stone_field": ["Pietraia", 1, 0, &"", 0],
+	&"place_barrow_hunter": ["Tumulo del Cacciatore", 1, 0, &"enemy_king_hunter", 0],
+	&"place_dark_wood": ["Bosco cupo", 2, 1, &"", 0],
+	&"place_rock_gorge": ["Gola delle rocce", 2, 1, &"", 0],
+	&"place_barrow_smith": ["Tumulo del Fabbro", 2, 1, &"enemy_king_smith", 0],
+	&"place_dead_forest": ["Foresta morta", 3, 2, &"", 0],
+	&"place_iron_peaks": ["Picchi di ferro", 3, 2, &"", 0],
+	&"place_barrow_frost": ["Tumulo del Gelo", 3, 2, &"enemy_king_frost", 0],
+	&"place_barrow_nameless": ["Tumulo senza nome", 3, 3, &"enemy_king_nameless", 6],
 }
 
 static var _kept := {}                          ## path → risorsa
@@ -49,6 +49,7 @@ static func place(id: StringName) -> PlaceData:
 		light.difficulty = PLACES[id][1]
 		light.kings_needed = PLACES[id][2]
 		light.king = PLACES[id][3]
+		light.hearth_needed = PLACES[id][4]
 		if light.king != &"":
 			light.kind = PlaceData.Kind.BARROW
 		light.map_path = "-"       # conta solo che ci sia: oggi ogni luogo ha la sua mappa

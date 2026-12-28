@@ -13,7 +13,7 @@
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 42.0
+damage = 53.0
 reach = 1.9
 arc_deg = 90.0
 lunge = 0.3
@@ -22,9 +22,10 @@ hitstop = 0.0
 [sub_resource type="Resource" id="m_blow"]
 script = ExtResource("r4")
 id = &"blow"
+blow = 4
 windup = 0.43
 recover = 0.8
-damage = 42.0
+damage = 53.0
 reach = 1.9
 lunge = 0.3
 arc_deg = 90.0
@@ -36,14 +37,16 @@ impact_sound = ExtResource("r7")
 script = ExtResource("r4")
 id = &"side_step"
 shape = 8
-clip_name = &"run"
+blow = 6
 windup = 0.03
 recover = 0.05
-reach = 2.0
-speed = 8.0
+reach = 2.6
+speed = 6.5
 distance = Vector2(0, 3)
 recharge = 5.0
 on_threat = true
+then = Array[StringName]([&"blow"])
+then_chance = 0.4
 sound = ExtResource("snd_step_a")
 
 [resource]
@@ -52,7 +55,7 @@ id = &"enemy_wanderer"
 display_name = "Viandante"
 fame = 0
 biped = true
-max_health = 270.0
+max_health = 300.0
 bar_height = 2.1
 speed = 3.0
 detect_range = 10.0

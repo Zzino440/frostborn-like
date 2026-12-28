@@ -21,7 +21,7 @@
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 42.0
+damage = 53.0
 reach = 13.0
 arc_deg = 90.0
 lunge = 0.0
@@ -34,12 +34,13 @@ shape = 4
 clip = ExtResource("r5")
 windup = 0.85
 recover = 0.8
-damage = 42.0
+damage = 53.0
 reach = 13.0
 warning = 0.95
 speed = 20.0
 projectile = ExtResource("r6")
 distance = Vector2(3.0, 11.0)
+then = Array[StringName]([&"shot"])
 sound = ExtResource("r7")
 impact_sound = ExtResource("r8")
 
@@ -50,7 +51,7 @@ display_name = "Arciere"
 rank = 0
 fame = 50
 biped = true
-max_health = 190.0
+max_health = 210.0
 bar_height = 2.1
 speed = 2.9
 detect_range = 12.0

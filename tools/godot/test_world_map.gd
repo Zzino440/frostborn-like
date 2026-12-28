@@ -93,6 +93,7 @@ func _run() -> void:
 	_check(trials.lit.is_empty(), "riaprendo la modale i bracieri sono spenti")
 	await _close(map)
 
+	await _last_doors()
 	for i in 3:
 		_progress.add_seal(2)
 	map = await _open("place_base", 40)
@@ -112,6 +113,34 @@ func _run() -> void:
 	await _close(map)
 	print("WORLD MAP ok" if _bad == 0 else "WORLD MAP NO: %d" % _bad)
 	quit(1 if _bad else 0)
+
+
+## Le ultime due porte dicono cosa manca: il sigillo di una terra, il focolare.
+func _last_doors() -> void:
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(_progress._save()))
+	var hearth = root.get_node("Hearth")
+	var level: int = hearth.level
+	var kings: Array = _progress.KINGS.map(func(id: StringName) -> String: return String(id))
+	_progress._load({"level": 22, "kings": kings.slice(0, 2), "seals": {"3": 3}, "firsts": ["seal:place_dead_forest"]})
+	var map = await _open("place_barrow_frost", 88)
+	map._open_modal()
+	_check(map._badges[_spot(map, "frost")]._state.text == "2/3" and map.get_node("%Enter").disabled and "dai Picchi di ferro" in map.get_node("%SealsNote").text,
+			"Tumulo del Gelo, tre sigilli dalla stessa terra: 2/3 e «%s»" % map.get_node("%SealsNote").text)
+	await _close(map)
+	_progress._load({"level": 25, "kings": kings.slice(0, 3), "seals": {"3": 3}, "firsts": ["seal:place_dead_forest", "open:place_barrow_frost"]})
+	hearth.level = 5
+	map = await _open("place_barrow_nameless", 88)
+	map._open_modal()
+	_check(map._badges[_spot(map, "nameless")]._state.text == "5/6" and map.get_node("%Enter").disabled and "gradino 6" in map.get_node("%SealsNote").text,
+			"porta senza nome, coi sigilli e il focolare 5: segnalino 5/6 e «%s»" % map.get_node("%SealsNote").text)
+	await _close(map)
+	hearth.level = 6
+	map = await _open("place_barrow_nameless", 88)
+	map._open_modal()
+	_check(map._badges[_spot(map, "nameless")]._state.text == "3/3" and map.get_node("%Enter").text == "Apri ed entra", "col focolare 6 si apre")
+	await _close(map)
+	hearth.level = level
+	_progress._load(saved)
 
 
 ## Quello che manca alla ricetta segnata: anello azzurro sull'icona e segno sui luoghi dove si trova.

@@ -70,13 +70,14 @@ Ogni gradino costa 2,5–3 volte il precedente e chiede un materiale della terra
 | Gradino | Vestiti (difesa / riduzione, set intero) | Armi: danno | Da dove |
 |---|---|---|---|
 | 1 comune | **da cacciatore** 8 / 15% | lancia 25, lancia d'osso 32 | ossa, fune, tessuto, pelli |
-| 2 non comune | **del battitore** (`studded`) o, dal 2026-12-24, **del veterano** (`bulwark`, stessi numeri) 12 / 22,5% | spada di ferro 78, ascia da guerra 105 | ferro, cuoio, chiodi |
-| 3 raro | **dell'esploratore** (`explorer`, dal 2026-12-23 al posto del guardiano; armi e zaino restano del guardiano) o, dal 2026-12-24, **del corvo** (`raven`, stessi numeri) 16 / 30% | spada 100, ascia 135, lancia 54 | rame, legno duro, pelliccia d'orso (corvo: ferro), argento del tumulo |
-| 4 epico | **del custode** (`runekeeper`) o, dal 2026-12-24, **del signore dei lupi** (`wolf`) o, dal 2026-12-25, **dello jarl** (`jarl`), stessi numeri, 20 / 37,5% | spada 132, ascia 175, lancia 70 | acciaio, cristalli di gelo, schegge runiche, argento |
+| 2 non comune | **del battitore** (`studded`) o, dal 2026-12-24, **del veterano** (`bulwark`) 12 / 30% | spada di ferro 78, ascia da guerra 105 | ferro, cuoio, chiodi |
+| 3 raro | **dell'esploratore** (`explorer`, dal 2026-12-23 al posto del guardiano; armi e zaino restano del guardiano) o, dal 2026-12-24, **del corvo** (`raven`) 16 / 45% | spada 100, ascia 135, lancia 54 | rame, legno duro, pelliccia d'orso (corvo: ferro), argento del tumulo |
+| 4 epico | **del custode** (`runekeeper`) o, dal 2026-12-24, **del signore dei lupi** (`wolf`) o, dal 2026-12-25, **dello jarl** (`jarl`) 20 / 60% | spada 132, ascia 175, lancia 70 | acciaio, cristalli di gelo, schegge runiche, argento |
 
+- **Il vestito è il salto più grosso** (2026-12-27): ogni gradino toglie 15 punti in più ai colpi, e i nemici della terra dopo picchiano in proporzione. La serie del guerriero ha più difesa (16 · 22 · 28) → [balance.md](balance.md) → «Quattro gradi di equipaggiamento».
 - **Forza** = livello + quello che dà ogni pezzo (`ItemData.power`): circa 20 a gradino pieno. Verde, ambra o rossa accanto a quella consigliata dal luogo.
 - Attrezzi: il ferro apre rame e legno duro, quello rinforzato i cristalli. Durabilità come in `balance.md`.
-- Nemici: vita ×1,7 e un gesto nuovo a ogni anello. Con l'arma del gradino un nemico comune cade in 2–4 secondi di colpi, uno forte in 4–8, un re in 60–90 s di scontro.
+- Nemici: vita ×1,7 e un gesto nuovo a ogni anello. Con l'arma del gradino un nemico comune cade in 2–4 secondi di colpi, uno forte in 4–8 (chi porta il sigillo fino a 12), un re in 50–70 s di scontro vero.
 
 ## Le terre
 
@@ -90,7 +91,17 @@ Tre anelli sul plastico, ognuno con una terra boscosa, una rocciosa e un tumulo.
 | — (3 re) | Tumulo senza nome | tutto | te stesso |
 
 **Il portasigillo**: a ogni uscita (dalla seconda) un nemico forte tiene un pezzo di sigillo del tumulo di quell'anello, segnato sulla minimappa. Tre sigilli aprono il tumulo la prima volta, uno le volte dopo. Così ogni uscita ha un bersaglio, e lo si affronta quando si vuole.
-Dal 2026-12-24 il gioco lo spiega ovunque compaiano i sigilli, con le stesse parole (`SealBearer.where`: «Un sigillo a uscita dal nemico più forte: Bosco di pini o Pietraia.»): segnatore, scheda e finestra del tumulo, scheda del re. Il sigillo che apre un tumulo per la prima volta si annuncia in grande («Si apre il Tumulo del Cacciatore») e la mappa del mondo, alla prima apertura, ci porta sopra la camera come per le terre nuove.
+
+**Le ultime due porte** (2026-12-27, il finale non si salta; da provare con F5). Il giocatore automatico arrivava in fondo senza aver mai visto i Picchi di ferro e col focolare 5. Quindi, solo la prima volta:
+
+| Porta | Oltre ai re e ai tre sigilli vuole | Perché non è un muro |
+|---|---|---|
+| Tumulo del Gelo | almeno un sigillo dalla Foresta morta e uno dai Picchi di ferro (vale anche quello di una cripta di lì) | sono due uscite che la saga chiede già |
+| Tumulo senza nome | il focolare al gradino 6, Fuoco delle rune | chiede Ketill e materiali che a quel punto si hanno; il 7 vuole Skarde e resta facoltativo |
+
+I sigilli in più della stessa terra non si perdono: restano per le porte dopo. Caduto Skarde, i sigilli rossi si contano per la quarta porta, e le cripte rosse li danno finché servono. Chi giocava prima e aveva già tre sigilli rossi apre come allora. Regole in `Progress` (`SEALS_FROM`, `lands_missing`, `seals_counted`, `can_open`) e `PlaceData.hearth_needed`; una terra o una porta nuova si aggiunge lì.
+
+Il gioco dice cosa manca ovunque compaiano i sigilli, con le stesse parole (`SealBearer.needs`: «Un sigillo a uscita dal nemico più forte: Bosco di pini o Pietraia.», «Ne manca uno dai Picchi di ferro: ce l'ha il nemico più forte.», «La porta vuole il focolare al gradino 6.»): segnatore, scheda e finestra del tumulo, scheda del re; sulla mappa è segnata la terra da cui manca. Il sigillo che apre un tumulo per la prima volta si annuncia in grande («Si apre il Tumulo del Cacciatore») e la mappa del mondo, alla prima apertura, ci porta sopra la camera come per le terre nuove.
 
 ## Le terre conosciute (2026-12-25, scelte di Claude da confermare giocando)
 
@@ -157,7 +168,7 @@ Il livello della base (`BuildPieceData.unlock_tier` = gradino che serve). Si acc
 | 3 Fuoco vivo | conceria, paiolo, capanno del taglialegna, +1 baule; da riposati +10 di vita | assi, pietra, lingotti |
 | 4 Gran fuoco | telaio, mercante, ceppo grande, +1 baule | **re Cacciatore** + argento |
 | 5 Fuoco del fabbro | incudine (gradino 3; stivali e bracciali si fanno già alla fucina), tettoia della legna, secondo orto, +1 baule; da riposati armi e attrezzi si consumano il 20% in meno | legno duro, rame, argento |
-| 6 Fuoco delle rune | pietra delle rune (gradino 4; stivali e bracciali già all'incudine), +1 baule; da riposati urli e mosse tornano il 15% prima; **un giuramento** | **re Fabbro** + argento |
+| 6 Fuoco delle rune | pietra delle rune (gradino 4; stivali e bracciali già all'incudine), +1 baule; da riposati urli e mosse tornano il 15% prima; **un giuramento**; **la porta del Tumulo senza nome** («Le ultime due porte») | **re Fabbro** + argento |
 | 7 Fuoco che non si spegne | +2 bauli; da riposati altro +10% di Fama; **tre giuramenti insieme** | **re del Gelo** + acciaio, cristalli |
 
 **Riposato**: stare accanto al fuoco dà un bonus a tempo per l'uscita dopo; più la casa è comoda (`BuildPieceData.comfort`), più dura. La base serve a qualcosa oltre che a contenere. Dal 2026-12-24 **un fuoco più grande riposa di più** (`HearthLevelData.rest`, scelte di Claude da confermare): prima ogni gradino dava lo stesso riposo, e i due più cari erano quelli che davano meno («la casa di chi ha un nome» del settimo non apriva niente).
@@ -189,7 +200,7 @@ Le 24 rune antiche sono divise per tradizione in tre *ættir* da otto. A ogni ru
 |---|---|---|---|
 | 1 | Fehu: ogni nemico lascia un pezzo in più | Hagalaz: chi ti colpisce rallenta per 2 s | Tiwaz: ogni terzo colpo di fila fa +60% |
 | 2 | Uruz: +25 di vita | Naudiz: sotto il 35% di vita subisci il 30% in meno | Berkano: le cure rendono il 35% in più |
-| 3 | Thurisaz: ogni quarto colpo del piccone stacca un pezzo in più | Isa: ogni colpo subito indurisce la pelle, fino a −32% per 6 s | Ehwaz: la schivata torna in due terzi del tempo |
+| 3 | Thurisaz: ogni quarto colpo del piccone stacca un pezzo in più | Isa: ogni colpo subito indurisce la pelle, fino a −32% per 6 s | Ehwaz: la schivata e il vigore tornano in due terzi del tempo |
 | 4 | Ansuz: bauli, giacimenti e pietre si vedono sulla minimappa | Jera: fibre, bacche e funghi doppi | Mannaz: +20% contro chi cammina su due piedi |
 | 5 | Raidho: +10% di passo quando non combatti | Eihwaz: attrezzi e armi durano la metà in più | Laguz: il colpo dopo una schivata fa +60% |
 | 6 | Kenaz: le stazioni lavorano un quarto più in fretta | Perthro: una volta a uscita il colpo mortale ti lascia in piedi | Ingwaz: urli, Giro e Balzo tornano un quarto più in fretta |
