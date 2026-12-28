@@ -34,7 +34,8 @@ def make(name):
     shapes, low, high, step, tris, atlas = g.PARTS[name]
     detail(0.0)
     f = of(*[s for s, _ in shapes])
-    v, t = mesh(f, low, high, step, tris, getattr(g, "UNSEEN", {}).get(name))
+    ready = getattr(g, "MADE", {}).get(name)                             # un pezzo già fatto a triangoli (staves.stick): vertici e facce
+    v, t = ready if ready else mesh(f, low, high, step, tris, getattr(g, "UNSEEN", {}).get(name))
     for i in slits(v, t) if name in getattr(g, "UNSEEN", {}) else ():
         print("  ! %s: buco o fessura a (%.2f %.2f %.2f)" % (name, *v[i]), flush=True)
     if name in getattr(g, "HALVED", ()):                                 # metà che si specchia: il taglio resta sul piano di mezzo

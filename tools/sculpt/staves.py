@@ -57,6 +57,19 @@ def stretch(shape, low, high, tail=.014):
     return lambda p: np.maximum(shape(p) + .004 * smooth(.0, .007, span(p[:, 2], low - tail + .007, high + tail - .007)), span(p[:, 2], low - tail, high + tail))
 
 
+def stick(radius, cuts, sides=12):
+    """Un'asta dritta e liscia fatta a mano, un pezzo fra una quota e l'altra di `cuts`: i pezzi hanno in comune i punti del bordo, quindi la giunta non si vede
+    (con `stretch`, da vicino, restavano i triangolini dove un pezzo entra nell'altro). Per `MADE` di build.py."""
+    a = np.linspace(0, 2 * np.pi, sides, endpoint=False)
+    out = []
+    for low, high in zip(cuts, cuts[1:]):
+        v = np.concatenate([np.stack([np.sin(a) * r, -np.cos(a) * r, a * 0 + z], 1) for z, r in ((low, radius(low)), (high, radius(high)))]).astype(F)
+        i = np.arange(sides)
+        j = (i + 1) % sides
+        out.append((v, np.concatenate([np.stack([i, j, j + sides], 1), np.stack([i, j + sides, i + sides], 1)]).astype(np.int32)))
+    return out
+
+
 def wrapped(q, r, low, high, thick, pitch, hand=1):
     """Una striscia di cuoio girata a elica: distanza, e dove si è nella spira (0–1)."""
     a, far = turning(q)
