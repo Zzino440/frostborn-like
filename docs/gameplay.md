@@ -135,7 +135,7 @@ Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al t
 
 La quota di vita è con l'abito e il livello che si hanno arrivando lì (cacciatore liv. 6, battitore liv. 12, esploratore liv. 18, lupo o jarl liv. 24; dai re 8, 15, 22 e 25); il tempo per i nemici è a colpi continui, per i re la durata media di uno scontro vinto, da quando si alza a quando cade. **Numeri del 2026-12-27**: vita circa +10%, colpi più pesanti quanto i vestiti nuovi tolgono in più, i re di più. Misure, vittorie e perché: [balance.md](balance.md) → «Quanto costa uno scontro» e «I re misurati». Serie, colpi trattenuti e pause che cambiano: [combat.md](combat.md) → «Nemici meno a memoria».
 
-Bottino in secondi di lavoro, coi prezzi dei materiali nuovi: verde 40–47, arancione 69–80, rosso 145–162, i forti circa il triplo dei loro (130–140, 219, 490), i re 375, 550, 720 e 930 (`docs/balance.md`). I `.tres` stanno in `data/enemies/`, le scene in `game/world/enemies/`.
+Bottino in secondi di lavoro (dal 2026-12-28, economia severa): verde 27–40, arancione 38–70, rosso 44–91, i forti due o tre volte tanto (95–108, 135, 274), i re 255, 434, 540 e 930. Quello di pregio non è più sicuro: pelliccia d'orso 40%, gelo 20–30%, scheggia runica 40% (`docs/balance.md` → «Economia severa»). I `.tres` stanno in `data/enemies/`, le scene in `game/world/enemies/`.
 
 **Il portasigillo** (`game/world/enemies/seal_bearer.gd`): dalla seconda uscita in un anello uno dei nemici lontani (≥ 28 m dall'arrivo) lascia il posto al più forte della sua gente (capobranco o draugr con l'ascia nelle terre verdi, capo dei predoni nelle arancioni, capitano nelle rosse), con una guardia accanto, mai un orso (due nelle terre rosse; nel Bosco cupo qualche volta è solo). Segno del sigillo sulla minimappa e chiarore ghiaccio ai piedi. Quanti nemici ci sono in tutto non cambia. Abbattuto: `Progress.add_seal(anello)` e avviso «Sigillo 2/3»; non passa dal bottino e non si perde morendo.
 
@@ -215,7 +215,7 @@ Prima versione della base (roadmap 4 e 7 di `TODO.md`), decisa con l'utente il 2
 - **Cosa si salva**: zaino (una voce per casella, vuote comprese: l'ordine resta), vestiti, oggetto in mano, posizione (x, z), pezzi della base e stato di alberi, rocce e raccoglibili della base (sotto).
 - **Base persistente** (2026-12-14, scelta dell'utente): nella base niente si rigenera. (Dal 2026-12-22 si salvano anche i colpi già dati a un albero o a una roccia lasciati a metà: cambia la scelta del 2026-12-14, da confermare.) Albero o roccia finiti = resta il ceppo/moncone; raccoglibile preso = sparito. `GameMap` (`persistent = true` in `base.tscn`) salva per ogni `ResourceNode` di `Props` lo stato `cut` (ceppo) o `gone` (tolto) nella parte `world.base` del salvataggio, con chiave la posizione "x,z" (regge ai rinomini del bake; parte facoltativa, il formato resta v1). I colpi a metà non si salvano: un albero colpito e lasciato torna intero. Torna tutto solo col menu cheat ("Rigenera", [ui.md](ui.md) → "Menu cheat").
 - **Costruire sopra** (2026-12-14): nel recinto ci sono pini, rocce e raccoglibili (`bake_base_draft.gd -- --plot-props`, lontani dalla casetta). Albero o roccia in piedi bloccano la casella o il bordo («C'è un albero» / «C'è una roccia»); tagliato, ci si costruisce sopra e il ceppo (o un ramo/sasso) sotto il pezzo sparisce per sempre (`GameMap.clear`, senza materiale). Quello che sta sotto un pezzo già costruito non ricompare nemmeno con la rigenerazione.
-- **Salvataggio** (`game/systems/save/save_game.gd`, autoload `SaveGame`): JSON con `version` 1, scritto 2 s dopo un cambiamento (una scrittura per raffica) e subito alla chiusura della finestra o con l'app in pausa; file temporaneo e poi rinomina. Oggetti per `resource_path`, accettati solo sotto `res://data/`. JSON e non `.tres`: il file è dell'utente e caricare una risorsa può eseguire codice. Spento in headless; `-- --new-game` ignora e sovrascrive il salvataggio. Build di debug: gli oggetti di prova dello zaino iniziale che mancano del tutto vengono aggiunti anche a un salvataggio vecchio.
+- **Salvataggio** (`game/systems/save/save_game.gd`, autoload `SaveGame`): JSON con `version` 2 (dal 2026-12-28: armi, attrezzi e vestiti reggono meno, quindi l'usura di un file di prima scende al 40% una volta sola, `_convert`; il file vecchio resta accanto, `character.v1.json`), scritto 2 s dopo un cambiamento (una scrittura per raffica) e subito alla chiusura della finestra o con l'app in pausa; file temporaneo e poi rinomina. Oggetti per `resource_path`, accettati solo sotto `res://data/`. JSON e non `.tres`: il file è dell'utente e caricare una risorsa può eseguire codice. Spento in headless; `-- --new-game` ignora e sovrascrive il salvataggio. Build di debug: gli oggetti di prova dello zaino iniziale che mancano del tutto vengono aggiunti anche a un salvataggio vecchio.
 - **Recinto** (`game/systems/building/base_plot.gd`, nodo `BasePlot` di `base.tscn`): 24×24 m = 12×12 caselle da 2 m nella radura spianata (`docs/world.md` → "Recinto della base"). Pavimenti sulle caselle, muri sui **bordi** con un pavimento accanto (N = lato a -Z, W = lato a -X). Griglia a dizionari (casella → pavimento, bordo → muro), un nodo per pezzo; casella e bordo si scelgono con la matematica di griglia sul piano del recinto, non con la fisica (scartati `GridMap`, perché i muri stanno sui bordi e i bauli vorranno nodi propri, e il piazzamento libero a fisica, storto su touch).
 - **Pezzi** = dati: `BuildPieceData` (`game/systems/building/build_piece_data.gd`: `id`, `display_name`, `icon`, `kind` FLOOR/WALL, `scene`, `cost`), un `.tres` per pezzo in `data/build/`: pavimento (4 legno), muro, muro con porta (varco senza porta), muro con finestra (6 legno; costi del 2026-12-18, `docs/balance.md`). Scene **segnaposto** a box in `game/systems/building/pieces/` (meta `surface = wood`; i passi usano il suono di default finché non c'è quello del legno). L'ordine del pannello è `BasePlot.pieces`.
 - **Smantella**: rimborso pieno; un pavimento si porta via i muri che restano senza pavimento su entrambi i lati, e restituisce anche il loro costo. Zaino pieno = non smantella e lo dice.
@@ -327,22 +327,30 @@ Il passo che dà progressione al giro: ferro e pelle servono a qualcosa, la base
 | Dove si crea | Ricette di base (piccone, accetta, lancia di pietra) e arredi (banco, fucina, baule) ovunque; assi, cuoio e lingotti nelle caselle della loro stazione; piccone, accetta e spada di ferro nel Crafting (tasto C), visibili solo con la fucina costruita nella base (scelta dell'utente del 2026-12-18, prima si facevano alla fucina) | in zona ti rifai un attrezzo rotto o perso; la fucina resta il passo che sblocca il ferro | — |
 | Banco da lavoro | Prima stazione, creata dal Crafting con legno e pietra (→ «Arredi dal Crafting»). Fa **assi** (legno → assi) e **cuoio** (pelle di lupo → cuoio) **come la fucina**: una casella del materiale, lavora da sola a tempo, i pronti si ritirano (2026-12-18, scelta dell'utente; prima era la barra del Crafting) | assi = livello 2 della base, cuoio = caccia utile | livello 3 (pietra) |
 | Fucina | Minerale (casella sopra) + legna (casella sotto) → **lingotto**. Lavora da sola, anche col giocatore fuori dalla base, finché bastano minerale e legna e i pronti hanno posto | dà un motivo per tornare alla base | arrivano rame e acciaio |
-| Quante e dove | Una per tipo, su una casella libera del recinto (pavimento non obbligatorio), ruotabili come il baule | semplice; la fucina all'aperto ha senso | livello della base |
+| Quante e dove | Una per tipo, **due dal focolare 3** (→ «Due di ogni stazione»), su una casella libera del recinto (pavimento non obbligatorio), ruotabili come il baule | semplice; la fucina all'aperto ha senso | livello della base |
 | Interfaccia | Pulsante contestuale vicino alla stazione → pannello della stazione a caselle (2026-12-18, dal riferimento dell'utente adattato al kit D; `docs/ui.md` → «Stazioni»): zaino a sinistra, a destra materiale sopra, legna sotto (solo dove serve), freccia con barra, pronti e Ritira; la ricetta la decide il materiale, «Ricette» è solo un elenco da consultare | come il baule; niente da scegliere | stazioni con più ricette per lo stesso materiale |
 | Livelli dei giacimenti | Calcare 1, ferro 1, rame 2. Piccone di pietra = livello 1, piccone di ferro = 2; un attrezzo scava i giacimenti di livello uguale o più basso (scelta dell'utente: il rame sta oltre il ferro) | progressione a gradini senza blocchi circolari | nuovi minerali |
 | Dove stanno | Base e bosco di pini: solo calcare. Pietraia (verde rocciosa): calcare e ferro. Rame: zone arancioni o rosse (scelta dell'utente) | il metallo obbliga a uscire | zone arancioni |
 | Pietraia | Prima versione già in questo passo: stesso generatore del bosco di pini, aperta sul plastico | senza, il ferro non esiste | — |
 | Oggetti di ferro | Piccone di ferro, accetta di ferro, spada (`weapon_sword_steel`, nome mostrato «Spada di ferro»; file e id restano: il salvataggio tiene gli oggetti per percorso) | si usano asset già fatti | acciaio |
 | Accetta di ferro | Taglierà gli **alberi di livello**; quali alberi: rimandato (oggi tutti i pini sono di livello 1) | scelta dell'utente | zone arancioni |
-| Usura | Si rompe e si rifà, ~10 volte il suo costo (→ `docs/balance.md`); dal 2026-12-25 si può riparare prima, a casa (→ «Usura e riparazione») | consumo continuo di risorse | se rifare annoia |
+| Usura | Si rompe e si rifà (quanto regge → `docs/balance.md` → «Quanto durano le cose»); si può riparare prima, col banco delle riparazioni (→ «Usura e riparazione») | consumo continuo di risorse | se rifare annoia |
 | Asset | Fatti il 2026-12-18: modelli di banco e fucina (Meshy), fuoco e suoni; icone di assi, cuoio e lingotto dal concept; piccone e accetta di ferro (Meshy) con l'accento del livello ferro (bronzo + grip rosso scuro) | prima il giro che funziona | — |
 
-Costi e tempi: tarati col metodo di `docs/balance.md` (2026-12-18; prima erano assunti e bassi per le prove); al massimo 20 pezzi per casella (banco e telaio 40 dal focolare 4, 2026-12-22); livello 2 di muri e pavimenti in assi.
+Costi e tempi: tarati col metodo di `docs/balance.md` (2026-12-18; dal 2026-12-28 seguono il giro: a ogni ritorno un pezzo pronto, ferro e chiodi 5 min, rame 12, acciaio 25 → «Il giro prima di tutto»); al massimo 20 pezzi per casella, 40 dal focolare 3 (banco, fucina, conceria, telaio); livello 2 di muri e pavimenti in assi.
 
 ### Secondo ingrediente e livelli (2026-12-22)
 
 - La casella di sotto prende la **legna o il secondo ingrediente** della ricetta: nella fucina lo stesso lingotto con la legna fa chiodi, coi cristalli di gelo acciaio. Vale per ogni stazione (`CraftingStation.below`): una ricetta con due ingredienti funziona senza altro codice, il primo dell'elenco va sopra.
 - Le ricette sopra il livello di Fama (`RecipeData.level`) non prendono materiale; nell'elenco «Ricette» della stazione si vedono sbiadite col livello che le apre.
+
+### Due di ogni stazione (richiesta dell'utente del 2026-12-28)
+
+Con l'economia severa una fucina sola tiene fermi. Dal **focolare 3** se ne può mettere giù una seconda, e così banco del falegname, conceria e paiolo; il telaio dal 4, quando si apre; orto e capanno del taglialegna dal 5. **Costa come la prima** (l'utente) e lavora per conto suo: caselle, legna e pronti suoi.
+
+- Uno solo di incudine, pietra delle rune e banco delle riparazioni: aprono qualcosa, non lavorano nel tempo.
+- **Dove sta scritto**: `BuildPieceData.more_at`, il focolare a cui se ne può avere uno in più, in ordine (`[2, 3]` = il primo al 2, il secondo al 3; vuoto = uno solo). Troppo presto: «Un altro al focolare 3».
+- «Rimetti al lavoro» e «Ritira tutto» li contano tutti; con due uguali fermi il materiale si divide.
 
 ### Progressione delle stazioni sul modello di Frostborn (grill con l'utente del 2026-12-21, fatta il 2026-12-21)
 
@@ -356,14 +364,15 @@ Richiesta dell'utente: progressione delle stazioni simile a Frostborn («fatta m
 | Telaio | **Gradino 4, dopo la conceria**, costo da metà gioco (assi, lingotti, ossa, resina, rottami): tessuto e bende arrivano dopo; l'unguento a mano resta la cura di inizio | come Frostborn | — |
 | Banchi avanzati | Gradini 5+ (banco da lavoro, banco del fabbro, fornace avanzata…) con i contenuti che li chiedono (acciaio, armature, livello 3 della base) | niente stazioni senza un prodotto che serva | contenuti nuovi |
 
-Fila e costi proposti (regole di `docs/balance.md`; da confermare con `balance_report.gd`):
+Fila e costi (dal 2026-12-28, economia severa; fra parentesi quelli di prima):
 
 | Gradino | Stazione | Fa | Costo | Attivo |
 |---|---|---|---|---|
-| 1 | Banco del falegname (oggi «banco») | assi | 20 legna + 8 pietra + 4 funi (come oggi) | 162 s |
-| 2 | Fucina | lingotti, chiodi | 4 assi + 16 pietra + 2 minerale di ferro (era 8 legna + 16 pietra + 2 minerale) | 188 s |
-| 3 | Rastrelliera da concia (nuova) | cuoio, strisce di pelle | 6 assi + 2 lingotti + 4 funi + 4 ossa | 340 s |
-| 4 | Telaio | tessuto | 10 assi + 3 lingotti + 2 resina + 4 ossa + 4 rottami (resina 4 fino al 2026-12-22) | 544 s |
+| 1 | Banco del falegname | assi | 24 legna + 10 pietra + 4 funi (20 · 8 · 4) | 189 s |
+| 2 | Fucina | lingotti, chiodi | 6 assi + 20 pietra + 4 minerale di ferro (4 · 16 · 2) | 304 s |
+| 3 | Rastrelliera da concia | cuoio, strisce di pelle | 12 assi + 4 lingotti + 6 funi + 8 ossa (6 · 2 · 4 · 4) | 660 s |
+| 3 | Banco delle riparazioni (2026-12-28) | niente: finché non c'è non si ripara (→ «Usura e riparazione») | 8 assi + 12 pietra + 3 lingotti + 4 funi | 416 s |
+| 4 | Telaio | tessuto | 16 assi + 8 lingotti + 2 resina + 8 ossa + 8 rottami (10 · 3 · 2 · 4 · 4) | 1.180 s |
 
 Effetto: il primo attrezzo di ferro chiede anche la conceria (~+6 min di lavoro attivo sul traguardo «piccone di ferro»); il telaio esce dall'inizio.
 
@@ -372,7 +381,7 @@ Fatto (2026-12-21): `BuildPieceData.unlock_tier` (gradino; banco 1, fucina 2, co
 Come è fatto (scelte tecniche):
 - **Livello come numero nei dati**: `ItemData.tool_tier` sull'attrezzo e `ResourceNode.tier` sul nodo, più la famiglia dell'attrezzo; scartato un elenco di attrezzi ammessi per nodo, che crescerebbe a ogni variante.
 - **Stazioni a tempo assoluto**: si salva l'ora d'inizio del prodotto in corso e i prodotti fatti si calcolano quando si apre o si carica la base; scartato un timer che scorre a ogni frame, che si fermerebbe con la base non caricata. Materiale e legna si consumano a prodotto finito; ferma (manca qualcosa, pronti pieni o con un altro prodotto) non accumula tempo. Salvataggi con la coda di prima: gli ingredienti già pagati tornano nelle caselle.
-- **Stazione a caselle** (2026-12-18): `CraftingStation` ha `recipes` (una per materiale), `fuel` (fucina: legno; banco: niente), caselle `material`/`fuel_slot` (massimo `cap()`: `slot_cap` 20, `big_cap` 40 a banco e telaio dal focolare 4) e l'uscita (`LootContainer` da una casella); `RecipeData.queued` = si lavora nelle caselle. Sblocco del ferro: `SaveGame.has_built("build_<station>")`, che guarda la base viva o quella ricordata (vale anche in zona). Banco: sega e pialla suonano a pannello aperto mentre lavora (non c'è più la barra). Pannello `game/ui/station/`, prova `test_stations.gd`.
+- **Stazione a caselle** (2026-12-18): `CraftingStation` ha `recipes` (una per materiale), `fuel` (fucina: legno; banco: niente), caselle `material`/`fuel_slot` (massimo `cap()`: `slot_cap` 20, `big_cap` 40 dal focolare 3 a banco, fucina, conceria e telaio) e l'uscita (`LootContainer` da una casella); `RecipeData.queued` = si lavora nelle caselle. Sblocco del ferro: `SaveGame.has_built("build_<station>")`, che guarda la base viva o quella ricordata (vale anche in zona). Banco: sega e pialla suonano a pannello aperto mentre lavora (non c'è più la barra). Pannello `game/ui/station/`, prova `test_stations.gd`.
 - **Stazione = campo della ricetta** (`RecipeData.station`): una ricetta nuova è solo un `.tres`.
 
 **Fatto (2026-12-18, prova headless `tools/godot/test_stations.gd` → `STATIONS ok`; provato su PC e telefono, detto dall'utente il 2026-12-18)**:
@@ -402,14 +411,16 @@ Come nei survival mobile del genere: banco, fucina e baule non si pagano piazzan
 - **Cosa apre una ricetta** (`CraftingPanel.why_closed`, in quest'ordine): il livello di Fama (`RecipeData.level`), la stazione (`station`; per le ricette del fuoco, il focolare acceso) e, per gli arredi, il gradino del focolare che li lascia mettere giù (`BuildPieceData.unlock_tier`): non si spendono materiali per un arredo che poi resta nello zaino.
 - Prova headless: `tools/godot/test_gear.gd`.
 
-## Usura e riparazione (2026-12-25, da provare con F5)
+## Usura e riparazione (2026-12-25; banco delle riparazioni dal 2026-12-28; da provare con F5)
 
-Richiesta dell'utente: durabilità anche ai vestiti, in equilibrio col resto. Regole, numeri e perché in [balance.md](balance.md) → «I vestiti si consumano» e «Riparare»: ogni colpo che ferisce consuma un pezzo addosso, a zero il pezzo resta ma dà la metà, a casa si ripara tutto con un materiale solo per oggetto. Scelte di Claude, da confermare.
+Richieste dell'utente: durabilità anche ai vestiti, in equilibrio col resto; poi riparare «solo costruendo un banco delle riparazioni» e cose che reggano meno. Regole, numeri e perché in [balance.md](balance.md) → «Quanto durano le cose», «I vestiti si consumano» e «Riparare»: ogni colpo che ferisce consuma un pezzo addosso, a zero il pezzo resta ma dà la metà (un'arma o un attrezzo a zero si rompe), e si ripara con un materiale solo per oggetto, mai raro. Dettagli scelti da Claude, da confermare.
 
-- **Dove si ripara**: a casa, nello Zaino. «Ripara tutto» nella testata col costo dentro il pulsante; il martello nella scheda di un pezzo per farne uno solo. Tornando da una terra con un pezzo sotto la metà, la scheda del ritorno lo propone e un tocco basta. Fuori casa si legge solo «Dà la metà finché non si ripara, a casa».
-- **Cosa si vede**: il filo dell'usura sulle caselle dei vestiti addosso come su armi e attrezzi; avvisi «Sta cedendo» al 20% e «Da riparare» a zero; nella scheda dell'oggetto quanti colpi regge.
-- **Codice**: `Equipment.wear` accanto a `worn`, `use_up`, `share` (quanto vale il pezzo adesso) letto da statistiche e Forza; `Player._wear_down` sul danno preso; `Mending` (`game/systems/crafting/mending.gd`), solo funzioni statiche come `Supplies`: chi va riparato, quanto costa, lo fa. Salvata in `worn_wear`, facoltativa: con un file vecchio i vestiti sono nuovi. Scartati: una stazione apposta come in Frostborn (un posto in più davanti a cui stare fermi) e un nodo o un autoload (non c'è stato da tenere).
-- Prova headless: `tools/godot/test_mending.gd` (`MENDING ok`); il giocatore automatico ripara a ogni ritorno e dice quanto ha speso.
+- **Serve il banco delle riparazioni** nella base: focolare 3, livello 6, si crea dal Crafting come gli altri arredi e ne basta uno. Prima, quello che si rompe si rifà. La saga lo chiede dopo la conceria.
+- **Costruito, si ripara dallo Zaino in tutta la base**: «Ripara tutto» nella testata col costo dentro il pulsante, il martello nella scheda di un pezzo per farne uno solo. Toccare il banco apre lo Zaino. Tornando da una terra con un pezzo sotto la metà, la scheda del ritorno lo propone e un tocco basta; se manca il banco e si può già fare, la riga porta alla sua ricetta.
+- **Cosa si vede**: il filo dell'usura sulle caselle dei vestiti addosso come su armi e attrezzi; avvisi «Sta cedendo» al 20% e «Da riparare» a zero; nella scheda dell'oggetto quanti colpi regge e dove si ripara («a casa», o «al banco delle riparazioni (focolare 3)»).
+- **Codice**: `Equipment.wear` accanto a `worn`, `use_up`, `share` (quanto vale il pezzo adesso) letto da statistiche e Forza; `Player._wear_down` sul danno preso; `Mending` (`game/systems/crafting/mending.gd`), solo funzioni statiche come `Supplies`: se si può (`unlocked`: il banco c'è), chi va riparato, quanto costa, lo fa; `where` e `bench_to_make` per dirlo a chi non ce l'ha. Il banco è un pezzo `STATION` senza ricette, `mending_bench.gd` su `CraftingPlace`. L'usura dei vestiti sta in `worn_wear`, facoltativa: con un file senza, i vestiti sono nuovi. Scartati: riparare un pezzo alla volta stando davanti al banco, come in Frostborn (il banco sblocca, non fa aspettare), e un nodo o un autoload (non c'è stato da tenere).
+- **Asset** (rifatto il 2026-12-28, richiesta dell'utente: «più dettagliato senza pesare»): modello suo da script, `tools/blender/make_mending_bench.py`, 2.772 triangoli e una texture da 512 coi toni degli altri banchi; forma, colori e icona v01 approvati il 2026-12-28. Riparato qualcosa, da qualunque punto della base, la mola gira per tre secondi e fa due scintille (`mending_bench.gd`, ascolta `GameEvents.happened` con `mended`): aspetta che si chiuda il pannello, che spegne il 3D, e ferma non costa niente. Il suono segue la mola (legno e pietra che girano, la lama due volte sulla cote, a tempo con le scintille): registrazioni CC0 montate da `tools/audio/build_mending_sounds.py`, versione B di tre, scelta da Claude («vedi tu», l'utente), da ascoltare con F5.
+- Prove headless: `test_mending.gd` (`MENDING ok`: anche senza banco non si ripara niente), `test_old_save.gd` (un salvataggio di prima si converte una volta sola); il giocatore automatico costruisce il banco, ripara a ogni ritorno e dice quanto ha speso.
 
 ## Il magazzino della base (richiesta dell'utente del 2026-12-22)
 
@@ -430,7 +441,7 @@ I bauli della base valgono come un magazzino solo: non si passa più di baule in
 
 Orto e taglialegna: quello che si è fatto a mano finché è venuto a noia, a casa comincia a farlo qualcun altro. Non deve diventare un peso: niente scade, niente marcisce, un tocco ritira tutto. **Tappa 1 fatta** (regole, pezzi, Bersi, schermate), provata solo in headless: da giocare con F5 (`TODO.md`).
 
-- **Pezzi** (arredi dal Crafting, una casella): **orto** (focolare 2, il secondo al 5), **capanno del taglialegna** (3), **ceppo grande** (4), **tettoia della legna** (5). Codice in `game/systems/homestead/`, stato comune nell'autoload `Homestead`.
+- **Pezzi** (arredi dal Crafting, una casella): **orto** (focolare 2, il secondo al 5), **capanno del taglialegna** (3, dal 2026-12-28 il secondo al 5: una catasta a testa, una ciotola sola), **ceppo grande** (4), **tettoia della legna** (5). Codice in `game/systems/homestead/`, stato comune nell'autoload `Homestead`.
 - **Tempo** (`HomeWork.home_now`): l'orologio delle stazioni, più **un'ora per ogni uscita** (`Seasons.days`). Al tetto si aspetta, senza accumulare. Quello che fanno gli altri non dà Fama né «prima volta».
 - **Orto**: 4 solchi, un pezzo l'ora fino a 4 per solco. Si semina una volta e ricresce; smontandolo tornano i semi. Piante in `data/plants/`.
 - **Semi**: il primo cespuglio e il primo ciuffo ne danno uno, poi uno ogni 4 prese, dopo 8 trovati uno ogni 20 (contatore, non dado). A zaino pieno esce alla presa dopo.
@@ -481,9 +492,10 @@ Si creano dal Crafting (linguetta Casa) e si piazzano dagli Arredi della Costruz
 
 | Arredo | Costo | Focolare | Serve a |
 |---|---|---|---|
-| Paiolo | 3 lingotti di ferro, 4 legno, 6 pietra | 3 | cucina |
-| Incudine | 8 lingotti di ferro, 4 assi dure, 12 pietra | 5 | equipaggiamento di terzo livello (`station = &"anvil"`) |
-| Pietra delle rune | 24 pietra, 4 lingotti di rame, 3 argento | 6 | equipaggiamento di quarto livello (`station = &"runes"`) |
+| Banco delle riparazioni (2026-12-28) | 8 assi, 12 pietra, 3 lingotti di ferro, 4 funi | 3 | riparare armi, attrezzi e vestiti |
+| Paiolo | 5 lingotti di ferro, 8 legno, 12 pietra | 3 | cucina |
+| Incudine | 14 lingotti di ferro, 6 assi dure, 24 pietra | 5 | equipaggiamento di terzo livello (`station = &"anvil"`) |
+| Pietra delle rune | 40 pietra, 8 lingotti di rame, 6 argento, 3 schegge runiche | 6 | equipaggiamento di quarto livello (`station = &"runes"`) |
 | Tavolo | 6 assi, 2 legno | 1 | comodità |
 | Ceppo da sedere | 4 legno | 1 | sedersi, comodità |
 | Manichino (2026-12-24) | 5 legno, 8 fibre, 3 pietra, 1 fune | 1 | provare le armi, si mette fuori casa |
@@ -533,7 +545,7 @@ Dal focolare 2, accanto al fuoco c'è un corno. Il giocatore lo suona **quando �
 - **Suoni** (2026-12-25, scelti a orecchio dall'utente): un corno di guerra vero, un muro che scricchiola e cade a tempo con lui (`wall_fall`). Tolta la risata dei predoni quando si perde: copriva il momento senza dire niente di nuovo.
 - **Vinto**: il fuoco riprende forza col suono del focolare che cresce, piano (`RaidMood.won`, da ascoltare).
 - **Non si perde niente**: fuoco spento o giocatore caduto = se ne vanno, si riprova. Uscire dalla base lo chiude, e prima il gioco chiede.
-- Premio: la prima volta uno stendardo da appendere e Fama; poi Fama e un baule di materiali, più ricco con più fiamme accese. Una vittoria per ritorno.
+- Premio: la prima volta uno stendardo da appendere e Fama; poi Fama e un baule di materiali, più ricco con più fiamme accese, ma **mai oltre un quarto di quello che rende una visita** (dal 2026-12-28; prima valeva quasi una visita intera). Una vittoria per ritorno.
 - Prova: `test_raid.gd`. Scartati: assalti a sorpresa o a orologio, muri da riparare, bauli rubati. Rimandati: pali aguzzi, obiettivo della saga dedicato.
 
 ## La caccia del branco (2026-12-24, da provare con F5)

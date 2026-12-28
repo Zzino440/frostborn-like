@@ -20,9 +20,10 @@ const RUNE_DIR := "res://data/runes/"
 const GALDR_DIR := "res://data/galdr/"
 const GIFT_DIR := "res://data/gifts/"
 const WAY_DIR := "res://data/ways/"
-const GROWING := 25                     ## fino a questo livello si cresce (LEVEL_COST × n e vita in più); dopo solo rune
-const LEVEL_COST := 100
-const LATE_COST := 2500
+const GROWING := 25                     ## fino a questo livello si cresce (costo × n e vita in più); dopo solo rune
+const LEVEL_COST := 100                 ## fino al livello 4: i primi si fanno in un'uscita sola
+const STEEP_COST := 250                 ## dal 4 in poi
+const LATE_COST := 6250
 const LEVEL_HEALTH := 3.0               ## vita in più a ogni livello
 const FIRST_RUNE := 3                   ## prima runa a questo livello, poi una ogni due
 ## I re dei tumuli, nell'ordine in cui si affrontano (docs/progression.md → «I re»): id dell'EnemyData.
@@ -98,9 +99,9 @@ func _ready() -> void:
 
 # --- Fama e livello -------------------------------------------------------
 
-## Punti per passare dal livello `from` al successivo.
+## Punti per passare dal livello `from` al successivo (docs/progression.md → «Fama: i livelli»).
 func cost(from := level) -> int:
-	return LEVEL_COST * from if from < GROWING else LATE_COST
+	return LATE_COST if from >= GROWING else from * (LEVEL_COST if from < 4 else STEEP_COST)
 
 
 ## La Fama che si prende davvero: `amount` con quella in più di `_fame_bonus` (chi la scrive a schermo usi questa).

@@ -98,11 +98,11 @@ guards = Array[PackedScene]([ExtResource("13"), ExtResource("12")])
 archer = ExtResource("14")
 champion = ExtResource("15")
 strength = 1.35
-silver = Vector2i(16, 22)
+silver = Vector2i(8, 11)
 king_loot = Dictionary[ExtResource("2"), int]({
-ExtResource("16"): 6,
-ExtResource("17"): 4,
-ExtResource("18"): 3
+ExtResource("16"): 4,
+ExtResource("17"): 3,
+ExtResource("18"): 2
 })
 side_loot = Dictionary[ExtResource("2"), int]({
 ExtResource("17"): 1,

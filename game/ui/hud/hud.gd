@@ -429,7 +429,7 @@ func _on_station_ready(station: CraftingStation, item: ItemData, quantity: int) 
 func _on_wear_changed(item: ItemData, left: float) -> void:
 	_refresh()
 	if item.can_wear() and left <= 0.0:
-		%ItemToasts.show_notice(item, "Da riparare", "%s: dà la metà finché non si ripara, a casa" % item.display_name)
+		%ItemToasts.show_notice(item, "Da riparare", "%s: dà la metà finché non si ripara, %s" % [item.display_name, Mending.where()])
 	elif left <= _player.WEAR_WARNING and not item.id in _worn_told:
 		_worn_told[item.id] = true
 		%ItemToasts.show_notice(item, "Sta cedendo" if item.can_wear() else "Quasi rotto", "%s: resta il %d%%" % [item.display_name, ceili(left * 100.0)])

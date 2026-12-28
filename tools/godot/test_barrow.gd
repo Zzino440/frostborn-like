@@ -1,7 +1,8 @@
 extends SceneTree
 ## Prova headless dei tumuli (docs/dungeon.md): ogni stanza ha una strada libera dall'ingresso all'uscita, lo stesso numero rifà la
-## stessa discesa, un PG-robot arriva in fondo (grate, pilastri, porta ad anelli, re, baule, luce), i sigilli si spendono una volta sola.
-## Uso: timeout 60 godot --headless --path . --script tools/godot/test_barrow.gd
+## stessa discesa, attorno alla sala di mezzo niente si sovrappone, un PG-robot fa le tre ali e arriva in fondo (lastre, pilastri, porta ad
+## anelli, re, baule, luce), i sigilli si spendono una volta sola.
+## Uso: timeout 90 godot --headless --path . --script tools/godot/test_barrow.gd (e test_barrow_run.gd: tools/godot/run_tests.sh barrow)
 
 const PLACES := ["hunter", "smith", "frost", "nameless"]
 const BLOCKS := "PplBDCt123$b~mic"       ## caselle occupate da qualcosa di solido, o dal metallo fuso
@@ -30,22 +31,24 @@ func _run() -> void:
 	_player = load("res://game/player/player.tscn").instantiate()
 	world.add_child(_player)
 	await process_frame
+	await _checks(world)
+	Engine.time_scale = 1.0
+	print("BARROW ok" if _bad == 0 else "BARROW NO: %d" % _bad)
+	quit(1 if _bad else 0)
+
+
+## Le discese giocate da cima a fondo stanno in test_barrow_run.gd: così le due metà girano insieme.
+func _checks(world: Node3D) -> void:
 	_rooms_have_a_way()
 	_walls_stay()
 	await _scenes(world)
 	await _same_seed(world)
+	await _crossings(world)
 	_doors_and_seals()
-	await _whole_run(world, "hunter", 7)
-	await _whole_run(world, "frost", 21)
-	await _whole_run(world, "smith", 8)
 	await _foundry(world)
-	await _omens(world)
 	await _secret_and_trials(world)
 	await _nobody_out_of_reach(world)
 	await _depths(world)
-	Engine.time_scale = 1.0
-	print("BARROW ok" if _bad == 0 else "BARROW NO: %d" % _bad)
-	quit(1 if _bad else 0)
 
 
 ## Dall'ingresso all'uscita (e a ogni cosa da usare) senza attraversare muri, pilastri o bauli.
@@ -157,7 +160,7 @@ func _over(room, things: Array, place: Transform3D) -> Array:
 			var cell := Vector2i(roundi(at.x / 2.0), roundi(at.z / 2.0))
 			if at.y < 0.1 or room.is_solid(cell) or maxf(absf(at.x - cell.x * 2.0), absf(at.z - cell.y * 2.0)) > 0.8:
 				continue
-			if not room.cells[cell] in ".45":
+			if not room.cells[cell] in "." + tale.MARKS:
 				out[room.cells[cell]] = true
 			elif room.cells[cell] == "." and decor._lane.has(cell) and tale.POSTS.has(thing[0]):
 				out["la strada"] = true
@@ -235,6 +238,7 @@ func _make(world: Node3D, place: String, seed_value: int):
 	var map = load("res://game/world/barrow/barrow_%s.tscn" % place).instantiate()
 	world.add_child(map)
 	map.enter(_player)
+	_player.health.invulnerable = true
 	return map
 
 
@@ -257,6 +261,63 @@ func _same_seed(world: Node3D) -> void:
 		_check(_plan(b) == first, "%s: stesso numero, stessa discesa" % place)
 		b.queue_free()
 		await process_frame
+
+
+## La sala di mezzo: tre ali, una lastra in fondo a ognuna e ognuna per un anello diverso; le stanze non si toccano se non alle porte, da ogni
+## punto si arriva dappertutto, e il posto di una stanza (`region`) è suo e di chi le sta dietro. Chi ha giurato c'è in ogni ala.
+func _crossings(world: Node3D) -> void:
+	for place: String in PLACES:
+		var wrong := {}
+		var looks := {}
+		for seed_value in range(1, 7):
+			var map = _make(world, place, seed_value)
+			var last: int = map.rooms.size() - 1
+			var all := {}
+			var touching := 0
+			for room in map.rooms.slice(0, last):
+				var corner := Vector2i(roundi(room.global_position.x / 2.0), roundi(room.global_position.z / 2.0))
+				for cell: Vector2i in room.cells:
+					if all.has(corner + cell):
+						touching += 1
+						if not room.is_solid(cell) or all[corner + cell]:
+							wrong["una stanza sopra l'altra"] = seed_value
+					all[corner + cell] = not room.is_solid(cell)
+					if room.is_solid(cell):
+						continue
+					for other in map.rooms.slice(1):
+						var inside: bool = other.region.has_point(Vector2(corner + cell) * 2.0)
+						if inside != _behind(other, room):
+							wrong["%s nel posto di %s" % [room.name, other.name]] = seed_value
+			if touching != 4 * last:                     # a ogni passaggio, i quattro spigoli dei due muri
+				wrong["muri in comune: %d" % touching] = seed_value
+			var seen := {Vector2i.ZERO: true}
+			var open: Array[Vector2i] = [Vector2i.ZERO]
+			while not open.is_empty():
+				var cell: Vector2i = open.pop_back()
+				for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+					if all.get(cell + way, false) and not seen.has(cell + way):
+						seen[cell + way] = true
+						open.append(cell + way)
+			if all.keys().any(func(cell: Vector2i) -> bool: return all[cell] and not seen.has(cell)):
+				wrong["non si arriva dappertutto"] = seed_value
+			var rings: Array = map._wings.map(func(wing) -> int: return map._steles[wing.rooms[-1]].ring)
+			rings.sort()
+			if rings != [0, 1, 2] or map._wings.any(func(wing) -> bool: return wing.fire < 0 or wing.sworn.is_empty()):
+				wrong["lastre %s, bracieri o giurati" % [rings]] = seed_value
+			looks[map.hub.plan] = true
+			map.queue_free()
+			await process_frame
+		_check(wrong.is_empty(), "%s: tre ali attorno alla sala di mezzo, ognuna al suo posto %s" % [place, wrong])
+		_check(looks.size() >= 4, "  e la sala cambia da una discesa all'altra (%d piante su 6)" % looks.size())
+
+
+## `room` è questa stanza, o le sta dietro.
+func _behind(room, other) -> bool:
+	while other:
+		if other == room:
+			return true
+		other = other.before
+	return false
 
 
 func _doors_and_seals() -> void:
@@ -282,41 +343,29 @@ func _doors_and_seals() -> void:
 	_check(barrows.unique_due(&"prova", 0.55, 2) and barrows.unique_odds(&"prova") == 1, "con due bracieri 3 volte su 5, poi si ricomincia")
 
 
-## Un PG-robot invulnerabile: entra in ogni stanza, uccide, risolve, passa.
+## Un PG-robot invulnerabile: fa le tre ali, legge, torna, gira gli anelli e va dal re.
 func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 	Engine.time_scale = 6.0
 	var map = _make(world, place, seed_value)
-	_player.health.invulnerable = true
 	var beaten := []
 	var on_king := func(id: StringName) -> void: beaten.append(id)
 	root.get_node("Progress").king_beaten.connect(on_king)
 	await _frames(10)
 	_check(_player.global_position.y > 2.0, "%s: si parte in cima alla scala" % place)
-	for i in map.rooms.size() - 1:
-		var room = map.rooms[i]
-		await _go(room.global_position)
-		await _frames(4)
-		_check(map.here == i and room.visible, "%s, stanza %d (%s): ci si entra" % [place, i, room.name])
-		_check(_nothing_beyond(map, i), "  oltre la porta chiusa non c'è niente: né vista, né mossa, né mappa, né bersagli")
-		if room.side and room.side.kind in [1, 2]:
-			_check(room.side.foes.all(func(foe) -> bool: return not foe.is_in_group(&"targets") and not foe in room.enemies), "  chi sta nella cameretta non conta e non si può agganciare")
-		for enemy in room.enemies:
-			enemy.health.damage(100000.0)
-		if not room.spot("1").is_empty():
-			await _solve(room)
-		if room.ring_door:
-			for ring in 3:
-				while map.ring_door.shown[ring] != map.ring_door.answer[ring]:
-					await map.ring_door.turn(ring)
-			await _seconds(6.0)
-		await _seconds(3.0)
-		if not room.ring_door:
-			_check(not map._way_open(i) and not map.rooms[i + 1].visible, "  finita la stanza la porta aspetta il PG")
-			_check(await _open(map.doors[i]), "  la sbarra è tolta e la porta si apre")
-		_check(map._way_open(i) and map.rooms[i + 1].visible and map.rooms[i + 1].present, "  la strada si apre")
-		if i == 3:
-			await _walk_back(map, room)
-		await _go(room.to_global(room.at(room.exit_cell)))
+	await _go(map.hub.global_position)
+	await _frames(4)
+	_check(map.here == 0 and _nothing_beyond(map), "  la sala di mezzo: oltre le porte non c'è niente, né vista, né mossa, né mappa, né bersagli")
+	var before: Array = map.ring_door.shown.duplicate()
+	for ring in 3:
+		await map.ring_door.turn(ring)
+	_check(map.ring_door.shown == before, "  senza lastre gli anelli non girano")
+	for n: int in [1, 2, 0] if seed_value % 2 else [2, 0, 1]:       # le ali si fanno nell'ordine che si vuole
+		await _wing(map, map._wings[n], place)
+	for ring in 3:
+		while map.ring_door.shown[ring] != map.ring_door.answer[ring]:
+			await map.ring_door.turn(ring)
+	await _seconds(7.0)
+	_check(map._way_open(map.rooms.size() - 2) and map.hall.visible and map.hall.present, "  coi tre segni la porta ad anelli si apre")
 	await _go(map.hall.global_position + Vector3(0, 0, -0.4))
 	await _frames(6)
 	_check(map.here == map.rooms.size() - 1, "%s: nella sala del re" % place)
@@ -338,10 +387,10 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 	var last: int = map.rooms.size() - 1
 	if is_instance_valid(king):
 		king.queue_free()                  # il corpo sparisce: si torna indietro e si rientra
-	await _go(map.rooms[last - 1].to_global(map.rooms[last - 1].at(map.rooms[last - 1].exit_cell)) + Vector3(0, 0, 3.0))
-	var went_back: bool = map.here == last - 1
+	await _go(map.hub.to_global(map.hub.at(map.hub.exit_cell)) + Vector3(0, 0, 3.0))
+	var went_back: bool = map.here == 0
 	await _go(map.hall.to_global(map.hall.CENTER))
-	_check(went_back and map.here == last and map._grate.is_open, "  si torna nell'anticamera e si rientra, la grata resta aperta")
+	_check(went_back and map.here == last and map._grate.is_open, "  si torna nella sala di mezzo e si rientra, la grata resta aperta")
 	var out := [false]
 	map.exit_reached.connect(func() -> void: out[0] = true)
 	await _go(map.hall.to_global(map.hall.way_out))
@@ -349,10 +398,50 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 		if not out[0]:
 			await _seconds(0.25)
 	_check(out[0], "  in cima alla scala si esce")
-	_player.health.invulnerable = true     # uscito, lo scudo della scena è finito: il robot resta al sicuro anche nelle prove dopo
 	root.get_node("Progress").king_beaten.disconnect(on_king)
 	map.queue_free()
 	await process_frame
+
+
+## Un'ala dalla porta alla lastra, e ritorno: dalla bassa per l'altra porta, dalle altre rifacendo la strada.
+func _wing(map, wing, place: String) -> void:
+	for room in wing.rooms:
+		var i: int = map.rooms.find(room)
+		var way: Vector3 = map.doors[i - 1].global_position
+		_check(not map._way_open(i - 1) and not room.visible, "%s, %s: la porta aspetta il PG" % [place, room.name])
+		_check(await _open(map.doors[i - 1]), "  si apre")
+		_check(map._way_open(i - 1) and room.visible and room.present, "  la strada si apre")
+		await _go(Vector3(way.x, 0.0, way.z - 3.0))
+		await _frames(4)
+		_check(map.here == i and room.visible and _nothing_beyond(map), "  ci si entra, e oltre le altre porte non c'è niente")
+		if room.side and room.side.kind in [1, 2]:
+			_check(room.side.foes.all(func(foe) -> bool: return not foe.is_in_group(&"targets") and not foe in room.enemies), "  chi sta nella cameretta non conta e non si può agganciare")
+		if room.alive() > 0:
+			await _seconds(1.0)
+			_check(not map._steles.has(room) or map._steles[room].buried, "  finché si muove qualcosa la lastra sta sotto")
+		for enemy in room.enemies:
+			enemy.health.damage(100000.0)
+		if not room.spot("1").is_empty():
+			await _solve(room)
+		await _seconds(4.0)
+	var stele = map._steles[wing.rooms[-1]]
+	await _go(stele.global_position + Vector3(0.0, 0.0, 1.0))
+	_player.choose_container(stele._use)
+	_check(not stele.buried and _player.container == stele._use, "  finita l'ala spunta la lastra, e si legge")
+	stele._use.use(_player)
+	await _seconds(0.5)
+	_check(map.ring_door.known[stele.ring] and map.hub.powers[wing.fire] < 0.01, "  il suo anello si sblocca")
+	if wing.rooms[0].loops:
+		_check(await _open(map._bars[wing.rooms[0]]), "  dalla bassa si torna per un'altra porta")
+	await _go(map.hub.to_global(map.hub.at(map.hub.exit_cell)) + Vector3(0.0, 0.0, 5.0))
+	await _seconds(6.0)
+	_check(map.here == 0 and map.hub.visible and _player.is_on_floor(), "  si torna nella sala di mezzo")
+	_check(map.hub.powers[wing.fire] > 1.0, "  il suo braciere prende")
+	var up: Array = map.hub.enemies.filter(func(e) -> bool: return is_instance_valid(e) and e.is_in_group(&"targets"))
+	_check(up.size() == wing.sworn.size() and up.all(func(e) -> bool: return not e.unaware()), "  e chi le aveva giurato si alza (%d)" % up.size())
+	for enemy in up:
+		enemy.health.damage(100000.0)
+	await _seconds(1.0)
 
 
 ## La fonderia e la sala coi forni: ci sono sempre e solo dal Fabbro. Il metallo parte quando si entra, nel canale non si cade e i nemici lo passano dai ponti.
@@ -423,16 +512,15 @@ func _foundry(world: Node3D) -> void:
 	await process_frame
 
 
-## Il re che si avvicina: più roba sua di stanza in stanza; un segno quando è tutto fermo, sempre più vicino, mai durante uno scontro né nella
-## fonderia; silenzio davanti alla sua porta finché non ci si allontana.
+## Il re che si avvicina: più roba sua andando verso la sua porta; un segno quando è tutto fermo, più vicino a ogni lastra letta, mai durante
+## uno scontro né nella fonderia; coi tre segni, silenzio davanti alla sua porta finché non ci si allontana.
 func _omens(world: Node3D) -> void:
 	Engine.time_scale = 6.0
 	for place: String in PLACES:
 		var map = _make(world, place, 8)
 		var omen = map._omen
-		var last: int = map.rooms.size() - 2
 		var share: Array = map.rooms.map(func(room) -> float: return room.grown(1.0))
-		_check(range(last).all(func(i: int) -> bool: return share[i] < share[i + 1]) and is_equal_approx(share[-1], 1.0), "%s: di stanza in stanza c'è più roba sua" % place)
+		_check(is_equal_approx(share[-1], 1.0) and range(1, map.rooms.size() - 1).all(func(i: int) -> bool: return share[i] > 0.9), "%s: c'è roba sua dappertutto %s" % [place, share])
 		if place == "hunter":              # chi si ferma ad annusare dietro la porta copre la luce che passa sotto
 			var door = map.doors[0]
 			door.loom(1.5)
@@ -440,10 +528,10 @@ func _omens(world: Node3D) -> void:
 			var dark: float = door.gleaming().get_instance_shader_parameter(&"intensity")
 			await _seconds(2.5)
 			_check(dark < 0.2 * door.gleam and is_equal_approx(door.gleaming().get_instance_shader_parameter(&"intensity"), door.gleam), "  un'ombra davanti alla luce sotto la porta, poi se ne va")
-		for door in map.doors.slice(0, last):
+		for door in map.doors:
 			if door:
 				door.open(true)
-		var fight = map.rooms.filter(func(room) -> bool: return room != map.hall and not room.enemies.is_empty())[0]
+		var fight = map.rooms.filter(func(room) -> bool: return room != map.hall and room != map.hub and not room.enemies.is_empty())[0]
 		await _go(fight.to_global(Vector3(0.0, 0.0, -1.5)))
 		var hunter = fight.enemies[0]
 		if hunter.has_node(^"Sleeper"):
@@ -453,25 +541,28 @@ func _omens(world: Node3D) -> void:
 		for enemy in fight.enemies:
 			enemy.health.damage(1.0e6)
 		var heard := []
-		for i in last + 1:
-			var room = map.rooms[i]
+		var still := 0                     # dove i fuochi sono trappole, o c'è il metallo, il re tace
+		for n in 4:                        # un'ala, una lastra, l'ala dopo; poi la sala
+			var room = map._wings[n].rooms[-1] if n < 3 else map.hub
 			await _go(room.to_global(Vector3(0.0, 0.0, -1.5)))
-			for enemy in room.enemies:
+			for enemy in room.enemies if room != map.hub else []:
 				enemy.health.damage(1.0e6)
 			if await _sign(omen):
 				heard.append(omen.near)
-			elif not room.spots.has("O"):
-				print("       nessun segno in %s" % room.name)
+			elif room.spots.has("O") or room.spots.has("v"):
+				still += 1
+			if n < 3:
+				map.ring_door.learn(map._steles[room].ring)
 		var rising := heard.duplicate()
 		rising.sort()
-		_check(heard.size() == last + 1 - int(place == "smith") and heard == rising and heard[-1] == 1.0, "  un segno in ogni stanza, sempre più vicino %s" % [heard])
+		_check(heard.size() == 4 - still and heard == rising and heard[-1] == 1.0, "  un segno in ogni ala, più vicino a ogni lastra %s" % [heard])
 		await _seconds(6.0)
 		_check(map._light.stirred == omen.CALM, "  poi i fuochi tornano come prima")
 		var sounds: Array = [map.get_node(^"Music"), map.get_node(^"AmbientSound")]
 		await _go(map.ring_door.global_position + Vector3(0.0, 0.0, 4.0))
 		await _seconds(0.5)
 		_check(omen.hushed and sounds[0]._quiet_for.has(&"door") and sounds[1]._quiet and not await _sign(omen), "  davanti alla sua porta tace tutto")
-		await _go(map.rooms[last - 1].global_position)
+		await _go(map.hub.global_position)
 		await _seconds(0.5)
 		_check(not omen.hushed and sounds[0]._quiet_for.is_empty() and not sounds[1]._quiet, "  se ci si allontana i suoni tornano")
 		map.queue_free()
@@ -484,16 +575,6 @@ func _sign(omen) -> bool:
 	omen._wait = 0.0
 	await _seconds(1.5)
 	return omen.told > before
-
-
-## Dalla quarta stanza fino alla scala e ritorno: ogni stanza ripassata si rivede e ha il pavimento.
-func _walk_back(map, from) -> void:
-	for i in [2, 1, 0]:
-		await _go(map.rooms[i].global_position)
-		await _frames(20)
-		_check(map.here == i and map.rooms[i].visible and _player.is_on_floor() and _player.global_position.y > -0.3, "  si torna indietro nella stanza %d" % i)
-	await _go(from.global_position)
-	await _frames(4)
 
 
 ## Ogni morto esce dalla nicchia verso la sua stanza, mai verso la porta; chi finisce oltre i muri torna indietro: se resta vivo e
@@ -520,12 +601,11 @@ func _nobody_out_of_reach(world: Node3D) -> void:
 						out += 1
 		_check(asleep > 6 and out == 0, "discesa %d: i %d morti nelle nicchie escono dentro la stanza" % [seed_value, asleep])
 		if seed_value == 4:
-			var fight = map.rooms.filter(func(room) -> bool: return room != map.hall and not room.enemies.is_empty())[0]
+			var fight = map.rooms.filter(func(room) -> bool: return room != map.hall and room != map.hub and not room.enemies.is_empty())[0]
 			var enemy = fight.enemies[0]
 			for k in range(map.rooms.find(fight)):
-				if map.doors[k]:
-					map.doors[k].open(true)
-				await _go(map.rooms[k + 1].global_position + Vector3(0, 0, -0.5))
+				map.doors[k].open(true)
+			await _go(fight.global_position + Vector3(0, 0, -0.5))
 			enemy.get_node(^"Sleeper").wake()
 			await _seconds(1.5)
 			enemy.global_position += Vector3(60.0, 0.0, 0.0)
@@ -550,7 +630,7 @@ func _secret_and_trials(world: Node3D) -> void:
 	for id: StringName in [&"again", &"fast", &"blood"]:
 		trials.toggle(id, true)
 	Engine.time_scale = 6.0
-	var map = _make(world, "hunter", 5)
+	var map = _make(world, "hunter", 8)
 	_check(map.trials.size() == 3 and trials.lit.is_empty(), "le prove valgono per una discesa sola")
 	_check(_player.fasting, "  digiuno: quello che cura non si usa")
 	var with_secret: Array = map.rooms.filter(func(room) -> bool: return room.secret != null)
@@ -564,7 +644,7 @@ func _secret_and_trials(world: Node3D) -> void:
 		await _seconds(6.0)
 		_check(hidden[0].visible, "  sfondato il muro il baule c'è")
 		_check(not is_instance_valid(room._cover), "  sfondato il muro si vede dentro")
-	var fighting: Array = map.rooms.filter(func(room) -> bool: return room != map.hall and not room.enemies.is_empty())
+	var fighting: Array = map.rooms.filter(func(room) -> bool: return room != map.hall and room != map.hub and not room.enemies.is_empty())
 	var fight = fighting[0]
 	_wake_room(map, fight)
 	var many: int = fight.alive()
@@ -640,21 +720,22 @@ func _solve(room) -> void:
 		await stones[0].turn()
 
 
-## Dalla porta `i` in poi: niente si vede, si muove, sta sulla minimappa o si può agganciare.
-func _nothing_beyond(map, i: int) -> bool:
+## Le stanze mai viste: niente si vede, si muove, sta sulla minimappa o si può agganciare.
+func _nothing_beyond(map) -> bool:
 	var plan: Array = map.floor_plan()
-	for k in range(i + 1, map.rooms.size()):
-		var room = map.rooms[k]
+	for room in map.rooms:
+		if map._known.has(room):
+			continue
 		if room.visible or room.present:
 			return false
 		var middle: Vector3 = room.to_global(room.at(room.exit_cell if room.exit_cell != Vector2i.ZERO else Vector2i(0, -3)))
 		if plan.any(func(tile: Rect2) -> bool: return tile.has_point(Vector2(middle.x, middle.z))):
-			print("       sulla mappa la stanza %d" % k)
+			print("       sulla mappa %s" % room.name)
 			return false
 		for group: StringName in [&"targets", &"containers", &"map_markers"]:
 			for node: Node in get_nodes_in_group(group):
 				if room.is_ancestor_of(node):
-					print("       %s nel gruppo %s dalla stanza %d" % [node.name, group, k])
+					print("       %s nel gruppo %s da %s" % [node.name, group, room.name])
 					return false
 	return true
 

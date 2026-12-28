@@ -10,12 +10,12 @@ id = &"req_copper"
 chapter = 1
 order = 2
 title = "Qualcosa che luccica"
-text = "Dieci minerali di rame, dalla Gola delle rocce."
+text = "Quattro minerali di rame, dalla Gola delle rocce."
 event = &"gathered"
 target = &"res_ore_copper_base"
-quantity = 10
+quantity = 4
 place = &"place_rock_gorge"
 fame = 120
 rewards = Dictionary[ExtResource("2"), int]({
-ExtResource("r0"): 2
+ExtResource("r0"): 1
 })

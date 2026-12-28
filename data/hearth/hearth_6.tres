@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="HearthLevelData" format=3]
 
+[ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="x_res_fur_bear"]
 [ext_resource type="Script" path="res://game/systems/hearth/hearth_level_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="2"]
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="c0"]
@@ -20,9 +21,10 @@ script = ExtResource("1")
 level = 6
 title = "Fuoco delle rune"
 cost = Dictionary[ExtResource("2"), int]({
-ExtResource("c0"): 10,
-ExtResource("c1"): 6,
-ExtResource("c2"): 5
+ExtResource("c0"): 14,
+ExtResource("c1"): 9,
+ExtResource("x_res_fur_bear"): 3,
+ExtResource("c2"): 12
 })
 king = &"enemy_king_smith"
 opens = PackedStringArray("Pietra delle rune: armi e abiti epici", "Un baule in più", "Giuramenti: una regola più dura, più Fama")

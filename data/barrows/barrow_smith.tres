@@ -102,16 +102,15 @@ archer = ExtResource("13")
 champion = ExtResource("14")
 dwellers = 0.8
 strength = 1.25
-silver = Vector2i(12, 16)
+silver = Vector2i(6, 8)
 king_loot = Dictionary[ExtResource("2"), int]({
-ExtResource("15"): 4,
-ExtResource("16"): 3,
-ExtResource("17"): 2
+ExtResource("18"): 6,
+ExtResource("15"): 3
 })
 side_loot = Dictionary[ExtResource("2"), int]({
-ExtResource("18"): 2,
+ExtResource("18"): 1,
 ExtResource("19"): 2,
-ExtResource("20"): 2,
+ExtResource("20"): 1,
 ExtResource("21"): 1
 })
 trophy = ExtResource("trophy")

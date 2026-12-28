@@ -51,7 +51,7 @@ const LIGHTS: Dictionary[StringName, Array] = {     ## pezzo → [altezza della 
 	&"offering_table": [1.05, 0.55, 0.16],
 	&"slag_heap": [0.2, 0.45, 0.0],
 }
-const KEEP_CLEAR := "EXHvdAV123Ct*$bDRG+&~-=mic"      ## su queste caselle, e accanto, niente per terra
+const KEEP_CLEAR := "EXYJHvdAV123Ct*$bfDRG+&~-=mic"   ## su queste caselle, e accanto, niente per terra
 const TRAPS := "vdAV~="                        ## qui sopra niente nemmeno nell'aria
 const TO_SEE := "P123tCD4567"                  ## un raggio di luna non ci passa davanti: pilastri, cose da leggere o da usare, scene
 const CEILING := 3.4
@@ -127,25 +127,28 @@ func _walls(cell: Vector2i) -> Array[Vector2i]:
 	return out
 
 
-## Il passaggio dall'ingresso all'uscita, largo due caselle: la strada più corta e la casella accanto.
+## Il passaggio dall'ingresso all'uscita (e alle ali), largo due caselle: la strada più corta e la casella accanto.
 func _find_lane() -> void:
+	var goals: Array = [_room.exit_cell] + _room.spot("Y") + _room.spot("J")
 	var from: Dictionary[Vector2i, Vector2i] = {Vector2i.ZERO: Vector2i.ZERO}
 	var line: Array[Vector2i] = [Vector2i.ZERO]
-	while not line.is_empty() and not from.has(_room.exit_cell):
+	while not line.is_empty() and not goals.all(func(goal: Vector2i) -> bool: return from.has(goal)):
 		var cell: Vector2i = line.pop_front()
 		for side: Vector2i in [BarrowRoom.NORTH, BarrowRoom.EAST, BarrowRoom.WEST, BarrowRoom.SOUTH]:
 			var next := cell + side
-			if not from.has(next) and not _room.is_solid(next) and not _room.cells[next] in "PplBDCt123HR~mic" + BarrowTale.MARKS:
+			if not from.has(next) and not _room.is_solid(next) and not _room.cells[next] in "PplBfDCt123HR~mic" + BarrowTale.MARKS:
 				from[next] = cell
 				line.append(next)
-	var at := _room.exit_cell
-	while from.has(at) and at != Vector2i.ZERO:
-		_road.insert(1, at)
-		_lane[at] = true
-		var step := from[at] - at
-		var beside := Vector2i(absi(step.y), absi(step.x))
-		_lane[at + beside if not _room.is_solid(at + beside) and not _room.cells[at + beside] in BarrowTale.MARKS else at - beside] = true
-		at = from[at]
+	for goal: Vector2i in goals:
+		var at := goal
+		while from.has(at) and at != Vector2i.ZERO:
+			if goal == _room.exit_cell:
+				_road.insert(1, at)
+			_lane[at] = true
+			var step := from[at] - at
+			var beside := Vector2i(absi(step.y), absi(step.x))
+			_lane[at + beside if not _room.is_solid(at + beside) and not _room.cells[at + beside] in BarrowTale.MARKS else at - beside] = true
+			at = from[at]
 	_lane[Vector2i.ZERO] = true
 
 
@@ -263,7 +266,7 @@ func _nook(cell: Vector2i, side: Vector2i, other: Vector2i) -> Transform3D:
 func _air() -> void:
 	var open: Array[Vector2i] = []
 	for cell in _room.cells:
-		if not _room.is_solid(cell) and not _room.cells[cell] in BarrowRoom.HIDDEN + BarrowRoom.SIDE + "PEX":        # sotto un tetto ancora chiuso si vedrebbe nel nero
+		if not _room.is_solid(cell) and not _room.cells[cell] in BarrowRoom.HIDDEN + BarrowRoom.SIDE + "PEXYJ":        # sotto un tetto ancora chiuso si vedrebbe nel nero
 			var near_trap := false
 			for side: Vector2i in [Vector2i.ZERO, BarrowRoom.NORTH, BarrowRoom.EAST, BarrowRoom.WEST, BarrowRoom.SOUTH]:
 				near_trap = near_trap or _room.cells.get(cell + side, "#") in TRAPS

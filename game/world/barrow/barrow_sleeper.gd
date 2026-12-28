@@ -2,6 +2,7 @@ class_name BarrowSleeper
 extends Node
 ## Un morto in piedi nella sua nicchia: fermo e fuori dalla vista (niente nome, niente minimappa) finché qualcuno non gli passa
 ## vicino, lo colpisce o un vicino di nicchia si sveglia. Allora esce, e da lì è un nemico come gli altri. Figlio del nemico.
+## Chi ha giurato (`bound`, nella sala di mezzo) aspetta altro: si alza quando il PG torna con un segno della porta (Barrow).
 
 signal woke
 
@@ -12,6 +13,7 @@ const STEP_OUT := 1.45                 ## metri dalla nicchia alla stanza
 const RISE := 1.0
 
 var awake := false
+var bound := false                     ## non sente chi gli passa davanti: solo un colpo, o `Barrow`
 var out := Vector3.BACK                ## verso la stanza
 
 var _enemy: CharacterBody3D
@@ -37,7 +39,7 @@ func _sleep() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if awake or not _enemy.get_parent().can_process():       # oltre una porta chiusa non sente niente
+	if awake or bound or not _enemy.get_parent().can_process():       # oltre una porta chiusa non sente niente
 		return
 	if _player == null:
 		_player = get_tree().get_first_node_in_group(&"player")

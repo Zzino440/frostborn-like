@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="RecipeData" format=3]
 
+[ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="x_res_fur_bear"]
 [ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_trousers_explorer.tres" id="r"]
@@ -12,8 +13,9 @@ script = ExtResource("s")
 result = ExtResource("r")
 ingredients = Dictionary[ExtResource("i"), int]({
 ExtResource("wear_trousers_studded"): 1,
-ExtResource("res_ingot_copper_base"): 2,
-ExtResource("res_leather_base"): 1
+ExtResource("res_ingot_copper_base"): 3,
+ExtResource("x_res_fur_bear"): 1,
+ExtResource("res_leather_base"): 2
 })
 craft_time = 4.0
 station = &"anvil"

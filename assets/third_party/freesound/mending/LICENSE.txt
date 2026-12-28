@@ -1,0 +1,8 @@
+Suoni montati da tools/audio/build_mending_sounds.py (2026-12-28). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+grindstone_turn.ogg: ruota di legno e macina che girano, la lama passata due volte sulla cote
+  "MECHRolr_Turning A Wooden Wheel 01_KVV_FREE" di KVV_Audio - https://freesound.org/s/715478/
+  "FX_Mill_stone_corn_grain_Arilje_circular_mouvement_slow.wav" di PLukx - https://freesound.org/s/430589/
+  "whetstone.wav" di Sempoo - https://freesound.org/s/126488/

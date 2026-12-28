@@ -40,7 +40,7 @@ attack_interval = 3.0
 windup = 0.39
 more_impacts = PackedFloat32Array(1.86)
 drops = Dictionary[ExtResource("6"), int]({
-ExtResource("bone"): 2
+ExtResource("bone"): 1
 })
 chance_drops = Dictionary[ExtResource("6"), float]({
 ExtResource("rope"): 0.4,

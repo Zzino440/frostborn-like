@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="CryptData" format=3]
 
+[ext_resource type="Resource" path="res://data/items/resources/res_ore_iron_base.tres" id="x_res_ore_iron_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_resin_base.tres" id="x_res_resin_base"]
 [ext_resource type="Script" path="res://game/world/crypt/crypt_data.gd" id="e1"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="e2"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_catacomb.tscn" id="e3"]
@@ -91,10 +93,10 @@ guards = Array[PackedScene]([ExtResource("e5")])
 archer = ExtResource("e15")
 champion = ExtResource("e6")
 strength = 0.85
-silver = Vector2i(1, 2)
+silver = Vector2i(0, 1)
 king_loot = Dictionary[ExtResource("e2"), int]({
-ExtResource("e16"): 4,
-ExtResource("e17"): 2
+ExtResource("x_res_ore_iron_base"): 2,
+ExtResource("x_res_resin_base"): 2
 })
 side_loot = Dictionary[ExtResource("e2"), int]({
 ExtResource("e18"): 1,

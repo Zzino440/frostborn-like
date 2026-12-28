@@ -1,11 +1,13 @@
 class_name BarrowGate
 extends StaticBody3D
-## Grata di ferro che cade alle spalle di chi entra nell'ultima sala e si rialza a cose finite. Fra le altre stanze c'è BarrowDoor.
+## Grata di ferro che cade alle spalle di chi entra nell'ultima sala e si rialza a cose finite. Una chiude anche la strada che dall'ala bassa
+## torna nella sala di mezzo, finché non la si apre da dentro. Fra le altre stanze c'è BarrowDoor.
 
 const DEPTH := 2.35
 const TIME := 1.5
 
 var is_open := false
+var stays := false                     ## non si abbassa coi muri davanti al PG: si deve vedere che è chiusa (da dire prima di metterla nella scena)
 
 var _bars: MeshInstance3D
 var _shape := CollisionShape3D.new()
@@ -22,6 +24,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	_bars = BarrowKit.piece("grate", BarrowKit.IRON)
+	if stays:
+		_bars.mesh = BarrowRoom.pinned(_bars.mesh, Vector2(0.001, -BarrowRoom.ALWAYS))
 	_bars.layers = 2
 	add_child(_bars)
 

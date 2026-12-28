@@ -19,6 +19,6 @@ chests = Array[ExtResource("3")]([ExtResource("14")])
 difficulty = 3
 kind = 3
 kings_needed = 2
-power = 94
+power = 86
 king = &"enemy_king_frost"
 king_loot = Array[ExtResource("3")]([ExtResource("11"), ExtResource("12"), ExtResource("13")])

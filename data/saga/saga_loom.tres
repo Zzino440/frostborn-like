@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"saga_loom"
 chapter = 2
-order = 5
+order = 11
 title = "Il telaio"
 text = "Dal Crafting, poi in casa: le fibre diventano tessuto, il tessuto bende."
 event = &"built"

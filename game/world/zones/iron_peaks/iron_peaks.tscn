@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_ash_broken.tscn" id="e23"]
 [ext_resource type="PackedScene" path="res://game/world/rock/boulder.tscn" id="e24"]
 [ext_resource type="Material" path="res://assets/environment/rocks/limestone/rock_limestone_peaks_material.tres" id="e25"]
+[ext_resource type="PackedScene" path="res://game/world/rock/rock_copper.tscn" id="copper_vein"]
 [ext_resource type="PackedScene" path="res://game/world/rock/rock_frost.tscn" id="e26"]
 [ext_resource type="PackedScene" path="res://game/world/rock/rock_iron.tscn" id="e27"]
 [ext_resource type="PackedScene" path="res://game/world/zones/iron_peaks/ice_hollow.tscn" id="e28"]
@@ -94,8 +95,8 @@ rock_tint = Color(0.56, 0.6, 0.7, 1)
 boulder = ExtResource("e24")
 boulder_count = 4
 boulder_material = ExtResource("e25")
-ore_rocks = Array[PackedScene]([ExtResource("e26"), ExtResource("e27")])
-ore_counts = Array[Vector2i]([Vector2i(3, 4), Vector2i(3, 4)])
+ore_rocks = Array[PackedScene]([ExtResource("e26"), ExtResource("e27"), ExtResource("copper_vein")])
+ore_counts = Array[Vector2i]([Vector2i(1, 2), Vector2i(1, 2), Vector2i(2, 3)])
 pickups = 10
 stone_share = 0.95
 landmarks = Array[PackedScene]([ExtResource("landmark"), ExtResource("e28")])
@@ -117,14 +118,14 @@ ruin_decor_count = Vector2i(1, 2)
 ruin_pickup_share = 0.25
 campfire = ExtResource("e39")
 chest_items = Array[ItemData]([ExtResource("e40"), ExtResource("e41"), ExtResource("e43")])
-chest_counts = Array[Vector2i]([Vector2i(1, 2), Vector2i(1, 2), Vector2i(1, 1)])
+chest_counts = Array[Vector2i]([Vector2i(1, 1), Vector2i(1, 1), Vector2i(1, 1)])
 chest_odds = PackedFloat32Array(1, 0.6, 0.2)
 simple_chests = Vector2i(1, 2)
 good_chance = 0.4
 rich_items = Array[ItemData]([ExtResource("e44"), ExtResource("e41"), ExtResource("e43")])
-rich_counts = Array[Vector2i]([Vector2i(1, 1), Vector2i(1, 3), Vector2i(1, 1)])
-rich_odds = PackedFloat32Array(0.8, 0.9, 0.6)
-needed_items = Array[ItemData]([ExtResource("e44"), ExtResource("nail_iron"), ExtResource("ring_iron")])
+rich_counts = Array[Vector2i]([Vector2i(1, 1), Vector2i(1, 1), Vector2i(1, 1)])
+rich_odds = PackedFloat32Array(0.1, 0.6, 0.3)
+needed_items = Array[ItemData]([ExtResource("e44"), ExtResource("nail_iron"), ExtResource("e40"), ExtResource("ring_iron")])
 
 [node name="MapEdge" parent="." instance=ExtResource("e46")]
 fog_start = 32.0

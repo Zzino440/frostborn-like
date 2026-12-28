@@ -149,12 +149,12 @@ func _run() -> void:
 	_clear(loots)
 	loots[0].inventory.add_item(_wood, 22)
 	loots[2].inventory.add_item(_wood, 23)
-	var cap: int = bench.cap() if bench.has_method(&"cap") else bench.slot_cap   # 40 dal focolare 4 (docs/balance.md)
+	var cap: int = bench.cap() if bench.has_method(&"cap") else bench.slot_cap   # 40 dal focolare 3 (docs/balance.md)
 	var first: int = bench.put(_wood, _supplies.stored(_player)[_wood])
 	_supplies.take_stored(_wood, first, _player)
 	var second: int = forge.put(_wood, _supplies.stored(_player).get(_wood, 0))
 	_supplies.take_stored(_wood, second, _player)
-	_check(first == mini(45, cap) and second == mini(45 - first, forge.slot_cap) and _supplies.count(_wood, _player) == 45 - first - second,
+	_check(first == mini(45, cap) and second == mini(45 - first, forge.cap()) and _supplies.count(_wood, _player) == 45 - first - second,
 			"banco e fucina: %d + %d, nei bauli il resto" % [first, second])
 	for station: Node3D in _stations:
 		station.take_back(station.material, _player.inventory, _player)

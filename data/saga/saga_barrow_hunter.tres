@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"saga_barrow_hunter"
 chapter = 1
-order = 14
+order = 10
 title = "Scendi dal Cacciatore"
 text = "Coi tre sigilli la porta si apre: toccalo sulla mappa del mondo."
 event = &"place"

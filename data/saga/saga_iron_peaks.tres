@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_iron_peaks"
 chapter = 3
-order = 5
+order = 7
 title = "I Picchi di ferro"
 text = "Sulla mappa del mondo. Lassù il freddo morde: pelliccia e cibo caldo."
 event = &"place"

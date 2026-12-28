@@ -1,8 +1,8 @@
 extends SceneTree
-## Icone di quello che si fa in casa (docs/gameplay.md → «La casa che lavora»): i quattro pezzi, dalle loro scene, e i due semi, un
-## cestino colmo. Stessa vista degli arredi di render_icon.py --prop: camera ortografica dall'alto a 30°,
+## Icone di quello che si fa in casa (docs/gameplay.md → «La casa che lavora»): i quattro pezzi, dalle
+## loro scene, e i due semi, un cestino colmo. Stessa vista degli arredi di render_icon.py --prop: camera ortografica dall'alto a 30°,
 ## oggetto di tre quarti, fondo trasparente, 256 px. Serve la grafica (non headless):
-##   Godot --path . --script tools/godot/make_home_icons.gd
+##   Godot --path . --script tools/godot/make_home_icons.gd [-- id …]   (solo quelli)
 
 const SIZE := 256
 const BIG := 3                              ## si disegna più grande e poi si riduce: bordi puliti
@@ -49,7 +49,10 @@ func _run() -> void:
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_view.add_child(_camera)
 	_camera.rotation_degrees.x = -30.0
+	var only := OS.get_cmdline_user_args()
 	for id: String in PIECES:
+		if only and not id in only:
+			continue
 		var piece: Node3D = load("res://game/systems/building/pieces/%s.tscn" % id).instantiate()
 		_view.add_child(piece)
 		if id == "build_garden":               # per nome: le classi del gioco si compilano prima degli autoload
@@ -63,6 +66,8 @@ func _run() -> void:
 			pile.multimesh.visible_instance_count = pile.multimesh.instance_count
 		await _shoot(piece, PIECES[id], DIR % id)
 	for id: String in SEEDS:
+		if only and not id in only:
+			continue
 		await _shoot(_seeds(SEEDS[id][0], SEEDS[id][1]), 0.0, SEEDS[id][2] % id)
 	quit()
 

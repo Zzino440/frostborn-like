@@ -12,6 +12,7 @@ extends Node3D
 ##   G  porta di una cameretta (muro est o ovest), + il suo pavimento, & il suo centro: coperta finché non la si apre, e non c'è a ogni
 ##      discesa (`with_side`)
 ##   q  roccia senza muro: lì c'è già la cornice della porta ad anelli
+##   Y  porta di un'ala (muro nord)   J  passaggio a sud da cui un'ala ritorna   f  braciere spento   (la sala di mezzo: BarrowCross)
 ##   4 5  il posto di una scena (BarrowTale): la prima voce di `tales`, la seconda. Più caselle con lo stesso numero = quanto spazio prende
 ##   OO bocca della fornace (muro nord, due caselle)   ~  canale col metallo fuso: non ci si cammina   -  ponte di pietra   =  ponte di grate, con le
 ##      vampate   m  letto degli stampi   i  incudine   c  baule con roba tolta da quello del re   (la fonderia: BarrowForge)
@@ -48,7 +49,8 @@ const WEST := Vector2i(-1, 0)
 const FLAME := Vector2(1.08, 1.15)      ## la fiamma rispetto alla misura del fuoco: cresce solo il disegno, non la luce
 const TORCH_AT := Vector2(2.32, 0.58)    ## la fiamma di una torcia: altezza e metri dal muro
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
-const FIXED := "EXGHqO*$b+&~-="         ## accanto a porte, stanze chiuse e canale i muri restano sulla griglia
+const FIXED := "EXYJGHqO*$b+&~-="       ## accanto a porte, stanze chiuse e canale i muri restano sulla griglia
+const PATCH := Vector2(20.0, 12.0)     ## metri di un riquadro della sala di mezzo, da ovest a est e da nord a sud (`_patch`)
 const CARPET := 7                      ## caselle per lato del tappeto di terra e lastre (tools/blender/barrow_kit/bedrock.py)
 const LOOSE := ["statue", "standing_stone", "carved_post", "weapon_rack", "great_hammer", "king_tusk", "chain_lamp", "chain_hook", "ladle"]     ## alti e staccati dai muri: restano interi come i pilastri (dietro c'è la sagoma del PG)
 const PROUD := 0.2                     ## quanto sporge un muro di pietra grezza (m)
@@ -95,10 +97,15 @@ var solved := true                     ## falso finché l'enigma della stanza as
 var beyond: Node3D                     ## la scala oltre l'uscita, dove ce n'è una: si vede solo a porta aperta
 var day: BarrowDay                     ## il giorno in cima alla scala d'uscita, dove ce n'è una
 var way_out := Vector3.ZERO            ## in cima alla scala d'uscita, dove ce n'è una (`add_ascent`)
+var before: BarrowRoom                 ## la stanza da cui ci si entra (null = la prima)
+var region := Rect2()                  ## il suo posto nella discesa, con quello che ha dietro (mondo XZ): chi è qui dentro è in questa stanza
+var dead_end := false                  ## in fondo a un'ala: al posto dell'uscita c'è una nicchia per la lastra (da dire prima di `build`)
+var loops := false                     ## l'uscita riporta in una stanza già vista: oltre la porta niente buio (da dire prima di `build`)
 var body := StaticBody3D.new()
 
 var _away: Array = []                  ## (nodo, gruppo) tolti dal gioco mentre è spenta
-var _veil: MeshInstance3D              ## buio sul passaggio oltre la porta chiusa
+var _veils: Dictionary[Vector2i, MeshInstance3D] = {}      ## passaggio con la porta chiusa → il buio che c'è oltre
+var _gaps: Array[Vector2i] = []        ## caselle oltre le porte: lì il muro non c'è
 var _cover: MeshInstance3D             ## la roccia sulla stanza nascosta
 var _covered := false
 var _sky := -1                         ## il fascio di luce in cima alla scala, spento finché la porta è chiusa
@@ -107,9 +114,9 @@ var _unlit: Array[Node3D] = []         ## chi non legge la luce della stanza: co
 var _tool := SurfaceTool.new()
 var _iron := SurfaceTool.new()
 var _prop := SurfaceTool.new()         ## arredi dell'atlante
-var _torch := SurfaceTool.new()        ## torce al muro
-var _has_torches := false
 var _drawn := SurfaceTool.new()        ## facce scritte a mano: pozze, ghiaccio, orme, pareti del canale
+var _patches: Dictionary[Vector3i, SurfaceTool] = {}       ## i riquadri della stanza (`_patch`); z = di che materiale
+var _patched := false                  ## si cuce a riquadri
 var _bands: Array[Transform3D] = []    ## fasce scolpite
 var _holds: Array[float] = []          ## e quando se ne vanno col loro muro (`hold`)
 var _roads: AStarGrid2D                ## le caselle dove si cammina, se c'è un canale di mezzo (`way`)
@@ -130,6 +137,7 @@ func build(seed_value: int, mirrored := false) -> void:
 	add_child(melt)
 	_read(mirrored)
 	_lay(seed_value)
+	_patched = true
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_prop.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -149,10 +157,15 @@ func build(seed_value: int, mirrored := false) -> void:
 					_close_side(cell, side)
 			_corners(cell)
 			_furnish(cell)
-	if exit_cell != Vector2i.ZERO:
-		if not ring_door:
-			add_piece("door_frame", at(exit_cell) + Vector3(0.0, 0.0, 1.0))
-		add_piece("sill", at(exit_cell) + Vector3(0.0, 0.012, 1.0))
+	var doorways := spot("Y").duplicate()
+	if exit_cell != Vector2i.ZERO and not dead_end:
+		if ring_door:
+			add_piece("sill", at(exit_cell) + Vector3(0.0, 0.012, 1.0))
+		else:
+			doorways.append(exit_cell)
+	for cell: Vector2i in doorways:
+		add_piece("door_frame", at(cell) + Vector3(0.0, 0.0, 1.0))
+		add_piece("sill", at(cell) + Vector3(0.0, 0.012, 1.0))
 	if way_in:
 		_stairs()
 	BarrowTale.tell(self, seed_value)
@@ -173,13 +186,36 @@ func build(seed_value: int, mirrored := false) -> void:
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
 	_finish(_prop, BarrowKit.PROP, "Props")
-	if _has_torches:
-		_finish(_torch, BarrowKit.TORCH, "Torches")
+	for key in _patches:
+		_finish(_patches[key], [BarrowKit.STONE, BarrowKit.PROP, BarrowKit.TORCH][key.z], ["Stone", "Props", "Torches"][key.z])
+	_patches.clear()
 	_collide()
 	_trace()
-	if exit_cell != Vector2i.ZERO and not ring_door:
-		# fin dietro l'architrave e sopra i muri del passaggio: più basso o più stretto le loro cime spuntano oltre la porta
-		_veil = _dark_box(at(exit_cell) + Vector3(-1.85, 0.0, -1.7), at(exit_cell) + Vector3(1.85, 3.1, 0.35))
+	for cell: Vector2i in doorways:
+		if cell != exit_cell or not loops:
+			# fin dietro l'architrave e sopra i muri del passaggio: più basso o più stretto le loro cime spuntano oltre la porta
+			_veils[cell] = _dark_box(at(cell) + Vector3(-1.85, 0.0, -1.7), at(cell) + Vector3(1.85, 3.1, 0.35))
+
+
+## La pianta senza costruirla: per chi deve ancora decidere dove metterla (BarrowCross).
+func sketch(mirrored: bool) -> void:
+	flipped = mirrored
+	_read(mirrored)
+
+
+## Quante caselle prende a ovest e a est del suo ingresso, muri compresi.
+func span() -> Vector2i:
+	var low := 0
+	var high := 0
+	for cell in cells:
+		low = mini(low, cell.x)
+		high = maxi(high, cell.x)
+	return Vector2i(-low, high)
+
+
+## La sala di mezzo: da qui partono le ali.
+func is_hub() -> bool:
+	return spots.has("Y")
 
 
 func is_solid(cell: Vector2i) -> bool:
@@ -189,7 +225,11 @@ func is_solid(cell: Vector2i) -> bool:
 ## Quanto c'è qui di quello che viene dal re: quasi niente appena scesi, il doppio davanti alla sua porta. Nella sua sala, e nelle cripte
 ## che un re non ce l'hanno, quanto dicono i dati.
 func grown(amount: float) -> float:
-	return amount * (lerpf(0.1, 1.9, deep) if BarrowKit.look.tale else 1.0)
+	return amount * near_king(deep)
+
+
+static func near_king(how_deep: float) -> float:
+	return lerpf(0.1, 1.9, how_deep) if BarrowKit.look.tale else 1.0
 
 
 ## C'è qualcuno in piedi che si è accorto del PG.
@@ -431,7 +471,23 @@ func _sew(piece: String, place: Transform3D, where: Vector3, turn: float, iron: 
 		mesh = pinned(mesh, Vector2(where.x, STILL))
 	elif piece == "coals":
 		mesh = _hot(mesh)
-	(_iron if iron else _prop if BarrowKit.is_prop(piece) else _tool).append_from(mesh, 0, place)
+	(_iron if iron else _patch(1, place.origin) if BarrowKit.is_prop(piece) else _patch(0, place.origin)).append_from(mesh, 0, place)
+
+
+## Dove si cuce quello che sta in `where` (0 pietra, 1 arredi, 2 torce). In una mesh sola la stanza si disegnerebbe tutta anche vista da un
+## angolo: la pietra va a fasce da nord a sud, la sala di mezzo a riquadri. Quelli fuori dall'inquadratura il motore li salta.
+func _patch(kind: int, where: Vector3) -> SurfaceTool:
+	if not _patched:
+		return _prop if kind == 1 else _tool
+	var key := Vector3i(0, 0, kind)
+	if kind == 0 or is_hub():
+		key.y = roundi((where.z - at(exit_cell).z) / PATCH.y)
+	if is_hub():
+		key.x = roundi(where.x / PATCH.x)
+	if not _patches.has(key):
+		_patches[key] = SurfaceTool.new()
+		_patches[key].begin(Mesh.PRIMITIVE_TRIANGLES)
+	return _patches[key]
 
 
 ## Le cose di un muro (a nord senza giro, di lato con 90°) si abbassano intere, col muro: mentre il PG passa la porta, vertice per vertice
@@ -441,10 +497,10 @@ func _faces_south(piece: String) -> bool:
 
 
 ## Un muro a nord si abbassa quando il PG gli passa dietro. Se dietro, in quella fila di caselle, non c'è pavimento che possa coprire, sta su
-## finché il PG non esce dalla stanza: allora scende con la porta.
+## finché il PG non esce dalla stanza: allora scende con la porta. Nella sala di mezzo dietro ai muri ci sono le ali: ognuno per conto suo.
 func north_pin(where: Vector3) -> Vector2:
 	var cell := Vector2i(roundi(where.x / CELL), roundi((where.z + 1.0) / CELL))
-	if exit_cell != Vector2i.ZERO and cell.y > exit_cell.y and range(1, 4).all(func(n: int) -> bool: return is_solid(cell + NORTH * n)):
+	if exit_cell != Vector2i.ZERO and cell.y > exit_cell.y and not is_hub() and range(1, 4).all(func(n: int) -> bool: return is_solid(cell + NORTH * n)):
 		return Vector2(where.x, at(exit_cell).z + 1.0) + SINK
 	return Vector2(where.x, where.z) + SINK
 
@@ -456,6 +512,11 @@ func north_pin(where: Vector3) -> Vector2:
 ## (`aside`). Il resto (blocchi in mezzo alla stanza) si abbassa pezzo per pezzo, ognuno intero.
 func _side_pin(where: Vector3, side: Vector2i) -> Vector2:
 	var row := roundi(where.z / CELL)
+	match cells.get(_beside(where, side), ""):
+		"Y":
+			return Vector2(where.x, row * CELL + 1.0) + SINK
+		"J":
+			return Vector2(where.x, ALWAYS)
 	if exit_cell != Vector2i.ZERO and row <= exit_cell.y:
 		return Vector2(where.x, at(exit_cell).z + 1.0) + SINK
 	if row >= 0:                       # il passaggio a sud e la scala d'ingresso
@@ -666,8 +727,10 @@ func _way_to_light() -> void:
 	var room_tool := _tool
 	_tool = SurfaceTool.new()
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_patched = false
 	add_ascent(at(exit_cell) + Vector3(0.0, 0.0, -1.0))
 	_finish(_tool, BarrowKit.STONE, "Stairs", beyond)
+	_patched = true
 	_tool = room_tool
 
 
@@ -716,6 +779,9 @@ func _wait(seconds: float) -> Signal:
 
 
 func _read(mirrored: bool) -> void:
+	cells.clear()
+	spots.clear()
+	_gaps.clear()
 	var rows := plan.split("\n", false)
 	var origin := Vector2i.ZERO
 	var read: Dictionary[Vector2i, String] = {}
@@ -738,12 +804,20 @@ func _read(mirrored: bool) -> void:
 				origin = Vector2i(c, r)
 	for cell in read:
 		cells[cell - origin] = read[cell]
+	for cell in cells:
+		match cells[cell]:
+			"X" when not dead_end:
+				_gaps.append(cell + NORTH)
+			"Y":
+				_gaps.append(cell + NORTH)
+			"J":
+				_gaps.append(cell + SOUTH)
 	for cell in cells.keys():
 		if not is_solid(cell):
 			for x in [-1, 0, 1]:
 				for y in [-1, 0, 1]:
 					var near: Vector2i = cell + Vector2i(x, y)
-					if not cells.has(near) and near != Vector2i(0, 1) and not (cells[cell] == "X" and near == cell + NORTH):
+					if not cells.has(near) and near != SOUTH and not near in _gaps:
 						cells[near] = "#"
 	for cell in cells:
 		var mark := cells[cell]
@@ -807,7 +881,7 @@ func _ground(where: Vector3, cell: Vector2i, many: int) -> void:
 		from = Vector2i(-from.y, from.x)
 	var piece := "ground_%d_%d_%d" % [many, posmod(from.x + _laid.x, CARPET), posmod(from.y + _laid.y, CARPET)]
 	if cells.get(cell) == "v":
-		_tool.append_from(_dug(BarrowKit.mesh(piece)), 0, Transform3D(Basis(Vector3.UP, deg_to_rad(90.0 * _laid.z)), where))
+		_patch(0, where).append_from(_dug(BarrowKit.mesh(piece)), 0, Transform3D(Basis(Vector3.UP, deg_to_rad(90.0 * _laid.z)), where))
 	else:
 		add_piece(piece, where, 90.0 * _laid.z)
 
@@ -835,6 +909,9 @@ func _paving(cell: Vector2i) -> int:
 				return 0
 			walls += int(near in SOLID)
 	var lane := Geometry2D.get_closest_point_to_segment(Vector2(cell), Vector2.ZERO, Vector2(exit_cell)).distance_to(Vector2(cell))
+	for door: Vector2i in spot("Y") + spot("J"):                # e verso le ali
+		var turn := Vector2(0.0, door.y + (1 if cells[door] == "Y" else -1))
+		lane = minf(lane, Geometry2D.get_closest_point_to_segment(Vector2(cell), turn, Vector2(door.x, turn.y)).distance_to(Vector2(cell)))
 	return _worn(cell, BarrowKit.look.paved + 0.2 - 0.09 * lane - 0.05 * walls)
 
 
@@ -920,7 +997,7 @@ func add_root(path: PackedVector3Array, half: PackedFloat32Array) -> void:
 			var a := i * (ROUND + 1) + k
 			for corner: int in [a, a + ROUND + 1, a + ROUND + 2, a, a + ROUND + 2, a + 1]:
 				bark.add_index(corner)
-	_prop.append_from(bark.commit(), 0, Transform3D())
+	_patch(1, path[0]).append_from(bark.commit(), 0, Transform3D())
 
 
 ## A destra di chi cammina lungo `path`, nel suo punto `i`.
@@ -954,14 +1031,14 @@ func _other(list: Dictionary[StringName, float], many := 1.0) -> String:
 
 func _wall(cell: Vector2i, side: Vector2i) -> void:
 	var span := _span(cell, side)
-	if side == SOUTH or (cell == Vector2i.ZERO and side != NORTH):       # anche ai lati dell'ingresso, che un muro coprirebbe
+	if side == SOUTH or ((cell == Vector2i.ZERO or cells[cell] == "J") and side != NORTH):       # anche ai lati dell'ingresso, che un muro coprirebbe
 		add_wall("verge_%d" % _rng.randi_range(0, 2), span, cell, side)
 		return
 	if side != NORTH and _to_spur(cell, side) == 0:
 		add_wall("wall_spur_%s_%d" % ["r" if side == WEST else "l", _rng.randi_range(0, 1)], span, cell, side)
 		return
 	var mark := cells[cell + side]
-	if ((cells[cell] == "X" or cells[cell] in HIDDEN) and mark in "NnT") or cells[cell] in SIDE:
+	if ((cells[cell] in "XY" or cells[cell] in HIDDEN) and mark in "NnT") or cells[cell] in SIDE:
 		mark = "#"                     # nicchie e torce accanto all'uscita, o alla stanza nascosta, guardano solo la stanza
 	match mark:
 		"N", "n":
@@ -980,11 +1057,8 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 		"N":                           # un lumino ai piedi di chi dorme: senza, col muro abbassato, sembrava appeso nel vuoto
 			add_glim(wall * Vector3(-0.4, 0.12, -0.1), 0.55, 0.13)
 		"T":
-			if not _has_torches:
-				_has_torches = true
-				_torch.begin(Mesh.PRIMITIVE_TRIANGLES)
 			var pin := pin_of(cell, side)
-			_torch.append_from(pinned(BarrowKit.mesh("torch"), pin), 0, wall)
+			_patch(2, wall.origin).append_from(pinned(BarrowKit.mesh("torch"), pin), 0, wall)
 			var stays := hold(pin, at(cell).z + side.y)
 			air.stain(wall * Vector3(0.0, 2.7, 0.27), wall.basis.z, Vector2(1.7, 1.5), 0.85, stays)
 			add_torch(wall * Vector3(0.0, TORCH_AT.x, TORCH_AT.y), 1.9, Vector2(0.82, 1.25), BarrowKit.torch, 0.0, stays)
@@ -1003,7 +1077,7 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 ## Un muro nudo: a secco o, a tratti, di pietra grezza. Sempre a secco dove ci sta appeso qualcosa e accanto alle porte.
 func _bare(cell: Vector2i, side: Vector2i, mark: String) -> String:
 	var wave := 0.5 + _waves.get_noise_2d(cell.x + side.x * 0.5 + 70.0, cell.y + side.y * 0.5)
-	if mark != "#" or cells[cell] in "EX" or wave > BarrowKit.look.rough:
+	if mark != "#" or cells[cell] in "EXYJ" or wave > BarrowKit.look.rough:
 		return "wall_%d" % _rng.randi_range(0, 2)
 	_craggy[Vector4i(cell.x, cell.y, side.x, side.y)] = true
 	return ("wall_rock_%d" if wave < BarrowKit.look.rough * 0.6 else "wall_upright_%d") % _rng.randi_range(0, 2)
@@ -1021,12 +1095,15 @@ func _hide(cell: Vector2i, side: Vector2i) -> void:
 	_covered = true
 
 
-## La porta in fondo si apre: via il buio, e si vede la scala se dietro c'è quella. Non subito: a battenti ancora chiusi spunterebbe
+## Una porta si apre: via il buio, e in fondo si vede la scala se dietro c'è quella. Non subito: a battenti ancora chiusi spunterebbe
 ## sopra l'architrave.
-func unveil() -> void:
+func unveil(cell := exit_cell) -> void:
 	await _wait(VEIL)
-	if is_instance_valid(_veil):
-		_veil.queue_free()
+	if _veils.has(cell):
+		_veils[cell].queue_free()
+		_veils.erase(cell)
+	if cell != exit_cell:
+		return
 	if beyond:
 		beyond.show()
 	if day:
@@ -1122,6 +1199,14 @@ func _reveal() -> void:
 func _open_up() -> void:
 	_trace()
 	opened_up.emit()
+
+
+## Il fuoco che sta in questa casella (indice in `torches`), −1 = nessuno.
+func fire_at(cell: Vector2i) -> int:
+	for i in torches.size():
+		if BarrowTrap.flat(torches[i], at(cell)) < 0.3:
+			return i
+	return -1
 
 
 ## Un fuoco spento prende: fiamma e luce salgono insieme.
@@ -1241,7 +1326,7 @@ func light_area() -> Rect2:
 	for cell in cells:
 		low = mini(low, cell.x)
 		high = maxi(high, cell.x)
-	var from := Vector2(low * CELL - 1.0, exit_cell.y * CELL - 1.0 - (11.0 if way_up else 0.0))
+	var from := Vector2(low * CELL - 1.0, exit_cell.y * CELL - 1.0 - (11.0 if way_up else CELL if dead_end else 0.0))
 	return Rect2(from, Vector2(high * CELL + 1.0, 10.0 if way_in else 1.0) - from)
 
 
@@ -1275,7 +1360,7 @@ func _in_niche(cell: Vector2i, p: Vector3, deep: float) -> bool:
 
 
 func _shut(cell: Vector2i) -> bool:
-	if cell == SOUTH or cell == exit_cell + NORTH:       # le porte
+	if cell == SOUTH or cell in _gaps:       # le porte
 		return false
 	return is_solid(cell) or _unseen(cells[cell])
 
@@ -1328,7 +1413,7 @@ func _furnish(cell: Vector2i) -> void:
 			_block(c, Vector3(1.4, 1.6, 2.6))
 		"v":
 			add_piece("vent", c)
-		"b":
+		"b", "f":
 			add_piece("brazier", c)
 			add_piece("coals", c)
 			add_post(c, 0.4, 1.2)

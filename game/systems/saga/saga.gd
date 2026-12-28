@@ -39,6 +39,8 @@ enum Ending { NONE, NAMED, SUNG }
 
 ## Obiettivi che hanno cambiato id: chi li aveva già chiusi in un salvataggio vecchio non li ritrova da fare.
 const RENAMED := {&"saga_runekeeper_coat": &"saga_epic_coat", &"saga_warden_weapon": &"saga_raven_weapon"}
+## Obiettivi aggiunti dopo, ognuno col passo che gli viene dietro: chi quel passo l'aveva già chiuso non torna indietro a farlo.
+const ADDED := {&"saga_mending_bench": &"saga_pickaxe_iron"}
 
 var tallies := {}                               ## «fatto:bersaglio» → quante volte; «fatto:» = con qualunque bersaglio
 var done: Array[StringName] = []                ## obiettivi chiusi
@@ -740,6 +742,9 @@ func _load(saved: Dictionary) -> void:
 	for old: StringName in RENAMED:
 		if old in done:
 			done[done.find(old)] = RENAMED[old]
+	for late: StringName in ADDED:
+		if ADDED[late] in done and not late in done:
+			done.append(late)
 	stones = _names(saved.get("stones")).filter(func(id: StringName) -> bool:
 		return _stones.any(func(stone: StoneData) -> bool: return stone.id == id))
 	told = _names(saved.get("told"))

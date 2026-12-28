@@ -17,6 +17,7 @@ size = Vector3(1, 1.7, 0.9)
 [node name="Tannery" type="StaticBody3D"]
 script = ExtResource("1")
 station = &"tannery"
+big_cap = 40
 work_sounds = Array[AudioStream]([ExtResource("3"), ExtResource("3b")])
 work_beat = Vector2(0.85, 1.2)
 title = "Conceria"

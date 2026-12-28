@@ -5,7 +5,7 @@ extends Control
 ## Schiena: lo zaino, che decide quante sono le caselle. Gli slot vuoti hanno la sagoma di cosa ci va. Sotto il personaggio la Forza e le statistiche dell'equipaggiamento (pillole). Di armi e vestiti la
 ## scheda mostra i numeri col confronto (ItemFacts) e una riga sola di descrizione; la freccia sulla casella = più Forza di adesso.
 ## In base, accanto al titolo: «Deposita» (le risorse dello zaino nei bauli, Supplies.stash), «Magazzino» e, se qualcosa è
-## consumato, «Ripara tutto» col suo costo (Mending); il pezzo scelto si ripara da solo col martello nella scheda. Un arredo, a casa,
+## consumato e il banco delle riparazioni, «Ripara tutto» col suo costo (Mending); il pezzo scelto si ripara da solo col martello nella scheda. Un arredo, a casa,
 ## ha «Posa»: la Costruzione si apre con quello in mano.
 
 signal storehouse_asked                 ## «Magazzino» toccato: lo apre l'HUD
@@ -409,6 +409,11 @@ func _mend_words(piece: Mending.Piece) -> String:
 	return ("Dà la metà finché non si ripara: %s%s" if piece.condition() <= 0.0 else "Si ripara con %s%s") % [with, lack]
 
 
+## Lo stesso quando adesso non si può: fuori casa, o senza il banco.
+func _worn_words(piece: Mending.Piece) -> String:
+	return ("Dà la metà finché non si ripara, %s." if piece.condition() <= 0.0 else "Consumato: si ripara %s.") % Mending.where()
+
+
 ## Il costo sul pulsante «Ripara tutto»: icona e numero di ogni materiale, rosso se non basta. Il pulsante si allarga con lui.
 func _show_price(price: Dictionary[ItemData, int]) -> void:
 	for child in %Price.get_children():
@@ -473,9 +478,9 @@ func _refresh() -> void:
 	if gear:
 		ItemFacts.show(%Facts, item, ItemTooltip.compared(item), slots.size(), FACTS_WIDTH)
 	var piece := _worn_piece()
-	%MendOne.visible = piece != null and Supplies.at_home(_player)
-	if %MendOne.visible or (piece and piece.condition() <= 0.0):
-		_description.text = _mend_words(piece) if %MendOne.visible else "Dà la metà finché non si ripara, a casa."
+	%MendOne.visible = piece != null and Supplies.at_home(_player) and Mending.unlocked()
+	if %MendOne.visible or (piece and piece.condition() < Mending.URGENT):
+		_description.text = _mend_words(piece) if %MendOne.visible else _worn_words(piece)
 		_description.max_lines_visible = 2
 	if _equip_selected:
 		_action.disabled = false

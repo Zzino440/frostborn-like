@@ -11,7 +11,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 - [ ] **La spina è la progressione**: «Ti sei svegliato senza nome. Fattene uno»: livelli e rune, equipaggiamento a gradini con la Forza, focolare che cresce, terre che si aprono abbattendo i re dei tumuli. Progettata e costruita da Claude in autonomia nella notte del 2026-12-22 (v0.2.0, su `develop`) → `docs/progression.md`, `docs/dungeon.md`. **Da confermare con l'utente dopo averla giocata**: storia, nomi dei re, ritmo.
 - L'inverno resta contorno: una nevicata ogni tanto, niente si blocca → `docs/progression.md` → «Le stagioni, contorno».
 - Da decidere ancora (domande del 2026-12-18, non risposte): **single player e offline** come punto di forza dichiarato («nessuno ti distrugge la base») o co-op tra amici più avanti; villaggio che cresce (abitanti che lavorano le stazioni) scartato per ora: il più caro da fare da soli.
-- **Grind onesto** (2026-12-18): il grind resta, ma non gonfiando le quantità; cresce con i contenuti nuovi; mai un muro e sempre con uno scopo; ogni contenuto si tara su questo → `docs/balance.md` → «Principio: grind onesto».
+- **Grind onesto, poi più severo** (2026-12-18 e 2026-12-28, scelte dell'utente): mai un muro e sempre con uno scopo; dal 28 costi, tempi e rarità più vicini a Frostborn senza il suo hardcore; varietà ed eventi per renderlo piacevole arriveranno dopo; ogni contenuto si tara su questo → `docs/balance.md` → «Economia severa».
 - [ ] **Da pensare: la Nebbia** (idea emersa nel grill del 2026-12-22; nel gioco non c'è): una zona o una stagione coperta di nebbia da cui escono i nemici, per dare un motivo in più agli urli. Solo un'idea.
 - [ ] **Eventi sulle mappe** (appunto dell'utente del 2026-12-19): fatti il 2026-12-25 come **presagi**, sette, da provare con F5 e confermare → `docs/progression.md` → «I presagi». Eventi piccoli dentro una visita: `game/world/zones/finds/`.
 - Nome: «frostborn-like» è solo il nome di lavoro, il gioco avrà un nome suo (detto dall'utente il 2026-12-18). Nella schermata iniziale c'è un titolo provvisorio.
@@ -36,7 +36,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 2. Cerchio della sala del re (`barrow_ring_v01.png`): ridisegnarlo, somiglia troppo a un segno islandese tradizionale.
 3. Armi rare con un nome e un effetto loro.
 4. Raccolta e bottino più gustosi: pezzi che volano nello zaino, suoni al tocco dei pulsanti, «prendi tutto» tenendo premuto.
-5. Seconda tappa della casa: legno duro da Bersi, ordini di Odd.
+5. Seconda tappa della casa: legno duro da Bersi (dal 2026-12-28 è raro apposta: pochissimo, o niente → `docs/balance.md` → «Economia severa», regola 4), ordini di Odd.
 6. Canvas della UI da riallineare al gioco (qui era in sola lettura).
 
 **Meshy (371 crediti)**: prima i vestiti da rifare sul corpo v09, poi nemici con un modello loro; i tumuli non ne hanno bisogno.
@@ -80,13 +80,18 @@ Trovato nel giro completo delle prove, c'era già prima di togliere il guardiano
 
 ## Urgente
 
+- [ ] **Economia severa** (2026-12-28, scelta dell'utente: «rendere davvero un po' grindy il gioco»). Fatto tutto, `BALANCE ok` e prove headless passate; numeri stimati su partite simulate, **da provare con F5 e sul telefono** → `docs/balance.md` → «Economia severa», «La curva»:
+  - banco delle riparazioni: forma, colori e icona v01 approvati il 2026-12-28, da provare con F5; suono della mola fatto (`tools/audio/build_mending_sounds.py`, scelta di Claude fra tre), da ascoltare in gioco;
+  - da guardare giocando: se le attese della fucina pesano, se il terzo atto annoia, se una vena sola di rame fa venire voglia di tornarci o stanca, se cose che durano la metà danno fastidio;
+  - i costi si confrontano con le uscite vere: se una partita con F5 va molto più svelta o più lenta di 9–10 · 17–21 · 19–24 · 15–16 uscite per atto, si ritoccano i numeri, non le regole;
+  - idee dell'utente per rendere il grind più vario, dopo: eventi a caso sulla mappa e nelle terre, altre attività.
 - [ ] **Bilanciamento: impegnarsi e volere l'equipaggiamento migliore** (2026-12-27, richiesta dell'utente; su `develop` dal 2026-12-28). Fatto tutto, prove headless passate; **da provare con F5 e sul telefono**:
   - cure a gradini (si scuriscono mentre aspettano) e tre tacche di vigore sulla Schivata → `docs/balance.md` → «Cure», `docs/combat.md` → «Il vigore»; da approvare l'icona della pozione di gelo;
   - vestiti che tolgono 15 · 30 · 45 · 60% dei colpi, nemici e re più duri e meno a memoria → `docs/balance.md` → «Quanto costa uno scontro», «I re misurati», `docs/combat.md` → «Nemici meno a memoria»;
   - ultime due porte che chiedono i sigilli di tutte e due le terre rosse e il focolare al 6 → `docs/progression.md` → «Le terre»;
   - pezzo del re da Skarde e dal Senza Nome (dal 2026-12-28 provvisorio: un capo epico), bracieri che avvicinano il pezzo del re, pezzi pronti nelle cripte rosse → `docs/dungeon.md` → «Ricompense», «Cripte».
   - Da guardare giocando: se con un grado in meno un re è un muro (nelle prove si vince quasi mai) e se il Bosco cupo resta troppo duro col secondo grado a metà.
-- [ ] **Tumuli dei re meno lineari** (2026-12-27, richiesta dell'utente): due proposte mandate, sala centrale (consigliata) o bivio; si costruisce la sua scelta → `docs/dungeon.md` → «Da decidere con l'utente».
+- [ ] **Tumuli dei re, la sala di mezzo** (2026-12-28, richiesta dell'utente; forma scelta da Claude su sua indicazione): costruita, prove headless passate; da approvare, provare con F5 (tutti e quattro, almeno due ordini diversi delle ali) e misurare sul telefono (`"barrow frost"`, stanza `hub`) → `docs/dungeon.md` → «La sala di mezzo».
 - [ ] **Gesti ed effetti giusti per re, capi e guardie** (2026-12-28, richiesta dell'utente): fatti, un gesto per mossa; da approvare sui filmati, provare con F5 e ascoltare (Vemund che ulula con la sua voce, al posto del corno) → `docs/dungeon.md` → «I gesti dei re».
 - [ ] **Figure nuove delle cripte** (2026-12-27 e 28, `docs/dungeon.md` → «Le figure delle cripte»): Portachiusa, Scarno, Veglio e Legati (i gemelli incatenati) sono fatti, da approvare sui filmati, provare con F5 (difficoltà, morti delle cripte più duri), ascoltare (voci e suoni di Scarno, Veglio e Legati) e misurare sul telefono. Se il flusso piace, farne una skill (`tools/sculpt/README.md`).
 - [ ] **Il Guerriero** (grill con l'utente del 2026-12-22, unito in `develop` il 2026-12-23; decisioni in `docs/combat.md` → «Il Guerriero: cosa si costruisce», classi in `docs/progression.md` → «Le due classi»). A pezzi, provando spesso: il giudizio è «è divertente?», non «la prova passa».

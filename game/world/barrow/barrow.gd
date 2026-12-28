@@ -1,13 +1,14 @@
 class_name Barrow
 extends GameMap
-## Un tumulo (docs/dungeon.md): la scala che scende, tre o quattro stanze pescate dal mazzo e mai uguali fra loro, la porta ad
-## anelli, la sala del re e la luce in fondo. Le stanze stanno in fila verso nord; quella dopo si vede (e vive) solo quando la
-## porta si apre, e la porta la apre il PG (BarrowDoor). Tutto viene da `seed_value`: lo stesso numero rifà la stessa discesa. La discesa non si salva.
+## Un tumulo (docs/dungeon.md). Dai re le stanze stanno attorno a una sala di mezzo (BarrowCross): tre ali da fare nell'ordine che si vuole,
+## in fondo a ognuna un segno della porta ad anelli, e coi tre segni la sala del re. Le cripte e il tumulo senza fondo hanno le stanze in
+## fila. Una stanza si vede (e vive) solo quando la sua porta si apre, e la porta la apre il PG (BarrowDoor). `rooms` va dall'ingresso alla
+## sala del re, e `doors[i]` è la porta che dà in `rooms[i + 1]`. Tutto viene da `seed_value`: lo stesso numero rifà la stessa discesa, che
+## non si salva.
 
 signal plan_changed                    ## una stanza nuova vista: la minimappa la aggiunge
 
 const ENTRANCE := preload("res://game/world/barrow/rooms/room_entrance.tscn")
-const ANTECHAMBER := preload("res://game/world/barrow/rooms/room_antechamber.tscn")
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const GATE_ICON := preload("res://assets/third_party/game_icons/dungeon_gate.svg")
 const BANDAGE := preload("res://data/items/consumables/con_bandage_base.tres")
@@ -22,11 +23,29 @@ const VEIL_AFTER := 0.65               ## secondi dal primo passo a quando la lu
 const VEIL_TIME := 0.7                 ## …e quanto ci mette
 const GRACE := 0.8                     ## secondi fra la porta aperta e il primo passo di chi c'è dietro
 const FAR_NORTH := 12.0                ## metri dalla porta oltre cui la stanza di là non entra nell'inquadratura (verso nord…
-const FAR_SOUTH := 7.0                 ## …e verso la camera): lì si spegne
+const FAR_SOUTH := 7.0                 ## …verso la camera…
+const FAR_SIDE := 16.0                 ## …e di lato): lì si spegne
 const FAR_BACK := 1.5                  ## quanto deve tornare vicina prima di riaccendersi
-const SIDE_ODDS := 0.6                 ## quante volte una cameretta segnata nella pianta c'è davvero
+const VAST := 1000.0                   ## metri: più di qualsiasi tumulo
+const HALL_SIDE := 13.0                ## dal mezzo della sala del re, metri a cui comincia il posto delle ali…
+const LOW_SIDE := 9.0                  ## …e dal mezzo della navata, quello dell'ala bassa
+const BLEND := 1.6                     ## di quanto si toccano le nebbie di due parti mai viste: ognuna sfuma sul bordo
+const NEARER: Array[float] = [0.0, 0.35, 0.7, 1.0]         ## quanto si è vicini al re con 0–3 segni (BarrowOmen)
+const WING_FIRE := 2.5                 ## forza del braciere di un'ala finita
+const SIDE_ODDS := 0.6                 ## quante volte una cameretta segnata nella pianta c'è davvero (stanze in fila)
 const SIDE_SHARE := 0.34               ## quota di una pila del baule del re che finisce in una cameretta
 const REVEAL := 2.2                    ## secondi in cui si accendono i fuochi della stanza nuova
+
+
+## Un'ala della sala di mezzo. Chi le ha giurato aspetta in una nicchia accanto alla porta del re, e si alza quando il PG torna col suo segno.
+class Wing:
+	var rooms: Array[BarrowRoom] = []
+	var fire := -1                     ## il suo braciere, nella sala
+	var sworn: Array[BarrowSleeper] = []
+	var owed := 0                      ## morti ancora da togliere alle nicchie dell'ala: stanno in quelle della sala
+	var learned := false               ## la lastra è letta
+	var greeted := false               ## e si è già tornati
+
 
 static var next_seed := 0              ## prove e ricostruzioni: 0 = a caso
 
@@ -34,7 +53,8 @@ static var next_seed := 0              ## prove e ricostruzioni: 0 = a caso
 
 var seed_value := 0
 var rooms: Array[BarrowRoom] = []
-var doors: Array[BarrowDoor] = []      ## uscita di ogni stanza (null = porta ad anelli)
+var doors: Array[BarrowDoor] = []      ## `doors[i]` dà in `rooms[i + 1]` (null = porta ad anelli)
+var hub: BarrowRoom                    ## la sala di mezzo (null = stanze in fila)
 var hall: BarrowHall
 var ring_door: RingDoor
 var here := 0                          ## stanza in cui sta il PG
@@ -51,8 +71,11 @@ var _rift := BarrowRift.new()          ## quello che c'è oltre i muri
 var _omen := BarrowOmen.new()          ## i segni del re che si avvicina
 var _stray := 1.5
 var _left := false
-var _seen := 0                         ## la stanza più avanti in cui si è stati
+var _known: Dictionary[BarrowRoom, bool] = {}      ## le stanze viste
 var _ended := false                    ## si è aperto il fondo dell'ultima stanza: di là si vede
+var _bars: Dictionary[BarrowRoom, BarrowDoor] = {}         ## la porta che si sblocca quando la stanza è finita…
+var _steles: Dictionary[BarrowRoom, BarrowStele] = {}      ## …e la lastra che spunta
+var _wings: Array[Wing] = []
 var _warned: Dictionary[int, bool] = {}
 var _exits: Array[Vector3] = []        ## punti da cui si esce (mondo)
 var _grate: BarrowGate                 ## quella che cade alle spalle di chi entra nell'ultima sala
@@ -188,9 +211,13 @@ func rebuild() -> void:
 	_sides = 0
 	_warned.clear()
 	hall = null
+	hub = null
 	ring_door = null
 	here = 0
-	_seen = 0
+	_known.clear()
+	_bars.clear()
+	_steles.clear()
+	_wings.clear()
 	_ended = false
 	_left = false
 	_down = Vector3.INF
@@ -240,6 +267,29 @@ func _assemble() -> void:
 	$Ambience.apply($Ambience.preset)
 	($AmbientSound as AmbiencePlayer).dress(BarrowKit.look.near, BarrowKit.look.far)
 	_told = {}
+	spawn_point.position = Vector3(0.0, BarrowRoom.LANDING, 6.1)
+	_exits = [to_global(Vector3(0.0, BarrowRoom.LANDING, 7.5))]
+	var around: Array[BarrowRoom] = []
+	if _spreads():
+		around = _pick_wings()
+	if around.is_empty():
+		_in_a_row(holder)
+	else:
+		_crossing(holder, around)
+	_mark_doors()
+	_light.bake(rooms, BarrowTrials.HALF_LIGHT if &"dark" in trials else 1.0)
+	_rift.dig(rooms, _light.bakes, seed_value)
+	_know(0)
+	_omen.begin()
+
+
+## Le stanze stanno attorno a una sala di mezzo: solo dai re. Con meno di tre stanze (prove) non ci sarebbero tre ali.
+func _spreads() -> bool:
+	return depths == null and data.rooms > 2
+
+
+## Una dopo l'altra verso nord, tutte dietro porte di legno.
+func _in_a_row(holder: Node3D) -> void:
 	var at := Vector3.ZERO
 	var scenes := _pick_rooms()
 	for scene in scenes:
@@ -255,14 +305,118 @@ func _assemble() -> void:
 		room.build(_rng.randi(), _rng.randf() < 0.5)
 		rooms.append(room)
 		at += room.at(room.exit_cell) + Vector3(0.0, 0.0, -BarrowRoom.CELL)
-	spawn_point.position = Vector3(0.0, BarrowRoom.LANDING, 6.1)
-	_exits = [to_global(Vector3(0.0, BarrowRoom.LANDING, 7.5))]
 	_build_end(holder, at)
-	_mark_doors()
-	_light.bake(rooms, BarrowTrials.HALF_LIGHT if &"dark" in trials else 1.0)
-	_rift.dig(rooms, _light.bakes, seed_value)
-	_know(0)
-	_omen.begin()
+	for i in rooms.size():
+		rooms[i].before = rooms[i - 1] if i else null
+		rooms[i].region = _north_of(rooms[i], -VAST, VAST)
+
+
+## La sala di mezzo, le tre ali attorno (bassa, corta, lunga) e in fondo quella del re.
+func _crossing(holder: Node3D, around: Array[BarrowRoom]) -> void:
+	var cross := BarrowCross.new()
+	var dead := mini(data.awake - 1, 2)
+	cross.lay(around, _rng, dead, most_sides())
+	hub = cross.hub
+	rooms.append(hub)
+	rooms.append_array(around)
+	for i in rooms.size():
+		var room := rooms[i]
+		holder.add_child(room)
+		var at: Vector2i = cross.spots.get(room, Vector2i.ZERO)
+		room.position = Vector3(at.x, 0.0, at.y) * BarrowRoom.CELL
+		room.deep = 0.6 if room == hub else 0.5 if i < 4 else 0.8
+		room.told = _told
+		room.build(_rng.randi(), room.flipped)
+		if room == hub:
+			continue
+		_sides += int(room.with_side)
+		room.before = hub if i < 4 else around[2]
+		var inner := LOW_SIDE if room.loops else HALL_SIDE
+		room.region = _north_of(room, inner, VAST) if at.x > 0 else _north_of(room, -VAST, -inner)
+		if room.loops:                     # di là dalla sua uscita si è di nuovo nella sala
+			room.region = room.region.intersection(Rect2(-VAST, room.to_global(room.far_end()).z, 2.0 * VAST, VAST))
+		if i < 4:
+			_wings.append(Wing.new())
+			_wings[-1].owed = dead
+		_wings[-1].rooms.append(room)
+	_build_end(holder, hub.at(hub.exit_cell) + Vector3(0.0, 0.0, -BarrowRoom.CELL))
+	hall.before = hub
+	hall.region = _north_of(hall, -HALL_SIDE, HALL_SIDE)
+	_close_ways(cross, dead)
+
+
+## Da questa stanza in su, fra due metri a est della sala di mezzo.
+func _north_of(room: BarrowRoom, west: float, east: float) -> Rect2:
+	return Rect2(global_position.x + west, room.global_position.z + 1.0 - VAST, east - west, VAST)
+
+
+## Le porte delle ali, sempre aperte a chi le spinge; quella fra le due stanze della lunga; la porta ad anelli; la strada che dall'ala bassa
+## torna nella sala. E in fondo a ogni ala una lastra, ancora sotto terra.
+func _close_ways(cross: BarrowCross, dead: int) -> void:
+	for i in range(1, rooms.size() - 1):
+		var room := rooms[i]
+		var door := _door(room.before, cross.ways.get(room, room.before.exit_cell), i - 1)
+		doors.append(door)
+		if room.before == hub:
+			door.unbar(true)
+		else:
+			_bars[room.before] = door
+	ring_door = RingDoor.new()
+	ring_door.setup(_rng)
+	hub.add_child(ring_door)
+	ring_door.position = hub.at(hub.exit_cell) + Vector3(0.0, 0.0, 1.0)
+	ring_door.opening.connect(_reveal.bind(rooms.size() - 2, ring_door))
+	ring_door.opened.connect(_show_rooms)
+	doors.append(null)
+	var low := rooms[1]
+	var back := BarrowDoor.new()
+	low.add_child(back)
+	back.position = low.at(low.exit_cell) + Vector3(0.0, 0.0, 1.0)
+	back.tell(&"hand", 0.5)
+	_bars[low] = back
+	var grate := BarrowGate.new()
+	grate.stays = true
+	hub.add_child(grate)
+	grate.position = hub.at(cross.loop) + Vector3(0.0, 0.0, -1.0)
+	back.opening.connect(grate.open)
+	var rings: Array[int] = [0, 1, 2]
+	for wing in _wings:
+		var last: BarrowRoom = wing.rooms[-1]
+		var stele := BarrowStele.new()
+		stele.ring = rings.pop_at(_rng.randi_range(0, rings.size() - 1))
+		stele.shown = ring_door.answer[stele.ring]
+		last.add_child(stele)
+		stele.position = last.at(last.exit_cell) + Vector3(0.0, 0.0, -0.35) if last.dead_end else last.at(last.spot("t")[0])
+		stele.read.connect(_learn.bind(wing))
+		stele.bury()
+		_steles[last] = stele
+		wing.fire = hub.fire_at(cross.fires[wing.rooms[0]])
+		for cell: Vector2i in cross.graves[wing.rooms[0]].slice(0, maxi(dead - wing.owed, 1)):         # dove l'ala non ne aveva da dare, uno solo
+			var sworn := _sleeper(hub, cell, true)
+			if sworn:
+				wing.sworn.append(sworn)
+	for i in range(1, rooms.size() - 1):
+		_try_unbar(rooms[i], true)
+
+
+## Le stanze attorno alla sala di mezzo: la bassa, che deve starle accanto, poi la corta e una o due per la lunga. Vuoto = non ce n'è abbastanza.
+func _pick_wings() -> Array[BarrowRoom]:
+	var out: Array[BarrowRoom] = []
+	var deck := data.deck.duplicate()
+	var low := deck.filter(func(scene: PackedScene) -> bool: return BarrowCross.rows(scene) <= BarrowCross.LOW_ROWS)
+	if low.is_empty():
+		return out
+	var picked: Array[PackedScene] = [low[_rng.randi_range(0, low.size() - 1)]]
+	deck.erase(picked[0])
+	for i in mini(data.rooms - 1, deck.size()):
+		picked.append(deck.pop_at(_rng.randi_range(0, deck.size() - 1)))
+	if picked.size() < 3:
+		return out
+	if data.signature:
+		picked[-1] = data.signature
+	for scene in picked:
+		out.append(scene.instantiate())
+	return out
 
 
 ## Camerette per discesa, al più.
@@ -270,7 +424,7 @@ func most_sides() -> int:
 	return 2
 
 
-## Le stanze di questa discesa, dall'ingresso all'anticamera, mai due uguali.
+## Le stanze in fila, dall'ingresso in poi, mai due uguali.
 func _pick_rooms() -> Array[PackedScene]:
 	var deck := data.deck.duplicate()
 	var picked: Array[PackedScene] = [ENTRANCE]
@@ -278,8 +432,6 @@ func _pick_rooms() -> Array[PackedScene]:
 		picked.append(deck.pop_at(_rng.randi_range(0, deck.size() - 1)))
 	if depths == null and data.signature:
 		picked[-1] = data.signature
-	if depths == null:
-		picked.append(ANTECHAMBER)
 	return picked
 
 
@@ -298,7 +450,8 @@ func _build_end(holder: Node3D, at: Vector3) -> void:
 	hall.build(_rng.randi())
 	rooms.append(hall)
 	for i in rooms.size() - 1:
-		_fill(i)
+		if rooms[i] != hub:
+			_fill(i)
 	_fill_hall()
 	if depths:
 		_down = hall.to_global(hall.way_out)
@@ -310,6 +463,10 @@ func _build_end(holder: Node3D, at: Vector3) -> void:
 func _fill(i: int) -> void:
 	var room := rooms[i]
 	var graves := _graves(room)
+	for wing in _wings:
+		while wing.owed > 0 and room in wing.rooms and graves.size() >= 4:
+			graves.remove_at(_rng.randi_range(0, graves.size() - 1))
+			wing.owed -= 1
 	if room.side:
 		_plan_side(room.side, graves)
 	for cell: Vector2i in graves:
@@ -346,24 +503,22 @@ func _fill(i: int) -> void:
 	if room.secret:
 		room.secret.found.connect(plan_changed.emit)
 	_fires(room)
-	if room.ring_door:
-		ring_door = RingDoor.new()
-		ring_door.setup(_rng)
-		room.add_child(ring_door)
-		ring_door.position = room.at(room.exit_cell) + Vector3(0.0, 0.0, 1.0)
-		ring_door.opening.connect(_reveal.bind(i, ring_door))
-		ring_door.opened.connect(_show_rooms)
-		doors.append(null)
-	else:
-		var door := BarrowDoor.new()
-		room.add_child(door)
-		door.position = room.at(room.exit_cell) + Vector3(0.0, 0.0, 1.0)
-		door.opening.connect(_reveal.bind(i, door))
-		door.opened.connect(_step_through.bind(i))
-		doors.append(door)
-		if not room.spot("1").is_empty():
-			_riddle(room, i)
-		_try_unbar(i, true)
+	if not room.spot("1").is_empty():
+		_riddle(room)
+	if hub == null:                            # attorno alla sala di mezzo le porte le mette `_close_ways`
+		_bars[room] = _door(room, room.exit_cell, i)
+		doors.append(_bars[room])
+		_try_unbar(room, true)
+
+
+## La porta da questa casella di `room` a `rooms[i + 1]`.
+func _door(room: BarrowRoom, cell: Vector2i, i: int) -> BarrowDoor:
+	var door := BarrowDoor.new()
+	room.add_child(door)
+	door.position = room.at(cell) + Vector3(0.0, 0.0, 1.0)
+	door.opening.connect(_reveal.bind(i, door))
+	door.opened.connect(_step_through.bind(i))
+	return door
 
 
 ## Cosa c'è nella cameretta, e da dove viene: i morti dalle nicchie della stanza quando sono abbastanza, il bottino dal baule in fondo
@@ -467,8 +622,6 @@ func _some(cells: Array) -> Array:
 
 
 func _fill_hall() -> void:
-	if ring_door:
-		_place_slabs()
 	var king := (depths.king() if depths else data).king.instantiate()
 	_toughen(king, 1.0)                        # il re ha già i numeri del suo anello (data/enemies/enemy_king_*.tres)
 	hall.add_child(king)
@@ -484,23 +637,6 @@ func _fill_hall() -> void:
 	hall.king_rose.connect(_on_king_rose)
 	hall.king_fell.connect(_on_king_fell)
 	hall.way_opened.connect(_know.bind(rooms.size()))
-
-
-## Tre lastre coi segni della porta ad anelli, in tre stanze diverse (le più lontane dall'ingresso se sono di più).
-func _place_slabs() -> void:
-	var where: Array[BarrowRoom] = []
-	for room in rooms:
-		if not room.spot("t").is_empty():
-			where.append(room)
-	for ring in 3:
-		var room := where[(where.size() - 3 + ring) % where.size()] if where.size() >= 3 else where[ring % where.size()]
-		var cells := room.spot("t")
-		var stele := BarrowStele.new()
-		stele.ring = ring
-		stele.shown = ring_door.answer[ring]
-		room.add_child(stele)
-		stele.position = room.at(cells[ring % cells.size()] if where.size() < 3 else cells[0])
-		stele.read.connect(func(which: int) -> void: ring_door.known[which] = true)
 
 
 func foes_to_come() -> Array[PackedScene]:
@@ -523,11 +659,14 @@ func show_ahead() -> void:
 	for room in rooms:
 		room.show()
 	var above := Camera3D.new()
+	var ground := _light.bakes[rooms[0]].area
+	for room in rooms:
+		ground = ground.merge(_light.bakes[room].area)
 	above.projection = Camera3D.PROJECTION_ORTHOGONAL
-	above.size = 60.0 - rooms[-1].position.z
+	above.size = ground.size.y + 30.0
 	above.far = 100.0
 	add_child(above)
-	above.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 50.0, rooms[-1].position.z * 0.5))
+	above.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(ground.get_center().x, 50.0, ground.get_center().y))
 	above.make_current()
 	for n in 3:
 		await get_tree().process_frame
@@ -575,9 +714,10 @@ func _toughen(enemy: Node, own := data.strength) -> void:
 		enemy.data.set(&"moves", harder)
 
 
-func _sleeper(room: BarrowRoom, cell: Vector2i) -> void:
+## `bound` = ha giurato: aspetta che il PG torni col segno della sua ala.
+func _sleeper(room: BarrowRoom, cell: Vector2i, bound := false) -> BarrowSleeper:
 	if data.sleepers.is_empty():
-		return
+		return null
 	var side := Vector2i.ZERO
 	for way: Vector2i in [BarrowRoom.SOUTH, BarrowRoom.EAST, BarrowRoom.WEST]:
 		# Mai verso l'uscita (si sveglierebbe oltre la porta) né nelle stanze nascoste: lì nessuno lo trova e la porta resta sbarrata.
@@ -590,8 +730,10 @@ func _sleeper(room: BarrowRoom, cell: Vector2i) -> void:
 	var sleeper := BarrowSleeper.new()
 	sleeper.name = "Sleeper"
 	sleeper.out = wall.basis.z
+	sleeper.bound = bound
 	enemy.add_child(sleeper)
 	sleeper.woke.connect(_rouse.bind(room))
+	return sleeper
 
 
 ## Uno si è svegliato: gli altri lo sentono, uno dopo l'altro.
@@ -606,7 +748,7 @@ func _rouse(room: BarrowRoom) -> void:
 		var next: BarrowSleeper = null
 		for enemy in room.enemies:
 			var sleeper := (enemy.get_node_or_null(^"Sleeper") if is_instance_valid(enemy) else null) as BarrowSleeper
-			if sleeper and not sleeper.awake and (next == null or enemy.global_position.distance_squared_to(_player.global_position) \
+			if sleeper and not sleeper.awake and not sleeper.bound and (next == null or enemy.global_position.distance_squared_to(_player.global_position) \
 					< next.get_parent().global_position.distance_squared_to(_player.global_position)):
 				next = sleeper
 		if next == null:
@@ -663,13 +805,13 @@ func _urns(room: BarrowRoom, where: Vector3) -> void:
 		urn.position = where + Vector3(cos(angle), 0.0, sin(angle)) * _rng.randf_range(0.36, 0.55)
 		urn.setup(_rng.randi_range(0, 2), _rng.randf() * TAU)
 		var roll := _rng.randf()
-		if roll < 0.16:
+		if roll > 0.95:
 			urn.loot = SILVER
-		elif roll < 0.42:
+		elif roll < 0.26:
 			urn.loot = preload("res://data/items/resources/res_bone_base.tres")
-		elif roll < 0.55:
+		elif roll < 0.39:
 			urn.loot = preload("res://data/items/resources/res_cloth_base.tres")
-		elif roll < 0.75:
+		elif roll < 0.59:
 			urn.loot = preload("res://data/items/consumables/con_salve_base.tres")   # la vita non torna da sola: qualcosa si trova qui
 
 
@@ -710,7 +852,7 @@ func _fires(room: BarrowRoom) -> void:
 
 
 ## Tre pilastri da girare come dicono le lastre sui muri: a sinistra, in fondo, a destra.
-func _riddle(room: BarrowRoom, i: int) -> void:
+func _riddle(room: BarrowRoom) -> void:
 	room.solved = false
 	var stones: Array[BarrowTurnstone] = []
 	var slabs := room.spot("K")
@@ -740,7 +882,7 @@ func _riddle(room: BarrowRoom, i: int) -> void:
 				stones[n].lock()
 				BarrowKit.glow(marks[n], 1.4)
 			room.solved = true
-			_try_unbar(i))
+			_try_unbar(room))
 
 
 func _slab_sign(room: BarrowRoom, cell: Vector2i, texture: Texture2D) -> MeshInstance3D:
@@ -761,13 +903,16 @@ func _slab_sign(room: BarrowRoom, cell: Vector2i, texture: Texture2D) -> MeshIns
 func _physics_process(_delta: float) -> void:
 	if _player == null or not _player.can_process():
 		return
-	var z := _player.global_position.z
-	while here + 1 < rooms.size() and z < rooms[here + 1].global_position.z + 0.6:
-		here += 1
-		_enter_room()
-	while here > 0 and z > rooms[here].global_position.z + 1.4:
-		here -= 1
+	var at := Vector2(_player.global_position.x, _player.global_position.z)
+	while rooms[here].before and not rooms[here].region.grow(0.4).has_point(at):
+		here = rooms.find(rooms[here].before)
 		_show_rooms()                  # tornando indietro la stanza di prima ridà il suo pavimento
+		_greet()
+	var next := _ahead(at)
+	while next > 0:
+		here = next
+		_enter_room()
+		next = _ahead(at)
 	if depths and _player.global_position.distance_squared_to(_down) < 1.2:
 		depths.finish_floor()
 	if not _left:
@@ -776,6 +921,14 @@ func _physics_process(_delta: float) -> void:
 				_left = true
 				_leave()
 	_hint_door()
+
+
+## La stanza in cui si è appena entrati da quella in cui si era (0 = nessuna).
+func _ahead(at: Vector2) -> int:
+	for i in rooms.size():
+		if rooms[i].before == rooms[here] and rooms[i].region.grow(-0.4).has_point(at):
+			return i
+	return 0
 
 
 func _process(delta: float) -> void:
@@ -808,10 +961,12 @@ func _breathe() -> void:
 ## Chi finisce oltre i muri (spinto, o girando attorno a un ostacolo) non si può raggiungere, e la porta resterebbe sbarrata per
 ## sempre: torna al suo posto.
 func _call_back_strays() -> void:
-	for i in range(maxi(here - 1, 0), mini(here + 2, rooms.size())):
-		for enemy in rooms[i].enemies:
+	for room in rooms:
+		if not room.present:
+			continue
+		for enemy in room.enemies:
 			if is_instance_valid(enemy) and enemy.is_in_group(Targeting.GROUP) and enemy.is_physics_processing() \
-					and not rooms.any(func(room: BarrowRoom) -> bool: return room.visible and room.holds(enemy.global_position)):
+					and not rooms.any(func(other: BarrowRoom) -> bool: return other.visible and other.holds(enemy.global_position)):
 				enemy.global_position = enemy.home
 
 
@@ -826,7 +981,7 @@ func _enter_room() -> void:
 ## Una grata cade alle spalle di chi entra nell'ultima sala: da lì si esce solo a cose finite.
 func _shut_behind() -> void:
 	if _grate == null:
-		var before := rooms[here - 1]
+		var before := rooms[here].before
 		_grate = BarrowGate.new()
 		before.add_child(_grate)
 		_grate.position = before.at(before.exit_cell) + Vector3(0.0, 0.0, 0.1 if before.ring_door else -0.5)   # oltre i battenti aperti
@@ -834,31 +989,36 @@ func _shut_behind() -> void:
 	_grate.close()
 
 
-## Si vedono (e vivono) la stanza in cui si è, quella prima e quella dopo se la porta è aperta e sono abbastanza vicine da entrare
-## nell'inquadratura. Le altre per il giocatore non ci sono (BarrowRoom.set_awake).
+## Si vedono (e vivono) la stanza in cui si è, quella da cui si viene e quelle dopo, se la porta è aperta e sono abbastanza vicine da entrare
+## nell'inquadratura. Attorno alla sala di mezzo si vede anche una stanza già vista di là dal vuoto, ma ferma. Le altre per il giocatore non ci
+## sono (BarrowRoom.set_awake).
 func _show_rooms() -> void:
+	var at := rooms[here]
 	for i in rooms.size():
-		var on := i == here or (absi(i - here) == 1 and _way_seen(mini(i, here)) and _in_sight(i))
-		if rooms[i].visible != on:
-			rooms[i].visible = on
-		var awake := on and (i <= here or _way_open(here))
-		rooms[i].set_awake(awake)
+		var room := rooms[i]
+		var ahead := room.before == at
+		var joined := ahead and _way_seen(i - 1) or at.before == room and _way_seen(here - 1)
+		var on := room == at or (joined or hub != null and _known.has(room)) and _in_sight(room)
+		if room.visible != on:
+			room.visible = on
+		room.set_awake(on and (room == at or joined and (not ahead or _way_open(i - 1))))
 
 
-func _in_sight(i: int) -> bool:
+func _in_sight(room: BarrowRoom) -> bool:
 	if _player == null:
 		return true
-	var edge := rooms[maxi(i, here)].global_position.z + 1.0
-	var far := absf(_player.global_position.z - edge)
-	if far < (FAR_NORTH if i > here else FAR_SOUTH) + (0.0 if not rooms[i].visible else FAR_BACK):
+	var more := FAR_BACK if room.visible else 0.0
+	var at := Vector2(_player.global_position.x, _player.global_position.z)
+	if _light.bakes[room].area.grow_individual(FAR_SIDE + more, FAR_SOUTH + more, FAR_SIDE + more, FAR_NORTH + more).has_point(at):
 		return true
-	return rooms[i].returning > 0 or i < here and rooms[i].roused()      # chi insegue non sparisce con la sua stanza
+	return room.returning > 0 or (hub != null or room == rooms[here].before) and room.roused()      # chi insegue non sparisce con la sua stanza
 
 
-## La porta della stanza `i` si sta aprendo: di là compare la stanza, buia, e i fuochi prendono dal più vicino al più lontano.
+## La porta che dà in `rooms[i + 1]` si sta aprendo: compare la stanza, buia, e i fuochi prendono dal più vicino al più lontano.
 func _reveal(i: int, door: Node3D) -> void:
-	if i < doors.size() and doors[i]:
-		rooms[i].unveil()
+	if door is BarrowDoor:
+		var room: BarrowRoom = door.get_parent()
+		room.unveil(Vector2i((Vector2(door.position.x, door.position.z - 1.0) / BarrowRoom.CELL).round()))
 	_know(i + 1)
 	if i + 1 < rooms.size():
 		_show_rooms()
@@ -866,11 +1026,21 @@ func _reveal(i: int, door: Node3D) -> void:
 	plan_changed.emit()
 
 
-## La stanza `i` si è vista. Oltre l'ultima porta ancora chiusa c'è solo nebbia (BarrowRift): si apre anche quella, e si vede tutto.
+## La stanza `i` si è vista. Di là dalle porte ancora chiuse c'è solo nebbia (BarrowRift): si apre anche il fondo dell'ultima, e si vede tutto.
 func _know(i: int) -> void:
-	_seen = clampi(i, _seen, rooms.size() - 1)
 	_ended = _ended or i >= rooms.size()
-	BarrowRift.shut(BarrowRift.OPEN if _ended else rooms[_seen].to_global(rooms[_seen].far_end()).z)
+	var last := rooms[-1]
+	var room := rooms[mini(i, rooms.size() - 1)]
+	while room:
+		_known[room] = true
+		room = room.before
+	var unseen: Array[Rect2] = []
+	for other in rooms:
+		if not _known.has(other) and _known.has(other.before):
+			unseen.append(other.region if other.loops else other.region.grow_individual(BLEND, 0.0, BLEND, 0.0))
+	if _known.has(last) and not _ended:
+		unseen.append(Rect2(last.region.position.x, last.to_global(last.far_end()).z - VAST, last.region.size.x, VAST))
+	BarrowRift.shut(unseen)
 
 
 ## Porta aperta: di là ci si muove, ma chi aspettava lascia il tempo di guardare.
@@ -890,19 +1060,61 @@ func sack_spot() -> Vector3:
 ## Pavimento delle stanze viste finora (minimappa).
 func floor_plan() -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	for i in _seen + 1:
-		out.append_array(rooms[i].floor_plan())
+	for room in rooms:
+		if _known.has(room):
+			out.append_array(room.floor_plan())
 	return out
 
 
-## Dalla stanza `i` si passa in quella dopo.
+## Quanto si è vicini al re, da 0 (appena scesi) a 1 (alla sua porta): la strada fatta, o i segni trovati (BarrowOmen).
+func closeness() -> float:
+	return NEARER[ring_door.known.count(true)] if hub else rooms[here].deep
+
+
+## La porta verso il re, dalla stanza in cui si è (null = si è in un'ala, o già da lui).
+func door_ahead() -> Node3D:
+	if hub:
+		return ring_door if rooms[here] == hub else null
+	return doors[here] if here < doors.size() else null
+
+
+## Letta la lastra di un'ala: il suo anello si sblocca, e al ritorno nella sala qualcosa si muove.
+func _learn(ring: int, wing: Wing) -> void:
+	ring_door.learn(ring)
+	wing.learned = true
+
+
+## Tornati nella sala con un segno in più: prende il braciere di quell'ala, e chi le aveva giurato si alza.
+func _greet() -> void:
+	if rooms[here] != hub:
+		return
+	for wing in _wings:
+		if wing.learned and not wing.greeted:
+			wing.greeted = true
+			hub.light_flame(wing.fire, WING_FIRE)
+			for n in wing.sworn.size():
+				get_tree().create_timer(0.7 + 0.5 * n, false).timeout.connect(_call_up.bind(wing.sworn[n]))
+
+
+## Esce dalla nicchia e sa già dov'è il PG. Se l'hanno colpito mentre dormiva è già in piedi, o non c'è più.
+func _call_up(sworn: Variant) -> void:
+	if not is_instance_valid(sworn) or sworn.awake:
+		return
+	var enemy: Node3D = sworn.get_parent()
+	sworn.wake()
+	await sworn.tree_exited
+	if is_instance_valid(enemy) and enemy.is_inside_tree():
+		enemy.wake(true)
+
+
+## Nella stanza `i + 1` si passa.
 func _way_open(i: int) -> bool:
-	return ring_door.is_open if rooms[i].ring_door else i < doors.size() and doors[i].is_open
+	return i >= 0 and i < doors.size() and (doors[i].is_open if doors[i] else ring_door.is_open)
 
 
-## Oltre l'uscita della stanza `i` si vede qualcosa.
+## Dalla porta della stanza `i + 1` si vede qualcosa.
 func _way_seen(i: int) -> bool:
-	return ring_door.is_open if rooms[i].ring_door else not doors[i].is_shut
+	return i >= 0 and i < doors.size() and (not doors[i].is_shut if doors[i] else ring_door.is_open)
 
 
 func _on_enemy_died(room: BarrowRoom, scene: PackedScene, enemy: Node3D) -> void:
@@ -911,7 +1123,7 @@ func _on_enemy_died(room: BarrowRoom, scene: PackedScene, enemy: Node3D) -> void
 		return
 	if room.alive() == 0:
 		room.cleared.emit()
-		_try_unbar(rooms.find(room))
+		_try_unbar(room)
 
 
 ## Prova «Ritorno»: chi cade si rialza una volta sola, con metà vita.
@@ -931,20 +1143,28 @@ func _come_back(room: BarrowRoom, scene: PackedScene, fallen: Node3D) -> void:
 	BarrowKit.dust(enemy.global_position + Vector3.UP * 0.2, Vector3(0.4, 0.1, 0.4), 16)
 
 
-## La sbarra si ritira quando non si muove più niente e l'enigma, se c'è, è risolto. Aprire tocca al PG.
-func _try_unbar(i: int, quiet := false) -> void:
-	if i >= doors.size() or doors[i] == null or doors[i].state != BarrowDoor.State.BARRED or not rooms[i].solved or rooms[i].alive() > 0:
+## La stanza è finita quando non si muove più niente e l'enigma, se c'è, è risolto: la sbarra si ritira, e in fondo a un'ala spunta la lastra.
+## Aprire e leggere tocca al PG.
+func _try_unbar(room: BarrowRoom, quiet := false) -> void:
+	var door: BarrowDoor = _bars.get(room)
+	var stele: BarrowStele = _steles.get(room)
+	if not room.solved or room.alive() > 0 or not (door and door.state == BarrowDoor.State.BARRED or stele and stele.buried):
 		return
-	var door := doors[i]
 	if not quiet:
 		await get_tree().create_timer(0.7, false).timeout
 	if is_instance_valid(door):                # sceso al piano dopo prima che si ritirasse
 		door.unbar(quiet)
+	if is_instance_valid(stele):
+		stele.rise(quiet)
 
 
-## La prima volta che si arriva davanti a una porta sbarrata si dice perché.
+## La prima volta che si arriva davanti a una porta sbarrata, o a quella del re senza i suoi segni, si dice perché.
 func _hint_door() -> void:
-	var door := doors[here] if here < doors.size() else null
+	if rooms[here] == hub and ring_door.known.has(false) and not _warned.has(-1) \
+			and BarrowTrap.flat(ring_door.global_position, _player.global_position) < 3.6:
+		_warned[-1] = true
+		GameEvents.notice.emit(GATE_ICON, "Tre anelli, tre segni", "Uno in fondo a ogni ala. Dove il braciere è spento c'è ancora da cercare.")
+	var door: BarrowDoor = _bars.get(rooms[here])
 	if door == null or door.state != BarrowDoor.State.BARRED or _warned.has(here) or BarrowTrap.flat(door.global_position, _player.global_position) > 2.4:
 		return
 	_warned[here] = true

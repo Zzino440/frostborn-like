@@ -15,6 +15,9 @@ const EASE := 9.0                      ## quanto in fretta la luce addosso e l'o
 const POUR := 6                        ## punti della mappa in cui si spegne la luce che passa una porta (3 m)
 const HAND := Color(1.0, 0.88, 0.76)   ## quella che porta il PG: quasi bianca, il colore lo mettono i suoi vestiti
 const NO_KING := -100000.0
+const EVERYWHERE := 100000.0
+const HIS_HALL := 12.5                 ## metri dal mezzo della sala del re: più in là, attorno alla sala di mezzo, ci sono le ali
+const AT_WINGS := 0.8                  ## quanto si è vicini al re nelle ali (`BarrowRoom.near_king`)
 const SHADE := preload("res://game/world/barrow/barrow_shade.gdshader")
 const MAX_SHADES := 32
 const FEET := 0.85                     ## diametro dell'ombra stretta fra i piedi: senza, chi cammina sembra sospeso
@@ -72,12 +75,16 @@ func _exit_tree() -> void:
 ## Cuoce le torce accese di tutte le stanze, una stanza per filo. `night` = quanto fanno luce i fuochi (prova «Buio»).
 func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 	_exit_tree()
+	var hub := rooms[0].is_hub()
 	_rooms = rooms
+	if hub:                                # ogni mappa passa sopra a quelle prima: le ali su quella della sala di mezzo e su quella del re
+		_rooms = rooms.duplicate()
+		_rooms.insert(1, _rooms.pop_back())
 	bakes.clear()
 	_leans.clear()
 	var all: Array[Bake] = []
 	var box := Rect2()
-	for room in rooms:
+	for room in _rooms:
 		var job := Bake.new(room)
 		bakes[room] = job
 		all.append(job)
@@ -90,13 +97,20 @@ func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 	WorkerThreadPool.wait_for_group_task_completion(group)
 	_origin = box.position
 	var king := NO_KING                    # da qui verso nord comincia la sala del re, col suo fuoco
+	var his := Vector2(0.0, EVERYWHERE)
 	var road := rooms.duplicate()
 	for room in rooms:
 		if room is BarrowHall:
 			king = bakes[room].area.end.y
+			if hub:
+				his = Vector2(room.global_position.x, HIS_HALL)
 			road.erase(room)
+	var last: BarrowRoom = road[0] if hub else road[-1]
 	var from := bakes[road[0]].area.end.y
-	var grow := Vector4(from, 1.0 / (from - bakes[road[-1]].area.position.y), road[0].grown(1.0), road[-1].grown(1.0))
+	var grow := Vector4(from, 1.0 / (from - bakes[last].area.position.y), road[0].grown(1.0), last.grown(1.0))
+	if hub:                                # dalla scala alla porta ad anelli: le ali stanno ai lati
+		grow.z = BarrowRoom.near_king(0.0)
+		grow.w = BarrowRoom.near_king(AT_WINGS)
 	_size = Vector2i((box.size / TEXEL).ceil()) + Vector2i.ONE
 	_light_image = Image.create_empty(_size.x, _size.y, false, Image.FORMAT_RGBAH)
 	_light_image.fill(Color(0, 0, 1, 0))
@@ -114,6 +128,7 @@ func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 		material.set_shader_parameter(&"map_rect", Vector4(_origin.x, _origin.y, 1.0 / (_size.x * TEXEL), 1.0 / (_size.y * TEXEL)))
 		material.set_shader_parameter(&"night", night)
 		material.set_shader_parameter(&"king_from", king)
+		material.set_shader_parameter(&"king_at", his)
 		material.set_shader_parameter(&"grow", grow)
 	stir(Vector2(1.0, 0.0))
 	_aside = Vector2.ZERO
@@ -149,7 +164,7 @@ func _corner(job: Bake) -> Vector2i:
 func _pour(job: Bake) -> void:
 	var at := _corner(job)
 	var south := at.y + job.light.get_height()
-	if _rooms.find(job.room) < 1 or south >= _size.y:
+	if job.room.before == null or south >= _size.y:
 		return
 	var from := maxi(at.x, 1)
 	var wide := mini(at.x + job.light.get_width(), _size.x - 1) - from
@@ -205,12 +220,10 @@ func _finish_tasks() -> void:
 			job.settle()
 			changed.append(job)
 	if not changed.is_empty():
-		for i in range(1, _rooms.size()):              # la luce che passa le porte: della stanza cambiata e di quella dopo
-			var job := bakes[_rooms[i]]
-			if job in changed:
-				_pour(job)
-			elif bakes[_rooms[i - 1]] in changed and not _tasks.any(func(other: Array) -> bool: return other[1] == job):
-				_place(job)
+		for room in _rooms:                            # la luce che passa le porte: della stanza cambiata e di quelle dopo
+			var job := bakes[room]
+			if room.before and (job in changed or bakes[room.before] in changed) and not _tasks.any(func(other: Array) -> bool: return other[1] == job):
+				_place(job)                            # di nuovo: la mappa della sala di mezzo passa sopra all'ala bassa
 				_pour(job)
 		_light_tex.update(_light_image)
 		_way_tex.update(_way_image)
@@ -218,16 +231,20 @@ func _finish_tasks() -> void:
 
 # --- la stanza che si accende ------------------------------------------------------------------------------------------------------------
 
-## Le stanze sono in fila verso nord: la prima ancora al buio decide la riga oltre cui è tutto spento.
+## La prima stanza ancora al buio decide dov'è spento: lei, e quello che ha dietro (`BarrowRoom.region`).
 func _show_wake() -> void:
-	var wake := Vector4(0.0, 0.0, 100.0, -100000.0)
+	var wake := Vector4(0.0, 0.0, 100.0, -EVERYWHERE)
+	var box := Vector3(-EVERYWHERE, EVERYWHERE, -EVERYWHERE)
 	for room in _rooms:
 		if is_instance_valid(room) and room.awake < BarrowRoom.FULL:
 			var from := room.wake_point
 			wake = Vector4(from.x, from.z, room.awake, bakes[room].area.end.y)
+			if room.before:
+				box = Vector3(room.region.position.x, room.region.end.x, room.region.position.y)
 			break
 	for material in BarrowKit.waking():
 		material.set_shader_parameter(&"wake", wake)
+		material.set_shader_parameter(&"wake_box", box)
 
 
 # --- ogni fotogramma -----------------------------------------------------------------------------------------------------------------------

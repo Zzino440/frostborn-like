@@ -12,7 +12,7 @@ result_quantity = 3
 ingredients = Dictionary[ExtResource("i"), int]({
 ExtResource("leather"): 1
 })
-craft_time = 135.0
+craft_time = 240.0
 station = &"tannery"
 queued = true
 level = 6

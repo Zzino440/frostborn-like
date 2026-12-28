@@ -11,7 +11,7 @@ const BY_RING := {
 	PlaceData.Difficulty.HARD: preload("res://data/crypts/crypt_hard.tres"),
 }
 const HOMELY_ODDS := 0.25              ## una cosa per la casa nel suo baule
-const NO_SEAL := 2                     ## argento al posto del sigillo, quando ce ne sono già abbastanza
+const NO_SEAL := 1                     ## argento al posto del sigillo, quando ce ne sono già abbastanza
 
 var land: PlaceData                    ## la terra che ci sta sopra
 var might := 1.0                       ## le prime uscite i nemici valgono meno (ZoneProps.enemy_might): anche qui sotto
@@ -53,6 +53,10 @@ func _prepare() -> void:
 
 func most_sides() -> int:
 	return 1
+
+
+func _spreads() -> bool:
+	return false
 
 
 ## Una stanza coi morti nelle nicchie c'è sempre; le altre a caso, prima o dopo.

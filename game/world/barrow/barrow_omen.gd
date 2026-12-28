@@ -10,7 +10,7 @@ const REST := 12.0                     ## …e mai più vicini di così
 const ON_START := 6.0
 const ON_ENTER := 3.5                  ## entrati in una stanza nuova
 const ON_CLEAR := 2.0                  ## caduto l'ultimo
-const AT_DOOR := 1.2                   ## entrati dove c'è la sua porta: l'ultimo segno, il più forte…
+const AT_DOOR := 1.2                   ## tornati alla sua porta coi tre segni: l'ultimo richiamo, il più forte…
 const LAST_WORD := 3.0                 ## …e dopo tanti secondi il silenzio
 const DOOR := 7.0                      ## metri dalla sua porta
 const OWN_FIRE := "Ov"                 ## stanze coi fuochi che dicono già qualcosa: la fonderia, e le vampate (più basse sembrerebbero innocue)
@@ -34,7 +34,8 @@ var _light: BarrowLight
 var _wait := ON_START
 var _since := REST                     ## secondi dall'ultimo segno
 var _still := 0.0                      ## secondi da cui il PG è fermo
-var _far := 0                          ## la stanza più avanti in cui si è entrati
+var _been: Dictionary[BarrowRoom, bool] = {}      ## stanze in cui si è già entrati
+var _ready_to_go := false              ## tornati alla sua porta con tutti i segni
 var _risen := false
 var _run: Tween                        ## quello che succede in fila
 var _sway: Tween                       ## i fuochi
@@ -56,7 +57,8 @@ func begin() -> void:
 	_light.stir(CALM)
 	_hush(false)
 	_risen = false
-	_far = 0
+	_been = {_barrow.rooms[0]: true}
+	_ready_to_go = false
 	_wait = ON_START
 	for room in _barrow.rooms:
 		room.cleared.connect(_soon.bind(ON_CLEAR))
@@ -68,9 +70,13 @@ func _process(delta: float) -> void:
 		return
 	_since += delta
 	_still = _still + delta if player.velocity.length_squared() < 0.05 else 0.0
-	if _barrow.here > _far:
-		_far = _barrow.here
-		_soon(AT_DOOR if _barrow.rooms[_far].ring_door else ON_ENTER)
+	var room := _barrow.rooms[_barrow.here]
+	if not _been.has(room):
+		_been[room] = true
+		_soon(ON_ENTER)
+	elif not _ready_to_go and room.ring_door and _barrow.closeness() == 1.0:
+		_ready_to_go = true
+		_soon(AT_DOOR)
 	_hush(_at_his_door(player))
 	_wait -= delta
 	if _wait <= 0.0 and _alone(player):
@@ -114,7 +120,7 @@ func _his_place() -> Vector3:
 func give(player: CharacterBody3D) -> void:
 	told += 1
 	_since = 0.0
-	near = _barrow.rooms[_barrow.here].deep
+	near = _barrow.closeness()
 	if _run:
 		_run.kill()
 	_run = create_tween()
@@ -142,8 +148,9 @@ func _hammer(player: Node3D) -> void:
 ## scende terra. Dalla metà strada in poi lì si ferma e annusa, e il filo di luce sotto la porta si spegne: c'è qualcuno davanti.
 func _hunt(player: Node3D) -> void:
 	var room := _barrow.rooms[_barrow.here]
-	var door := room.to_global(room.at(room.exit_cell)) + Vector3(0.0, 1.0, -1.0)
 	var here := player.global_position
+	var leaves := _barrow.door_ahead()
+	var door := leaves.global_position + Vector3(0.0, 1.0, -2.0) if leaves else _wall(room, here, here.direction_to(_his_place()) * Vector3(1.0, 0.0, 1.0)) + Vector3.UP
 	var ahead := Vector3(door.x - here.x, 0.0, door.z - here.z - 0.01).normalized()
 	var side := deg_to_rad(105.0) * (1.0 if randf() < 0.5 else -1.0)
 	var trail: Array[Vector3] = []
@@ -159,8 +166,7 @@ func _hunt(player: Node3D) -> void:
 		return
 	_run.tween_callback(func() -> void:
 		BarrowKit.sound(self, SNIFF, door, lerpf(-5.0, 1.0, near))
-		var leaves := _barrow.doors[_barrow.here] if _barrow.here < _barrow.doors.size() else null
-		if leaves:
+		if is_instance_valid(leaves) and leaves is BarrowDoor:
 			leaves.loom(2.0)).set_delay(STRIDE + 0.5)
 
 
@@ -235,7 +241,7 @@ func _at_his_door(player: Node3D) -> bool:
 	var room := _barrow.rooms[_barrow.here]
 	if room == _barrow.hall:
 		return true
-	return room.ring_door and near == room.deep and _since > LAST_WORD and not room.roused() \
+	return room.ring_door and near == 1.0 and _since > LAST_WORD and not room.roused() \
 			and BarrowTrap.flat(_barrow.ring_door.global_position, player.global_position) < (DOOR + 3.0 if hushed else DOOR)
 
 

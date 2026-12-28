@@ -4,7 +4,7 @@ extends Marker3D
 ## centrata su questo nodo, alla sua quota (radura spianata da bake_base_draft.gd --plot).
 ## Pavimenti sulle caselle, muri sui bordi (N = lato a -Z della casella, W = lato a -X) con un pavimento accanto,
 ## bauli su una casella con pavimento (spot Vector3i(x, z, SPOT_CHEST), verso 0–3 di 90°, al massimo Hearth.max_chests()),
-## stazioni (banco, fucina) su una casella libera, una per tipo (spot Vector3i(x, z, SPOT_STATION), verso come i bauli),
+## stazioni (banco, fucina) su una casella libera, una per tipo o due con `more_at` (spot Vector3i(x, z, SPOT_STATION), verso come i bauli),
 ## arredi di casa (tavolo, pelliccia, trofei) su una casella libera, quanti se ne vuole (SPOT_DECOR).
 ## Il focolare (BaseHearth) c'è sempre, su `hearth_cell`: su quella casella non si mette niente, attorno sì. Si sposta come gli
 ## altri pezzi (spot Vector3i(x, z, SPOT_HEARTH)), ma non si toglie.
@@ -258,7 +258,7 @@ func has_piece(id: StringName) -> bool:
 	return placed().has(id)
 
 
-## I pezzi diversi che stanno nel recinto: id → BuildPieceData (stazioni «una per tipo», comodità della casa).
+## I pezzi diversi che stanno nel recinto: id → BuildPieceData (comodità della casa).
 func placed() -> Dictionary[StringName, BuildPieceData]:
 	var out: Dictionary[StringName, BuildPieceData] = {}
 	for built: Dictionary in [floors, walls, chests, stations, decor]:

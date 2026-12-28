@@ -36,4 +36,4 @@ power = 44
 landmark = "Il campo dei predoni"
 landmark_path = "res://game/world/zones/dark_wood/raider_camp.tscn"
 harvest = ExtResource("10")
-harvest_count = 120
+harvest_count = 30

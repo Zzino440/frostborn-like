@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"build_loom"
 display_name = "Telaio"
-description = "Da piazzare nella base (Costruzione → Arredi). Tesse le fibre in tessuto."
+description = "Da piazzare nella base (Costruzione → Arredi). Tesse le fibre in tessuto. Se ne possono avere due."
 max_stack = 1
 sound = 2
 icon = ExtResource("2")

@@ -101,16 +101,16 @@ guards = Array[PackedScene]([ExtResource("e7"), ExtResource("e5")])
 archer = ExtResource("e17")
 champion = ExtResource("e18")
 strength = 1.2
-silver = Vector2i(2, 3)
+silver = Vector2i(1, 2)
 king_loot = Dictionary[ExtResource("e2"), int]({
-ExtResource("e19"): 2,
-ExtResource("e20"): 1,
+ExtResource("e19"): 1,
+ExtResource("e21"): 2,
 ExtResource("ring_iron"): 2
 })
 side_loot = Dictionary[ExtResource("e2"), int]({
 ExtResource("e21"): 1,
 ExtResource("e19"): 1
 })
-side_silver = Vector2i(1, 1)
+side_silver = Vector2i(0, 1)
 near = Array[AudioStream]([ExtResource("snd_bones_01"), ExtResource("snd_bones_02"), ExtResource("snd_bones_03"), ExtResource("snd_near_01"), ExtResource("snd_near_02"), ExtResource("snd_near_05")])
 far = Array[AudioStream]([ExtResource("snd_far_01"), ExtResource("snd_far_03")])

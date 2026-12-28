@@ -112,11 +112,11 @@ moves = Array[ExtResource("r4")]([SubResource("m_swing"), SubResource("m_charge"
 phases = PackedFloat32Array(0.55)
 phase_pace = 0.8
 drops = Dictionary[ExtResource("r3"), int]({
-ExtResource("r13"): 1,
-ExtResource("r14"): 4,
+ExtResource("r14"): 3,
 ExtResource("r15"): 2
 })
 chance_drops = Dictionary[ExtResource("r3"), float]({
+ExtResource("r13"): 0.25,
 ExtResource("r16"): 0.8
 })
 voice_pitch = 0.9

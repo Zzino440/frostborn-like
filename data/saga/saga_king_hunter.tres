@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"saga_king_hunter"
 chapter = 1
-order = 15
+order = 11
 title = "Vemund il Cacciatore"
 text = "In fondo al tumulo. Quando prende la mira, spostati di lato."
 event = &"king"

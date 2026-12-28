@@ -23,11 +23,11 @@ last_wave = Array[PackedScene]([ExtResource("undead_guard"), ExtResource("draugr
 leader = ExtResource("guard_chief")
 first_prize = Dictionary[ExtResource("2"), int]({
 ExtResource("banner"): 1,
-ExtResource("silver"): 6,
+ExtResource("silver"): 3,
 ExtResource("shard"): 2
 })
 spoils = Dictionary[ExtResource("2"), int]({
-ExtResource("shard"): 3,
-ExtResource("frost"): 3,
-ExtResource("silver"): 3
+ExtResource("shard"): 1,
+ExtResource("frost"): 2,
+ExtResource("silver"): 1
 })

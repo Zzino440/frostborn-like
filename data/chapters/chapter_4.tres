@@ -10,4 +10,4 @@ title = "Senza nome"
 opening = "L'ultima porta non ha segni."
 mark = ExtResource("2")
 lines = PackedStringArray("Il fuoco di casa ormai ardeva da solo.", "Laggiù la polvere conosceva già i suoi piedi.", "L'elmo rotolò. Dentro non c'era nessuno.", "«%s», disse. E la pietra se lo scrisse.")
-written_by = Array[StringName]([&"saga_hearth_7", &"saga_barrow_nameless", &"saga_king_nameless", &"saga_king_nameless"])
+written_by = Array[StringName]([&"saga_hearth_6", &"saga_barrow_nameless", &"saga_king_nameless", &"saga_king_nameless"])

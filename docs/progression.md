@@ -9,7 +9,7 @@ Come cresce chi gioca, dal primo ramo raccolto al proprio nome inciso nella piet
 - **Perché tira:** quattro re si sono fatti seppellire vivi e hanno preso i nomi degli altri per non essere dimenticati. Chi perde il nome non muore: cammina (i draugr). Ogni re che abbatti apre una terra nuova, ti lascia la sua forza e aggiunge una strofa alla tua saga.
 - **La domanda che fa andare avanti:** sulla mappa c'è dal primo giorno un tumulo senza segni sulla porta. Di chi è?
 - **Si vede:** il soprannome sotto il livello cambia, l'equipaggiamento cambia aspetto a ogni gradino, il focolare cresce, sul plastico le terre dei re abbattuti si riaprono.
-- **Il grind ha sempre uno scopo**: un obiettivo a pochi minuti, uno a una sessione, uno a molte ore, tutti e tre sullo schermo. Le quantità restano quelle di `balance.md`.
+- **Il grind ha sempre uno scopo**: un obiettivo a pochi minuti, uno a una sessione, uno a molte ore, tutti e tre sullo schermo. Quante uscite ci vogliono, e perché: [balance.md](balance.md) → «Economia severa», «La curva».
 
 ## Le cinque scale (una per ogni gusto)
 
@@ -27,25 +27,30 @@ Come cresce chi gioca, dal primo ramo raccolto al proprio nome inciso nella piet
 |---|---|---|---|
 | **Uscita** | 7–10 min | scegli un luogo: risorse, Forza consigliata, chi porta il sigillo | esci dalla nebbia col bottino e forse un sigillo |
 | **Sessione** | 15–20 min | ritiri ciò che le stazioni hanno fatto a gioco chiuso | un pezzo nuovo addosso, nella base o una runa; stazioni cariche |
-| **Anello** | ~2 h 30 | una terra nuova | il re abbattuto: dono, terra dopo, scheda del focolare |
-| **Storia** | ~8–9 h | «di chi è il tumulo senza segni?» | il tuo nome; poi il tumulo senza fondo |
+| **Anello** | un'ora e mezza il primo, poi 3–4 h | una terra nuova | il re abbattuto: dono, terra dopo, scheda del focolare |
+| **Storia** | ~12 h, 60–66 uscite: una decina di sere da un'ora | «di chi è il tumulo senza segni?» | il tuo nome; poi il tumulo senza fondo |
 
 ## Tabella di marcia
 
+(Rifatta il 2026-12-28 con l'economia severa: stima su giocatori simulati che giocano un'ora a sera, attese delle stazioni comprese; da confrontare con F5. Ogni tratto è un po' più lento di quello prima: basi, cose intermedie, cose avanzate.)
+
 | Ore | Si fa | Si apre | Livello | Lontano |
 |---|---|---|---|---|
-| 0–0:10 | rami e sassi, focolare acceso, attrezzi di pietra, due lupi | la base, la domanda | 1–3 | «Quattro tumuli sulla mappa» |
-| 0:10–0:30 | prima uscita nel bosco, banco, baule | prima runa, richieste dei corvi | 3–5 | la fucina |
-| 0:30–1:00 | Pietraia, fucina, abiti da cacciatore, primo urlo | conceria, primo sigillo | 5–8 | primo attrezzo di ferro |
-| 1:00–2:30 | ferro: attrezzi, spada, abito del battitore o del veterano; tre sigilli | **Tumulo del Cacciatore** | 8–12 | Vemund, il primo re |
-| 2:30–5:00 | Bosco cupo, Gola delle rocce: legno duro, rame, orsi, predoni | telaio, mercante, incudine, seconda parola degli urli | 12–18 | abito dell'esploratore o del corvo, arco del corvo, Ketill |
-| 5:00–8:00 | Foresta morta, Picchi di ferro: acciaio, cristalli di gelo | pietra delle rune, terza parola degli urli | 18–23 | abito del signore dei lupi o dello jarl, Skarde |
-| 8:00–9:00 | il tumulo senza nome | il finale, il nome | 23–25 | — |
-| dopo | tumulo senza fondo, prove più dure, **giuramenti** nelle terre (dal gradino 6 del focolare, ~5 h), trofei | rune mancanti, record | 25+ | quanto in fondo arrivi, tre anelli per ogni terra, le sei terre tue |
+| 0–0:10 | rami e sassi, focolare acceso, attrezzi di pietra, due lupi | la base, la domanda | 1–2 | «Quattro tumuli sulla mappa» |
+| 0:10–0:30 | prima uscita nel bosco, banco, baule | prima runa, richieste dei corvi | 2–4 | la fucina |
+| 0:30–1:00 | Pietraia, fucina, abiti da cacciatore, primo urlo | primo sigillo | 4–6 | primo ferro |
+| 1:00–1:30 (9–10 uscite) | focolare 3, tre sigilli | conceria, **banco delle riparazioni**, seconda fucina e secondo banco; **Tumulo del Cacciatore** | 6–9 | Vemund, il primo re |
+| 1:30–5:00 (17–21 uscite) | conceria, ferro: attrezzi, spada, abito del battitore o del veterano; Bosco cupo e Gola: primi legno duro e rame, orsi, predoni | telaio, mercante, seconda parola degli urli | 9–15 | Ketill |
+| 5:00–9:00 (19–24 uscite) | focolare 5: abito dell'esploratore o del corvo, arma del corvo, attrezzi rinforzati; Foresta morta e Picchi | incudine, secondo orto e secondo capanno, terza parola | 15–21 | Skarde |
+| 9:00–12:30 (15–16 uscite) | focolare 6: acciaio, abito del signore dei lupi o dello jarl | pietra delle rune, giuramenti, il tumulo senza nome | 21–25 | il finale, il nome |
+| dopo | tumulo senza fondo, prove più dure, **giuramenti** nelle terre (dal gradino 6 del focolare), trofei | rune mancanti, record | 25+ | quanto in fondo arrivi, tre anelli per ogni terra, le sei terre tue |
+
+**La saga va con la tabella** (passi riordinati il 2026-12-28, prova in `test_saga.gd`): ogni atto finisce col re, e le cose del grado nuovo si chiedono subito dopo, coi materiali appena trovati. Conceria, banco delle riparazioni, ferro e abito di grado 2 dopo Vemund; incudine e grado 3 dopo Ketill; pietra delle rune, acciaio e abito epico dopo Skarde; il settimo gradino del focolare dopo il finale. Perché: [balance.md](balance.md) → «La curva», regola 9.
 
 ## Fama: i livelli
 
-- Per passare dal livello *n* al successivo servono **100 × n** punti (30.000 fino al 25, ~7–8 h). 3 di vita a livello. Oltre il 25 ogni livello costa 2.500 e dà una runa, finché ce ne sono.
+- Per passare dal livello *n* al successivo servono **100 × n** punti fino al 3 e **250 × n** dal 4 (dal 2026-12-28; prima 100 × n fino in fondo): **74.100** fino al 25, ~12 h. I primi tre si fanno in un'uscita o due, come prima; poi un'uscita vale da due terzi di livello nel primo atto a un terzo nel finale. 3 di vita a livello. Oltre il 25 ogni livello costa 6.250 e dà una runa, finché ce ne sono.
+- **Perché più cari**: con l'economia severa i materiali chiedono più del doppio delle uscite; coi livelli di prima si sarebbe arrivati al 25 a metà storia, e da lì in poi nessun livello avrebbe aperto più niente.
 - **Ogni livello apre qualcosa di visibile**: ricette nuove (`RecipeData.level`, prima si vedono col lucchetto) o una runa (3, 5, 7…). È l'aggancio che l'utente aveva già previsto («quando arrivano i livelli basta agganciarli», `gameplay.md` → «Progressione delle stazioni»).
 - **Mai un muro**: il livello di una ricetta sta sotto quello a cui si arriva giocando quando se ne hanno i materiali (controllo in `balance.md`).
 - Il livello non chiude mai un luogo: la Forza consigliata è un consiglio.
@@ -65,18 +70,18 @@ Regola: circa 45% combattere, 25% raccogliere e costruire, 30% prime volte e obi
 
 ## Equipaggiamento: quattro gradini e la Forza
 
-Ogni gradino costa 2,5–3 volte il precedente e chiede un materiale della terra nuova; dal secondo in su **il pezzo vecchio è un ingrediente del nuovo**: niente si butta.
+Ogni gradino costa da due volte e mezza a tre volte e mezza il precedente e chiede un materiale della terra nuova; dal secondo in su **il pezzo vecchio è un ingrediente del nuovo**: niente si butta.
 
 | Gradino | Vestiti (difesa / riduzione, set intero) | Armi: danno | Da dove |
 |---|---|---|---|
 | 1 comune | **da cacciatore** 8 / 15% | lancia 25, lancia d'osso 32 | ossa, fune, tessuto, pelli |
-| 2 non comune | **del battitore** (`studded`) o, dal 2026-12-24, **del veterano** (`bulwark`) 12 / 30% | spada di ferro 78, ascia da guerra 105 | ferro, cuoio, chiodi |
+| 2 non comune | **del battitore** (`studded`) o, dal 2026-12-24, **del veterano** (`bulwark`) 12 / 30% | spada di ferro 47, seax 40, ascia da guerra 71 | ferro, cuoio, chiodi |
 | 3 raro | **dell'esploratore** (`explorer`, dal 2026-12-23) o, dal 2026-12-24, **del corvo** (`raven`) 16 / 45% | spada e arco del corvo; lancia e ascia da rifare (`TODO.md` → «Scala di progressione da rifare») | rame, legno duro, pelliccia d'orso (corvo: ferro), argento del tumulo |
 | 4 epico | **del signore dei lupi** (`wolf`, 2026-12-24) o **dello jarl** (`jarl`, 2026-12-25) 20 / 60% (il custode `runekeeper` è stato tolto il 2026-12-28) | solo il martello di Ketill; le altre da rifare | acciaio, cristalli di gelo, schegge runiche, argento |
 
 - **Il vestito è il salto più grosso** (2026-12-27): ogni gradino toglie 15 punti in più ai colpi, e i nemici della terra dopo picchiano in proporzione. La serie del guerriero ha più difesa (16 · 22 · 28) → [balance.md](balance.md) → «Quattro gradi di equipaggiamento».
 - **Forza** = livello + quello che dà ogni pezzo (`ItemData.power`): circa 20 a gradino pieno. Verde, ambra o rossa accanto a quella consigliata dal luogo.
-- Attrezzi: il ferro apre rame e legno duro, quello rinforzato i cristalli. Durabilità come in `balance.md`.
+- Attrezzi: il ferro apre rame e legno duro, quello rinforzato i cristalli. Quanto durano e come si riparano: `balance.md` → «Quanto durano le cose», «Riparare».
 - Nemici: vita ×1,7 e un gesto nuovo a ogni anello. Con l'arma del gradino un nemico comune cade in 2–4 secondi di colpi, uno forte in 4–8 (chi porta il sigillo fino a 12), un re in 50–70 s di scontro vero.
 
 ## Le terre
@@ -114,7 +119,7 @@ Il gioco dice cosa manca ovunque compaiano i sigilli, con le stesse parole (`Sea
 | Il baule nascosto | trovarlo e aprirlo: non c'è sempre |
 | Chi porta il sigillo | abbatterlo lì |
 | La cripta | trovare la porta, scendere e mettere a riposo chi ci sta |
-| Quello che dà | prendere lì una certa quantità del materiale della terra (4–6 visite, tabella sotto) |
+| Quello che dà | prendere lì una certa quantità del materiale della terra (5–6 visite, tabella sotto; dal 2026-12-28 quantità più basse, perché le vene sono poche) |
 | La notte del branco | restare finché arrivano i lupi, poi uscire vivi dalla nebbia |
 | La parola data | mantenere lì un giuramento (dal gradino 6 del focolare) |
 
@@ -122,12 +127,12 @@ Il gioco dice cosa manca ovunque compaiano i sigilli, con le stesse parole (`Sea
 |---|---|---|
 | Bosco di pini | Il pino caduto | 240 Legno |
 | Pietraia | Il colosso spezzato | 30 Minerale di ferro |
-| Bosco cupo | Il campo dei predoni | 120 Legno duro |
-| Gola delle rocce | Le ossa del gigante | 140 Minerale di rame |
-| Foresta morta | Il cerchio di pietre | 24 Scheggia runica |
-| Picchi di ferro | La nave nella neve | 120 Cristallo di gelo |
+| Bosco cupo | Il campo dei predoni | 30 Legno duro |
+| Gola delle rocce | Le ossa del gigante | 28 Minerale di rame |
+| Foresta morta | Il cerchio di pietre | 14 Scheggia runica |
+| Picchi di ferro | La nave nella neve | 60 Cristallo di gelo |
 
-- **Ogni tacca** dà Fama: 20, 30 o 40 secondo l'anello (1.440 in tutto, un livello a metà gioco).
+- **Ogni tacca** dà Fama: 20, 30 o 40 secondo l'anello (1.440 in tutto, mezzo livello a metà gioco).
 - **A quattro tacche «Terra conosciuta»**: il branco ci mette un minuto in più ad arrivare.
 - **A otto «Terra tua»**: due minuti in più, il vecchio fuoco lo si trova già acceso e segnato sulla minimappa («Riposato» per quattro minuti), e lo **stendardo della terra** da appendere in casa (comodità +2).
 - **Perché questi premi**: tempo e sicurezza in un posto che si conosce, mai materiali o forza. Chi le salta non resta indietro.
@@ -143,7 +148,7 @@ Ogni tanto una terra già conosciuta cambia per una visita: è l'appunto dell'ut
 | Presagio | Dove | Cosa cambia |
 |---|---|---|
 | Luna dei lupi | ovunque | è notte, lupi il doppio, gli altri la metà |
-| Fuochi sui tumuli | Bosco di pini, Pietraia, Foresta morta, Picchi | è notte, un terzo di morti in più, il baule nascosto c'è di sicuro |
+| Fuochi sui tumuli | Bosco di pini, Pietraia, Foresta morta, Picchi | è notte, un quarto di morti in più, il baule nascosto c'è di sicuro |
 | La frana | Pietraia, Gola, Picchi | minerale +60%, meno alberi, il branco arriva prima (×0,7) |
 | Il vento ha tagliato | Bosco di pini, Bosco cupo | rami a terra ovunque, 40% di alberi in piedi in meno |
 | Stagione piena | Bosco di pini, Pietraia, Bosco cupo (non d'inverno) | piove, piante il doppio, lupi la metà, gli altri un terzo in più |
@@ -152,7 +157,7 @@ Ogni tanto una terra già conosciuta cambia per una visita: è l'appunto dell'ut
 
 - **Quando**: a ogni giornata 6 volte su 10 se c'è posto (il primo di sicuro), uno solo per volta, due da tre terre aperte in su. Mai sulla terra da cui si esce, mai su una terra verde nelle prime due visite finché nessun re è caduto, mai lo stesso di fila; solo nell'anello più avanti e in quello prima. Usato, finisce con la giornata.
 - **Dove si vedono**: targhetta viola sul medaglione della terra, annuncio sotto il titolo della mappa del mondo la prima volta, riga nella scheda e nella finestra del viaggio, annuncio grande all'ingresso.
-- **Quanto pesano**: la visita rende dal −12% al +33% → [balance.md](balance.md) → «Tacche e presagi».
+- **Quanto pesano**: la visita rende dal −11% al +34% → [balance.md](balance.md) → «Tacche e presagi».
 - **I giuramenti vincono**: con «Notte fonda» è notte comunque; con «Preda» il branco arriva anche col gelo.
 - Scartati: la «nebbia fitta» (sul telefono si vede già poco lontano), presagi che chiudono una terra (sarebbe un muro), conti alla rovescia in ore vere.
 - Codice: `Seasons.omens` (`game/systems/seasons/omens.gd`), dati in `data/omens/`; prova `test_omens.gd` → `OMENS ok`. Per vederli subito: menu Cheat → Mappa → «Fai cadere un presagio…».
@@ -165,11 +170,13 @@ Il livello della base (`BuildPieceData.unlock_tier` = gradino che serve). Si acc
 |---|---|---|
 | 1 Brace | banco del falegname, riposo (+10% Fama, +50% cure) | legna, pietra |
 | 2 Fiamma | fucina, orto, richieste dei corvi | legna, pietra, ossa |
-| 3 Fuoco vivo | conceria, paiolo, capanno del taglialegna, +1 baule; da riposati +10 di vita | assi, pietra, lingotti |
-| 4 Gran fuoco | telaio, mercante, ceppo grande, +1 baule | **re Cacciatore** + argento |
-| 5 Fuoco del fabbro | incudine (gradino 3; stivali e bracciali si fanno già alla fucina), tettoia della legna, secondo orto, +1 baule; da riposati armi e attrezzi si consumano il 20% in meno | legno duro, rame, argento |
-| 6 Fuoco delle rune | pietra delle rune (gradino 4; stivali e bracciali già all'incudine), +1 baule; da riposati urli e mosse tornano il 15% prima; **un giuramento**; **la porta del Tumulo senza nome** («Le ultime due porte») | **re Fabbro** + argento |
-| 7 Fuoco che non si spegne | +2 bauli; da riposati altro +10% di Fama; **tre giuramenti insieme** | **re del Gelo** + acciaio, cristalli |
+| 3 Fuoco vivo | conceria, paiolo, **banco delle riparazioni** (dal 2026-12-28: prima di lui non si ripara niente), **una seconda stazione di ogni tipo** (banco, fucina, conceria, paiolo; dal 2026-12-28) e 40 posti a casella, capanno del taglialegna, +1 baule; da riposati +10 di vita | assi, pietra, lingotti di ferro |
+| 4 Gran fuoco | telaio, mercante, ceppo grande, +1 baule | **re Cacciatore** + assi, lingotti di ferro, cuoio, argento |
+| 5 Fuoco del fabbro | incudine (gradino 3; stivali e bracciali si fanno già alla fucina), tettoia della legna, un secondo orto e un secondo capanno, +1 baule; da riposati armi e attrezzi si consumano il 20% in meno | assi dure, lingotti di rame e di ferro, argento |
+| 6 Fuoco delle rune | pietra delle rune (gradino 4; stivali e bracciali già all'incudine), +1 baule; da riposati urli e mosse tornano il 15% prima; **un giuramento**; **la porta del Tumulo senza nome** («Le ultime due porte») | **re Fabbro** + assi dure, lingotti di rame, pellicce d'orso, argento |
+| 7 Fuoco che non si spegne | +2 bauli; da riposati altro +10% di Fama; **tre giuramenti insieme** | **re del Gelo** + acciaio, cristalli, schegge, argento |
+
+Quanto chiede ogni gradino: [balance.md](balance.md) → «Numeri». Dal 2026-12-28 è lui a dare il passo agli atti: per il gradino dopo servono da due a cinque uscite, non più mezza.
 
 **Riposato**: stare accanto al fuoco dà un bonus a tempo per l'uscita dopo; più la casa è comoda (`BuildPieceData.comfort`), più dura. La base serve a qualcosa oltre che a contenere. Dal 2026-12-24 **un fuoco più grande riposa di più** (`HearthLevelData.rest`, scelte di Claude da confermare): prima ogni gradino dava lo stesso riposo, e i due più cari erano quelli che davano meno («la casa di chi ha un nome» del settimo non apriva niente).
 
@@ -240,7 +247,7 @@ Ventidue liste di cose fatte tante volte (`data/feats/`, `Saga.feats`), con tre 
 | Di nuovo sottoterra · Corone per terra · Quello che scriveva Ásta | 180 morti · 10 re · 14 pietre | una runa ciascuna |
 | Branco dopo branco | 120 lupi | il trofeo del lupo |
 | I cinquanta | 50 cacciatori col loro nome (10 · 25 · 50) | la pietra dei cinquanta |
-| Spaccalegna · Le vene della terra | 1000 di legno · 400 di minerale | colpo pieno uno ogni 4–8 invece di 14–26 ([balance.md](balance.md) → «Attrezzi») |
+| Spaccalegna · Le vene della terra | 1000 di legno · 220 di minerale (era 400) | colpo pieno uno ogni 4–8 invece di 14–26 ([balance.md](balance.md) → «Attrezzi») |
 | Filo dritto · Mano pesante · Punta ferma | 180 nemici con quell'arma | spade (anche il seax), asce da guerra o lance si consumano la metà |
 | Il fuoco non si spegne | 10 assalti | in un assalto le armi non si consumano |
 | Un soffio | 200 schivate | ogni colpo schivato ridà 4 di vita |
@@ -343,6 +350,7 @@ Ogni tanto nevica per tre uscite (`Seasons`): cambia l'aspetto delle terre, due 
 | Prime due uscite | nemici al 45% e 70% del pieno nel Bosco di pini | chi inizia muore il doppio nelle prime ore; dalla terza vale la scelta dell'utente del 2026-12-21 | abbassare il pieno |
 | Partita nuova | mani vuote | il corredo di prova saltava l'ora più bella; ora sta nel menu cheat | corredo iniziale |
 | Storia (2026-12-25) | la verità nuova riguarda chi racconta: i nomi li ha persi la cantastorie, il re che cammina è la sua canzone | «il re eri tu» si indovina presto, quindi si dice prima e di passaggio; quello che resta non si aspetta e spiega draugr, re e strofe insieme | un tradimento di uno della gente (romperebbe la casa), un dio dietro a tutto (il più scontato), lasciarla com'era |
+| Ritmo (2026-12-28, scelta dell'utente) | economia severa in quattro tratti, ognuno un po' più lento del precedente | «basta sempre un'uscita per fare tutto»; crescita uniforme, il tempo di imparare, un po' di grind ma senza stancare | la proposta più morbida (il 40% in meno), e la prima versione severa col focolare 6 più caro: lasciava otto uscite senza niente di nuovo |
 | Tempi morti a metà gioco (2026-12-25) | tacche e presagi: le stesse terre chiedono e danno cose diverse | riempie i 7–10 minuti senza novità con quello che c'è già; obiettivi vicini (una tacca) e lontani (la terra tua) | costi più alti, liste giornaliere, terre nuove (mesi di lavoro) |
 | Fasi avanzate (2026-12-24) | giuramenti: la stessa terra con una regola in più, scelta da chi gioca | riusa terre, nemici, caccia e sigilli che ci sono già; più difficile e meglio pagato, non più lungo | materiali più cari e livelli in più (grind), offerte di materiali per Fama, un quinto gradino di equipaggiamento (toglierebbe valore al quarto) |
 | Parole degli urli | una dalla pietra, una in più per ognuno dei primi due re | la voce cresce con la storia, e dopo un re si combatte subito in un modo nuovo | la seconda casella col primo re: l'utente vuole un pulsante solo |
@@ -358,4 +366,4 @@ Ogni tanto nevica per tre uscite (`Seasons`): cambia l'aspetto delle terre, due 
 Due confronti del 2026-12-22: struttura della progressione (copia locale del wiki, `docs/research/frostborn-wiki.md`) e 13.557 recensioni di 23 giochi del genere. Cosa ne è rimasto:
 - gradini fitti all'inizio e nessun riempitivo; tempo per abbattere un nemico costante, niente «spugne»; danno ×1,5 a gradino;
 - ciò che fa tornare: progresso visibile, una storia che fa domande, una base che cambia, sblocchi che danno verbi e luoghi;
-- ciò che fa smettere: salvataggi persi, morte che toglie tutto, attese, durabilità corta (la nostra si ripara a casa e pesa il 2–10% di una visita, `balance.md` → «Riparare»), «non so cosa fare».
+- ciò che fa smettere: salvataggi persi, morte che toglie tutto, attese, durabilità corta (la nostra dal 2026-12-28 dura la metà di prima, ma si ripara al banco apposta e pesa il 5–13% di una visita, `balance.md` → «Riparare»), «non so cosa fare».

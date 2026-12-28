@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="RecipeData" format=3]
 
+[ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="x_res_rune_shard"]
 [ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
 [ext_resource type="Resource" path="res://data/items/build/build_rune_altar.tres" id="r"]
@@ -11,9 +12,10 @@
 script = ExtResource("s")
 result = ExtResource("r")
 ingredients = Dictionary[ExtResource("i"), int]({
-ExtResource("i0"): 24,
-ExtResource("i1"): 4,
-ExtResource("i2"): 3
+ExtResource("i0"): 40,
+ExtResource("i1"): 8,
+ExtResource("i2"): 6,
+ExtResource("x_res_rune_shard"): 3
 })
 craft_time = 5.0
 category = 3

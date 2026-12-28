@@ -1,16 +1,20 @@
 class_name BarrowStele
 extends StaticBody3D
 ## Lastra con uno dei tre segni della porta ad anelli: il segno al centro, e sotto tre cerchi col suo anello acceso.
-## Letta una volta, il segno resta annotato davanti alla porta.
+## Letta una volta, il segno resta annotato davanti alla porta. Sta in fondo a un'ala, e finché lì qualcosa si muove ne spunta solo la cima
+## (`bury`, `rise`).
 
 signal read(ring: int)
 
 const READ_ICON := preload("res://assets/third_party/game_icons/rune_stone.svg")
 const NAMES: Array[String] = ["lupo", "corvo", "serpente"]
 const RINGS: Array[String] = ["di fuori", "di mezzo", "di dentro"]
+const SUNK := 1.35                     ## quanto sta sotto il pavimento
+const RISE := 1.5
 
 var ring := 0                          ## 0 = anello di fuori
 var shown := 0                         ## segno, indice in BarrowKit.SIGNS
+var buried := false
 
 var _use := Interactable.new()
 var _sign: MeshInstance3D
@@ -43,6 +47,30 @@ func _ready() -> void:
 	_use.icon = READ_ICON
 	add_child(_use)
 	_use.used.connect(_on_used)
+
+
+## Sotto il pavimento finché la stanza non è finita.
+func bury() -> void:
+	buried = true
+	_use.active = false
+	position.y = -SUNK
+
+
+## La stanza è finita: viene su, e adesso si legge.
+func rise(quiet := false) -> void:
+	if not buried:
+		return
+	buried = false
+	if quiet:
+		position.y = 0.0
+		_use.active = true
+		return
+	var foot := global_position + Vector3.UP * SUNK
+	BarrowKit.dust(foot + Vector3(0.0, 0.1, 0.3), Vector3(0.6, 0.05, 0.4), 20)
+	BarrowKit.works(get_parent(), BarrowKit.SLIDE, foot, 1.0, 0.92)
+	var tween := create_tween()
+	tween.tween_property(self, ^"position:y", 0.0, RISE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(func() -> void: _use.active = true)
 
 
 func _on_used(_player: Node3D) -> void:

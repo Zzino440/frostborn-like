@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_floor_15"
 chapter = 4
-order = 7
+order = 11
 title = "Dove finisce la scala"
 text = "Quindici piani. Nessuno è tornato a dire cosa c'è dopo."
 event = &"floor"

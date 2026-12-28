@@ -2,7 +2,7 @@ class_name WoodPile
 extends MultiMeshInstance3D
 ## La catasta del taglialegna: un tronchetto per ogni legno pronto, dal basso in alto. Quella del capanno mostra i primi, quella
 ## della tettoia quelli oltre `first` (docs/gameplay.md → «La casa che lavora»). Un MultiMesh: tutta la catasta costa due draw call.
-## Il conto è del capanno (Woodcutter), che la tettoia cerca nel recinto e può essere costruito dopo di lei.
+## Il conto è del capanno (Woodcutter), che la tettoia cerca nel recinto (il primo, se sono due) e può essere costruito dopo di lei.
 
 const LOG := preload("res://assets/environment/buildings/homestead/build_firewood_log_model_v01.glb")
 const WIDE := 0.226                ## da un tronco al suo vicino

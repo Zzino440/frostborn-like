@@ -13,5 +13,5 @@ text = "più morti, e un baule nascosto di sicuro"
 icon = ExtResource("2")
 lands = Array[StringName]([&"place_pine_forest", &"place_stone_field", &"place_dead_forest", &"place_iron_peaks"])
 sky = &"night"
-dead = 1.3
+dead = 1.25
 good_chest = true

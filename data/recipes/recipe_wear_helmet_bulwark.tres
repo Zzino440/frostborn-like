@@ -12,8 +12,8 @@ script = ExtResource("s")
 result = ExtResource("r")
 ingredients = Dictionary[ExtResource("i"), int]({
 ExtResource("wear_helmet_hunter"): 1,
-ExtResource("res_ingot_iron_base"): 1,
-ExtResource("res_nail_iron_base"): 1
+ExtResource("res_ingot_iron_base"): 3,
+ExtResource("res_nail_iron_base"): 2
 })
 craft_time = 4.0
 station = &"forge"

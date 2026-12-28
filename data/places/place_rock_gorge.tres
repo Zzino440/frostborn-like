@@ -33,4 +33,4 @@ power = 52
 landmark = "Le ossa del gigante"
 landmark_path = "res://game/world/zones/rock_gorge/giant_bones.tscn"
 harvest = ExtResource("10")
-harvest_count = 140
+harvest_count = 28

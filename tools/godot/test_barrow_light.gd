@@ -79,17 +79,22 @@ func _run() -> void:
 	quit(1 if _bad else 0)
 
 
-## Tumulo del Cacciatore, seme 3: una stanza con cameretta e muro crepato, una con la sola cameretta.
+## Tumulo del Cacciatore con le stanze in fila, come le cripte: dopo l'ingresso una catacomba con cameretta e muro crepato.
 func _doors_and_light(world: Node3D, player) -> void:
 	var kit = load("res://game/world/barrow/barrow_kit.gd")
-	load("res://game/world/barrow/barrow.gd").next_seed = 3
+	load("res://game/world/barrow/barrow.gd").next_seed = 2      # la cameretta ha un fuoco suo
 	var map = load("res://game/world/barrow/barrow_hunter.tscn").instantiate()
+	map.data = map.data.duplicate()
+	map.data.rooms = 1
+	map.data.deck = map.data.deck.duplicate()
+	map.data.deck.assign([load("res://game/world/barrow/rooms/room_catacomb.tscn")])
+	map.sure_side = true
 	world.add_child(map)
 	map.enter(player)
 	_check(kit.STONE.get_shader_parameter(&"wake").w < -1000.0, "rientrando niente è rimasto al buio dalla volta prima")
 	var first = map.rooms[0]
 	var next = map.rooms[1]
-	_check(first._veil != null and not next.visible, "porta chiusa: di là niente, e un tetto nero sul passaggio")
+	_check(first._veils.size() == 1 and not next.visible, "porta chiusa: di là niente, e un tetto nero sul passaggio")
 	player.global_position = map.doors[0].to_global(Vector3(0.0, 0.1, 1.6))
 	map.doors[0].unbar(true)
 	map.doors[0].open()
