@@ -1,0 +1,4 @@
+Origine: modello da script tools/sculpt/meats.py (trancio legato con lo spago, cappio e due fette tagliate), niente concept e niente modello nel gioco
+Set: tools/blender/render_icon.py <con_smoked_meat.glb> <icona> --prop 0
+Risultato: 256x256 PNG RGBA
+Approvata dall'utente il 2026-12-28 (al posto della v01, la carne cruda ricolorata)
