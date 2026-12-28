@@ -204,7 +204,7 @@ Richiesta dell'utente: «forme molto squadrate, tutto molto artificiale… il pi
 
 ## La sala del Fabbro (2026-12-24, pilota)
 
-`BarrowForgeHall` (estende `BarrowHall`, scelta da `BarrowData.hall`). Al posto degli otto bracieri: una gola vuota ai piedi del muro, quattro forni a torre come pilastri, lo stampo di una spada lunga quattro metri in mezzo. Al primo colpo di maglio due teste di bestia versano il metallo, che corre lungo i muri e chiude la sala; prendono i forni, si riempie lo stampo, il re si alza. Caduto lui, si raffredda. Il pavimento dove si combatte resta libero e scuro: i segni a terra dei suoi colpi si leggono come prima. Prove con `king_arena.gd` (guardiano, spada del guardiano, livello 12, quattro semi): quattro vittorie in 72–89 s, nessuno incastrato.
+`BarrowForgeHall` (estende `BarrowHall`, scelta da `BarrowData.hall`). Al posto degli otto bracieri: una gola vuota ai piedi del muro, quattro forni a torre come pilastri, lo stampo di una spada lunga quattro metri in mezzo. Al primo colpo di maglio due teste di bestia versano il metallo, che corre lungo i muri e chiude la sala; prendono i forni, si riempie lo stampo, il re si alza. Caduto lui, si raffredda. Il pavimento dove si combatte resta libero e scuro: i segni a terra dei suoi colpi si leggono come prima. Prove con `king_arena.gd` (vestiti e spada del guardiano, tolti il 2026-12-28, livello 12, quattro semi): quattro vittorie in 72–89 s, nessuno incastrato.
 
 ## Le scene (2026-12-24, approvate il 2026-12-25)
 

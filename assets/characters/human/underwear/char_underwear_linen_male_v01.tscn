@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/items/wear/warden/wear_trousers_warden_male_model_v03.glb" id="glb"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/underwear/char_underwear_linen_male_model_v01.glb" id="glb"]
 [ext_resource type="Texture2D" path="res://assets/characters/human/underwear/char_underwear_linen_color_v01.png" id="albedo"]
-[ext_resource type="Texture2D" path="res://assets/items/wear/warden/wear_trousers_warden_male_model_v03_trousers_v03_orm.png" id="t2"]
-[ext_resource type="Texture2D" path="res://assets/items/wear/warden/wear_trousers_warden_male_model_v03_trousers_v03_normal.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/characters/human/underwear/char_underwear_linen_male_model_v01_trousers_v03_orm.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/characters/human/underwear/char_underwear_linen_male_model_v01_trousers_v03_normal.png" id="t3"]
 
 [sub_resource type="StandardMaterial3D" id="wear_part_leg_end_0"]
 resource_name = "wear_trousers_warden_v03"

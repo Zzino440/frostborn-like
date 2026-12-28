@@ -123,7 +123,7 @@ Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al t
 | Arciere | arancione | 210 | 3 s | 17% | tiene 5–9 m, linea di mira 0,95 s prima della freccia, a volte ne tira una seconda; scappa se gli vai addosso |
 | Orso | arancione | 530 | 7 s | 21 · carica 26% | carica dritta e poi zampata, schianto |
 | Capo dei predoni, forte | arancione | 830 | 11 s | 20 · carica 25% | sprona gli altri, carica e colpisce; sotto il 55% schianta |
-| Lupo del gelo | rosso | 360 | 4 s (spada del guardiano) | 15 · balzo 19% | il morso rallenta 1,5 s; dal 2026-12-27 balza da lontano come il capobranco |
+| Lupo del gelo | rosso | 360 | 4 s (con un'arma del grado 3) | 15 · balzo 19% | il morso rallenta 1,5 s; dal 2026-12-27 balza da lontano come il capobranco |
 | Draugr di brina | rosso | 380 | 4 s | 11% a pugno · scoppio 18% | attorno a lui si va piano; dove cade scoppia dopo 1,2 s |
 | Guardiano caduto | rosso | 330 | 3 s | 15% | lo scudo ferma il 70% da davanti: si colpisce di lato, dopo il suo colpo o mentre è stordito; dopo la botta di scudo può affondare |
 | Capitano della guardia, forte | rosso | 1160 | 12 s | 20 · fendente 23% | striscia lunga, spesso in fila coi colpi normali; sotto metà vita cerchio di gelo |
@@ -571,7 +571,7 @@ Richiesta dell'utente: «Giocatori IA nelle zone: fanno le stesse cose del gioca
 | Ce n'è uno | 7 visite su 10 (due, 1,5 su 10) | 4,5 su 10 | 3,5 su 10 |
 | Ce l'ha col PG da subito | 1 su 10 | 3 su 10 | 4,5 su 10 |
 | Vita e colpi, rispetto a un predone | 62% | uguali | +20% |
-| Porta | cacciatore, lancia | battitore o veterano, spada o ascia | esploratore, corvo o lupo, armi del guardiano |
+| Porta | cacciatore, lancia | battitore o veterano, spada o ascia | esploratore, corvo o lupo, armi di ferro (dal 2026-12-28, prima del guardiano) |
 | Fama di chi ha attaccato lui | 30 | 50 | 80 |
 
 - **Fa quello che fa il giocatore**, coi suoi gesti e i suoi tempi: taglia, spacca, raccoglie da terra (e quello che prende non c'è più), mangia quando è ferito. Prende solo roba comune (legna, pietra, fibre, bacche): minerali, legno duro, funghi e bauli li lascia al PG, e non tocca quello che il PG ha davanti.

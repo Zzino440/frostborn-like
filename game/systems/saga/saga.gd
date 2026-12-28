@@ -192,8 +192,8 @@ func _standing(objective: ObjectiveData) -> int:
 	return 0
 
 
-## Famiglia e variante di un oggetto, senza il pezzo («weapon_warden»): un obiettivo che vale con qualunque arma del
-## guardiano conta `made_set`.
+## Famiglia e variante di un oggetto, senza il pezzo («weapon_runekeeper»): un obiettivo che vale con qualunque arma del
+## custode conta `made_set`.
 func _set_of(item: ItemData) -> StringName:
 	var words := String(item.id).split("_")
 	return StringName(words[0] + "_" + words[-1])

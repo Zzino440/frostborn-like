@@ -50,18 +50,18 @@ func _run() -> void:
 
 func _notices() -> void:
 	var haul := {_item("resources/res_wood_base"): 3, _item("resources/res_bone_base"): 2, _item("resources/res_rune_shard"): 1,
-			_item("weapons/weapon_sword_warden"): 1, _item("resources/res_hide_wolf"): 2, _item("resources/res_silver_barrow"): 4}
+			_item("weapons/weapon_axe_war"): 1, _item("resources/res_hide_wolf"): 2, _item("resources/res_silver_barrow"): 4}
 	await _take(haul)
 	_check(_toasts.get_child_count() <= 3, "mai più di tre avvisi (%d)" % _toasts.get_child_count())
 	var seen := _seen()
 	_check(haul.keys().all(func(item: ItemData) -> bool: return seen.get(item) == haul[item]), "sei tipi insieme si vedono tutti, con la quantità: %s" % [_names(seen)])
-	var sword := _toast(_item("weapons/weapon_sword_warden"))
-	_check(sword != null and sword.prize, "la spada rara ha il suo avviso")
+	var axe := _toast(_item("weapons/weapon_axe_war"))
+	_check(axe != null and axe.prize, "l'ascia rara ha il suo avviso")
 	for id: String in ["wood_base", "stone_base", "bone_base", "fiber_base", "hide_wolf"]:
 		_player.gathered.emit(_item("resources/res_" + id), 1)
 		await process_frame
 		await process_frame
-	_check(_toast(_item("weapons/weapon_sword_warden")) == sword, "dopo cinque avvisi la spada c'è ancora")
+	_check(_toast(_item("weapons/weapon_axe_war")) == axe, "dopo cinque avvisi l'ascia c'è ancora")
 	_check(_toasts.get_child_count() == 3 and _toast(_item("resources/res_hide_wolf")) != null, "e l'ultimo arrivato pure")
 	_player.gathered.emit(_item("resources/res_hide_wolf"), 2)
 	await process_frame
@@ -70,7 +70,7 @@ func _notices() -> void:
 	await _wait(4.5)
 	_check(_toasts.get_child_count() == 0, "poi se ne vanno tutti")
 	# Due pezzi rari a schermo e un mucchio di roba: la fila non la caccia nessuno
-	await _take({_item("weapons/weapon_sword_warden"): 1, _item("weapons/weapon_spear_warden"): 1})
+	await _take({_item("weapons/weapon_axe_war"): 1, _item("weapons/weapon_bow_raven"): 1})
 	var pile := {_item("resources/res_wood_base"): 1, _item("resources/res_bone_base"): 2, _item("resources/res_rune_shard"): 3, _item("resources/res_silver_barrow"): 4}
 	await _take(pile)
 	seen = _seen()
@@ -78,8 +78,8 @@ func _notices() -> void:
 			"con due pezzi rari a schermo si vede anche tutto il mucchio dopo: %s" % [_names(seen)])
 	await _wait(5.0)
 	# La propria spada ripresa da un baule di casa: un avviso come gli altri, nessuna festa
-	await _take({_item("weapons/weapon_sword_warden"): 1}, true)
-	_check(not _toast(_item("weapons/weapon_sword_warden")).prize, "la spada ripresa dal baule non è una festa")
+	await _take({_item("weapons/weapon_axe_war"): 1}, true)
+	_check(not _toast(_item("weapons/weapon_axe_war")).prize, "l'ascia ripresa dal baule non è una festa")
 	await _wait(4.0)
 	var many := {}
 	for id: String in ["wood_base", "stone_base", "bone_base", "fiber_base", "hide_wolf", "berry_base", "resin_base", "rope_base"]:
@@ -172,7 +172,7 @@ func _trip() -> void:
 	var pines: Resource = load("res://data/places/place_pine_forest.tres")
 	var stones: Resource = load("res://data/places/place_stone_field.tres")
 	var wood := _item("resources/res_wood_base")
-	var sword := _item("weapons/weapon_sword_warden")
+	var axe := _item("weapons/weapon_axe_war")
 	_card._opened = true
 	_events.place_entered.emit(base)
 	await _wait(1.5)
@@ -183,13 +183,13 @@ func _trip() -> void:
 	_events.enemy_killed.emit(load("res://data/enemies/enemy_wolf.tres"), null)
 	_events.place_entered.emit(stones)
 	_events.gathered.emit(wood, 5)
-	_events.looted.emit(sword, 1)
+	_events.looted.emit(axe, 1)
 	_events.looted.emit(_item("resources/res_bone_base"), 30)
 	_events.enemy_killed.emit(load("res://data/enemies/enemy_wolf.tres"), null)
 	_progress.seals[1] = 1
 	_progress.seals_changed.emit()
 	_check(_card.finds[wood] == 12 and _card.kills == 2 and _card.seals == 1 and _card.fame > 0, "due terre di fila si sommano, la legna di casa no (%d legna, %d nemici)" % [_card.finds[wood], _card.kills])
-	_check(_card.best_finds()[0] == sword and _card.best_finds()[1] == _item("resources/res_bone_base"), "prima il più raro, poi il più numeroso")
+	_check(_card.best_finds()[0] == axe and _card.best_finds()[1] == _item("resources/res_bone_base"), "prima il più raro, poi il più numeroso")
 	var fame: int = _card.fame
 	_events.place_entered.emit(base)
 	await _until(func() -> bool: return _card.visible)

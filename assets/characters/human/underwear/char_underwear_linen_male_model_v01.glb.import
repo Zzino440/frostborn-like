@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ccldabc70hq87"
-path="res://.godot/imported/wear_trousers_warden_male_model_v02.glb-ec840d034cfa638142219b40909b75f3.scn"
+uid="uid://cc5bn2yi0of8d"
+path="res://.godot/imported/char_underwear_linen_male_model_v01.glb-3731cf2b56a7272f4b039fe13d09395f.scn"
 
 [deps]
 
-source_file="res://assets/items/wear/warden/wear_trousers_warden_male_model_v02.glb"
-dest_files=["res://.godot/imported/wear_trousers_warden_male_model_v02.glb-ec840d034cfa638142219b40909b75f3.scn"]
+source_file="res://assets/characters/human/underwear/char_underwear_linen_male_model_v01.glb"
+dest_files=["res://.godot/imported/char_underwear_linen_male_model_v01.glb-3731cf2b56a7272f4b039fe13d09395f.scn"]
 
 [params]
 

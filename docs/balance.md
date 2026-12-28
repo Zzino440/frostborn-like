@@ -58,7 +58,7 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 1. **Costo attivo** di un oggetto = somma dei prezzi dei materiali (anche attraverso i lavorati: un asse costa 2 legna = 9 s).
 2. **Livelli**: ogni livello costa ~2,5–3× il precedente e chiede un materiale di una zona nuova.
 3. **Stazioni**: un prodotto richiede **~3×** il prezzo attivo dei suoi ingredienti, arrotondato (assi 30 s, cuoio 2 min 15, lingotto 4 min 15; dal 2026-12-21, prima 1–1,5×): si carica la stazione e intanto si va in zona o si chiude il gioco. Il Crafting a mano (pannello C) resta di pochi secondi.
-4. **Durabilità**: usi = 10 × costo attivo dell'attrezzo ÷ valore di un colpo (prezzo di quello che rende). Attrezzi di pietra 100 colpi, di ferro 400, rinforzati 800. Armi, colpi a segno: lancia 200, lancia d'osso 260, guardiano 520, custode 800; spada e ascia di più perché colpiscono più spesso (sotto, «Armi»). ~~I vestiti non si rompono: sono il punto fermo della crescita~~ Dal 2026-12-25 anche i vestiti si consumano, ma restano: → «I vestiti si consumano».
+4. **Durabilità**: usi = 10 × costo attivo dell'attrezzo ÷ valore di un colpo (prezzo di quello che rende). Attrezzi di pietra 100 colpi, di ferro 400, rinforzati 800. Armi, colpi a segno: lancia 200, lancia d'osso 260, grado 3 520 (oggi nessuna), custode 800; spada e ascia di più perché colpiscono più spesso (sotto, «Armi»). ~~I vestiti non si rompono: sono il punto fermo della crescita~~ Dal 2026-12-25 anche i vestiti si consumano, ma restano: → «I vestiti si consumano».
 5. **Zone**: un ingresso dà ~1/3 di zaino del materiale tipico della zona. Bosco di pini: pini fitti, 6 rocce, 15 raccoglibili. Pietraia: 1–2 giacimenti di ferro (decisione dell'altra sessione, `docs/world.md` → «Pietraia, cosa la distingue»).
 6. **Traguardi**: il lavoro attivo è circa metà del tempo di gioco (il resto è camminare, esplorare, combattere, aspettare); le fasce in `balance_report.gd` sono quindi la metà del ritmo.
 7. **Aiuti** (orto, taglialegna; 2026-12-22, → «Aiuti: quanto coprono»). Si automatizza solo il materiale dell'**anello prima**: mai minerali, argento, cristalli, schegge, pelli, ossa. Un aiuto copre **al massimo il 90%** del bisogno nell'atto in cui si completa, si riempie in **4–10 ore** e poi aspetta, si ripaga in **1–5 carichi**. Un tocco ritira tutto, il cibo non è mai obbligatorio (parole dell'utente: «non deve diventare un peso»), quello che fanno gli altri non dà Fama. Li controlla la sezione AIUTI di `balance_report.gd`.
@@ -124,12 +124,14 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 |---|---|---|---|---|---|---|---|---|
 | 1 cacciatore | pelle, ossa, fune, tessuto | lancia d'osso | a mano | 2–5 | 20 | 8 / **15%** | 6,2 min | 2,1 min |
 | 2 battitore o veterano | + lingotti, chiodi, cuoio | spada di ferro, seax, ascia da guerra | fucina | 8–11 | 40 | 12 / **30%** | 16,2 min | 9,7–11,2 min |
-| 3 esploratore o corvo, armi del guardiano | + rame, argento, pelliccia d'orso (corvo: ferro al suo posto) | lancia, spada, ascia, arco del corvo | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / **45%** | 41,6 min | 14,5–28,5 min |
+| 3 esploratore o corvo | + rame, argento, pelliccia d'orso (corvo: ferro al suo posto) | solo arco del corvo (corpo a corpo: buco, sotto) | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / **45%** | 41,6 min | 14,5–28,5 min |
 | 4 custode delle rune, signore dei lupi o jarl, armi del custode | + acciaio, schegge runiche, argento (lupo: anche pelli di lupo; jarl: rame) | lancia, spada, ascia | pietra delle rune; stivali e bracciali all'incudine | 19–24 | 80 | 20 / **60%** | 110 min | 43–74 min |
+
+**Il guardiano è stato tolto** (2026-12-28, scelta dell'utente: roba fatta col metodo vecchio, si rifà la scala un passo alla volta). Via le armi `weapon_{spear,sword,axe}_warden` e i capi `warden`; resta solo lo zaino. **Buchi lasciati apposta**, da riempire con le armi nuove: niente corpo a corpo del grado 3, quindi fra i livelli 11 e 19 la spada di ferro o l'ascia da guerra devono bastare (77 danni al secondo invece di 100: un quarto in meno nelle terre rosse); i viandanti delle terre rosse portano armi di ferro; il seax non diventa più niente. Le armi del custode partono ora da spada di ferro, ascia da guerra e lancia d'osso, col rame, il legno duro e l'argento che prima chiedeva il guardiano: costano quasi come prima. I numeri qui sotto misurati «col grado 3» sono di prima, con la spada del guardiano → `TODO.md` → «Scala di progressione da rifare».
 
 - **Ogni grado toglie 15 punti in più ai colpi** (2026-12-27, l'utente: «passare da un item all'altro sia un vero salto»; prima 15 · 22 · 30 · 37%, e a chi schivava bene l'abito non serviva) e i nemici picchiano in proporzione. Col grado giusto si sente poco più di prima, con uno in meno si perde quasi il doppio, con due circa il triplo → «Quanto costa uno scontro». In percentuale e non in punti di difesa: tanta difesa fissa renderebbe innocui i nemici delle terre verdi che tornano più avanti. Divisa fra i capi: elmo e bracciali 4 · 6 · 8%, giacca 10 · 15 · 20%, braghe e stivali 6 · 9 · 12%. Tetto con rune e doni 75% (`Health.MAX_REDUCTION`).
 - **Due vestiti del grado 2** (2026-12-24, serie del guerriero): il veterano (`bulwark`) sta accanto al battitore, stessi livelli, stazione, difesa, Forza e segni. Finché la serie non è finita è una scelta d'aspetto; poi «Armature per tipo», qui sotto. Costa più ferro e meno cuoio: oltre ai pezzi da cacciatore, 13 minerali di ferro contro 9 e una pelle contro quasi 5. Lavoro attivo 16,3 min contro 16,2. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia.
-- **Vestiti del grado 3** (scelta dell'utente del 2026-12-23): dell'esploratore (`explorer`) al posto del guardiano, con gli stessi costi, livelli, difesa e Forza. Armi e zaino restano del guardiano; i capi `warden` li portano solo predoni, guardie dei tumuli e tre abitanti, chi gioca non li trova più.
+- **Vestiti del grado 3** (scelta dell'utente del 2026-12-23): dell'esploratore (`explorer`) al posto del guardiano, con gli stessi costi, livelli, difesa e Forza. Dal 2026-12-28 il guardiano non c'è più: chi lo portava (predoni, guardie, tre abitanti) ha capi del cacciatore, del battitore, del veterano, del corvo.
 - **Due vestiti del grado 3** (2026-12-24, il raro della serie del guerriero): il corvo (`raven`) sta accanto all'esploratore, stessi livelli, stazioni, difesa, Forza e segni. Parte dai pezzi del veterano. Stesso rame (9 lingotti) e stesso argento (2); al posto di 4 pellicce d'orso e 4 cuoi, 2 lingotti di ferro e 13 chiodi (una decina di minerali). Lavoro attivo 41,6 min per tutti e due. Chi va di ferro non ha bisogno degli orsi per vestirsi: gli servono ancora per lo zaino del guardiano, e il legno duro per le armi. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia. Dai pezzi del corvo si sale allo jarl, da quelli dell'esploratore al custode o al signore dei lupi.
 - **Tre vestiti del grado 4** (scelta dell'utente del 2026-12-24: «accanto al custode», livelli, costi e difesa uguali): il signore dei lupi (`wolf`) sta accanto al custode, stessi livelli, stazioni, difesa, Forza e segni. È una scelta d'aspetto, non di forza. Nei capi col pelo le pelli di lupo prendono il posto di una scheggia runica (cappuccio, guanti, stivali) o della pelliccia d'orso (giacca); le braghe costano uguale. Lavoro attivo 109,9 min contro 110,0. Dal 2026-12-25 c'è anche lo jarl (`jarl`, l'epico della serie del guerriero), stessi numeri, ma dai pezzi del corvo: stesso acciaio (15 lingotti) e argento (3); 2 lingotti di rame, l'oro di corazza ed elmo, al posto di una scheggia runica e di 2 pellicce d'orso: chi va di ferro continua a non aver bisogno degli orsi per vestirsi. Lavoro attivo 109,7 min. I bauli danno i pezzi pronti di tutti e tre e quanto spesso non cambia; armi e zaino epici restano solo del custode. Un altro epico si aggiunge a `TIER_WEAR` (`chest_loot.gd`) e ai traguardi di `balance_report.gd`.
 - **Forza**: la somma di `ItemData.power` di vestiti e arma è la stessa con ogni arma del grado (elmo 2/4/6/8, giaco 5/9/13/17, bracciali 2/4/6/8, braghe 3/5/7/9, stivali 2/4/6/8; armi 6/14/22/30, lancia di legno 3); a questa si aggiunge il livello di Fama. È il numero da confrontare con la Forza consigliata di una zona.
@@ -182,12 +184,12 @@ Dati per scontati da Claude, da dire se non vanno: i segni per grado restano e s
 | legno | 45 | 25 | — | — |
 | 1 cacciatore | 59 | 32 | — | — |
 | 2 battitore | 77 | — | 47 | 71 |
-| 3 guardiano | 100 | 54 | 60 | 91 |
+| 3 (armi tolte il 2026-12-28, numeri per le nuove) | 100 | 54 | 60 | 91 |
 | 4 custode delle rune | 130 | 70 | 80 | 118 |
 
 (2026-12-23, catene: la tabella dà il danno dell'arma; i primi due colpi ne fanno 0,8–0,87, il terzo 1,2–1,31 (`ActionData.power`), il danno al secondo resta questo.)
 
-(2026-12-25, **seax di ferro** `weapon_seax_iron`, grado 2 accanto a spada e ascia: danno 40 ogni ~0,53 s, 75 al secondo come la spada; più svelto ma più corto, 1,45 m, ventaglio 100°. 780 usi: dura gli stessi scontri. 4 lingotti, 1 asse, 6 chiodi, 6 strisce: 9,5 min di lavoro contro 9,7; si ripara con 3 lingotti (44%). Diventa la spada del guardiano con gli stessi materiali di quella di ferro, `recipe_weapon_sword_warden_seax`. Numeri di Claude.)
+(2026-12-25, **seax di ferro** `weapon_seax_iron`, grado 2 accanto a spada e ascia: danno 40 ogni ~0,53 s, 75 al secondo come la spada; più svelto ma più corto, 1,45 m, ventaglio 100°. 780 usi: dura gli stessi scontri. 4 lingotti, 1 asse, 6 chiodi, 6 strisce: 9,5 min di lavoro contro 9,7; si ripara con 3 lingotti (44%). Dal 2026-12-28 non diventa più niente (diventava la spada del guardiano, tolta). Numeri di Claude.)
 
 (2026-12-25, **martello di Ketill** `weapon_hammer_smith`, grado 4, non si crea: solo dallo scrigno del Fabbro, una discesa su cinque e sicuro entro la quinta. Danno 106 con i tempi dell'ascia (~117 al secondo) più le braci del terzo colpo, 3 bruciature da 12 (~14 al secondo): 130 come le altre armi del grado, se chi le prende ci resta sopra; di più contro un gruppo. Forza 30, 1.250 usi, si ripara con 10 acciai come l'ascia del custode. Arriva prima delle altre armi del grado: è il premio di chi torna da Ketill. `balance_report.gd` conta le braci e lo controlla (`UNIQUES`). Numeri di Claude.)
 
@@ -215,10 +217,10 @@ Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o 
 
 | Livello | Ricette | Livello | Ricette |
 |---|---|---|---|
-| 1 | attrezzi di pietra, lancia, fune, unguento, baule, banco, assi; cucina e altri arredi, che aspettano il focolare | 14 | piccone rinforzato, lancia del guardiano, braghe dell'esploratore e del corvo |
+| 1 | attrezzi di pietra, lancia, fune, unguento, baule, banco, assi; cucina e altri arredi, che aspettano il focolare | 14 | piccone rinforzato, braghe dell'esploratore e del corvo |
 | 2 | bende, guanti da cacciatore | 15 | zaino del guardiano, accetta rinforzata, arco del corvo, cappello dell'esploratore, elmo del corvo |
-| 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | spada del guardiano, giacca dell'esploratore, corazza del corvo |
-| 4 | fucina, lingotti, braghe da cacciatore | 17 | ascia del guardiano |
+| 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | giacca dell'esploratore, corazza del corvo |
+| 4 | fucina, lingotti, braghe da cacciatore | 17 | niente (era l'ascia del guardiano) |
 | 5 | chiodi, casacca da cacciatore | 18 | lingotto d'acciaio, pozione di gelo |
 | 6 | zaino, conceria, cuoio, strisce | 19 | stivali e bracciali del custode, stivali e guanti del lupo e dello jarl |
 | 7 | piccone di ferro | 20 | zaino, lancia e braghe del custode, braghe del lupo e dello jarl |
@@ -402,7 +404,7 @@ Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. L
 | cacciatore | 18 (36) | 3 Fune a pezzo (6) | 162 s | 44% |
 | battitore | 24 (48) | 3 Strisce di pelle (6) | 270 s | 28% |
 | veterano | 24 (48) | 2 Chiodi (4) | 267 s | 28% |
-| esploratore, guardiano | 30 (60) | 3 Cuoio (6) | 810 s | 32% |
+| esploratore | 30 (60) | 3 Cuoio (6) | 810 s | 32% |
 | corvo | 30 (60) | 6 Chiodi (12) | 801 s | 32% |
 | custode delle rune, jarl | 36 (72) | 3 Lingotti di ferro (6) | 1.521 s | 23% |
 | signore dei lupi | 36 (72) | 6 Cuoio (12) | 1.620 s | 25% |
@@ -422,7 +424,7 @@ Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. L
 | Lancia di legno; piccone e accetta di pietra | 4 Legno; 4 Pietra | 40–50% |
 | Lancia d'osso | 3 Ossa | 48% |
 | Spada e seax di ferro, ascia da guerra; piccone e accetta di ferro | 3, 3, 4; 3 Lingotti di ferro | 44–50% |
-| Lancia, spada, ascia del guardiano, arco del corvo; attrezzi rinforzati | 4, 7, 8, 7; 6 Lingotti di rame | 48–49% |
+| Arco del corvo; attrezzi rinforzati | 7; 6 Lingotti di rame | 48–49% |
 | Lancia, spada, ascia del custode | 6, 9, 10 Lingotti di acciaio | 46–48% |
 
 **Quanto pesa** (sezioni «RIPARARE» e «MANUTENZIONE» di `balance_report.gd`: nemici, nodi e bottino veri di ogni terra; colpi presi per nemico misurati con `fight_cost.gd`). Vestiti, arma e attrezzi insieme, in secondi di lavoro su quello che rende una visita:

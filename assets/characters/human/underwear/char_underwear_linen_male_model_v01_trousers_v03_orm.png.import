@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://551sx8w5vfbp"
-path.s3tc="res://.godot/imported/wear_trousers_warden_male_model_v03_trousers_v03_color.png-925ad2e2dd9cf0e9a4d2c0e25c4b0f98.s3tc.ctex"
-path.etc2="res://.godot/imported/wear_trousers_warden_male_model_v03_trousers_v03_color.png-925ad2e2dd9cf0e9a4d2c0e25c4b0f98.etc2.ctex"
+uid="uid://4ih6ntoqrhc"
+path.s3tc="res://.godot/imported/char_underwear_linen_male_model_v01_trousers_v03_orm.png-bf6a6533cfa00e42a1250a631d2f17ec.s3tc.ctex"
+path.etc2="res://.godot/imported/char_underwear_linen_male_model_v01_trousers_v03_orm.png-bf6a6533cfa00e42a1250a631d2f17ec.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "94c3e6a3a706fdbd98b6dcd7a51a08a0"
+"md5": "84a3223576ef843574cf5147c3d92ed2"
 }
 
 [deps]
 
-source_file="res://assets/items/wear/warden/wear_trousers_warden_male_model_v03_trousers_v03_color.png"
-dest_files=["res://.godot/imported/wear_trousers_warden_male_model_v03_trousers_v03_color.png-925ad2e2dd9cf0e9a4d2c0e25c4b0f98.s3tc.ctex", "res://.godot/imported/wear_trousers_warden_male_model_v03_trousers_v03_color.png-925ad2e2dd9cf0e9a4d2c0e25c4b0f98.etc2.ctex"]
+source_file="res://assets/characters/human/underwear/char_underwear_linen_male_model_v01_trousers_v03_orm.png"
+dest_files=["res://.godot/imported/char_underwear_linen_male_model_v01_trousers_v03_orm.png-bf6a6533cfa00e42a1250a631d2f17ec.s3tc.ctex", "res://.godot/imported/char_underwear_linen_male_model_v01_trousers_v03_orm.png-bf6a6533cfa00e42a1250a631d2f17ec.etc2.ctex"]
 
 [params]
 

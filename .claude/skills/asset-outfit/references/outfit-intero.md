@@ -39,10 +39,7 @@ per Blender.
 La rarità si legge soprattutto dagli accessori: la stessa base può servire a più outfit. Il `raider` resta fatto tutto insieme.
 
 **Prima di partire: c'è già una base?** (tabella in `3dbuilds.md`, passo 0)
-- **Stesso taglio di `warden`** (giaco trapuntato lungo, guanti a polsino lungo, braghe aderenti, stivali alti; corpo v09, senza
-  colore): si saltano i passi 1–4 e si parte dal colore (README della base). Proponilo all'utente col risparmio: niente
-  viste, forma Tripo né ritocchi.
-- **Ogni altro taglio**: prima si propone la strada principale, un outfit disegnato sopra la base `hunter` (corpo v10), senza crediti.
+- Prima si propone la strada principale, un outfit disegnato sopra la base `hunter` (corpo v10), senza crediti.
 
 ## 1. Viste dell'outfit (Klein, gratis)
 

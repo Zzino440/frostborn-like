@@ -2,6 +2,10 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## Prossima versione (in lavorazione)
+
+- Tolti l'outfit e le tre armi del guardiano, fatti col metodo vecchio. Predoni, guardie dei tumuli, Bersi, Ingunn e Odd hanno vestiti delle serie nuove; le armi del custode partono da spada di ferro, ascia da guerra e lancia d'osso. Il grado 3 resta per ora senza armi corpo a corpo: `TODO.md` → «Scala di progressione da rifare».
+
 ## v0.13.0 (2026-12-28, `develop`)
 
 Un gioco che chiede impegno, dungeon rifatti dentro e fuori, l'arco; da provare con F5, ascoltare e misurare sul telefono.

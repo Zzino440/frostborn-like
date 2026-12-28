@@ -18,7 +18,7 @@ const GEAR := [                        ## armi e attrezzi di ogni grado (0 = i p
 	["weapons/weapon_spear_base", "tools/tool_axe_base", "tools/tool_pickaxe_base"],
 	["weapons/weapon_spear_bone", "weapons/weapon_bow_base"],
 	["weapons/weapon_sword_steel", "weapons/weapon_seax_iron", "weapons/weapon_axe_war", "weapons/weapon_bow_horn", "tools/tool_axe_iron", "tools/tool_pickaxe_iron"],
-	["weapons/weapon_spear_warden", "weapons/weapon_sword_warden", "weapons/weapon_axe_warden", "weapons/weapon_bow_raven", "tools/tool_axe_hard", "tools/tool_pickaxe_hard"],
+	["weapons/weapon_bow_raven", "tools/tool_axe_hard", "tools/tool_pickaxe_hard"],
 	["weapons/weapon_spear_runekeeper", "weapons/weapon_sword_runekeeper", "weapons/weapon_axe_runekeeper"],
 ]
 const TIER_LEVEL := [1, 2, 8, 13, 19]  ## da questo livello di Fama il grado è a portata…
@@ -92,7 +92,7 @@ static func _put(items: Dictionary, item: ItemData, count: Vector2i, rng: Random
 	items[item] = items.get(item, 0) + rng.randi_range(count.x, count.y)
 
 
-## Il grado di equipaggiamento a portata di chi gioca, in quell'anello di terre (una terra verde non dà mai roba del guardiano).
+## Il grado di equipaggiamento a portata di chi gioca, in quell'anello di terre (una terra verde non dà mai roba rara).
 static func tier_of(ring: int, reach: Dictionary) -> int:
 	var tier := 0
 	for t in TIER_LEVEL.size():

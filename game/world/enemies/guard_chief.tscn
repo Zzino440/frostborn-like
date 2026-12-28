@@ -3,11 +3,11 @@
 [ext_resource type="PackedScene" path="res://game/world/enemies/undead_guard.tscn" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/enemy_guard_chief.tres" id="2"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="3"]
-[ext_resource type="Resource" path="res://data/items/wear/wear_trousers_warden.tres" id="4"]
-[ext_resource type="Resource" path="res://data/items/wear/wear_boots_warden.tres" id="5"]
-[ext_resource type="Resource" path="res://data/items/wear/wear_coat_warden.tres" id="6"]
-[ext_resource type="Resource" path="res://data/items/wear/wear_bracers_warden.tres" id="7"]
-[ext_resource type="Resource" path="res://data/items/wear/wear_helmet_runekeeper.tres" id="8"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_trousers_raven.tres" id="4"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_boots_raven.tres" id="5"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_coat_raven.tres" id="6"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_bracers_raven.tres" id="7"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_helmet_raven.tres" id="8"]
 [ext_resource type="Resource" path="res://data/items/weapons/weapon_axe_war.tres" id="axe"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/remains_axe.tscn" id="remains"]
 [ext_resource type="Animation" path="res://assets/third_party/human_pack/shout_word3.tres" id="fury"]
@@ -29,7 +29,6 @@ wear = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource(
 weapon = ExtResource("axe")
 off_hand = null
 arms_pose = null
-wear_tint = Color(1.5, 1.42, 1.1, 1)
 
 [node name="Shape" parent="." index="2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
