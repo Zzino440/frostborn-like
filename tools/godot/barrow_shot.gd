@@ -1,7 +1,7 @@
 extends SceneTree
 ## Fotografa le stanze di un tumulo col PG e la camera del gioco, senza caricare la base (docs/dungeon.md → «Come è fatto»).
 ## Uso: godot --path . --resolution 1280x720 --script tools/godot/barrow_shot.gd -- --place=hunter --out=<cartella> [--seed=5]
-## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi) [--at=door|side] (davanti alla porta
+## [--only=Hub,Urns,Hall,…] (pezzi di nome, Hub = la sala di mezzo, Hall = la sala del re) [--wake] (sala accesa col re in piedi) [--at=door|side] (davanti alla porta
 ## d'uscita o a quella della cameretta) [--ready] (sbarra tolta) [--open=N] (porta aperta e fotografata dopo N fotogrammi).
 ## `--place` è un tumulo, o una terra (dead_forest, stone_field, iron_peaks…): allora si vede la sua cripta.
 ## [--z=-2] (nella sala del re, metri a sud del centro) [--spot=x,z] (nelle stanze, dove sta il PG, in metri) [--after=N] (altri fotogrammi prima
@@ -78,7 +78,7 @@ func _run() -> void:
 		await create_timer(2.6).timeout
 	for i in map.rooms.size():
 		var room = map.rooms[i]
-		var called: String = "Hall" if room == map.hall else String(room.scene_file_path.get_file().get_basename()).trim_prefix("room_")
+		var called: String = "Hall" if room == map.hall else "hub" if room == map.hub else String(room.scene_file_path.get_file().get_basename()).trim_prefix("room_")
 		if asked.only and not Array(asked.only.to_lower().split(",")).any(func(part: String) -> bool: return called == "Hall" if part == "hall" else called.to_lower().contains(part)):
 			continue
 		var tale = room.shown.keys().filter(func(one: StringName) -> bool: return one in tales)
@@ -89,7 +89,8 @@ func _run() -> void:
 				map.doors[k].open(true)
 		map.here = i
 		map._show_rooms()
-		map._know(map.rooms.size() if asked.has("all") else i)
+		for k in range(map.rooms.size() + 1) if asked.has("all") else [i]:
+			map._know(k)
 		if room == map.hall:
 			player.global_position = room.to_global(room.CENTER + Vector3(0.0, 0.1, float(asked.z) if asked.has("z") else 3.5 if asked.has("wake") else 7.0))
 		else:
@@ -99,11 +100,11 @@ func _run() -> void:
 			for enemy in room.enemies:
 				if is_instance_valid(enemy):
 					enemy.set_physics_process(false)
-			var door = room.side.door if asked.get("at") == "side" and room.side else map.doors[i] if asked.get("at") == "door" else null
+			var door = room.side.door if asked.get("at") == "side" and room.side else map._bars.get(room, map.ring_door) if asked.get("at") == "door" else null
 			if door:
 				player.global_position = door.global_position + door.global_basis.z * 1.9 + Vector3.UP * 0.1
 				player.visual.global_rotation.y = door.global_rotation.y
-				if asked.has("ready") or asked.has("open"):
+				if (asked.has("ready") or asked.has("open")) and door.has_method(&"unbar"):
 					door.unbar(true)
 				if asked.has("open"):
 					for n in 4:

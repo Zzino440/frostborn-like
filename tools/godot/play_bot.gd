@@ -374,6 +374,7 @@ func _barrow() -> void:
 	var end := _clock + 1500.0
 	var opened := {}
 	_mark("scende: %s (Forza %d su %d, vita %d)" % [place.title, _player.power(), place.power, _player.health.max_health])
+	await _walk_point(map.rooms[0].to_global(Vector3(0.0, 0.0, -2.0)), 0.7, 8.0)       # giù dalla scala
 	while _clock < end and not _player.dead and is_instance_valid(map) and _main.map == map:
 		if await _danger():
 			continue
@@ -385,7 +386,8 @@ func _barrow() -> void:
 			break
 		if _player.health.health < _player.health.limit() * 0.75:
 			await _heal_up(0.9)              # fra uno scontro e l'altro si riprende fiato, come farebbe chiunque
-		var foe := _nearest_of(room.enemies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and _alive(e)))
+		var foe := _nearest_of(room.enemies.filter(func(e: Variant) -> bool:
+			return is_instance_valid(e) and _alive(e) and (room != map.hub or e.is_in_group(ENEMY_GROUP))))      # nella sala di mezzo aspettano la lastra della loro ala
 		if foe:
 			if await _walk_room(room, foe.global_position, 2.2):
 				await _fight(foe, 20.0)          # chi dorme nella nicchia: il primo colpo è suo
@@ -417,39 +419,47 @@ func _barrow() -> void:
 					_player.gather()
 					await _wait(1.5)
 				continue
-		if not map._way_open(i):
-			if room.ring_door:               # tre segni da ricordare: mezzo minuto
-				if not opened.has(i):
-					opened[i] = true
-					await _walk_room(room, map.ring_door.global_position, 2.4)
-					await _wait(25.0)
-					map.ring_door._solve()
-					await _wait(5.6)             # finisce di sprofondare a 5,1 s
-					continue
-			elif not room.solved:            # i pilastri da girare
-				await _wait(25.0)
-				room.solved = true
-				map._try_unbar(i)
-				continue
-			elif map.doors[i].state == 0 and _tries < 12:
+		if not room.solved:                  # i pilastri da girare
+			await _wait(25.0)
+			room.solved = true
+			map._try_unbar(room)
+			continue
+		var stele: Node3D = map._steles.get(room)
+		if stele and not map.ring_door.known[stele.ring]:
+			if stele.buried:
+				await _wait(1.0)             # spunta quando non si muove più niente
+			elif await _walk_room(room, stele.global_position, 1.3):
+				_player.choose_container(stele._use)
+				_player.gather()
+				await _wait(3.0)             # la si legge, e si guarda il segno
+				_note("lastra letta in %s" % room.name)
+			continue
+		var on := _onward(map, room)
+		var door: Node3D = on.door
+		if door == map.ring_door and door != null and not door.is_open:
+			await _walk_room(room, door.global_position, 2.4)
+			await _wait(25.0)                # tre segni da ricordare: mezzo minuto
+			if not is_instance_valid(door):
+				break                        # l'hanno raggiunto lì davanti
+			door._solve()
+			await _wait(5.6)                 # finisce di sprofondare a 5,1 s
+			continue
+		if door != null and not door.is_open:
+			if door.state == 0 and _tries < 12:
 				_tries += 1                  # la sbarra si sta ritirando, o c'è ancora qualcuno che non si vede
 				await _wait(1.0)
-				continue
-			elif await _open_door(room, map.doors[i]):
+			elif await _open_door(room, door):
 				_tries = 0
 				await _wait(0.4)
-				continue
-			elif _threat() or _player.dead:
-				continue
-			else:
+			elif not _threat() and not _player.dead:
 				_count.stuck += 1
-				_note("la porta di %s non si apre (%s, vivi %d)" % [room.name, map.doors[i].State.keys()[map.doors[i].state], room.alive()])
-				map.doors[i].open(true)
+				_note("la porta di %s non si apre (%s, vivi %d)" % [room.name, door.State.keys()[door.state], room.alive()])
+				door.open(true)
 				_tries = 0
-				continue
-		if not await _walk_room(room, map.rooms[i + 1].global_position + Vector3(0.0, 0.0, -1.4), 0.7) and map.here == i and not _threat():
+			continue
+		if not await _walk_room(room, on.at, 0.7) and map.here == i and not _threat():
 			_count.stuck += 1
-			_player.global_position = map.rooms[i + 1].global_position + Vector3(0.0, 0.1, -1.2)   # incastrato: lo dice il riassunto
+			_player.global_position = on.at + Vector3(0.0, 0.1, 0.0)   # incastrato: lo dice il riassunto
 			_note("incastrato nella stanza %s" % room.name)
 			await _wait(1.0)
 	_release()
@@ -464,6 +474,27 @@ func _barrow() -> void:
 		_clock += UI_SECONDS.travel
 		_main.go_home()
 		await _loaded()
+
+
+## Dove si va da questa stanza: la porta (null = si passa) e il punto di là. In fila si va avanti; attorno alla sala di mezzo si fa un'ala per
+## volta, si torna con la sua lastra, e alla fine c'è la porta ad anelli.
+func _onward(map: Node, room: Node3D) -> Dictionary:
+	const INSIDE := Vector3(0.0, 0.0, -1.4)
+	var i: int = map.rooms.find(room)
+	if map.hub == null:
+		return {door = map.doors[i], at = map.rooms[i + 1].global_position + INSIDE}
+	if room == map.hub:
+		var left: Array = map._wings.filter(func(wing: Object) -> bool: return not wing.learned)
+		if left.is_empty():
+			return {door = map.ring_door, at = map.hall.global_position + INSIDE}
+		var first: Node3D = left[0].rooms[0]
+		return {door = map.doors[map.rooms.find(first) - 1], at = first.global_position + INSIDE}
+	var mine: Object = map._wings.filter(func(wing: Object) -> bool: return room in wing.rooms)[0]
+	if not mine.learned:
+		return {door = map._bars[room], at = map.rooms[i + 1].global_position + INSIDE}
+	if room.loops:
+		return {door = map._bars[room], at = room.to_global(room.at(room.exit_cell + Vector2i(0, -2)))}
+	return {door = null, at = room.global_position + Vector3(0.0, 0.0, 2.6)}
 
 
 ## Apre una porta come chiunque: ci va davanti e tocca il pulsante.
@@ -502,7 +533,7 @@ func _king(map: Node) -> void:
 ## Cammina dentro una stanza seguendo la pianta (muri e pilastri li conosce); falso = non ci è arrivato.
 func _walk_room(room: Node3D, at: Vector3, stop: float) -> bool:
 	const WAYS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
-	var blocks := "PplBDCt123"
+	var blocks := "PplBDCt123~mic"       # e il metallo fuso della fonderia: si passa sui ponti
 	if room.secret and not room.secret._broken:
 		blocks += "H"                    # il muro crepato, finché non si sfonda
 	if room.side and not room.side.door.is_open:

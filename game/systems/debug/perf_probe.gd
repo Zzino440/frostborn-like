@@ -472,7 +472,9 @@ func _covered(label: String) -> void:
 
 
 func _called(room: Node3D) -> String:
-	return room.scene_file_path.get_file().get_basename().trim_prefix("room_") if room.scene_file_path else "hall"
+	if room.scene_file_path:
+		return room.scene_file_path.get_file().get_basename().trim_prefix("room_")
+	return "hub" if room.is_hub() else "hall"
 
 
 ## Il PG in mezzo alla stanza `i` com'è quando ci si combatte: porte aperte fin lì, fuochi presi, canale pieno, re in piedi. Nessuno attacca.

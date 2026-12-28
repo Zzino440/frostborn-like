@@ -55,6 +55,10 @@ func most_sides() -> int:
 	return 1
 
 
+func _spreads() -> bool:
+	return false
+
+
 ## Una stanza coi morti nelle nicchie c'è sempre; le altre a caso, prima o dopo.
 func _pick_rooms() -> Array[PackedScene]:
 	var ring := data as CryptData

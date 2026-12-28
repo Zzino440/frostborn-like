@@ -33,7 +33,7 @@ uniform sampler2D pyre_tex : filter_linear_mipmap, repeat_disable, hint_default_
 uniform sampler2D puff_tex : filter_linear_mipmap, repeat_disable, hint_default_black;      // quattro nuvolette (R)
 
 uniform bool open_air = false;
-uniform vec4 wake = vec4(0.0, 0.0, 100.0, -100000.0);
+#include "barrow_wake.gdshaderinc"
 uniform float asleep = 0.1;
 uniform float night = 1.0;
 uniform bool resized = false;                          // la fiamma cambia grandezza mentre arde: la sua velocità la conta Fire.keep_time
@@ -95,8 +95,8 @@ void vertex() {
 	float room = INSTANCE_CUSTOM.w;
 	vec3 at = MODEL_MATRIX[3].xyz;
 	vec2 size = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz));
-	float woken = at.z > wake.w ? 1.0 : mix(asleep, 1.0, smoothstep(0.0, 2.5, wake.z - distance(at.xz, wake.xy)));
-	float open = at.z > wake.w ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(at.xz, wake.xy));
+	float woken = elsewhere(at.xz) ? 1.0 : mix(asleep, 1.0, smoothstep(0.0, 2.5, wake.z - distance(at.xz, wake.xy)));
+	float open = elsewhere(at.xz) ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(at.xz, wake.xy));
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 up = INV_VIEW_MATRIX[1].xyz;
 	float stays = length(MODEL_MATRIX[2].xyz) - 1.0;                         // sul muro abbassato davanti al PG la torcia non c'è più (BarrowAir.put)

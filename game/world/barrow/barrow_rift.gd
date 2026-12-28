@@ -2,8 +2,9 @@ class_name BarrowRift
 extends Node3D
 ## Quello che c'è oltre i muri (docs/dungeon.md → «Oltre i muri»): sotto le stanze la collina è vuota, e i pavimenti stanno in piedi
 ## sull'orlo di una spaccatura. Un gradino di roccia attorno a ogni stanza, la parete che scende, sagome enormi con la testa fuori dalla
-## nebbia e in fondo quello che fa luce in questo tumulo (BarrowData → «Oltre i muri»). Una mesh per stanza, opaca e senza luci: non sta
-## mai più su del pavimento, quindi non copre niente. Di là da una porta ancora chiusa si vede solo nebbia (`shut`).
+## nebbia e in fondo quello che fa luce in questo tumulo (BarrowData → «Oltre i muri»). Una mesh per stanza (a riquadri attorno alla sala di
+## mezzo), opaca e senza luci: non sta mai più su del pavimento, quindi non copre niente. Di là da una porta ancora chiusa si vede solo
+## nebbia (`shut`).
 
 const SHADER := preload("res://game/world/barrow/barrow_rift.gdshader")
 const STONE_TEX := preload("res://assets/environment/barrow/barrow_stone_base_albedo_height_v02.png")
@@ -14,7 +15,9 @@ const LEDGE := 1.5                     ## il gradino attorno ai pavimenti: fin d
 const DEEP := -9.0
 const UNDER := -1.6                    ## sotto i pavimenti: più giù del canale del Fabbro
 const FAR := 1000.0
-const OPEN := -100000.0                ## `shut`: nessuna porta chiusa
+const TILE := 32                       ## lato dei riquadri attorno alla sala di mezzo: da nessun punto si vedono tutti
+const UNSEEN := 20.0                   ## metri dai pavimenti oltre cui la roccia è comunque nera
+const DARK := 4                        ## riquadri che gli shader sanno coprire di nebbia
 const APART := 5.0                     ## metri fra una sagoma e l'altra
 
 static var material: ShaderMaterial
@@ -40,10 +43,13 @@ static func dress() -> ShaderMaterial:
 	return material
 
 
-## Fin dove si sa cosa c'è (z del mondo): oltre la porta ancora chiusa solo nebbia.
-static func shut(z: float) -> void:
+## Quello che non si è ancora visto (mondo XZ, al più quattro riquadri): lì c'è solo nebbia.
+static func shut(unseen: Array[Rect2]) -> void:
+	var dark := PackedVector4Array()
+	for i in DARK:
+		dark.append(Vector4(unseen[i].position.x, unseen[i].position.y, unseen[i].end.x, unseen[i].end.y) if i < unseen.size() else Vector4.ZERO)
 	for one in BarrowKit.waking():
-		one.set_shader_parameter(&"shut", z)
+		one.set_shader_parameter(&"unseen", dark)
 
 
 ## Quanto si vede della roccia attorno alla sala del re (1 = come altrove): finché lui dorme, poco.
@@ -69,10 +75,16 @@ func dig(rooms: Array[BarrowRoom], bakes: Dictionary[BarrowRoom, BarrowLight.Bak
 	_measure(rooms, bakes)
 	_spread()
 	_carve()
+	if rooms[0].is_hub():
+		var stood: Array[Vector2] = []
+		for y in range(0, _h - 1, TILE):
+			for x in range(0, _w - 1, TILE):
+				_lay(Rect2i(x, y, mini(TILE, _w - 1 - x), mini(TILE, _h - 1 - y)), stood)
+		return
 	var top := 0
 	for i in range(rooms.size() - 1, -1, -1):                # da nord a sud, ognuna fino alla sua porta d'ingresso
 		var end := _h - 1 if i == 0 else roundi(bakes[rooms[i]].area.end.y) - _from.y
-		_lay(top, end)
+		_lay(Rect2i(0, top, _w - 1, end - top), [])
 		top = end
 
 
@@ -151,18 +163,20 @@ func _carve() -> void:
 			_tall[k] = tall
 
 
-## Le righe della griglia da `top` a `end` in una mesh sola, con le sagome che ci stanno in piedi. Colori come i pezzi del kit (R luce nelle
-## fessure, G quale trama), UV: x luce che trabocca dalla stanza, y metri dal pavimento (/ 20).
-func _lay(top: int, end: int) -> void:
+## Un pezzo della griglia in una mesh sola, con le sagome che ci stanno in piedi (`stood` = quelle già messe). Colori come i pezzi del kit
+## (R luce nelle fessure, G quale trama), UV: x luce che trabocca dalla stanza, y metri dal pavimento (/ 20).
+func _lay(part: Rect2i, stood: Array[Vector2]) -> void:
+	var closest := FAR
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
 	var uvs := PackedVector2Array()
 	var index := PackedInt32Array()
-	for y in range(top, end + 1):
-		for x in _w:
+	for y in range(part.position.y, part.end.y + 1):
+		for x in range(part.position.x, part.end.x + 1):
 			var k := y * _w + x
 			var d := _away[k]
+			closest = minf(closest, d)
 			var wx := float(_from.x + x)
 			var wz := float(_from.y + y)
 			var loose := clampf(d - 1.0, 0.0, 1.0) * 0.55                      # lontano dai pavimenti nessuna riga resta dritta
@@ -178,11 +192,14 @@ func _lay(top: int, end: int) -> void:
 			if from != k and d < 9.0:              # la luce esce solo dal lato basso, verso la camera
 				lit = _light[from] * exp(-d * 0.42) * smoothstep(0.1, 0.9, -Vector2(from % _w - x, floori(float(from) / _w) - y).normalized().y)
 			uvs.append(Vector2(lit, clampf(d / 20.0, 0.0, 1.0)))
-	for y in end - top:
-		for x in _w - 1:
-			var a := y * _w + x
+	if closest > UNSEEN:
+		return
+	var wide := part.size.x + 1
+	for y in part.size.y:
+		for x in part.size.x:
+			var a := y * wide + x
 			var b := a + 1
-			var c := a + _w
+			var c := a + wide
 			var e := c + 1
 			if absf(points[a].y - points[e].y) < absf(points[b].y - points[c].y):
 				index.append_array([a, b, e, a, e, c])
@@ -200,7 +217,7 @@ func _lay(top: int, end: int) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.append_from(rock, 0, Transform3D())
-	_giants(tool, top, end)
+	_giants(tool, part, stood)
 	var node := MeshInstance3D.new()
 	node.mesh = tool.commit()
 	node.material_override = dress()
@@ -210,13 +227,14 @@ func _lay(top: int, end: int) -> void:
 
 
 ## Pezzi del kit grandi quattro volte, in piedi sul fondo: la testa esce dalla nebbia ma resta sotto il pavimento, e guarda chi cammina.
-func _giants(tool: SurfaceTool, top: int, end: int) -> void:
+func _giants(tool: SurfaceTool, part: Rect2i, stood: Array[Vector2]) -> void:
 	var look := BarrowKit.look
 	if look.giants.is_empty():
 		return
-	var stood: Array[Vector2] = []
-	for n in 60:
-		var x := _rng.randi_range(1, _w - 2)
+	var top := part.position.y
+	var end := part.end.y
+	for n in 60 if part.size.x == _w - 1 else part.get_area() / 22:
+		var x := _rng.randi_range(maxi(part.position.x, 1), mini(part.end.x, _w - 2))
 		var y := _rng.randi_range(top + 1, end - 1) if end > top + 2 else top
 		var k := y * _w + x
 		var where := Vector2(x, y)

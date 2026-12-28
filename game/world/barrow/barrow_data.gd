@@ -11,8 +11,8 @@ enum Vein { MELT, ICE, ROOT, STEPS }           ## metallo fuso, ghiaccio, radici
 @export var tale := &""                        ## come si chiama il re nelle scene delle stanze (`BarrowTale.TALES`: king_<nome>, court_<nome>)
 @export_group("Stanze")
 @export var deck: Array[PackedScene] = []      ## da qui se ne pescano `rooms`, mai due uguali
-@export var rooms := 4
-@export var signature: PackedScene             ## la stanza che c'è solo qui, sempre: prende il posto dell'ultima pescata, davanti all'anticamera
+@export var rooms := 4                         ## da tre in su stanno attorno alla sala di mezzo (BarrowCross), meno sono in fila
+@export var signature: PackedScene             ## la stanza che c'è solo qui, sempre: prende il posto dell'ultima pescata, in fondo all'ala lunga
 @export var hall: Script                       ## la sala del re, se ne ha una sua (estende BarrowHall)
 @export_group("Aspetto")
 @export var stone_dark := Color(0.438, 0.435, 0.429)      ## i due estremi fra cui sta la tinta di ogni blocco

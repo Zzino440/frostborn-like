@@ -3,12 +3,33 @@
 const float BANK = 2.4;                // a che altezza sta il banco: la cima dei muri
 
 uniform vec3 deep_color : source_color = vec3(0.10, 0.14, 0.17);       // la nebbia laggiù, e un po' della roccia attorno
-uniform float king_from = -100000.0;                                   // z da cui comincia la sala del re, verso nord
+uniform float king_from = -100000.0;                                   // z da cui comincia la sala del re, verso nord…
+uniform vec2 king_at = vec2(0.0, 100000.0);                            // …e dov'è: il suo x, e metri per parte (attorno alla sala di mezzo ci sono le ali)
 uniform float king_dark = 1.0;                                         // quanto si vede la roccia attorno a lui: poco finché dorme
 
+// Quello che non si è ancora visto: di là dalle porte chiuse c'è solo nebbia (BarrowRift.shut). Quattro riquadri: ovest, nord, est, sud; uno
+// vuoto non copre niente.
+uniform vec4 unseen[4];
+
+// Quanti metri dentro uno di quei riquadri (meno di zero = fuori).
+float unknown_in(vec2 at) {
+	float most = -100000.0;
+	for (int i = 0; i < 4; i++) {
+		if (unseen[i].z > unseen[i].x) {
+			most = max(most, min(min(at.x - unseen[i].x, unseen[i].z - at.x), min(at.y - unseen[i].y, unseen[i].w - at.y)));
+		}
+	}
+	return most;
+}
+
+// 1 nella sala del re, 0 nelle altre stanze.
+float in_his_hall(vec2 at) {
+	return (1.0 - smoothstep(-3.0, 0.0, at.y - king_from)) * smoothstep(-2.0, 0.0, king_at.y - abs(at.x - king_at.x));
+}
+
 // Roccia che nessun fuoco raggiunge: il freddo dell'aria, più chiaro di sopra che di fianco.
-vec3 unlit_rock(vec4 stone, vec3 normal, vec3 cold, float z) {
-	float gloom = mix(1.0, king_dark, 1.0 - smoothstep(-3.0, 0.0, z - king_from));
+vec3 unlit_rock(vec4 stone, vec3 normal, vec3 cold, vec2 at) {
+	float gloom = mix(1.0, king_dark, in_his_hall(at));
 	return stone.rgb * (0.35 + 1.1 * stone.a) * mix(cold, deep_color, 0.55) * (gloom * (0.34 + 0.5 * max(dot(normal, vec3(-0.32, 0.86, 0.4)), 0.0)));
 }
 
