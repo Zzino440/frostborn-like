@@ -50,6 +50,7 @@ const FLAME := Vector2(1.08, 1.15)      ## la fiamma rispetto alla misura del fu
 const TORCH_AT := Vector2(2.32, 0.58)    ## la fiamma di una torcia: altezza e metri dal muro
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const FIXED := "EXYJGHqO*$b+&~-="       ## accanto a porte, stanze chiuse e canale i muri restano sulla griglia
+const PATCH := Vector2(20.0, 12.0)     ## metri di un riquadro della sala di mezzo, da ovest a est e da nord a sud (`_patch`)
 const CARPET := 7                      ## caselle per lato del tappeto di terra e lastre (tools/blender/barrow_kit/bedrock.py)
 const LOOSE := ["statue", "standing_stone", "carved_post", "weapon_rack", "great_hammer", "king_tusk", "chain_lamp", "chain_hook", "ladle"]     ## alti e staccati dai muri: restano interi come i pilastri (dietro c'è la sagoma del PG)
 const PROUD := 0.2                     ## quanto sporge un muro di pietra grezza (m)
@@ -113,9 +114,9 @@ var _unlit: Array[Node3D] = []         ## chi non legge la luce della stanza: co
 var _tool := SurfaceTool.new()
 var _iron := SurfaceTool.new()
 var _prop := SurfaceTool.new()         ## arredi dell'atlante
-var _torch := SurfaceTool.new()        ## torce al muro
-var _has_torches := false
 var _drawn := SurfaceTool.new()        ## facce scritte a mano: pozze, ghiaccio, orme, pareti del canale
+var _patches: Dictionary[Vector3i, SurfaceTool] = {}       ## i riquadri della stanza (`_patch`); z = di che materiale
+var _patched := false                  ## si cuce a riquadri
 var _bands: Array[Transform3D] = []    ## fasce scolpite
 var _holds: Array[float] = []          ## e quando se ne vanno col loro muro (`hold`)
 var _roads: AStarGrid2D                ## le caselle dove si cammina, se c'è un canale di mezzo (`way`)
@@ -136,6 +137,7 @@ func build(seed_value: int, mirrored := false) -> void:
 	add_child(melt)
 	_read(mirrored)
 	_lay(seed_value)
+	_patched = true
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_prop.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -184,8 +186,9 @@ func build(seed_value: int, mirrored := false) -> void:
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
 	_finish(_prop, BarrowKit.PROP, "Props")
-	if _has_torches:
-		_finish(_torch, BarrowKit.TORCH, "Torches")
+	for key in _patches:
+		_finish(_patches[key], [BarrowKit.STONE, BarrowKit.PROP, BarrowKit.TORCH][key.z], ["Stone", "Props", "Torches"][key.z])
+	_patches.clear()
 	_collide()
 	_trace()
 	for cell: Vector2i in doorways:
@@ -468,7 +471,23 @@ func _sew(piece: String, place: Transform3D, where: Vector3, turn: float, iron: 
 		mesh = pinned(mesh, Vector2(where.x, STILL))
 	elif piece == "coals":
 		mesh = _hot(mesh)
-	(_iron if iron else _prop if BarrowKit.is_prop(piece) else _tool).append_from(mesh, 0, place)
+	(_iron if iron else _patch(1, place.origin) if BarrowKit.is_prop(piece) else _patch(0, place.origin)).append_from(mesh, 0, place)
+
+
+## Dove si cuce quello che sta in `where` (0 pietra, 1 arredi, 2 torce). In una mesh sola la stanza si disegnerebbe tutta anche vista da un
+## angolo: la pietra va a fasce da nord a sud, la sala di mezzo a riquadri. Quelli fuori dall'inquadratura il motore li salta.
+func _patch(kind: int, where: Vector3) -> SurfaceTool:
+	if not _patched:
+		return _prop if kind == 1 else _tool
+	var key := Vector3i(0, 0, kind)
+	if kind == 0 or is_hub():
+		key.y = roundi((where.z - at(exit_cell).z) / PATCH.y)
+	if is_hub():
+		key.x = roundi(where.x / PATCH.x)
+	if not _patches.has(key):
+		_patches[key] = SurfaceTool.new()
+		_patches[key].begin(Mesh.PRIMITIVE_TRIANGLES)
+	return _patches[key]
 
 
 ## Le cose di un muro (a nord senza giro, di lato con 90°) si abbassano intere, col muro: mentre il PG passa la porta, vertice per vertice
@@ -708,8 +727,10 @@ func _way_to_light() -> void:
 	var room_tool := _tool
 	_tool = SurfaceTool.new()
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_patched = false
 	add_ascent(at(exit_cell) + Vector3(0.0, 0.0, -1.0))
 	_finish(_tool, BarrowKit.STONE, "Stairs", beyond)
+	_patched = true
 	_tool = room_tool
 
 
@@ -860,7 +881,7 @@ func _ground(where: Vector3, cell: Vector2i, many: int) -> void:
 		from = Vector2i(-from.y, from.x)
 	var piece := "ground_%d_%d_%d" % [many, posmod(from.x + _laid.x, CARPET), posmod(from.y + _laid.y, CARPET)]
 	if cells.get(cell) == "v":
-		_tool.append_from(_dug(BarrowKit.mesh(piece)), 0, Transform3D(Basis(Vector3.UP, deg_to_rad(90.0 * _laid.z)), where))
+		_patch(0, where).append_from(_dug(BarrowKit.mesh(piece)), 0, Transform3D(Basis(Vector3.UP, deg_to_rad(90.0 * _laid.z)), where))
 	else:
 		add_piece(piece, where, 90.0 * _laid.z)
 
@@ -976,7 +997,7 @@ func add_root(path: PackedVector3Array, half: PackedFloat32Array) -> void:
 			var a := i * (ROUND + 1) + k
 			for corner: int in [a, a + ROUND + 1, a + ROUND + 2, a, a + ROUND + 2, a + 1]:
 				bark.add_index(corner)
-	_prop.append_from(bark.commit(), 0, Transform3D())
+	_patch(1, path[0]).append_from(bark.commit(), 0, Transform3D())
 
 
 ## A destra di chi cammina lungo `path`, nel suo punto `i`.
@@ -1036,11 +1057,8 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 		"N":                           # un lumino ai piedi di chi dorme: senza, col muro abbassato, sembrava appeso nel vuoto
 			add_glim(wall * Vector3(-0.4, 0.12, -0.1), 0.55, 0.13)
 		"T":
-			if not _has_torches:
-				_has_torches = true
-				_torch.begin(Mesh.PRIMITIVE_TRIANGLES)
 			var pin := pin_of(cell, side)
-			_torch.append_from(pinned(BarrowKit.mesh("torch"), pin), 0, wall)
+			_patch(2, wall.origin).append_from(pinned(BarrowKit.mesh("torch"), pin), 0, wall)
 			var stays := hold(pin, at(cell).z + side.y)
 			air.stain(wall * Vector3(0.0, 2.7, 0.27), wall.basis.z, Vector2(1.7, 1.5), 0.85, stays)
 			add_torch(wall * Vector3(0.0, TORCH_AT.x, TORCH_AT.y), 1.9, Vector2(0.82, 1.25), BarrowKit.torch, 0.0, stays)

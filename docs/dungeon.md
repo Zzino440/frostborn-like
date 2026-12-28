@@ -7,14 +7,14 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
 
 - Quattro tumuli, uno per re, ognuno con la sua pietra e il suo fuoco: arancione il Cacciatore, brace rossa il Fabbro, azzurro il Gelido, verde pallido il Senza Nome (le trappole restano arancioni, così si riconoscono). Si vedono sulla mappa del mondo dal primo giorno; la porta chiede i **sigilli** presi ai nemici forti delle terre attorno.
 - Dentro si scende: nicchie coi morti che si svegliano, trappole, un enigma, una stanza nascosta, la **porta ad anelli**, il re che si alza dal sarcofago. In fondo lo scrigno, la **pietra del canto** e una scorciatoia per uscire.
-- 6–8 minuti, 6–7 stanze, ogni volta in un ordine diverso. Un re la prima volta si combatte in 50–70 s, da quando si alza a quando cade ([balance.md](balance.md) → «I re misurati»).
+- 6–8 minuti: una **sala di mezzo** con la porta del re in vista e tre ali attorno, da fare nell'ordine che si vuole; stanze e posti cambiano a ogni discesa. Un re la prima volta si combatte in 50–70 s, da quando si alza a quando cade ([balance.md](balance.md) → «I re misurati»).
 - Dopo la storia il quarto tumulo diventa **senza fondo**: piani sempre più duri, un aiuto a scelta fra tre a ogni piano, il record di profondità.
 
 ## Il giro di un tumulo
 
 1. **La porta** (mappa del mondo): «Sigilli 2/3», e sotto cosa manca; le ultime due la prima volta chiedono qualcosa in più ([progression.md](progression.md) → «Le terre» → *Le ultime due porte*). Con quelli giusti il pulsante dice «Apri ed entra»; la porta resta aperta finché il re è in piedi (si può morire, uscire, tornare), poi ne chiede uno solo.
-2. **La discesa**: si entra camminando dalla porta, col giorno alle spalle; una scala, i primi loculi («Entrare e uscire»).
-3. **Tre o quattro stanze** pescate dal mazzo del tumulo, mai due uguali nella stessa discesa e spesso specchiate:
+2. **La discesa**: si entra camminando dalla porta, col giorno alle spalle; una scala, e subito la navata della **sala di mezzo**, con la porta ad anelli in fondo e tre porte attorno («La sala di mezzo»; «Entrare e uscire»).
+3. **Tre ali**, tre o quattro stanze in tutto, pescate dal mazzo del tumulo, mai due uguali nella stessa discesa e spesso specchiate:
    - *catacomba*: nicchie lungo i muri; chi corre li sveglia da 3 m, chi va piano da 1,5; svegliato uno, gli altri lo seguono uno alla volta, mai più di tre insieme;
    - *galleria*: stretta e a gomito, coi morti dietro l'angolo;
    - *sala dei pilastri*: guardie, un arciere in fondo (dal secondo tumulo), chi porta l'ascia, posto per ripararsi;
@@ -23,24 +23,45 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
    - *stanza dei vasi*: urne che si rompono passandoci contro, un baule;
    - *stanza nascosta* (nella catacomba e nella stanza dei vasi): un muro crepato da sfondare, dietro un braciere e un baule (sulla minimappa compare solo a muro caduto).
 
-   In ognuna una scena racconta cosa è successo lì: «Le scene». Di stanza in stanza cresce quello che viene dal re, e fra uno scontro e l'altro lo si sente: «Il re che si avvicina».
-4. **La porta ad anelli**: tre anelli con lupo, corvo, serpente; da vicino si tocca un anello e gira. La risposta sta su tre lastre viste lungo la strada, quelle lette restano segnate in basso; dopo tre giri a vuoto i segni si accendono da soli.
+   In ognuna una scena racconta cosa è successo lì: «Le scene». A ogni segno trovato il re è più vicino, e fra uno scontro e l'altro lo si sente: «Il re che si avvicina».
+4. **La porta ad anelli**: tre anelli con lupo, corvo, serpente; da vicino si tocca un anello e gira. Il segno giusto di ognuno sta sulla lastra in fondo a un'ala: finché non la si è letta quell'anello è fermo, poi il segno resta acceso sulla porta. Niente da tenere a mente, niente da tentare a caso.
 5. **La sala del re**: rotonda, quattro pilastri. A metà sala i bracieri prendono uno a uno, il cerchio a terra si accende, da sotto il coperchio si sente bussare, il coperchio cade, il re si alza («Come si alza dal sarcofago»). Una grata cade alle spalle.
 6. **Dopo**: dal pavimento sale lo scrigno del re e, la prima volta, la pietra del canto; il muro in fondo si abbassa, entra il giorno e la scala riporta fuori. Si riapre anche la grata alle spalle: si può tornare a prendere quello che si è lasciato.
 
+## La sala di mezzo (2026-12-28, da approvare)
+
+Richiesta dell'utente: «modificare anche i tumuli principali in modo che siano meno lineari», poi «fai quello che credi meglio». Prima le stanze stavano in fila, una porta sola avanti. Ora il tumulo di un re è un posto in cui si torna: si vede subito dove si deve arrivare, si sceglie da dove cominciare, e la sala cambia a ogni ritorno. Stesse stanze, stessi nemici in tutto, stessa durata.
+
+- **La pianta** (`BarrowCross`): in fondo alla scala una navata con pilastri e bracieri; in cima, in mezzo alla traversa, la **porta ad anelli**. Tre porte, tre ali, ognuna col segno di quello che c'è dentro («Le porte»):
+  - *la bassa*, una stanza accanto alla navata: ci si entra vicino alla scala e se ne esce davanti alla porta del re, da una **grata** che prima si vede chiusa. È la scorciatoia;
+  - *la corta*, una stanza da una parte della traversa;
+  - *la lunga*, due stanze dall'altra parte (una sola dal Cacciatore). La fonderia del Fabbro è sempre in fondo a questa.
+  
+  Da che parte sta ognuna, quali stanze e quanto è lunga la navata cambiano a ogni discesa.
+- **In fondo a ogni ala** la lastra di un anello esce da terra quando non si muove più niente (o l'enigma è risolto). Leggerla sblocca quell'anello.
+- **Tornando nella sala** si accende il braciere davanti a quell'ala (spento = lì c'è ancora da cercare) e **si alzano i morti che le avevano giurato**: stanno in piedi nelle nicchie accanto alla porta del re, si vedono dal primo minuto, e prima di quel momento non li sveglia niente se non un colpo. Uno o due per ala, **presi dalle nicchie dell'ala** quando ne ha: in tutto i nemici sono quanti prima.
+- **Il re si avvicina coi segni**, non con la strada: `Barrow.closeness` 0 · 0,35 · 0,7 · 1.
+- **Le camerette** stanno solo dove la pianta le lascia uscire verso fuori (pilastri ed enigma): lì ci sono sempre, al massimo due.
+- **La prima volta** che si arriva alla porta ad anelli senza tutti i segni un avviso dice dove cercarli.
+- **Restano in fila** le cripte (una o due stanze) e il tumulo senza fondo: sono corti, e lì conta scendere.
+- **Costo** (senza HUD, renderer Mobile su PC): 56–70 draw call e 167–195 mila primitive appena scesi. Con tutto aperto e tutti vivi, che giocando non succede, 59–99 e 217–321 mila. La pietra è cucita a riquadri (`BarrowRoom._patch`): in una mesh sola la sala si disegnava tutta anche vista da un angolo, fino a 460 mila.
+- **Nel codice**: `Barrow._crossing` monta, `Barrow.Wing` tiene un'ala (stanze, braciere, chi le ha giurato, se la lastra è letta), `doors[i]` dà in `rooms[i + 1]` e `rooms = [sala, bassa, corta, lunga…, sala del re]`. In quale stanza si è lo dice `BarrowRoom.region`. Una stanza nuova va bene in ogni ala; alta al più nove righe può fare anche la bassa.
+- **Scartati**: il *bivio* (si sceglie una strada e l'altra si salta: metà del tumulo non si vede), anelli che girano a caso senza la lastra (si provavano le ventisette combinazioni), mura che si spostano, una mappa disegnata a mano (la minimappa c'è già).
+- **Prove**: `test_barrow.gd` (piante che non si toccano, niente oltre le porte) e `test_barrow_run.gd` (tre discese intere, con le ali in ordine diverso). Il giocatore automatico le fa tutte e tre senza incastrarsi in circa cinque minuti prima del re.
+
 ## Le porte
 
-Indicazione dell'utente del 2026-12-22: stanze e porte, e finché una porta è chiusa di là non si sa cosa c'è. All'uscita di **ogni** stanza (corridoi, cripte e piani del senza fondo compresi) c'è una porta di quercia ferrata; dall'anticamera al re resta la porta ad anelli. La grata c'è solo dove serve non scappare: cade alle spalle nella sala del re.
+Indicazione dell'utente del 2026-12-22: stanze e porte, e finché una porta è chiusa di là non si sa cosa c'è. Fra una stanza e l'altra (corridoi, cripte e piani del senza fondo compresi) c'è una porta di quercia ferrata; dalla sala di mezzo al re resta la porta ad anelli. La grata c'è solo dove serve non scappare, alle spalle nella sala del re, e sulla scorciatoia dell'ala bassa, che si apre da dentro.
 
 - **Chiusa, oltre non c'è niente**: la stanza dopo non si vede, non si muove, non sta sulla minimappa, i suoi nemici non si agganciano, le sue trappole tacciono.
-- **Tre momenti**: *sbarrata* (la stanza non è finita: sbarra al suo posto, segno spento, la prima volta un avviso dice perché) → *pronta* (la sbarra si ritira da sola, il segno si accende) → *aperta*. **Aprire è un gesto del giocatore**: pulsante «Apri», 1,2 s, polvere e fiato freddo, poi i fuochi di là prendono dal più vicino al più lontano. Nei corridoi la porta è pronta da subito.
+- **Tre momenti**: *sbarrata* (la stanza non è finita: sbarra al suo posto, segno spento, la prima volta un avviso dice perché) → *pronta* (la sbarra si ritira da sola, il segno si accende) → *aperta*. **Aprire è un gesto del giocatore**: pulsante «Apri», 1,2 s, polvere e fiato freddo, poi i fuochi di là prendono dal più vicino al più lontano. Nei corridoi, e verso le tre ali, la porta è pronta da subito.
 - **Niente colpi a tradimento**: chi sta di là si muove solo a battenti fermi e dopo 0,8 s.
 - **Il segno** sulla porta dice una cosa vera di quello che c'è dietro, mai tutto: teschio (morti), ascia (chi la porta), lama appesa (dardi), fiamme, occhio (enigma), bracciale spezzato (un baule), corona (il re è vicino), mano aperta (niente si muove). Uno su otto è grattato via e non si legge, uno su quattro nelle camerette. In più un filo di luce sotto e, da vicino, un rumore smorzato.
 - Aperta resta aperta; tornando indietro le stanze si riaccendono.
 
 ## Le camerette
 
-Su certi muri est e ovest (catacomba, pilastri, enigma, vasi) può esserci una **porta di lato**, sempre facoltativa: c'è 6 volte su 10 dove la pianta la prevede, al massimo due per discesa, una nelle cripte. Dietro, a caso: un baule (28%), un agguato (20%), tutti e due (27%), ossa con una frase graffiata che dice come combatte chi sta in fondo (17%), una lastra che ridà il 30% della vita una volta sola (8%, una per discesa: è l'unica vita che non viene da cibo e cure). L'agguato conta fra i nemici della stanza solo da quando si apre, quindi la strada avanti non dipende mai da lì. Il bottino non è in più: [balance.md](balance.md) → «Camerette».
+Su certi muri est e ovest (catacomba, pilastri, enigma, vasi) può esserci una **porta di lato**, sempre facoltativa: c'è 6 volte su 10 dove la pianta la prevede (nei tumuli dei re sempre, dove può uscire verso fuori), al massimo due per discesa, una nelle cripte. Dietro, a caso: un baule (28%), un agguato (20%), tutti e due (27%), ossa con una frase graffiata che dice come combatte chi sta in fondo (17%), una lastra che ridà il 30% della vita una volta sola (8%, una per discesa: è l'unica vita che non viene da cibo e cure). L'agguato conta fra i nemici della stanza solo da quando si apre, quindi la strada avanti non dipende mai da lì. Il bottino non è in più: [balance.md](balance.md) → «Camerette».
 
 ## Morire, uscire, tornare
 
@@ -109,9 +130,9 @@ I quattro tumuli stanno fra una terra e l'altra, ognuno con la forma del suo re 
 - **Nessuno fuori portata**: la porta aspetta che cadano tutti, quindi chi dorme in una nicchia esce solo verso la stanza (mai verso la porta) e chi finisce oltre i muri torna al suo posto (`Barrow._call_back_strays`, `BarrowRoom.holds`).
 - **Minimappa**: la pianta delle stanze viste (`Barrow.floor_plan`), niente ripresa dall'alto.
 - **Trappole**: `BarrowTrap` e figli; **porta ad anelli**: `RingDoor` + `game/ui/barrow/ring_door_view.tscn`; **senza fondo**: `BarrowDepths`; **sigilli e porte aperte**: `BarrowLog`; **prove**: `BarrowTrials`.
-- **Porte** (`BarrowDoor`, `Barrow.doors`: una per stanza, `null` dove c'è la porta ad anelli): `unbar()`, `open()`, segnali `opening` (si comincia a vedere) e `opened` (si passa); il pulsante è un `Interactable` con `push` (mani sul legno). Segni: `tools/barrow_signs.py porte`. Se il kit ha `door_left`, `door_right`, `door_bar` li usa, altrimenti assi fatte dal codice. Il passaggio dietro la porta chiusa è coperto da un tetto nero (`BarrowRoom._veil`), alto quanto le cime dei muri del kit; va via 0,45 s dopo la spinta, quando i battenti sono già aperti di un po'.
+- **Porte** (`BarrowDoor`, `Barrow.doors`: `doors[i]` dà in `rooms[i + 1]`, `null` dove c'è la porta ad anelli): `unbar()`, `open()`, segnali `opening` (si comincia a vedere) e `opened` (si passa); il pulsante è un `Interactable` con `push` (mani sul legno). Segni: `tools/barrow_signs.py porte`. Se il kit ha `door_left`, `door_right`, `door_bar` li usa, altrimenti assi fatte dal codice. Il passaggio dietro la porta chiusa è coperto da un tetto nero (`BarrowRoom._veils`), alto quanto le cime dei muri del kit; va via 0,45 s dopo la spinta, quando i battenti sono già aperti di un po'.
 - **Camerette** (`BarrowSide`): nella pianta `G` = porta, `+` pavimento, `&` posto di quello che c'è dentro; `with_side` spento = muro pieno.
-- **Cosa si vede e vive** (`Barrow._show_rooms` → `BarrowRoom.set_awake`): la stanza in cui si è, più la vicina se la porta è aperta e il PG le è abbastanza vicino perché entri nell'inquadratura (12 m verso nord, 7 verso la camera). Una stanza spenta esce anche dai gruppi (bersagli, contenitori, minimappa). Misure in finestra senza HUD, 2026-12-24, 40 stanze di quattro tumuli e tre cripte: 13–63 draw call, 82–168 mila primitive; con le porte di lato aperte al massimo 201 mila, nella fonderia (tetto: 110 e 260 mila). Sul telefono: da misurare.
+- **Cosa si vede e vive** (`Barrow._show_rooms` → `BarrowRoom.set_awake`): la stanza in cui si è, più la vicina se la porta è aperta e il PG le è abbastanza vicino perché entri nell'inquadratura (12 m verso nord, 7 verso la camera, 16 di lato). Attorno alla sala di mezzo si vedono anche le altre già viste, ma ferme. Una stanza spenta esce anche dai gruppi (bersagli, contenitori, minimappa). Misure in finestra senza HUD, 2026-12-24, 40 stanze di quattro tumuli e tre cripte: 13–63 draw call, 82–168 mila primitive; con le porte di lato aperte al massimo 201 mila, nella fonderia (tetto: 110 e 260 mila). Sul telefono: da misurare.
 
 ## Il kit (v04, approvato il 2026-12-24)
 
@@ -197,7 +218,7 @@ Richiesta dell'utente: «forme molto squadrate, tutto molto artificiale… il pi
 
 ## La fonderia (2026-12-24, pilota: solo nel tumulo del Fabbro)
 
-`room_foundry.tscn` + `BarrowForge`; c'è sempre, davanti all'anticamera. In fondo la fornace a testa di bestia, davanti un canale con due strade: **il ponte di grate, corto, con le vampate**, e quelli di pietra, il giro lungo. Si entra che è spenta: tre colpi di martello, il metallo esce, corre nel canale e accende la stanza (`STRIKES`, `POUR`, `SPEED`). Da lì respira coi mantici: a ogni colpo un'onda più calda corre nel canale e quando passa sotto le grate esce la vampata, quindi **il pericolo si vede arrivare** da qualunque punto. Attorno: incudine, stampi che si riempiono, siviera appesa, un baule con roba tolta da quello del re (`c`: non è bottino in più, `BarrowData.king_loot`).
+`room_foundry.tscn` + `BarrowForge`; c'è sempre, in fondo all'ala lunga. In fondo la fornace a testa di bestia, davanti un canale con due strade: **il ponte di grate, corto, con le vampate**, e quelli di pietra, il giro lungo. Si entra che è spenta: tre colpi di martello, il metallo esce, corre nel canale e accende la stanza (`STRIKES`, `POUR`, `SPEED`). Da lì respira coi mantici: a ogni colpo un'onda più calda corre nel canale e quando passa sotto le grate esce la vampata, quindi **il pericolo si vede arrivare** da qualunque punto. Attorno: incudine, stampi che si riempiono, siviera appesa, un baule con roba tolta da quello del re (`c`: non è bottino in più, `BarrowData.king_loot`).
 
 - Canale: non ci si cammina ma ci passano sguardo e frecce; i nemici fanno il giro dai ponti (`BarrowRoom.ford`, `Enemy.ford`).
 - Sulle grate e negli sfiati la brace sta **sotto** le sbarre (`BarrowFire.BED`, `BarrowRoom._dug`): sopra le cancellava e pareva un riquadro bianco.
@@ -221,7 +242,7 @@ Proposta accettata dall'utente: «pochi oggetti che raccontano cosa è successo 
 | Enigma | chi non ha trovato la risposta, coi giorni contati nella polvere (`waited`) |
 | Vasi | il ladro con la testa nell'urna (`thief`) |
 | Fonderia | l'aiutante incatenato al muro (`chained`) |
-| Anticamera | quattro in ginocchio davanti alla porta, ognuno nel modo del suo re (`court_*`) |
+| Sala di mezzo | quattro in ginocchio verso la porta ad anelli, ognuno nel modo del suo re (`court_*`), sempre |
 | Ultima stanza di una cripta | due che vegliano (`vigil`) |
 
 **La scena del re** (`king_*`, nella catacomba, nella galleria, nella sala dei pilastri o nella fonderia) mostra come combatte: il Cacciatore ha trafitto un uomo coi suoi due cani accanto, il Fabbro ne ha schiacciato uno dentro il cerchio del martello, attorno al fuoco spento i compagni di Skarde sono gelati stando fermi, davanti al Senza Nome due uguali si sono uccisi con lo stesso colpo. È quello che la battaglia chiederà (tabella «I re»).
@@ -237,7 +258,7 @@ Proposta accettata dall'utente: «pochi oggetti che raccontano cosa è successo 
 
 Proposta accettata dall'utente: «ghiaccio, radici o brace crescono di stanza in stanza e lo si sente sempre più forte. Così succede qualcosa anche fra uno scontro e l'altro.»
 
-**Cresce quello che è suo.** All'ingresso non ce n'è quasi (il 10% di quanto dicono i dati), nell'anticamera quasi il doppio (`BarrowRoom.grown`, da `deep`): vene a terra, radici ai muri, pozze, gocce, fiocchi, braci, gli arredi in `grows`, e quello che ricopre la pietra (brina, muschio, fuliggine, umido: `grow` in `barrow_stone`), che vicino a lui dalle crepe sale sulle facce dei blocchi. Dal Senza Nome a terra ci sono orme come quelle del PG: vanno tutte verso di lui, nessuna torna, e di stanza in stanza sono di meno (quattro file all'ingresso, una davanti alla sua porta). La sua sala e le cripte restano com'erano. Nel tumulo senza fondo la strada fino al re è lunga cinque piani.
+**Cresce quello che è suo.** Più una stanza è lontana dalla scala, più ce n'è: poco più di quanto dicono i dati nella sala di mezzo e nelle prime stanze, una volta e mezza in fondo all'ala lunga; nel tumulo senza fondo dal 10% al doppio (`BarrowRoom.grown`, da `deep`): vene a terra, radici ai muri, pozze, gocce, fiocchi, braci, gli arredi in `grows`, e quello che ricopre la pietra (brina, muschio, fuliggine, umido: `grow` in `barrow_stone`), che vicino a lui dalle crepe sale sulle facce dei blocchi. Dal Senza Nome a terra ci sono orme come quelle del PG: vanno tutte verso di lui, nessuna torna, e di stanza in stanza sono di meno (da quattro file a una). La sua sala e le cripte restano com'erano. Nel tumulo senza fondo la strada fino al re è lunga cinque piani.
 
 **Si fa sentire** (`BarrowOmen`, `barrow_omen.gd`). Quando nella stanza non si muove più niente arriva un suo segno: il suono parte da dove sta lui, ovattato dalle stanze in mezzo, e i fuochi rispondono.
 
@@ -249,11 +270,11 @@ Proposta accettata dall'utente: «ghiaccio, radici o brace crescono di stanza in
 | Senza Nome | passi come quelli del PG, quando ci si ferma: vengono dalla sua parte e si avvicinano. Se ci si muove, smettono |
 
 - **Quando**: 3,5 s dopo essere entrati in una stanza nuova, 2 s dopo l'ultimo caduto, poi ogni 24–36 s; mai due a meno di 12 s, mai con qualcuno che insegue, mai nella fonderia (ha la sua voce) né nel corridoio del fuoco (fiamme più basse sembrerebbero innocue).
-- **Più vicino, più forte**: volume, colpi, polvere, fuochi. L'ultimo segno è davanti alla porta ad anelli; tre secondi dopo tacciono musica, vento e versi, finché il re non si alza e parte la sua musica. Chi torna indietro li risente.
+- **Più vicino, più forte**: volume, colpi, polvere, fuochi, secondo i segni trovati («La sala di mezzo»). L'ultimo è nella sala, coi tre segni in mano, davanti alla porta ad anelli; tre secondi dopo tacciono musica, vento e versi, finché il re non si alza e parte la sua musica. Chi torna indietro li risente.
 - Un nodo solo nel tumulo, che ascolta quello che c'è già (stanza, nemici svegli, porta). Scartate le aree di innesco scritte in ogni stanza: andrebbero rifatte a ogni pianta e non sanno se si sta combattendo.
 - **I fuochi** si alzano e calano tutti insieme (`BarrowLight.stir`): un numero negli shader, nessuna luce in più. L'alone del PG non cambia mai: si vede sempre dove si va.
 - **Suoni** (`assets/third_party/freesound/omen/`, da `tools/audio/build_omen_sounds.py`): registrazioni con la coda di una sala di pietra dentro. Scelti con le misure e approvati dall'utente sul filmato (2026-12-25). Quelli del Cacciatore sono nuovi e **da ascoltare**: ululati e vecchio corno davano fastidio all'utente e nei tumuli non ce ne sono più; nel resto del gioco restano. Le falcate sono dentro il suono (`STRIDE`): la voce si sposta lungo il muro e la terra cade a tempo.
-- **Prove**: `test_barrow.gd` → `_omens`. Fotografare un segno: `barrow_shot.gd -- --place=smith --sign=4,12,30`; filmarlo coi suoni del gioco: `--write-movie <file.avi> --fixed-fps 30` prima dei due trattini e `--sign=190` (stampa il fotogramma in cui comincia ognuno).
+- **Prove**: `test_barrow_run.gd` → `_omens`. Fotografare un segno: `barrow_shot.gd -- --place=smith --sign=4,12,30`; filmarlo coi suoni del gioco: `--write-movie <file.avi> --fixed-fps 30` prima dei due trattini e `--sign=190` (stampa il fotogramma in cui comincia ognuno).
 
 ## Entrare e uscire (2026-12-27, da approvare)
 
@@ -490,6 +511,7 @@ Segnalati dall'utente: porte ed enigmi troppo forti, lupi e vento a caso, il vec
 | Porte | una vera a ogni stanza, la apre il giocatore; oltre non esiste niente | mistero (indicazione dell'utente) e metà della scena spenta | grate da cui si vede di là, porte che si aprono da sole |
 | Camerette | facoltative, bottino spostato dal baule in fondo | una scelta vera senza gonfiare le rese | bauli in più |
 | Pianta | stanze fatte a mano, montate a caso | ogni stanza è curata, il giro cambia | tutto generato (stanze anonime), pianta fissa (la seconda volta annoia) |
+| Tumuli dei re (2026-12-28) | una sala di mezzo e tre ali, nell'ordine che si vuole | si vede da subito dove si va, e si torna in un posto che cambia | stanze in fila, bivio con una strada che si salta |
 | Chiave | sigilli dai nemici forti, tre poi uno | ogni uscita ha un bersaglio, nessuna attesa | chiave a tempo, moneta |
 | Enigmi | uno a tumulo, 20–40 s, risposta sempre visibile | respiro fra due combattimenti, giocabile col pollice | enigmi lunghi o a tempo |
 | Uscita | scorciatoia dalla sala del re | non si rifà la strada a vuoto | tornare indietro a piedi |
@@ -499,9 +521,5 @@ Segnalati dall'utente: porte ed enigmi troppo forti, lupi e vento a caso, il vec
 
 ## Da decidere con l'utente
 
-- **Tumuli meno lineari** (richiesta dell'utente del 2026-12-27). Oggi le stanze stanno in fila, una porta sola avanti. Due forme proposte, stessa durata (6–8 minuti) e stesse stanze:
-  - **sala centrale** (consigliata): si arriva subito in una sala con la porta ad anelli del re, chiusa. I tre segni stanno in tre ali, nell'ordine che si vuole; a ogni segno trovato si accende un braciere e qualcuno si sveglia; in fondo a un'ala una scorciatoia riporta alla sala. Ali di una stanza nel primo tumulo, fino a due nell'ultimo;
-  - **bivio**: due porte col loro segno, si sceglie una strada, l'altra resta lì per chi vuole il suo baule; poi si ricongiungono.
-  - Nel codice (vale per tutte e due): `Barrow` dà per scontata la fila. `here` si legge solo da quanto a nord sta il PG, `doors[i]` unisce la stanza i alla i+1, e così `_show_rooms`, `_in_sight`, `_way_open`, `_know`, `floor_plan`, la spaccatura (`BarrowRift.shut`), `barrow_omen.gd` e `perf_probe.gd`. Serve: stanza trovata con `BarrowRoom.holds`, porte per collegamento, stanze viste come insieme, uscite a est e a ovest nelle piante; poi il giro del bot e `test_barrow.gd`. Restano in fila corridoi, cripte e senza fondo.
 - Musica del tumulo (manca: serve un brano; per ora letto cupo, gocce e braci).
 - Armi col nome dei re: il posto nello scrigno e la garanzia entro cinque discese ci sono (`BarrowData.uniques`). Il Fabbro dà il **martello di Ketill** (2026-12-25, da provare con F5; prima l'ascia da guerra): il terzo colpo lascia braci a terra come le sue ([combat.md](combat.md) → «Schianti»). Per ora il Cacciatore dà la spada d'acciaio; il Gelido e il Senza Nome quelle del custode (2026-12-27), finché non hanno le loro. Proposta (2026-12-24): ogni arma di re con un effetto solo suo, da fare insieme ai modelli.

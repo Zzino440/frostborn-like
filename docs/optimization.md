@@ -346,7 +346,7 @@ Obiettivo per fotogramma, senza HUD: ≤ 110 draw call e ≤ 260.000 primitive n
 | Cacciatore, urne | 128 / 300.438 | 66 / 148.444 |
 | Senza Nome, sala dei pilastri (la peggiore di oggi) | non misurata | 77 / 149.320 |
 
-- **CPU per fotogramma col renderer software** (il disegno lo fa la CPU: dice se costa meno, non quanti FPS): Gelido, pilastri 1.798 → 1.294 ms, corridoio di fuoco 1.210 → 878, anticamera 1.609 → 1.131 (circa -28%).
+- **CPU per fotogramma col renderer software** (il disegno lo fa la CPU: dice se costa meno, non quanti FPS): Gelido, pilastri 1.798 → 1.294 ms, corridoio di fuoco 1.210 → 878, anticamera (tolta il 2026-12-28) 1.609 → 1.131 (circa -28%).
 - **Cosa ha fatto guadagnare**: via le ombre del sole (nei tumuli non si vedevano, ridisegnavano tutto); luce cotta; aria e fasce in un MultiMesh.
 - **Vale per tutto il gioco**: ogni nemico portava sempre addosso il lampo del colpo, trasparente, e si disegnava due volte. Ora `enemy.gd` lo mette solo mentre si vede: sala dei pilastri del Senza Nome da 119 a 77 draw call.
 - **60 FPS nei tumuli** (Impostazioni, acceso di base): sottoterra il limite passa a 60 e torna quello scelto quando si esce (`Settings.set_underground`). Che il telefono li tenga è da misurare.
@@ -360,6 +360,10 @@ Obiettivo per fotogramma, senza HUD: ≤ 110 draw call e ≤ 260.000 primitive n
   | Galleria | 29 / 119 mila | 24–28 / 132–146 mila |
   | Catacomba | — | 37 / 167 mila |
   | Sale dei re | — | 16–20 / 118–130 mila |
+  | Sala di mezzo, appena scesi (2026-12-28) | — | 56–70 / 167–195 mila |
+  | Sala di mezzo, tutte le ali aperte e nessuno ancora caduto (giocando non succede) | — | 59–99 / 217–321 mila |
+
+  La pietra di una stanza è cucita a riquadri (`BarrowRoom._patch`, 12 m da nord a sud, nella sala di mezzo anche 20 da ovest a est): il motore salta quelli fuori dall'inquadratura. In una mesh sola la sala arrivava a 460 mila.
 
   Montare un tumulo costa 37–55 ms in più (`BarrowRift.dig`), sotto la schermata di caricamento. Da misurare sul telefono: la nebbia della spaccatura la fa lo shader, su tutto quello che non è stanza.
   Ingressi delle cripte, visti da fuori: Bosco di pini da 117 / 176 a 98 / 155 mila, Pietraia da 82 / 161 a 93 / 187, Bosco cupo da 135 / 188 a 137 / 185, Gola da 124 / 217 a 98 / 222, Foresta morta da 114 / 191 a 91–105 / 157–170, Picchi da 136 / 220 a 97 / 201; di notte coi fuochi accesi il peggiore è il Bosco cupo, 162 / 221.

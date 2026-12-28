@@ -539,7 +539,7 @@ func _room_steps(map: Node3D, room: Node3D) -> Array:
 	var tuned := env.adjustment_enabled
 	var air := room.find_children("*", "MultiMeshInstance3D", true, false)
 	var melts := room.find_children("Melt", "MeshInstance3D", true, false)
-	var moving := room.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.visible and not n.name in [&"Stone", &"Melt"])
+	var moving := room.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.visible and n.name != &"Melt" and n.material_override != load("res://game/world/barrow/barrow_kit.gd").STONE)
 	var bodies: Array = [main.get_node("Player")] + room.enemies + ([room.king] if room == map.hall else [])
 	var lamps := map.find_children("*", "OmniLight3D", true, false).filter(func(l: Node) -> bool: return l.visible)
 	var layers := get_tree().root.find_children("*", "CanvasLayer", true, false).filter(func(l: Node) -> bool: return l.visible)

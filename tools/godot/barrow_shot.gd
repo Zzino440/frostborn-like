@@ -201,7 +201,9 @@ func _run() -> void:
 					await process_frame
 				if root.disable_3d:
 					await _draw()
-				root.get_texture().get_image().save_png("%s/%s_%s_%s.png" % [asked.out, asked.place, called, stop.replace(",", "_")])
+				var here := "%s/%s_%s_%s.png" % [asked.out, asked.place, called, stop.replace(",", "_")]
+				root.get_texture().get_image().save_png(here)
+				_weigh(here)
 			continue
 		var file := "%s/%s_%d_%s.png" % [asked.out, asked.place, i, called]
 		root.get_texture().get_image().save_png(file)
@@ -212,9 +214,13 @@ func _run() -> void:
 			for n in 24:
 				await process_frame
 			print("TEMPO %s: %.0f ms a fotogramma, %.0f ms di CPU" % [called, (Time.get_ticks_usec() - begun) / 24000.0, (_cpu() - work) / 24.0])
-		print("FOTO %s: %d draw call, %d primitive" % [file.get_file(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
-				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+		_weigh(file)
 	quit()
+
+
+func _weigh(file: String) -> void:
+	print("FOTO %s: %d draw call, %d primitive" % [file.get_file(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 
 
 ## Riaccende il 3D per i pochi fotogrammi dello scatto; al giro dopo si aspetta di nuovo senza disegnare.
