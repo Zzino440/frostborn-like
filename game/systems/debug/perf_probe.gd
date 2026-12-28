@@ -678,7 +678,7 @@ func _hitches() -> void:
 		panel.visibility_changed.connect(hud._update_freeze, CONNECT_DEFERRED)
 	await _watch("controllo: fermo", 2.5)
 	var items: Array = []
-	for f in ["wear_coat_runekeeper", "wear_trousers_runekeeper", "wear_boots_runekeeper", "wear_bracers_runekeeper", "wear_helmet_runekeeper"]:
+	for f in ["wear_coat_jarl", "wear_trousers_jarl", "wear_boots_jarl", "wear_bracers_jarl", "wear_helmet_jarl"]:
 		var it: ItemData = load("res://data/items/wear/%s.tres" % f)
 		player.inventory.add_item(it)
 		items.append(it)
@@ -691,7 +691,7 @@ func _hitches() -> void:
 		await _watch("indosso %s (Zaino aperto)" % it.id, 1.5)
 	hud._toggle(hud._inventory, false)
 	await _watch("chiudo Zaino col nuovo outfit", 2.0)
-	await _gpu("fermo, con outfit runekeeper")
+	await _gpu("fermo, con outfit jarl")
 	_cap60()
 	await _walk()
 	for it: ItemData in items:

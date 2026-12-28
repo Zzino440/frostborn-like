@@ -327,6 +327,10 @@ func _ravens() -> void:
 	ravens._load({"active": ["req_wolves", "req_sparita", "req_wolves"], "past": null})
 	_saga._load({"stones": ["stone_pine_1", "stone_sparita"], "done": ["saga_wood", "saga_sparita"]})
 	_check(ravens.active.size() == 1 and _saga.stones.size() == 1 and _saga.current().id == &"saga_stone", "file con cose sparite o doppie: si salta quello che non c'è")
+	var closed_then: Array = _saga.done.duplicate()
+	_saga._load({"done": ["saga_runekeeper_coat"]})
+	_check(_saga.done == [&"saga_epic_coat"], "impresa che ha cambiato nome: resta chiusa")
+	_saga._load({"stones": ["stone_pine_1"], "done": closed_then})
 
 
 func _serve(ravens: Node, request: Resource) -> void:

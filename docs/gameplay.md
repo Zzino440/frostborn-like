@@ -132,7 +132,7 @@ Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al t
 | Skarde il Gelido | tumulo rosso | 3000 | 65 s | 27 · 44% | lama di ghiaccio che resta, gelo sotto i piedi, anello; nella fase 2 chiama due draugr di brina |
 | Il Senza Nome | tumulo senza nome | 6700 | 65 s | 22 · 39% | ha in mano **la tua arma**, scarta i tuoi colpi e risponde, usa il tuo urlo; tre fasi, fino a quattro mosse di fila nell'ultima |
 
-La quota di vita è con l'abito e il livello che si hanno arrivando lì (cacciatore liv. 6, battitore liv. 12, esploratore liv. 18, custode liv. 24; dai re 8, 15, 22 e 25); il tempo per i nemici è a colpi continui, per i re la durata media di uno scontro vinto, da quando si alza a quando cade. **Numeri del 2026-12-27**: vita circa +10%, colpi più pesanti quanto i vestiti nuovi tolgono in più, i re di più. Misure, vittorie e perché: [balance.md](balance.md) → «Quanto costa uno scontro» e «I re misurati». Serie, colpi trattenuti e pause che cambiano: [combat.md](combat.md) → «Nemici meno a memoria».
+La quota di vita è con l'abito e il livello che si hanno arrivando lì (cacciatore liv. 6, battitore liv. 12, esploratore liv. 18, lupo o jarl liv. 24; dai re 8, 15, 22 e 25); il tempo per i nemici è a colpi continui, per i re la durata media di uno scontro vinto, da quando si alza a quando cade. **Numeri del 2026-12-27**: vita circa +10%, colpi più pesanti quanto i vestiti nuovi tolgono in più, i re di più. Misure, vittorie e perché: [balance.md](balance.md) → «Quanto costa uno scontro» e «I re misurati». Serie, colpi trattenuti e pause che cambiano: [combat.md](combat.md) → «Nemici meno a memoria».
 
 Bottino in secondi di lavoro, coi prezzi dei materiali nuovi: verde 40–47, arancione 69–80, rosso 145–162, i forti circa il triplo dei loro (130–140, 219, 490), i re 375, 550, 720 e 930 (`docs/balance.md`). I `.tres` stanno in `data/enemies/`, le scene in `game/world/enemies/`.
 
@@ -593,6 +593,7 @@ Allineato ai dati di Frostborn (wiki dei fan: 15 caselle di base, massimo 30, za
 - **Primo zaino** `bag_backpack_base` (`data/items/bags/`): a mano nel Crafting con 2 tessuti, 2 funi, 2 cuoi (come in Frostborn), 4 s. «Usa» dallo Zaino lo consuma e porta lo Zaino a **20 caselle per sempre** (`ItemData.bag_size` = caselle dopo l'uso; uno zaino non più grande non fa nulla e resta). Non si perde alla morte (si perde il contenuto, non le caselle). Salvato in `player.inventory_size`; i salvataggi vecchi senza tornano a 15 (le caselle oltre la 15 si perdono: per le prove, nuova partita).
 - Traguardo «Primo zaino» (telaio + zaino) in `balance_report.gd`: 6 minuti di lavoro attivo, `BALANCE ok`.
 - **Pile al massimo 20** per tutti i materiali (prima 100); attrezzi e armi 1, bauli 4. Da rivedere quando arriveranno livelli e abilità (un potenziamento delle pile è un'idea, non deciso).
+- Gli zaini dopo il primo (di cuoio, del guardiano, del custode) sono stati tolti il 2026-12-28: confermato solo questo, gli altri si rifanno → `TODO.md` → «Scala di progressione da rifare».
 - Poi: sacco da +10 (30 caselle) più avanti; icona e modello dello zaino da fare (oggi segnaposto col nome).
 - Prova headless `tools/godot/test_backpack.gd` (`BACKPACK ok`).
 

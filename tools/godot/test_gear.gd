@@ -13,7 +13,7 @@ const TIERS := {
 	"hunter": [20, ["spear_bone"]],
 	"studded": [40, ["sword_steel", "seax_iron", "axe_war"]],
 	"explorer": [60, ["bow_raven"]],
-	"runekeeper": [80, ["spear_runekeeper", "sword_runekeeper", "axe_runekeeper"]],
+	"wolf": [80, ["hammer_smith"]],
 }
 const STOUT := {bulwark = 16.0 / 12.0, raven = 22.0 / 16.0, jarl = 28.0 / 20.0}   ## difesa del guerriero, su quella del cacciatore dello stesso grado
 const SPOT_CHEST := 2
@@ -76,17 +76,13 @@ func _data() -> void:
 		_check(defense > before, "%s: difesa %.1f (prima %.1f)" % [outfit, defense, before])
 		before = defense
 	var numbers := func() -> Array: return [_player.power()] + StatModifier.Stat.values().map(func(stat: int) -> float: return _player.stats.value(stat))
-	for pair: Array in [["studded", "bulwark"], ["explorer", "raven"], ["runekeeper", "wolf"], ["runekeeper", "jarl"]]:   # vestiti dello stesso grado: cambia solo il tipo (docs/balance.md → «Armature per tipo»)
+	for pair: Array in [["studded", "bulwark"], ["explorer", "raven"], ["wolf", "jarl"]]:   # vestiti dello stesso grado: cambia solo il tipo (docs/balance.md → «Armature per tipo»)
 		_wear(pair[0], TIERS[pair[0]][1][-1])
 		var first: Array = numbers.call()
-		if pair[0] == "studded" or pair[0] == "explorer":
-			first[1 + StatModifier.Stat.WEAPON_DAMAGE] -= 0.05
-		if pair[1] == "wolf":
-			first[1 + StatModifier.Stat.WEAPON_DAMAGE] += 0.05
-		else:
-			first[1 + StatModifier.Stat.DEFENSE] *= STOUT[pair[1]]
-			first[1 + StatModifier.Stat.MAX_HEALTH] += 15.0
-			first[1 + StatModifier.Stat.MOVE_SPEED] -= 0.06
+		first[1 + StatModifier.Stat.WEAPON_DAMAGE] -= 0.05
+		first[1 + StatModifier.Stat.DEFENSE] *= STOUT[pair[1]]
+		first[1 + StatModifier.Stat.MAX_HEALTH] += 15.0
+		first[1 + StatModifier.Stat.MOVE_SPEED] -= 0.06
 		_wear(pair[1], TIERS[pair[0]][1][-1])
 		var now: Array = numbers.call()
 		_check(range(now.size()).all(func(i: int) -> bool: return is_equal_approx(now[i], first[i]) or absf(now[i] - first[i]) < 0.0001),
@@ -126,7 +122,7 @@ func _locked(hud: Node) -> void:
 	_check(_panel.get_node("%Craft").disabled, "pulsante spento")
 	_panel._on_craft()
 	_check(_panel._crafting == null and _player.inventory.get_item_count(coat.result) == 0, "chiusa: non si crea nemmeno coi materiali")
-	_check(_panel._of_category(coat.category).find(coat) > 0 and _panel.why_closed(_recipe("wear_coat_runekeeper")) == "Livello 22",
+	_check(_panel._of_category(coat.category).find(coat) > 0 and _panel.why_closed(_recipe("wear_coat_wolf")) == "Livello 22",
 			"le chiuse stanno in fondo alla loro sezione, dalla più vicina")
 	_level(5)
 	await _frames(2)
@@ -139,7 +135,7 @@ func _locked(hud: Node) -> void:
 	_check(_player.equipment.get_item(coat.result.slot) == coat.result, "casacca fatta: addosso, il posto era vuoto")
 	_check(root.get_node("Saga").pinned == null, "fatta: non è più segnata")
 	_level(24)
-	_check(_panel.why_closed(_recipe("wear_coat_runekeeper")) == "Serve la pietra delle rune", "col livello ma senza stazione: «Serve la pietra delle rune»")
+	_check(_panel.why_closed(_recipe("wear_coat_wolf")) == "Serve la pietra delle rune", "col livello ma senza stazione: «Serve la pietra delle rune»")
 
 
 ## 2b. Un pezzo più debole di quello addosso non è «Nuova»; quattro funi con un ordine solo; un tocco sulla barra ferma dopo

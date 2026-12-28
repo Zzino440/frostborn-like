@@ -6,8 +6,8 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="11"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="12"]
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="13"]
-[ext_resource type="Resource" path="res://data/items/weapons/weapon_sword_runekeeper.tres" id="14"]
-[ext_resource type="Resource" path="res://data/items/weapons/weapon_spear_runekeeper.tres" id="15"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_helmet_jarl.tres" id="14"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_trousers_jarl.tres" id="15"]
 
 [resource]
 script = ExtResource("1")

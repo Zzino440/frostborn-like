@@ -50,7 +50,6 @@ const MILESTONES := [
 	["Vestiti del veterano", {&"bulwark": 1}, 13.0, 20.0],
 	["Vestiti dell'esploratore", {&"explorer": 1}, 34.0, 52.0],
 	["Vestiti del corvo", {&"raven": 1}, 34.0, 52.0],
-	["Vestiti del custode", {&"runekeeper": 1}, 90.0, 130.0],
 	["Vestiti del signore dei lupi", {&"wolf": 1}, 90.0, 130.0],
 	["Vestiti dello jarl", {&"jarl": 1}, 90.0, 130.0],
 	["Lancia d'osso", {&"weapon_spear_bone": 1}, 1.5, 4.0],
@@ -59,11 +58,7 @@ const MILESTONES := [
 	["Arco di tasso", {&"weapon_bow_base": 1}, 1.5, 3.0],
 	["Arco di corno", {&"weapon_bow_horn": 1}, 5.0, 12.0],
 	["Arco del corvo", {&"weapon_bow_raven": 1}, 15.0, 32.0],
-	["Arma del custode", {&"weapon_sword_runekeeper": 1}, 38.0, 75.0],
 	["Attrezzo rinforzato", {&"tool_pickaxe_hard": 1}, 15.0, 28.0],
-	["Zaino di cuoio", {&"bag_backpack_hide": 1}, 4.0, 8.0],
-	["Zaino del guardiano", {&"bag_backpack_warden": 1}, 7.0, 12.0],
-	["Zaino del custode", {&"bag_backpack_runekeeper": 1}, 12.0, 20.0],
 ]
 
 const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
@@ -74,9 +69,10 @@ const TIERS := [
 	[["hunter"], [&"weapon_spear_bone", &"weapon_bow_base"], 20, 1, 7],
 	[["studded", "bulwark"], [&"weapon_sword_steel", &"weapon_seax_iron", &"weapon_axe_war", &"weapon_bow_horn"], 40, 7, 12],
 	[["explorer", "raven"], [&"weapon_bow_raven"], 60, 12, 18],
-	[["runekeeper", "wolf", "jarl"], [&"weapon_spear_runekeeper", &"weapon_sword_runekeeper", &"weapon_axe_runekeeper"], 80, 18, 25],
+	[["wolf", "jarl"], [], 80, 18, 25],
 ]
 const GROWING := 25          ## livelli che devono aprire qualcosa (Progress.GROWING)
+const OPEN_HOLES := [24]     ## livelli vuoti apposta da quando sono via guardiano e custode: si toglie quando arrivano le armi nuove (TODO.md → «Scala di progressione da rifare»)
 ## Danno al secondo di un'arma tenendo premuto, per grado (docs/balance.md → «Armi»): dalla lancia di legno, +30% a ogni grado,
 ## con qualunque arma. Chi è lento colpisce più forte, chi è largo ne prende di più: a parità di grado nessuna arma è uno sbaglio.
 ## Armi che si trovano soltanto (lo scrigno di un re) → il loro grado, da 0.
@@ -115,8 +111,8 @@ const WORN_IN := {
 	"stone_field": ["studded", &"weapon_sword_steel", &"tool_axe_iron", &"tool_pickaxe_iron"],
 	"dark_wood": ["explorer", &"weapon_sword_steel", &"tool_axe_hard", &"tool_pickaxe_hard"],
 	"rock_gorge": ["explorer", &"weapon_sword_steel", &"tool_axe_hard", &"tool_pickaxe_hard"],
-	"dead_forest": ["runekeeper", &"weapon_sword_runekeeper", &"tool_axe_hard", &"tool_pickaxe_hard"],
-	"iron_peaks": ["wolf", &"weapon_axe_runekeeper", &"tool_axe_hard", &"tool_pickaxe_hard"],
+	"dead_forest": ["wolf", &"weapon_sword_steel", &"tool_axe_hard", &"tool_pickaxe_hard"],
+	"iron_peaks": ["jarl", &"weapon_axe_war", &"tool_axe_hard", &"tool_pickaxe_hard"],
 }
 ## Colpi presi da ogni nemico secondo la mano di chi gioca (`fight_cost.gd`, 2026-12-24): chi schiva spende meno.
 const TAKEN := {"solo Attacco": 2.4, "normale": 0.9, "brava": 0.35}
@@ -140,17 +136,16 @@ const ACTS := [
 	{name = "I", trips = 16, make = {&"hearth_1": 1, &"hearth_2": 1, &"hearth_3": 1, &"tool_pickaxe_base": 4, &"tool_axe_base": 3, &"weapon_spear_base": 1,
 		&"weapon_spear_bone": 2, &"build_floor_wood": 7, &"build_wall_wood": 11, &"build_chest_wood": 4, &"build_workbench": 1, &"build_forge": 1,
 		&"build_tannery": 1, &"build_cauldron": 1, &"build_stool_wood": 1, &"build_table_wood": 1, &"build_rug_fur": 1, &"build_trophy_wolf": 1,
-		&"bag_backpack_base": 1, &"bag_backpack_hide": 1, &"tool_pickaxe_iron": 1, &"tool_axe_iron": 1, &"weapon_sword_steel": 1},
+		&"bag_backpack_base": 1, &"tool_pickaxe_iron": 1, &"tool_axe_iron": 1, &"weapon_sword_steel": 1},
 		wear = ["", "studded"], better = [], use = {&"con_salve_base": 4.0, &"con_meat_roast": 1.0}, meat = 2.0, from_foes = 15, helpers = false, gardens = 1, last = true},
 	{name = "II", trips = 16, make = {&"hearth_4": 1, &"hearth_5": 1, &"build_loom": 1, &"build_anvil": 1, &"build_chest_wood": 2, &"build_floor_plank": 12,
-		&"build_wall_log": 14, &"build_banner_wool": 1, &"build_trophy_bear": 1, &"bag_backpack_warden": 1, &"weapon_sword_steel": 1, &"tool_axe_iron": 1},
+		&"build_wall_log": 14, &"build_banner_wool": 1, &"build_trophy_bear": 1, &"weapon_sword_steel": 1, &"tool_axe_iron": 1},
 		wear = ["studded", "explorer"], better = [[&"tool_pickaxe_hard", &"tool_pickaxe_iron"], [&"tool_axe_hard", &"tool_axe_iron"]],
 		use = {&"con_bandage_base": 3.0, &"con_salve_base": 2.0, &"con_stew_hunter": 1.0, &"con_mead_berry": 0.5}, meat = 5.0, from_foes = 4, helpers = true, gardens = 2, last = true},
-	{name = "III", trips = 22, make = {&"hearth_6": 1, &"hearth_7": 1, &"build_rune_altar": 1, &"build_chest_wood": 2, &"build_floor_plank": 8, &"build_wall_log": 10,
-		&"bag_backpack_runekeeper": 1},
-		wear = ["explorer", "runekeeper"], better = [[&"weapon_sword_runekeeper", &"weapon_sword_steel"]],
+	{name = "III", trips = 22, make = {&"hearth_6": 1, &"hearth_7": 1, &"build_rune_altar": 1, &"build_chest_wood": 2, &"build_floor_plank": 8, &"build_wall_log": 10},
+		wear = ["explorer", "wolf"], better = [],
 		use = {&"con_bandage_base": 4.0, &"con_stew_hunter": 1.0, &"con_mead_berry": 1.0, &"con_broth_bone": 0.5}, meat = 4.5, from_foes = 6, helpers = true, gardens = 2, last = false},
-	{name = "dopo", trips = 60, make = {&"build_floor_plank": 20, &"build_wall_log": 24, &"tool_pickaxe_hard": 1, &"tool_axe_hard": 1, &"weapon_sword_runekeeper": 1},
+	{name = "dopo", trips = 60, make = {&"build_floor_plank": 20, &"build_wall_log": 24, &"tool_pickaxe_hard": 1, &"tool_axe_hard": 1, &"weapon_sword_steel": 1},
 		wear = [], better = [], use = {&"con_bandage_base": 4.0, &"con_stew_hunter": 1.0, &"con_mead_berry": 1.0, &"con_broth_bone": 0.5}, meat = 4.5, from_foes = 6,
 		helpers = true, gardens = 2, last = false},
 ]
@@ -261,8 +256,9 @@ func _levels() -> int:
 		for r in _all:
 			if r.level == level:
 				names.append(r.result.display_name)
-		bad += 1 if names.is_empty() else 0
-		print("  %2d  %s" % [level, ", ".join(names) if not names.is_empty() else "NIENTE"])
+		var hole := names.is_empty() and level in OPEN_HOLES
+		bad += 1 if names.is_empty() and not hole else 0
+		print("  %2d  %s" % [level, ", ".join(names) if not names.is_empty() else "niente, buco noto" if hole else "NIENTE"])
 	return bad
 
 

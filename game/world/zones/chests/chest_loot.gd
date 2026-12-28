@@ -11,7 +11,7 @@ enum Kind { SIMPLE, GUARDED, GOOD, SACK }
 
 const RESOURCES := "res://data/items/resources/res_%s.tres"
 const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
-const TIER_WEAR := [[], ["hunter"], ["studded", "bulwark"], ["explorer", "raven"], ["runekeeper", "wolf", "jarl"]]   ## outfit di ogni grado: più d'uno = si sceglie
+const TIER_WEAR := [[], ["hunter"], ["studded", "bulwark"], ["explorer", "raven"], ["wolf", "jarl"]]   ## outfit di ogni grado: più d'uno = si sceglie
 const WEAR := {                        ## pezzo → casella del corpo
 	"helmet": ItemData.Slot.HEAD, "bracers": ItemData.Slot.HANDS, "trousers": ItemData.Slot.LEGS, "boots": ItemData.Slot.FEET}
 const GEAR := [                        ## armi e attrezzi di ogni grado (0 = i primi, di legno e pietra)
@@ -19,7 +19,7 @@ const GEAR := [                        ## armi e attrezzi di ogni grado (0 = i p
 	["weapons/weapon_spear_bone", "weapons/weapon_bow_base"],
 	["weapons/weapon_sword_steel", "weapons/weapon_seax_iron", "weapons/weapon_axe_war", "weapons/weapon_bow_horn", "tools/tool_axe_iron", "tools/tool_pickaxe_iron"],
 	["weapons/weapon_bow_raven", "tools/tool_axe_hard", "tools/tool_pickaxe_hard"],
-	["weapons/weapon_spear_runekeeper", "weapons/weapon_sword_runekeeper", "weapons/weapon_axe_runekeeper"],
+	[],                                ## le armi del grado 4 sono da rifare (TODO.md → «Scala di progressione da rifare»)
 ]
 const TIER_LEVEL := [1, 2, 8, 13, 19]  ## da questo livello di Fama il grado è a portata…
 const TIER_KINGS := [0, 0, 0, 1, 2]    ## …e dopo tanti re: come le terre che ne danno i materiali

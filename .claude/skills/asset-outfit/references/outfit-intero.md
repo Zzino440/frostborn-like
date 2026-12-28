@@ -24,6 +24,9 @@ icone; storia e numeri in `docs/meshy.md` → «Prova Tripo: outfit `seidr` inte
 Comandi: `<B>` = `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe"`, `<G>` = Godot console, percorsi assoluti `Z:/...`
 per Blender.
 
+> **Esempi `warden` e `runekeeper`**: tolti dal progetto il 2026-12-28, i loro file (glb, texture, note `.txt`) sono solo nella storia di git
+> (ultimo commit con tutti e due: il genitore di quello che toglie il guardiano). Il metodo descritto resta valido.
+>
 > **Corpo v09.** Questi script lavorano ancora sul v09 (`char_body_base_male_v09.blend`, mesh `char_body_base_male_v09_game`),
 > mentre in gioco c'è il v10 e `finish_wear.py` controlla su quello: prima del prossimo outfit vanno portati sul v10. Viste base
 > tarate su Klein in `art/blender/characters/body_views_v09/` (copiate in ComfyUI come `v09_*.png`).

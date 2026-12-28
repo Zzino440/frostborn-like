@@ -51,8 +51,8 @@ func _steps() -> void:
 	_check(give.call(LIFE) == 15.0 and give.call(DAMAGE) == 0.0, "tre da guerriero di tre gradi e due da cacciatore: +15 vita e basta")
 	_wear(["studded", "wolf", "hunter", "jarl", "jarl"])
 	_check(give.call(LIFE) == 0.0 and is_equal_approx(give.call(DAMAGE), 0.05), "tre da cacciatore: +5% di danno")
-	_wear(["runekeeper", "runekeeper", "runekeeper", "runekeeper", "runekeeper"])
-	_check(give.call(LIFE) == 0.0 and give.call(DAMAGE) == 0.0, "il custode non ha tipo")
+	_wear(["raven", "jarl", "wolf", "hunter"])
+	_check(give.call(LIFE) == 0.0 and give.call(DAMAGE) == 0.0, "due e due: niente")
 	var before: float = _player.health.max_health
 	_all("jarl")
 	_check(is_equal_approx(_player.health.max_health, before + 15.0), "la vita massima sale di 15")

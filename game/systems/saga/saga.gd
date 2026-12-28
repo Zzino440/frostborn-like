@@ -37,6 +37,9 @@ const ICONS := {
 ## Il finale: niente, il nome è stato scelto (si torna a casa), la saga è stata cantata davanti alla pietra.
 enum Ending { NONE, NAMED, SUNG }
 
+## Obiettivi che hanno cambiato id: chi li aveva già chiusi in un salvataggio vecchio non li ritrova da fare.
+const RENAMED := {&"saga_runekeeper_coat": &"saga_epic_coat"}
+
 var tallies := {}                               ## «fatto:bersaglio» → quante volte; «fatto:» = con qualunque bersaglio
 var done: Array[StringName] = []                ## obiettivi chiusi
 var pinned: Resource                            ## «Segna»: RecipeData, BuildPieceData o HearthLevelData da tenere sullo schermo (null = niente)
@@ -192,8 +195,8 @@ func _standing(objective: ObjectiveData) -> int:
 	return 0
 
 
-## Famiglia e variante di un oggetto, senza il pezzo («weapon_runekeeper»): un obiettivo che vale con qualunque arma del
-## custode conta `made_set`.
+## Famiglia e variante di un oggetto, senza il pezzo («weapon_raven»): un obiettivo che vale con qualunque arma di
+## una serie conta `made_set`.
 func _set_of(item: ItemData) -> StringName:
 	var words := String(item.id).split("_")
 	return StringName(words[0] + "_" + words[-1])
@@ -734,6 +737,9 @@ func _load(saved: Dictionary) -> void:
 		for key in saved_tallies:
 			tallies[str(key)] = int(saved_tallies[key])
 	done = _names(saved.get("done"))
+	for old: StringName in RENAMED:
+		if old in done:
+			done[done.find(old)] = RENAMED[old]
 	stones = _names(saved.get("stones")).filter(func(id: StringName) -> bool:
 		return _stones.any(func(stone: StoneData) -> bool: return stone.id == id))
 	told = _names(saved.get("told"))

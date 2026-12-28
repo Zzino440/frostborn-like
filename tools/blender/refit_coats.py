@@ -3,7 +3,7 @@ collo, orlo intero. Stesse mesh, UV, texture, materiali e ossa: nei .glb cambian
 
     blender.exe --background --factory-startup --python tools/blender/refit_coats.py -- [cartella]
 
-Il giaco warden v01 non è più nel progetto dal 2026-12-28: per rilanciarlo si riprende dalla storia di git
+I giacchi v01 (warden, runekeeper, hunter) non sono più nel progetto dal 2026-12-28: per rilanciarlo si riprendono dalla storia di git
 (assets/items/wear/warden/wear_coat_warden_male_model_v01.glb).
 
 Legge le v01 di warden, runekeeper e hunter e scrive accanto le v02 (con [cartella]: lì, per provare). La forma si calcola una

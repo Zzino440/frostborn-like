@@ -1,8 +1,8 @@
 extends "res://tools/godot/play_bot.gd"
 ## Un re contro il giocatore automatico (play_bot.gd), partendo già davanti alla sua sala con livello, abito, arma, rune,
 ## urlo e provviste scelti: per tarare i re senza giocare tutto l'atto (docs/balance.md → «I re misurati»). Uno scontro per lancio:
-##   timeout 100 godot --headless --fixed-fps 30 --path . --script tools/godot/king_arena.gd -- --king=frost --gear=runekeeper --level=21
-##       --weapon=sword_runekeeper [--skill=0.6] [--seed=1] [--food=4] [--whole] [--moves=0: senza Giro e Balzo]
+##   timeout 100 godot --headless --fixed-fps 30 --path . --script tools/godot/king_arena.gd -- --king=frost --gear=wolf --level=21
+##       --weapon=hammer_smith [--skill=0.6] [--seed=1] [--food=4] [--whole] [--moves=0: senza Giro e Balzo]
 ##       [--cures=bandage_base:6,stew_hunter:3,potion_frost:2]   (proprio queste, al posto di `food` unguenti, bende e carni)
 ##       [--life=1.2] [--hurt=1.1] [--hp=0.85]   (prova: vita e danni del re moltiplicati; vita con cui ci si arriva)
 ##   --dead=orm --land=dark_wood al posto di --king: il morto col nome in fondo alla cripta di quella terra (urli e doni sono quelli
@@ -19,7 +19,7 @@ const SONGS := {hunter = ["flame"], smith = ["flame", "shout", "roots"], frost =
 var _king_name := "frost"
 var _dead := ""                        ## il morto di una cripta (data/crypts/dead/) al posto del re…
 var _land := "pine_forest"             ## …e la terra che ci sta sopra
-var _gear := "runekeeper"
+var _gear := "wolf"
 var _weapon := ""
 var _level := 21
 var _food := 4
