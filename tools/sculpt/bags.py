@@ -313,70 +313,83 @@ BACKPACK = [
 
 
 # --- tessuto spesso ------------------------------------------------------------------------------------------------------------------------
-# una coperta piegata a fisarmonica: le pieghe corrono lungo Y
+# una coperta di lana pesante piegata a fisarmonica (le pieghe corrono lungo Y), orlo cucito a mano
 
-LAYER, LAYERS = .150, 4
-HALF_X, HALF_Y = .78, .60
+LAYER, LAYERS = .205, 3
+HALF_X, HALF_Y = .74, .62
+WOOL, WOOL_DARK, WOOL_LIGHT = lin(176, 156, 126), lin(120, 99, 74), lin(216, 200, 172)
+YARN = lin(92, 58, 38)
 
 
-def folded(p):
-    """(distanza dal foglio di mezzo, strada lungo la stoffa) nella sezione XZ."""
-    x, z = p[:, 0], p[:, 2] + .030 * np.sin(p[:, 1] * 3 + p[:, 0] * 2) * smooth(0, .4, p[:, 2])
-    best, along = np.full(len(p), 9., F), np.zeros(len(p), F)
+def loose(p):
+    """La lana non sta piatta: i fogli cedono verso i bordi e ondeggiano, di più in alto."""
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    lift = np.clip(z / (LAYER * LAYERS), 0, 1.3)
+    sag = .085 * (np.abs(x / HALF_X) ** 3 + np.abs(y / HALF_Y) ** 3) * lift
+    wave = (.030 * np.sin(x * 4.1 + y * 1.7) + .024 * np.sin(y * 5.3 - x * 2 + 1)) * lift
+    q = p.copy()
+    q[:, 2] = z + sag + wave
+    q[:, 0] = x + .022 * np.sin(y * 4.5 + z * 9)
+    q[:, 1] = y + .020 * np.sin(x * 5 + z * 13)
+    return q
+
+
+def sheet(p):
+    """Per ogni punto: distanza dal foglio di mezzo, coordinate (u, v) sulla stoffa, distanza dall'orlo (negativa = fuori)."""
+    q = loose(p)
+    x, y, z = q[:, 0], q[:, 1], q[:, 2]
+    best, u, v, hem = np.full(len(p), 9., F), np.zeros(len(p), F), y.copy(), np.zeros(len(p), F)
+
+    def take(d, a, b, e):
+        nonlocal best, u, v, hem
+        near = d < best
+        best, u, v, hem = np.where(near, d, best), np.where(near, a, u), np.where(near, b, v), np.where(near, e, hem)
+
+    lefts, rights, deep = (-HALF_X, -HALF_X, -HALF_X + .06), (HALF_X - .03, HALF_X - .03, HALF_X), (.0, .025, .045)
     for i in range(LAYERS):
-        high = LAYER * (i + .5) + .010 * np.sin(x * 4 + i * 2)
-        left = -HALF_X + (.05 * ((i * 7) % 3) / 2 if i else 0)
-        right = HALF_X - .05 * ((i * 5) % 3) / 2
-        if i == LAYERS - 1:
-            right = HALF_X - .10
-        d = np.hypot(x - np.clip(x, left, right), z - high)
-        along = np.where(d < best, x + i * 3.1, along)
-        best = np.minimum(best, d)
-        if i < LAYERS - 1:                                                                     # il dorso della piega, a destra e a sinistra
-            end, way = (left, -1) if i % 2 == 0 else (right, 1)
-            q = np.hypot(x - end, z - LAYER * (i + 1))
-            d = np.where((x - end) * way > 0, np.abs(q - LAYER / 2), 9.)
-            along = np.where(d < best, 1.5 + i + np.arctan2(z - LAYER * (i + 1), np.abs(x - end) + 1e-6) * LAYER, along)
-            best = np.minimum(best, d)
-    return best, along
+        high, last = LAYER * (i + .5), i == LAYERS - 1
+        d = np.hypot(x - np.clip(x, lefts[i], rights[i]), z - high)
+        side = HALF_Y - deep[i] - np.abs(y)
+        if last:
+            side = np.minimum(side, rights[i] + LAYER * .4 - x)
+        take(d, x + i * 3.1, y, side)
+        if not last:                                                                               # il dorso della piega: prima a destra, poi a sinistra
+            end, way = (rights[i], 1) if i % 2 == 0 else (lefts[i + 1], -1)
+            r = np.hypot(x - end, z - LAYER * (i + 1))
+            take(np.where((x - end) * way > 0, np.abs(r - LAYER / 2), 9.), end + i * 3.1 + np.arctan2(z - LAYER * (i + 1), np.abs(x - end) + 1e-6) * LAYER / 2, y, side)
+    return best, u, v, hem
+
+
+def stitches(u, v, hem):
+    """Orlo cucito a mano: un punto ogni tanto, dal bordo verso l'interno."""
+    along = np.where(np.abs(np.abs(v) - HALF_Y) < .13, u, v)
+    tick = np.abs((along / .165) % 1 - .5) * .165
+    return smooth(.017, .011, tick) * smooth(.112, .100, hem) * smooth(-.02, .0, hem)
 
 
 def cloth(p, fine=True):
-    mid, along = folded(p)
-    side = np.abs(p[:, 1]) - HALF_Y - .018 * np.sin(p[:, 0] * 5 + np.floor(p[:, 2] / LAYER) * 2.3) - .02 * (noise(p, .1, 3) - .5)
-    d = both(mid - LAYER * .47, side, .035)
-    return d - (.006 * weave(p[:, 1], along, .033) if fine else 0) - .035 * (fbm(p, .3, 7, 2) - .5)
+    mid, u, v, hem = sheet(p)
+    d = both(mid - LAYER * .44, -hem, .075)
+    d = d - .020 * (fbm(p, .28, 7, 2) - .5)
+    if fine:
+        flat_part = smooth(.0, .06, hem)
+        d = d - .009 * weave(v, u, .052) * flat_part - .012 * (noise(p, .020, 5) - .5) - .008 * (noise(p, .045, 9) - .5)
+        d = d + .012 * smooth(.034, .0, np.abs(hem - .125)) - .008 * stitches(u, v, hem)                                                          # il filo tira la lana
+    return d
 
 
 def cloth_paint(p, n, edge, deep):
-    _, along = folded(p)
-    c = cloth_color(p, p[:, 1], along, .033, edge * .6, deep, 1) * V(.92, .98, 1.10)                       # lana chiara, più fredda del sacco
-    for at, wide in ((.40, .040), (.30, .014)):                                                       # le stesse righe rosse della coperta sullo zaino
-        c = mix(c, flat(lin(142, 44, 36), p) * (.7 + .5 * weave(p[:, 1], along, .033))[:, None], smooth(wide + .008, wide, np.abs(np.abs(p[:, 1]) - at)))
-    hem = HALF_Y - np.abs(p[:, 1])
-    c = mix(c, flat(lin(196, 172, 128), p), dashes(hem - .055, along, .013, .10) * .9)                  # orlo a punti larghi
-    return c
+    _, u, v, hem = sheet(p)
+    c = mix(flat(WOOL, p), flat(WOOL_DARK, p), smooth(.40, .75, fbm(p, .30, 3)) * .45)
+    c = mix(c, flat(WOOL_LIGHT, p), smooth(.55, .80, noise(p, .022, 12)) * .45)                       # lana mista: peli chiari e scuri
+    c = mix(c, flat(WOOL_DARK, p), smooth(.62, .85, noise(p, .018, 21)) * .5)
+    c = c * (1 - .42 * (1 - weave(v, u, .052)) * smooth(.0, .06, hem))[:, None]
+    c = mix(c, flat(WOOL_LIGHT, p), edge * .35)
+    c = mix(c, flat(YARN, p), stitches(u, v, hem) * .95)
+    return mix(c, flat(lin(48, 36, 27), p), deep * .8)
 
 
-def tufts(p):
-    """Frange sul bordo libero del foglio di sopra."""
-    d = np.full(len(p), 9., F)
-    high = LAYER * (LAYERS - .5)
-    for i, y in enumerate(np.linspace(-HALF_Y + .05, HALF_Y - .05, 15)):
-        wild = np.sin(i * 12.9) * .035
-        a, b = (HALF_X - .10, y, high), (HALF_X + .05 + wild * .5, y + wild, high - .035)
-        d = np.minimum(d, join(limb(p, a, b, .030, .026), limb(p, b, (HALF_X + .10 + wild, y + wild * 1.8, high - .24), .026, .017), .01))
-    return d - .004 * np.sin(p[:, 2] * 160 + p[:, 1] * 160)
-
-
-def tufts_paint(p, n, edge, deep):
-    return mix(flat(lin(206, 184, 142), p), flat(OAT_DARK, p), np.clip(deep + noise(p, .03, 5) * .5, 0, 1))
-
-
-CLOTH = [
-    (cloth, cloth_paint, .95, (-.98, -.72, -.08), (.98, .72, .74)),
-    (tufts, tufts_paint, .95, (.60, -.74, .15), (1.02, .74, .62)),
-]
+CLOTH = [(cloth, cloth_paint, .97, (-1.0, -.80, -.16), (1.0, .80, .80))]
 
 
 # --- anelli di ferro ------------------------------------------------------------------------------------------------------------------------
