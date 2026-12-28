@@ -62,3 +62,11 @@ king_windup_slow_02.ogg: carica del colpo del re, impatto a 1,35 s
   "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
   "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
   "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+king_howl_01.ogg: Vemund ulula: gola d'uomo che sale e cade, a bocca aperta a 0,60 s
+  assets/third_party/freesound/king/king_shout_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  assets/third_party/freesound/wolf/wolf_howl_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+king_howl_02.ogg: Vemund ulula: gola d'uomo che sale e cade, a bocca aperta a 0,60 s
+  assets/third_party/freesound/king/king_shout_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  assets/third_party/freesound/wolf/wolf_howl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)

@@ -23,7 +23,7 @@
 [ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_swipe_b_v01.tres" id="g_swipe_b"]
 [ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_charge_v01.tres" id="g_charge"]
 [ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_howl_v01.tres" id="g_howl"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_howl.tres" id="snd_howl"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_howl.tres" id="snd_howl"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")

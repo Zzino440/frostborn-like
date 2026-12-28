@@ -63,7 +63,7 @@ Richiesta dell'utente: «animazioni corrette ed effetti per tutti i boss, come p
 
 | Chi | I suoi gesti |
 |---|---|
-| **Vemund** | artiglia ora con una mano ora con l'altra; raspa e carica a quattro zampe, poi frena scivolando o sbatte contro il muro; batte i pugni a terra; **ulula** per chiamare i lupi (prima un corno) |
+| **Vemund** | artiglia ora con una mano ora con l'altra; raspa e carica a quattro zampe, poi frena scivolando o sbatte contro il muro; batte i pugni a terra; **ulula** per chiamare i lupi, con la sua voce e non con la loro (`king_howl`, 2026-12-28, da ascoltare; prima un corno) |
 | **Ketill** | manrovescio, pugni a terra come sull'incudine, fiammata dalla bocca; raccoglie le braci e le **lancia**: si vedono volare fin dove cadono |
 | **Skarde** | taglia con la mano di ghiaccio, tira su la lama da terra, gela sotto i piedi, chiude l'anello, chiama i suoi morti a braccia alzate |
 | **Il Senza Nome** | le mosse dell'arma che ha in mano, cioè della tua: catena di tre colpi, balzo, capriola, urlo |
@@ -499,5 +499,9 @@ Segnalati dall'utente: porte ed enigmi troppo forti, lupi e vento a caso, il vec
 
 ## Da decidere con l'utente
 
+- **Tumuli meno lineari** (richiesta dell'utente del 2026-12-27). Oggi le stanze stanno in fila, una porta sola avanti. Due forme proposte, stessa durata (6–8 minuti) e stesse stanze:
+  - **sala centrale** (consigliata): si arriva subito in una sala con la porta ad anelli del re, chiusa. I tre segni stanno in tre ali, nell'ordine che si vuole; a ogni segno trovato si accende un braciere e qualcuno si sveglia; in fondo a un'ala una scorciatoia riporta alla sala. Ali di una stanza nel primo tumulo, fino a due nell'ultimo;
+  - **bivio**: due porte col loro segno, si sceglie una strada, l'altra resta lì per chi vuole il suo baule; poi si ricongiungono.
+  - Nel codice (vale per tutte e due): `Barrow` dà per scontata la fila. `here` si legge solo da quanto a nord sta il PG, `doors[i]` unisce la stanza i alla i+1, e così `_show_rooms`, `_in_sight`, `_way_open`, `_know`, `floor_plan`, la spaccatura (`BarrowRift.shut`), `barrow_omen.gd` e `perf_probe.gd`. Serve: stanza trovata con `BarrowRoom.holds`, porte per collegamento, stanze viste come insieme, uscite a est e a ovest nelle piante; poi il giro del bot e `test_barrow.gd`. Restano in fila corridoi, cripte e senza fondo.
 - Musica del tumulo (manca: serve un brano; per ora letto cupo, gocce e braci).
 - Armi col nome dei re: il posto nello scrigno e la garanzia entro cinque discese ci sono (`BarrowData.uniques`). Il Fabbro dà il **martello di Ketill** (2026-12-25, da provare con F5; prima l'ascia da guerra): il terzo colpo lascia braci a terra come le sue ([combat.md](combat.md) → «Schianti»). Per ora il Cacciatore dà la spada d'acciaio; il Gelido e il Senza Nome quelle del custode (2026-12-27), finché non hanno le loro. Proposta (2026-12-24): ogni arma di re con un effetto solo suo, da fare insieme ai modelli.

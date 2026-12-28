@@ -141,6 +141,14 @@ def curve(x, points):
     return x * (g if x.ndim == 1 else g[:, None])
 
 
+def bend(x, points):
+    """Altezza che cambia nel verso: [(secondi, semitoni)…] a spezzata, a nastro."""
+    t = np.arange(len(x)) / SR
+    way = np.cumsum(2 ** (np.interp(t, [p[0] for p in points], [p[1] for p in points]) / 12))
+    way = way[way < len(x) - 1]
+    return np.interp(way, np.arange(len(x)), x).astype(np.float32)
+
+
 def peak_time(x) -> float:
     """Secondi del massimo dell'inviluppo (2,5 ms)."""
     m = np.abs(x) if x.ndim == 1 else np.abs(x).max(1)
