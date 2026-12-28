@@ -1,12 +1,17 @@
 [gd_resource type="Resource" script_class="CryptDeadData" format=3]
 
 [ext_resource type="Script" path="res://game/world/crypt/crypt_dead_data.gd" id="e1"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e0"]
+[ext_resource type="Resource" path="res://data/crypts/moves/bound_flog.tres" id="flog"]
+[ext_resource type="Resource" path="res://data/crypts/moves/bound_whirl.tres" id="whirl"]
 
 [resource]
 script = ExtResource("e1")
 id = &"embla_ulfrun"
 title = "Embla e Ulfrun"
-line = "Sorelle, una bara per parte. Se ne lasci una in piedi, l'altra torna."
+line = "Sorelle, una bara per parte e una catena in mezzo. Se ne lasci una in piedi, l'altra torna."
 attitude = 5
-build = 1
+build = 5
 names = Array[String](["Embla", "Ulfrun"])
+sisters = true
+moves = Array[ExtResource("e0")]([ExtResource("flog"), ExtResource("whirl")])

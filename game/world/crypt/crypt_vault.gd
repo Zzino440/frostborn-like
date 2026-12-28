@@ -36,6 +36,8 @@ func build(seed_value: int, mirrored := false) -> void:
 	door.opening.connect(unveil)
 	_coffins.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.position.x < b.position.x)
 	for i in mini(_coffins.size(), dead.bodies.size()):      # senza `prepare` la stanza si monta vuota (prove)
+		if i == 0 and dead.bodies[i] is Bound:
+			_coffins[i].scale.x = -1.0         # uno è lo specchio dell'altro: i coperchi cadono in fuori, in mezzo c'è la catena
 		_coffins[i].lay(dead.bodies[i])
 
 

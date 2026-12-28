@@ -419,17 +419,17 @@ Richieste dell'utente: i guerrieri in fondo alle cripte erano «semplicemente dr
 | **Il Portachiusa**: largo, la porta della sua tomba al braccio | chi si ripara (Ottar, Bersi) | fatto, da provare con F5 |
 | **Lo Scarno**: pelle e ossa, a quattro zampe, artigli | chi salta (Orm, Vigdis) e chi beve (Snorri, Gunnhild) | fatto, da provare con F5 e ascoltare |
 | **Il Veglio**: alto, fasciato da capo a piedi, due monete sugli occhi | chi chiama (Thordis, Hrolf) e chi ha le braci (Brand, Asgerd) | fatto, da provare con F5 e ascoltare |
-| **I Legati**: due morti alla stessa catena | i gemelli (Hadd e Hake, Embla e Ulfrun) | proposto |
+| **I Legati**: due impiccati alla stessa catena | i gemelli (Hadd e Hake, Embla e Ulfrun) | fatto, da provare con F5 e ascoltare |
 
 **Per farne un'altra**: modello e clip da script (`tools/sculpt/README.md` → «Una figura nuova»), la scena eredita da `CryptFigure` (terra, luce, polvere, risveglio), il corpo va in `CryptData.bodies` e in `CryptDeadData.Build`, le mosse di tutti nella scheda `enemy_<figura>.tres`, quelle di un morto solo in `data/crypts/moves/`.
 
-**Vita e colpi dei morti col nome** (2026-12-28; `CryptData.dead_health`, `dead_damage`): cadevano in 5–10 secondi, prima di far vedere le mosse. Ora 17–34 col grado giusto e una o due cure → [balance.md](balance.md) → «I morti delle cripte».
+**Vita e colpi dei morti col nome** (2026-12-28; `CryptData.dead_health`, `dead_damage`): cadevano in 5–10 secondi, prima di far vedere le mosse. Ora 20–40 col grado giusto e da una a tre cure → [balance.md](balance.md) → «I morti delle cripte».
 
 **Il Portachiusa** (`Gatekeeper`, `game/world/enemies/gatekeeper.gd`, modello e clip da script: `tools/sculpt/README.md`). Al braccio la porta della sua tomba, in mano la sbarra che la chiudeva. Movimenti pensati dal peso («naturali e non meccanici», richiesta dell'utente): il bacino parte, l'arma arriva per ultima.
 
 - **Risveglio**: porta e sbarra stanno appoggiate ai piedi della bara. Sceso, le va a prendere e pianta la porta davanti a sé: il sigillo si accende (`bury`, `take_up`).
 - **Con la porta**: di fronte passa poco (`guard` 0,7), ma si volta piano. *Spinta* di spalla, *sbarrata* da fuori verso dentro (la porta si scosta), *carica* da lontano, *porta piantata* con la terra che si apre e le pietre che escono in fila.
-- **La porta perde pezzi**: ogni colpo che non ferma (di fianco, o mentre è scoperto dopo una mossa schivata) ne fa volare uno, e da lì ferma meno. Al terzo scoppia; al secondo per Bersi, che ce l'ha già a metà (`CryptDeadData.half`). Scoppia comunque sotto il 45% della vita.
+- **La porta perde pezzi**: i colpi che non ferma (di fianco, o mentre è scoperto dopo una mossa schivata) la scheggiano; ogni 12% di vita tolto così (`PIECE_TAKES`) ne vola via uno, e da lì ferma meno. Al terzo scoppia; al secondo per Bersi, che ce l'ha già a metà (`CryptDeadData.half`). Scoppia comunque sotto il 45% della vita. Dura circa metà scontro: contava i colpi, e con la vita nuova (2026-12-28) se ne andava in 2 secondi.
 - **Contro un muro** la carica finisce in uno schianto: stordito 2,2 s, un pezzo in meno. È il modo più svelto di aprirlo.
 - **Senza porta**: si guarda la mano vuota, impugna la sbarra a due mani e urla. Più svelto del 30%, niente difesa, tre colpi larghi (di taglio, dall'alto con le pietre, giro largo). Non torna indietro, nemmeno se si scappa.
 - **La terra** (`CryptData.look`): verde muschio e radici, luce verde; arancione cenere e luce di brace; rossa ghiaccio addosso e sulla porta, luce azzurra.
@@ -457,6 +457,20 @@ Richieste dell'utente: i guerrieri in fondo alle cripte erano «semplicemente dr
 - **La terra**: solo la luce e la tinta; radici e ghiaccio crescono su chi chiama, mai su chi arde.
 - **Suoni suoi** (`build_crypt_sounds.py swathed`, CC0, **da ascoltare**): sussurro doppio, vento in un camino, stoffa, ferri che tintinnano, fuoco.
 - Prova: `test_swathed.gd` → `SWATHED ok`. Filmati: `coffin_film.gd -- --dead=thordis --skip --seconds=30 --fight=wail,lash,drag,fury,call,kill`; `--dead=hrolf --fight=crack,jab,toll,fury,tolls`; `--dead=brand --fight=palms,fling,rush,fury,pyre`; `--dead=asgerd --fight=ash,palms,fury,pyre`.
+
+**I Legati** (`Bound`, `game/world/enemies/bound.gd`; la catena è `GraveChain`). Un sacco in testa, i ferri ai polsi, e sei metri di catena vera che va dall'uno all'altro: pende, striscia, si tende, si accende. In tutto il gioco sono gli unici due che combattono come uno.
+
+- **Risveglio**: la catena esce dalle due bare e sta per terra in mezzo, si vede entrando. In piedi, uno strattona, dall'altra parte rispondono, e i colli si raddrizzano con uno schiocco.
+- **Il ritmo**: picchiano un po' per uno coi *pugni legati*, mai insieme; ogni tre secondi scuotono la catena, che si accende, si mettono ai loro posti e la usano. Mai due volte di fila la stessa mossa.
+- **Tutti**: la *tendono di scatto* col PG in mezzo (danno, e per poco si va piano); uno *tira* e l'altro arriva volando.
+- **Hadd e Hake**, fratelli, a petto nudo: si mettono in riga e gliela *corrono addosso* tesa.
+- **Embla e Ulfrun**, sorelle, in camicia, i capelli fuori dal sacco: una fa da perno e fa *girare* l'altra per aria. Da vicino tre *frustate* col pezzo di catena che pende dall'altro polso.
+- **Chi cade non si sgretola**: resta a terra, attaccato. L'altro urla e da lì combatte con lui: se lo trascina dietro, lo fa *girare*, se lo carica in spalla e lo *sbatte* giù. Dopo 8 secondi lo rimette in piedi con metà vita (nell'ultimo la luce gli corre incontro lungo la catena). Caduti tutti e due, si sgretolano insieme.
+- **Fermarne uno** (Balzo, urli) spezza la mossa in due; intanto l'altro picchia da solo.
+- **Dove si gira**: appena svegli cercano una volta il punto della sala con più posto (`_the_stage`), e ci vanno per girare. Una sala nuova vuole almeno 3,3 m liberi da qualche parte.
+- **La terra**: radici o ghiaccio addosso, cenere, e la luce negli occhi del sacco e nel segno sul petto.
+- **Suoni suoi** (`build_crypt_sounds.py bound`, CC0, **da ascoltare**): voci soffocate dalla tela, la corda che scricchiola, ferro che si tende e striscia.
+- Prova: `test_bound.gd` → `BOUND ok`. Filmati: `coffin_film.gd -- --dead=hadd_hake --skip --seconds=46 --fight=mow,cuffs,yank,drop,slam,kill`; le sorelle `--dead=embla_ulfrun --seconds=52 --fight=whirl,flog,snap,drop,flail,yank,drop,kill`.
 
 **Lo scarto di lato** (`STEP`: Veglio, Scarno, capriole dei predoni) ora sceglie davvero la parte libera: la prova si fermava alla prima gobba del terreno e non vedeva il muro dietro (`Enemy.blocked`).
 

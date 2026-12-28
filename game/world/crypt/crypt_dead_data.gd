@@ -10,10 +10,10 @@ enum Attitude {
 	LEAPS,       ## salta addosso a chi si allontana (Gaunt)
 	DRINKS,      ## ogni colpo che va a segno gli ridà vita (Gaunt)
 	SHIELD,      ## di fronte non passa niente, finché i colpi di fianco non gli fanno a pezzi la porta (Gatekeeper)
-	TWINS,       ## sono in due: chi cade si rialza, se l'altro è ancora in piedi
+	TWINS,       ## sono in due: chi cade si rialza, se l'altro è ancora in piedi (Bound)
 }
 
-enum Build { BARE, ARMED, SHIELDED, GAUNT, SWATHED }   ## quale dei corpi di CryptData.bodies
+enum Build { BARE, ARMED, SHIELDED, GAUNT, SWATHED, BOUND }   ## quale dei corpi di CryptData.bodies
 
 @export var id := &""
 @export var title := ""                ## sulla barra e nell'annuncio
@@ -22,5 +22,6 @@ enum Build { BARE, ARMED, SHIELDED, GAUNT, SWATHED }   ## quale dei corpi di Cry
 @export var build := Build.BARE
 @export var half := false              ## la sua porta è già rotta a metà
 @export var names: Array[String] = []  ## gemelli: il nome di ognuno, sulla sua barra
+@export var sisters := false           ## …e sono due donne
 @export var moves: Array[EnemyMoveData] = []   ## in più delle mosse del corpo; il danno è una quota del suo colpo normale
 @export var phases := PackedFloat32Array()     ## quote di vita a cui cambia (le mosse con `phase` 2)

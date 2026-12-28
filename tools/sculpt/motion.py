@@ -121,7 +121,8 @@ class Body:
         """`c` maniglie, scarti dalla posa a T e angoli nel mondo:
         p pr bacino (dove, girato) · c petto sul bacino · h testa · jaw bocca · kn ginocchia in fuori · fl fr piedi (x y z, gira, alza il
         tallone) · lf rf mani (dove sta il polso) · lp rp (dita, dorso) · lc rc pugno 0–1 · le re da che parte guarda il gomito, sul petto ·
-        bl scapole che spingono in fuori dalla schiena (sinistra, destra). Chi ha una sbarra e una porta: vedi gatekeeper_clips.py."""
+        bl scapole che spingono in fuori dalla schiena (sinistra, destra) · lie 0–1 sdraiato: ginocchia e punte dei piedi seguono il corpo,
+        non il mondo. Chi ha una sbarra e una porta: vedi gatekeeper_clips.py."""
         Q, P, R = {}, {}, self.rest
         Q["B-root"], P["B-root"] = np.eye(3), R["B-root"]
         hips = ypr(c["pr"])
@@ -138,6 +139,7 @@ class Body:
         put("B-head", look)
         put("B-jaw", look @ rot((1, 0, 0), float(c["jaw"][0])))
         # gambe
+        lie = float(c["lie"][0]) if "lie" in c else 0.0
         for side, s, foot in ((".L", 1, c["fl"]), (".R", -1, c["fr"])):
             thigh, shin, ankle, toe = ("B-thigh" + side, "B-shin" + side, "B-foot" + side, "B-toe" + side)
             put(thigh, hips)
@@ -145,9 +147,10 @@ class Body:
             ground = R[ankle] * [1, 1, 0]
             pivot = R[toe] * [1, 1, 0] if foot[4] > 0 else ground + [0, .09, 0]                  # alza il tallone sulla punta, o la punta sul tallone
             at = ground + foot[:3] + turn @ (pivot - ground) + turn @ tip @ (R[ankle] - pivot)
-            self._two(Q, P, thigh, shin, ankle, at, turn @ np.array([.18 * s + float(c["kn"][0]) * s, -1, .1]), np.array([0, -1, 0.0]))
+            knee = np.array([.18 * s + float(c["kn"][0]) * s, -1, .1])
+            self._two(Q, P, thigh, shin, ankle, at, turn @ knee * (1 - lie) + hips @ knee * lie, np.array([0, -1, 0.0]))
             put(ankle, turn @ tip)
-            put(toe, turn if foot[4] > 0 else turn @ tip)
+            put(toe, slerp(turn, turn @ tip, lie) if foot[4] > 0 else turn @ tip)
         # oggetti e mani
         door = ypr(c["dr"]) if "Door" in R else None
         for side, s in ((".R", -1), (".L", 1)):
@@ -196,8 +199,9 @@ class Body:
             curl = float((c["rc"] if s < 0 else c["lc"])[0])
             for name in self.fingers:
                 q = hand
-                for i, bend in enumerate(((38, 22, 30) if name == "thumb" else (78, 88, 48))):
-                    axis = np.array([1, .5 * s, -.2 * s]) if name == "thumb" else np.array([0, s, 0.0])
+                for i, bend in enumerate(((21, 54, 50) if name == "thumb" else (78, 88, 48))):
+                    # il pollice si chiude di traverso sulle altre dita: la prima falange lo porta sotto il palmo, le altre due lo piegano
+                    axis = np.array((.47, .12 * s, .87 * s) if i else (.62, .71 * s, .32 * s)) if name == "thumb" else np.array([0, s, 0.0])
                     q = q @ rot(axis, bend * curl)
                     put(f"B-{name}0{i + 1}{side}", q)
         if self.rod in R:
@@ -238,7 +242,7 @@ def between(way, new):
     return rot(axis, np.degrees(np.arctan2(np.linalg.norm(axis), way @ new)))
 
 
-SWINGS = {"cloth": (70.0, 6.5, .7), "gown": (90.0, 7.5, .45), "train": (30.0, 7.0, .35), "beard": (150.0, 9.0, .35), "hair": (60.0, 5.5, .85), "rag": (55.0, 5.0, .85), "chain": (110.0, 4.0, .95)}       # quanto tira la molla, quanto si smorza, quanto pesa verso terra
+SWINGS = {"cloth": (70.0, 6.5, .7), "gown": (90.0, 7.5, .45), "train": (30.0, 7.0, .35), "beard": (150.0, 9.0, .35), "hair": (60.0, 5.5, .85), "rag": (55.0, 5.0, .85), "laid": (58.0, 5.2, .85), "chain": (110.0, 4.0, .95)}       # quanto tira la molla, quanto si smorza, quanto pesa verso terra
 FLOOR = {"gown": .045}                                                                           # quanto resta alta da terra la punta (le altre 2 cm): l'orlo di una veste ha lo strascico sotto
 SKIRTS = {"cloth": ((.11, .11), (.02, .10)), "gown": ((.070, .080), (.055, .075))}     # la stoffa che le gambe spingono in fuori: quanto sono grosse tibia e piede (davanti, altrove)
 
@@ -246,8 +250,8 @@ SKIRTS = {"cloth": ((.11, .11), (.02, .10)), "gown": ((.070, .080), (.055, .075)
 def swing(body, out, loop, pace=0.0):
     """Quello che pende (barba, capelli, stracci): una punta pesante tirata da dove l'ha messa il corpo, che arriva in ritardo, passa
     oltre e si calma. La stoffa (`cloth` davanti e dietro, `gown` tutto attorno) non entra nelle gambe, niente entra nel pavimento. Una
-    veste e il suo strascico (`gown`, `train`) pendono verso terra anche se il corpo si piega. `pace` = m/s di un passo sul posto: quello
-    che pende resta indietro."""
+    veste e il suo strascico (`gown`, `train`) pendono verso terra anche se il corpo si piega. Quello che sta sulla schiena o sul petto
+    (`laid`) se ne stacca ma non ci entra. `pace` = m/s di un passo sul posto: quello che pende resta indietro."""
     n = len(out["B-hips"][0])
     faces = [rot((0, 0, 1), np.degrees(np.arctan2(q[1, 0], q[0, 0]))) for q in out["B-hips"][0]]
     wind = np.array([0, .11 * pace, 0])
@@ -259,6 +263,8 @@ def swing(body, out, loop, pace=0.0):
         at = P + np.einsum("nij,j->ni", Q, pivot - body.rest[up])
         own = np.einsum("nij,j->ni", Q, unit(tip - pivot))
         hang = np.array([f @ unit(tip - pivot) for f in faces]) if kind in ("gown", "train") else own
+        lies = unit(np.cross(unit(tip - pivot), [1.0, 0, 0]))                                      # il piano su cui poggia da fermo, che guarda fuori
+        lies = lies * np.sign(lies[1] * (pivot[1] - body.rest[up][1]))
         x, v = at[0] + hang[0] * long, np.zeros(3)
         ways = np.zeros((n, 3))
         for turn in range(4 if loop else 1):
@@ -284,6 +290,8 @@ def swing(body, out, loop, pace=0.0):
                         reach = min(reach, 1.7)
                         if way[2] < -.05 and side @ way / -way[2] < reach:                      # la gamba la spinge fuori
                             way = unit(way + side * (reach * -way[2] - side @ way))
+                    if kind == "laid" and way @ (Q[k] @ lies) < 0:                               # poggia sul corpo
+                        way = unit(way - Q[k] @ lies * (way @ (Q[k] @ lies)))
                     if kind != "cloth" and a[2] + way[2] * long < low:                           # striscia sul pavimento
                         fall = max(-1.0, (low - a[2]) / long)
                         way = np.append(unit(way[:2] + 1e-6) * np.sqrt(max(0, 1 - fall * fall)), min(fall, 1.0))
@@ -305,7 +313,7 @@ def drift(t, seed, size):
     return size * (.5 * np.sin(t * 2.1 + a) + .3 * np.sin(t * 3.7 + 2.3 * a) + .2 * np.sin(t * 7.3 + 4.1 * a))
 
 
-def play(base, keys, hits=(), tense=()):
+def play(base, keys, hits=(), tense=(), leads=LEADS):
     """`keys` [(tempo, {maniglia: valore})]; una maniglia non detta resta sull'ultima detta, e in fondo si torna alla posa di base.
     `hits` [(tempo, forza)]: il contraccolpo che risale il corpo. `tense` [(da, a)]: lo sforzo che lo fa tremare."""
     lanes = {k: [] for k in base}
@@ -319,7 +327,7 @@ def play(base, keys, hits=(), tense=()):
 
     def f(t):
         edge = min(1.0, t / .12, (end - t) / .12) if end > t > 0 else 0.0                       # all'inizio e in fondo combacia col fermo
-        c = {k: np.array(curve(v, t + LEADS.get(k, 0) * edge)) for k, v in lanes.items()}
+        c = {k: np.array(curve(v, t + leads.get(k, 0) * edge)) for k, v in lanes.items()}
         c["c"] = c["c"] + np.array([drift(t, 1, 1.6), drift(t, 2, 1.3), drift(t, 3, 1.2)]) * edge
         c["h"] = c["h"] + np.array([drift(t, 4, 2.2), drift(t, 5, 1.8), drift(t, 6, 2.2)]) * edge
         if "bd" in c:

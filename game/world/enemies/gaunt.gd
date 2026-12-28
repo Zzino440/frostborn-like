@@ -43,7 +43,7 @@ func _ready() -> void:
 	_anim.get_animation(&"stand").loop_mode = Animation.LOOP_LINEAR
 
 
-func dress(who: CryptDeadData) -> void:
+func dress(who: CryptDeadData, _i := 0) -> void:
 	drinks = who.attitude == CryptDeadData.Attitude.DRINKS
 
 

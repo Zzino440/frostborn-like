@@ -7,7 +7,7 @@ extends SceneTree
 ## il Senza Nome la copia) [--z=5.5] (metri dal sarcofago a cui sta il PG).
 ## [--fight=shove,plant,charge,flank,hew,smash,sweep,kill] poi si battono: le mosse in quest'ordine, il PG le schiva; `flank` = lo prende
 ## di lato finché non cambia fase, `kill` = lo abbatte, `fury` = lo porta sotto la soglia, `stand` = la mossa dopo il PG non la
-## schiva, `run` = la evita correndo. [--skip] = si filma solo lo scontro. [--rel=0,3.4,5.6] = camera che lo segue da lì.
+## schiva, `run` = la evita correndo, `drop` = cade l'altro dei due (Legati). [--skip] = si filma solo lo scontro. [--rel=0,3.4,5.6] = camera che lo segue da lì.
 ## [--foe=raider_chief] = al posto del re, nella sua sala, questo nemico già in piedi.
 ## Con l'audio del gioco: `--write-movie <file>.avi` fra le opzioni di Godot; l'audio del filmato comincia al secondo scritto in `VIA`.
 
@@ -136,6 +136,10 @@ func _duel(player: Node3D, foe: Node3D) -> void:
 			await _press(beat)
 		elif beat == "fury":
 			await _enrage()
+		elif beat == "drop":
+			_foe.twin.health.damage(1.0e6, _pg.global_position, _pg)
+			for i in 60 * 2:
+				await physics_frame
 		elif beat not in ["stand", "run"]:
 			await _dodge(StringName(beat))
 		_stands = beat in ["stand", "run"]
@@ -163,8 +167,10 @@ func _enrage() -> void:
 func _dodge(id: StringName, and_go := false) -> void:
 	var moves = _foe._moves
 	var wanted: Resource = null
+	for one: Node3D in _pair():
+		for move in one._moves._moves:
+			one._moves._ready_at[move] = INF
 	for move in moves._moves:
-		moves._ready_at[move] = INF
 		if move.id == id:
 			wanted = move
 	if wanted == null:
@@ -175,18 +181,28 @@ func _dodge(id: StringName, and_go := false) -> void:
 	_pg.health.reset()
 	var runs: bool = wanted.shape == 5 and wanted.id == &"charge"
 	var near: float = clampf(wanted.distance.y - 0.7, 1.5, 4.0)
-	for i in 60 * 6:
+	for i in 60 * 8:
 		if moves.current:
 			break
 		var side := Vector3(0.35, 0.0, 1.0) if not runs else Vector3(-1.0, 0.0, -0.9)      # davanti alla camera, col posto per scansarsi; la carica va verso il muro in fondo, dove si vede lo schianto
 		var spot: Vector3 = _foe.global_position + side.normalized() * near
 		if not runs and (spot - _middle).length() > 4.5:
 			spot = _foe.global_position + (_middle - _foe.global_position).normalized() * near
+		var both: bool = id in [&"snap", &"yank", &"mow", &"whirl"]
+		if both:                                   # in due: dove c'è posto, poi ci si mettono loro
+			spot = _foe._the_stage() + Vector3(0.0, 0.0, 1.6)
 		var to := (spot - _pg.global_position) * Vector3(1, 0, 1)
 		_steer(to.normalized() if to.length() > 0.35 else Vector3.ZERO)
-		if to.length() < 0.5 or i > 150:           # parte solo quando il PG è al suo posto: prima lo aspetta fermo
+		if to.length() < 0.5 or i > 220:           # parte solo quando il PG è al suo posto: prima lo aspetta fermo
 			moves._ready_at[wanted] = 0.0
 			_foe._cooldown = 0.0
+			if both:
+				_foe._sets = 0.1
+				_foe._next = id
+			elif _pair().size() == 2:
+				_foe._calm = 0.0
+		elif both:
+			_foe._calm = 0.0
 		else:
 			_foe._held = 0.05
 			_foe.turn_to_prey(1.0 / 60.0)
@@ -194,12 +210,14 @@ func _dodge(id: StringName, and_go := false) -> void:
 				_foe._anim.play(_foe.clip_idle, 0.2)
 		await physics_frame
 	_steer(Vector3.ZERO)
-	while moves.current == wanted and (not moves.has_hit() or moves._dash_left > 0.0):
+	while moves.current == wanted and (not moves.has_hit() or moves._dash_left > 0.0 or moves._sweep_left > 0.0):
 		if not _stands and moves.blow_left(true) < 0.27:
 			var out: Vector3 = _foe.global_basis.x
 			if (_pg.global_position + out * 3.0 - _middle).length() > (_pg.global_position - out * 3.0 - _middle).length():
 				out = -out
-			_steer(out if wanted.shape in [2, 5] else (out + _foe.global_basis.z * 0.8).normalized())
+			if id == &"mow":
+				out = _foe.way_out()
+			_steer(out if wanted.shape in [2, 5, 10] else (out + _foe.global_basis.z * 0.8).normalized())
 			await physics_frame
 			_pg.dodge()
 			break
@@ -218,6 +236,12 @@ func _dodge(id: StringName, and_go := false) -> void:
 		if not moves.current:
 			break
 		await physics_frame
+
+
+## Lui, e l'altro se sono in due e sta ancora in piedi.
+func _pair() -> Array:
+	var twin: Node3D = _foe.get(&"twin")
+	return [_foe, twin] if twin and twin.health.is_alive() else [_foe]
 
 
 ## Di corsa attorno al mezzo della sala, dalla parte dove lui non è.
@@ -275,7 +299,8 @@ func _follow(from: Vector3) -> void:
 	camera.set_process(false)
 	var at := _foe.global_position
 	while is_instance_valid(_foe) and not _over:
-		at = at.lerp(_foe.global_position.lerp(_pg.global_position, 0.35), 0.06)
+		var pair := _pair()
+		at = at.lerp((pair[0].global_position as Vector3).lerp(pair[-1].global_position, 0.5).lerp(_pg.global_position, 0.35), 0.06)
 		camera.global_position = at + from
 		camera.look_at(at + Vector3.UP * 1.0)
 		await process_frame

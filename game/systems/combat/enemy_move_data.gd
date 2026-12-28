@@ -7,8 +7,10 @@ extends Resource
 
 ## MELEE ventaglio davanti · CIRCLE cerchio attorno a sé o sotto il PG · LINE striscia · CONE ventaglio lungo · PROJECTILE
 ## freccia lungo la linea di mira · CHARGE si butta lungo la striscia · SUMMON chiama compagni · RALLY sprona i vicini ·
-## STEP scarto di lato · LEAP salta e cade sul cerchio (con `at_player` sotto il PG). In coda: i .tres salvano il numero.
-enum Shape { MELEE, CIRCLE, LINE, CONE, PROJECTILE, CHARGE, SUMMON, RALLY, STEP, LEAP }
+## STEP scarto di lato · LEAP salta e cade sul cerchio (con `at_player` sotto il PG) · SWEEP qualcosa che gira o corre attorno per `every`
+## secondi, nel cerchio o nella striscia dell'avviso: prende chi incontra, dov'è lo sa chi la fa (Enemy.sweep). In coda: i .tres
+## salvano il numero.
+enum Shape { MELEE, CIRCLE, LINE, CONE, PROJECTILE, CHARGE, SUMMON, RALLY, STEP, LEAP, SWEEP }
 
 ## Per chi ha un'arma in mano come il PG (HumanoidModel): gli stessi gesti che ci fa lui, qualunque arma sia.
 ## OWN niente, vale `clip` · FIRST, SECOND, THIRD un colpo della catena · CHAIN la catena, un colpo dopo l'altro · LEAP il Balzo: sul
@@ -34,7 +36,7 @@ const READ := 0.6                      ## secondi per leggere un colpo: in misch
 @export var damage := 10.0
 @export var reach := 1.8               ## metri: ventaglio e cono, raggio del cerchio, lunghezza di striscia, carica e volo della freccia, scarto
 @export var lunge := 0.0               ## MELEE: passo avanti massimo prima dell'impatto (m), quanto basta ad arrivarci con la punta. Con un avviso `reach` lo comprende già
-@export var width := 1.4               ## metri: larghezza di striscia e carica
+@export var width := 1.4               ## metri: larghezza di striscia e carica (SWEEP: 0 = spazza un cerchio)
 @export var arc_deg := 90.0            ## gradi: ventaglio e cono
 @export var warning := 0.0             ## secondi di avviso a terra (0 = nessuno; almeno 0,7 se si evita solo muovendosi)
 @export var ahead := 0.0               ## CIRCLE: metri davanti a chi colpisce (schiacciata) invece che attorno
@@ -42,7 +44,7 @@ const READ := 0.6                      ## secondi per leggere un colpo: in misch
 @export var scatter := 0.0             ## CIRCLE sotto il PG: metri di scarto a caso (braci lanciate attorno)
 @export var thrown := false            ## CIRCLE sotto il PG: la lancia lui, e si vede volare dalla sua mano fin lì (ThrownEmber)
 @export var count := 1                 ## quanti di fila: fendenti, cariche, cerchi, compagni chiamati
-@export var every := 0.7               ## secondi tra l'inizio di uno e del successivo
+@export var every := 0.7               ## secondi tra l'inizio di uno e del successivo (SWEEP: quanto dura)
 @export var stays := 0.0               ## secondi in cui la forma resta a terra dopo il colpo (braci, ghiaccio)
 @export var stay_damage := 0.0         ## danno ogni mezzo secondo a chi ci sta dentro
 @export_range(0.0, 0.8) var slow := 0.0   ## quanto toglie al passo di chi prende

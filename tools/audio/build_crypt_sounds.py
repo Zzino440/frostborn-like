@@ -1,10 +1,11 @@
 """Voci e corpo delle figure delle cripte (docs/dungeon.md → «Le figure delle cripte»).
 
-Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_crypt_sounds.py [gaunt swathed…]
+Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_crypt_sounds.py [gaunt swathed bound…]
 Uscita: assets/third_party/freesound/crypts/ e randomizer in game/world/enemies/sounds/.
 Lo Scarno: aria in una gola secca. Non ringhia mai: aspira, sibila, urla sottile; sotto, ossa che schioccano e unghie sulla pietra.
 Il draugr ha il rantolo basso, lui sta un'ottava sopra: al buio si capisce chi c'è.
 Il Veglio: non ha più voce, sussurra in due (la seconda un'ottava sotto); quando chiama è vento in un camino. Sotto, stoffa e ferro.
+I Legati: una gola chiusa dal cappio, a scatti, dentro un sacco (niente acuti). Il resto lo dice la catena: si sente dove sono.
 Tempi presi dalle clip (tools/sculpt/<figura>_clips.py): ogni verso monta sul colpo che annuncia (LANDS), poi check_sync.py.
 """
 import sys
@@ -25,11 +26,14 @@ KNUCKLES = 653113    # collo e dita che scrocchiano
 BONES = 621977       # ossa che schioccano
 WHISPER = 438989     # sussurro vicino, cinque parole staccate
 MURMUR = 832266      # tante voci che bisbigliano insieme, piano
+CREAK = 445995       # gola che raschia a scatti
 
 LANDS = {"gaunt_rake": 0.42, "gaunt_frenzy": 0.42, "gaunt_bite": 0.56, "gaunt_leap": 1.05, "gaunt_leaps": 1.05, "gaunt_pounce": 0.95,
          "gaunt_inhale": 1.20,
          "swathed_jab": 0.52, "swathed_lash": 1.0, "swathed_crack": 1.05, "swathed_wail": 1.10, "swathed_raise": 1.0, "swathed_call": 1.40,
-         "swathed_palms": 0.48, "swathed_fling": 1.15, "swathed_ash": 1.10, "swathed_rush": 0.95, "swathed_pyre": 1.0}
+         "swathed_palms": 0.48, "swathed_fling": 1.15, "swathed_ash": 1.10, "swathed_rush": 0.95, "swathed_pyre": 1.0,
+         "bound_cuffs": 0.50, "bound_flog": 0.44, "bound_snap": 0.95, "bound_yank": 1.0, "bound_mow": 1.0, "bound_whirl": 1.2,
+         "bound_flail": 1.1, "bound_slam": 1.15}
 
 names: dict[str, list[str]] = {}
 
@@ -522,11 +526,233 @@ def swathed():
         out("swathed_step", i + 1, v_step(i), -29, "la veste che striscia sulla pietra", wet=0)
 
 
-for make in (gaunt, swathed):
+# --- i Legati ---------------------------------------------------------------------------------------------------------
+
+LINKS = "third_party/freesound/barrow/barrow_near_04.ogg"    # catena leggera, vera: qualche semitono sotto pesa
+RUNNING = "third_party/freesound/barrow/grate_open.ogg"      # …e che scorre: sotto ci sono le sbarre, si tagliano
+SACK = "lowpass=f=2300"
+
+
+def choke(i, d, st=0.0):
+    """Una gola che si chiude: scatti sempre uguali e mai due volte allo stesso ritmo, sotto la tela di sacco."""
+    a = (0.47, 0.70, 0.18, 0.56)[i % 4]
+    k = 2 ** (st / 12)
+    have = min(d * k, 1.21 - a)
+    x = rec(CREAK, a, have, st, af="highpass=f=95," + SACK)
+    if d * k > have + 0.05:                                  # più lungo di com'è: riparte da metà
+        more = rec(CREAK, 0.60, min(d * k - have + 0.06, 0.6), st + 0.7, af="highpass=f=95," + SACK)
+        x = place([(fade(x, 0.0, 0.05), 0.0, 0), (fade(more, 0.05, 0.0), len(x) / SR - 0.05, 0)], d)
+    return fade(x, 0.02, min(0.12, d * 0.4))
+
+
+def sacked(x):
+    """Qualunque voce, dentro il sacco."""
+    return fx(x, "highpass=f=120,lowpass=f=1900,lowpass=f=2600")
+
+
+def links(i, d=0.3, st=-5.0):
+    """La catena che si muove per `d` secondi: anelli che si toccano, mai due volte gli stessi."""
+    p, t, k = [], 0.0, i
+    while t < d:
+        x = own(LINKS, (0.148, 0.225, 0.30, 0.385, 0.462)[k % 5], 0.2, st + (k * 3 % 4) - 1.5, af="highpass=f=420")
+        p.append((L(fade(x, 0.003, 0.12)), t, -1.6 * (k % 3)))
+        t += 0.05 + 0.018 * (k * 7 % 4)
+        k += 1
+    return fade(place(p, d + 0.22), 0.004, 0.18)
+
+
+def runs(d, st=-4.0, a=0.05):
+    """La catena che corre sulla pietra."""
+    return fade(own(RUNNING, a, d * 2 ** (st / 12), st, af="highpass=f=950,highpass=f=950"), 0.05, 0.12)
+
+
+def clank(i, st=-5.0):
+    """Tutti gli anelli che si tendono nello stesso istante: tanti ferri in tre centesimi, e uno che resta a suonare."""
+    p = [(L(fade(own(f"third_party/freesound/blows/body_iron_0{(i + k) % 3 + 1}.ogg", 0.0, 0.3, st + (0, 4, -3, 7)[k]), 0.0005, 0.2)), 0.009 * k, (0, -3, -1, -6)[k]) for k in range(4)]
+    ring = fade(own(f"third_party/freesound/omen/omen_hammer_0{i % 3 + 1}.ogg", 0.0, 0.9, st + 8.0, af="highpass=f=300"), 0.001, 0.7)
+    return place(p + [(L(ring), 0.0, -7), (L(links(i, 0.08, st)), 0.02, -5)], 1.0)
+
+
+def feet(times, db=0.0):
+    """Piedi nudi e di corsa."""
+    return [(L(fade(own(f"third_party/freesound/footstep_rock_{(2, 5, 8, 12)[k % 4]:02d}.ogg", 0.0, 0.22, -4.0, af="lowpass=f=2400"), 0.001, 0.12)), t, db) for k, t in enumerate(times)]
+
+
+def b_idle(i):
+    breath = sacked(fade(rasp((8.45, 11.4, 25.3)[i], 1.1, -4.0), 0.2, 0.5))
+    return place([(L(breath), 0.0, -4), (L(choke(i, 0.55, -3.0 + i)), (0.7, 0.35, 0.9)[i], -3), (L(links(2 * i, (0.25, 0.4, 0.15)[i])), (1.15, 0.95, 0.2)[i], -10)], 2.0)
+
+
+def b_alert(i):
+    v = bend(choke(i, 1.0, 1.0), [(0.0, -3.0), (0.3, 1.0), (0.9, 3.0)])
+    return place([(L(rising(v, 0.55, -9.0, -5.0)), 0.04, 0), (L(sacked(fade(wail((1.92, 5.42)[i], 1.0, -5.0), 0.15, 0.4))), 0.15, -5), (L(clank(i, -3.0)), 0.0, -8), (L(links(i, 0.5)), 0.05, -5)], 1.5)
+
+
+def b_hurt(i):
+    return place([(L(choke(i, 0.32, 3.0 + i)), 0.02, 0), (L(sacked(bark(i, 1.0))), 0.02, -3), (L(links(i + 1, 0.12, -3.0)), 0.0, -7)], 0.6)
+
+
+def b_death(i):
+    """La gola si chiude piano; quello che resta è l'aria che esce. A terra lo suonano i suoi ferri (bound_fall)."""
+    v = bend(choke(1 - i, 1.0, 1.0), [(0.0, 2.0), (0.5, 0.0), (0.95, -6.0)])
+    return place([(L(sacked(fade(shriek(i, 0.0, 0.6, -5.0), 0.01, 0.3))), 0.0, -2), (L(v), 0.03, 0), (L(sacked(sigh(i, 1.1, -4.0))), 1.15, -6), (L(choke(2, 0.4, -5.0)), 1.5, -9)], 2.4)
+
+
+def b_step(i):
+    return place(feet([0.0]) + [(L(links(i, 0.03, -2.0)), 0.03, -12)], 0.35)
+
+
+def b_cuffs(i):
+    """Uno sforzo per colpo, il secondo dall'alto coi due pugni: l'aria pesante e i ferri che ci vanno dietro."""
+    p = [(L(links(i, 0.12)), 0.10, -10)]
+    for k, t in enumerate((0.50, 0.96)):
+        air = fade(own(f"third_party/freesound/blows/swing_heavy_0{(i + k) % 3 + 1}.ogg", st=1.0 - 2 * k), 0.02, 0.1)
+        s = max(t - 0.03 - peak_time(air), 0.0)
+        p += [(L(air), s, -2), (L(rising(choke(i + k, 0.34, 2.0 - 2 * k), 0.24, -10.0)), t - 0.26, 0.5 * k), (L(links(i + 2 * k, 0.10)), t - 0.04, -7)]
+    return place(p, 1.4)
+
+
+def b_flog(i):
+    """La catena spezzata: fischia, e la punta arriva un attimo dopo la mano. Tre volte, sempre più svelta di voce."""
+    p = [(L(links(i, 0.14, -2.0)), 0.06, -8)]
+    for k, t in enumerate((0.44, 0.78, 1.12)):
+        air = whoosh(i + k, 4.0 + k)
+        s = t - 0.03 - peak_time(air)
+        p += [(L(air[int(max(0.0, -s) * SR):]), max(0.0, s), -1), (L(links(i + k, 0.07, -1.0)), t - 0.05, -3), (L(rising(choke(i + k, 0.26, 4.0 + k), 0.18, -10.0)), t - 0.2, -3)]
+    return place(p, 1.6)
+
+
+def b_fist(i):
+    """Due pugni e il ferro che li tiene."""
+    return place([(L(fade(own(f"third_party/freesound/fight/blow_fist_0{i % 3 + 1}.ogg", 0.0, 0.3, -3.0), 0.001, 0.15)), 0.0, 1), (L(fade(own(f"third_party/freesound/blows/body_iron_0{i % 3 + 1}.ogg", 0.0, 0.3, -4.0), 0.001, 0.2)), 0.0, -4),
+                  (L(links(i, 0.05)), 0.02, -8)], 0.55)
+
+
+def b_lash(i):
+    """La catena sulla carne: lo schiocco, e gli anelli che le corrono dietro."""
+    return place([(L(fade(own(f"third_party/freesound/blows/body_flesh_0{i % 3 + 1}.ogg", 0.0, 0.3, 2.0), 0.001, 0.15)), 0.0, 1), (L(fade(own(f"third_party/freesound/blows/body_iron_0{(i + 1) % 3 + 1}.ogg", 0.0, 0.3, -1.0), 0.001, 0.2)), 0.0, -2),
+                  (L(links(i, 0.12, -2.0)), 0.01, -3)], 0.6)
+
+
+def b_snap():
+    """Se la tirano dentro una bracciata alla volta, sempre più in fretta: si tende in `LANDS` (il colpo è bound_taut)."""
+    p = [(L(curve(runs(0.86, -4.0, 0.3), [(0, -14), (0.5, -6), (0.84, 0)])), 0.10, -2)]
+    p += [(L(links(k, 0.10, -6.0 + k)), t, -9 + 1.6 * k) for k, t in enumerate((0.14, 0.36, 0.54, 0.68, 0.79, 0.87))]
+    return place(p + [(L(rising(choke(0, 0.85, -1.0), 0.8, -16.0)), 0.10, -2), (L(rising(choke(1, 0.80, 3.0), 0.75, -18.0)), 0.16, -5)], 1.1)
+
+
+def b_taut(i):
+    low = fade(own(f"third_party/freesound/blows/slam_stone_0{i + 1}.ogg", 0.0, 0.6, -3.0), 0.001, 0.4)
+    return place([(L(clank(i, -6.0)), 0.0, 2), (L(clank(i + 1, -1.0)), 0.004, -4), (L(low), 0.0, -4)], 1.4)
+
+
+def b_yank():
+    """Una bracciata, lo strattone a 0,50, e l'altro che arriva gridando dal fondo: a terra in `LANDS`."""
+    fly = bend(long(WAIL, 6.35, 0.55, -5.0, "highpass=f=130,lowpass=f=2400"), [(0.0, -4.0), (0.4, 3.0), (0.55, 0.0)])
+    air = whoosh(1, -3.0)
+    return place([(L(links(0, 0.3, -6.0)), 0.08, -8), (L(rising(choke(1, 0.46, -2.0), 0.4, -12.0)), 0.06, -3), (L(clank(1, -4.0)), 0.50, 0), (L(runs(0.45, -2.0, 0.6)), 0.52, -5),
+                  (L(fade(fly, 0.03, 0.08)), 0.50, 0), (L(choke(3, 0.5, 5.0)), 0.52, -4), (L(air), 0.95 - peak_time(air), -3)], 1.4)
+
+
+def b_mow():
+    """La catena sale da terra e si tende; in `LANDS` partono urlando tutti e due, e lei canta in mezzo finché si fermano (1,05 s)."""
+    song = curve(runs(1.25, -5.0, 0.0), [(0, -4), (0.15, 0), (0.95, -2), (1.2, -14)])
+    cry = [(L(fade(bend(long(WAIL, a, 1.0, st, "highpass=f=130,lowpass=f=2300"), [(0.0, -2.0), (0.2, 1.0), (0.9, -2.0)]), 0.03, 0.4)), 0.98 + late, g) for a, st, late, g in ((5.42, -5.0, 0.0, 0), (1.92, -8.0, 0.06, -2))]
+    return place([(L(links(1, 0.5, -5.0)), 0.12, -9), (L(curve(runs(0.5, -5.0, 0.4), [(0, -14), (0.45, 0)])), 0.48, -5), (L(rising(choke(1, 0.85, -2.0), 0.8, -16.0)), 0.12, -3), (L(clank(2, -3.0)), 0.98, -3), (L(song), 0.98, -1)]
+                 + cry + feet([1.02, 1.13, 1.24, 1.35, 1.46, 1.57, 1.68, 1.79, 1.90], -5), 2.6)
+
+
+def spin(at, turns, st, low):
+    """L'aria che gira: un soffio a ogni passaggio, sempre più fitti."""
+    p = []
+    for k, t in enumerate(turns):
+        air = whoosh(k, st + 1.2 * k)
+        s = at + t - peak_time(air)
+        p += [(L(air), max(s, 0.0), low + 1.0 * k), (L(links(k, 0.16, -4.0 + k)), at + t - 0.08, low - 5)]
+    return p
+
+
+def b_whirl():
+    """I talloni che strisciano mentre la tira vicino, poi via da terra in `LANDS`: l'altra gira e grida, e passa sempre più in fretta."""
+    cry = bend(long(WAIL, 0.6, 1.25, -1.0, "highpass=f=170,lowpass=f=2700"), [(0.0, -3.0), (0.3, 1.0), (0.8, 3.0), (1.2, 4.0)])
+    return place([(L(links(0, 0.3, -5.0)), 0.10, -9), (L(curve(runs(0.8, -5.0, 0.2), [(0, -12), (0.7, 0)])), 0.38, -5), (L(rising(choke(0, 0.95, -1.0), 0.9, -16.0)), 0.2, -3), (L(clank(0, -4.0)), 1.18, -2),
+                  (L(fade(cry, 0.05, 0.5)), 1.22, -1), (L(runs(1.1, -2.0, 0.1)), 1.22, -7)] + spin(1.2, (0.30, 0.62, 0.86, 1.06), -4.0, -1), 2.8)
+
+
+def b_flail():
+    """Lo stesso con chi non grida più: più basso, più pesante, tela che sbatte."""
+    return place([(L(curve(runs(0.8, -7.0, 0.2), [(0, -12), (0.7, 0)])), 0.25, -4), (L(scrap(0, 0.7, -7.0)), 0.3, -6), (L(rising(choke(3, 0.95, -4.0), 0.9, -14.0)), 0.12, 0), (L(clank(1, -7.0)), 1.08, -2),
+                  (L(sacked(fade(shriek(0, 0.0, 0.7, -7.0), 0.03, 0.4))), 1.08, -2), (L(runs(0.95, -5.0, 0.1)), 1.1, -7)] + spin(1.1, (0.28, 0.56, 0.78, 0.92), -8.0, 0), 2.5)
+
+
+def b_slam():
+    """Se lo carica: uno sforzo lungo che sale; passa sopra la testa e viene giù in `LANDS`."""
+    down = fade(own("third_party/freesound/blows/swing_heavy_strong_02.ogg", st=-3.0), 0.02, 0.1)
+    return place([(L(links(2, 0.35, -7.0)), 0.15, -7), (L(curve(runs(0.5, -7.0, 0.5), [(0, -10), (0.45, 0)])), 0.2, -8), (L(rising(choke(0, 1.0, -3.0), 0.95, -12.0)), 0.1, 0), (L(scrap(1, 0.5, -6.0)), 0.5, -7),
+                  (L(sacked(fade(shriek(1, 0.0, 0.45, -6.0), 0.02, 0.2))), 0.92, -2), (L(down), 1.10 - peak_time(down), 0)], 1.7)
+
+
+def b_grief():
+    """La furia: urla con tutta la gola che ha, e il sacco se ne tiene metà."""
+    cry = bend(long(WAIL, 6.4, 1.5, -5.0, "highpass=f=110,lowpass=f=2100"), [(0.0, -4.0), (0.12, 0.0), (0.9, 1.0), (1.4, -4.0)])
+    return place([(L(fade(cry, 0.01, 0.6)), 0.0, 0), (L(sacked(fade(shriek(1, 0.0, 1.35, -6.0), 0.01, 0.6))), 0.0, 0), (L(choke(0, 1.2, -1.0)), 0.02, -1), (L(clank(0, -5.0)), 0.0, -5), (L(links(3, 0.9, -5.0)), 0.1, -7)], 2.1)
+
+
+def b_tug(i):
+    return place([(L(clank(i, -4.0)), 0.0, 0), (L(links(i, (0.30, 0.18, 0.42)[i])), 0.03, 0)], 0.9)
+
+
+def b_neck():
+    """Il collo, che stava di lato da secoli, torna dritto."""
+    return place(cracks([(0.0, -6), (0.055, 0), (0.075, 1), (0.13, -4), (0.24, -9)], st=-4.0, first=1) + [(L(choke(2, 0.35, -2.0)), 0.16, -8)], 0.7)
+
+
+def b_fall(i):
+    """Un corpo coi suoi ferri: cade insieme, la catena finisce dopo."""
+    return place([(L(fade(own(f"third_party/freesound/blows/body_bone_0{2 * i + 1}.ogg", 0.0, 0.5, -6.0), 0.001, 0.3)), 0.0, 1), (L(fade(own(f"third_party/freesound/blows/slam_stone_0{i + 1}.ogg", 0.0, 0.5, -4.0), 0.001, 0.3)), 0.0, -5),
+                  (L(clank(i, -7.0)), 0.01, -5), (L(links(i, 0.32, -6.0)), 0.06, -5), (L(scrap(i, 0.4, -5.0)), 0.0, -6)], 1.1)
+
+
+def b_drag():
+    """Un corpo tirato per un polso sulla pietra: tela, ferro, pietra. In cerchio."""
+    p = [(L(runs(1.7, -7.0, 0.05)), 0.0, 0), (L(runs(1.7, -6.0, 0.10)), 1.45, 0)]
+    p += [(L(fade(scrap(k, 0.75, -8.0), 0.2, 0.3)), 0.5 * k, -3) for k in range(6)]
+    p += [(L(fade(own("third_party/freesound/barrow/lid_slide.ogg", 0.1, 1.0, -2.0, af="highpass=f=200,lowpass=f=1800"), 0.2, 0.3)), 0.8 * k, -4) for k in range(4)]
+    return place(p + [(L(links(k, 0.05, -5.0)), t, -8) for k, t in enumerate((0.35, 0.9, 1.3, 2.05, 2.6))], 3.1)
+
+
+def bound():
+    for i in range(3):
+        out("bound_idle", i + 1, b_idle(i), -24, "fiato sotto il sacco, la gola che raschia, un anello che scivola", lead=None)
+        out("bound_hurt", i + 1, b_hurt(i), -20, "gola chiusa e ferri", squeeze=True, lead=None)
+        out("bound_tug", i + 1, b_tug(i), -21, "uno strattone alla catena", squeeze=True)
+    for i in range(2):
+        out("bound_alert", i + 1, b_alert(i), -17.5, "ti ha visto: la gola che si tende, la catena che scatta", wet=-10.0, squeeze=True)
+        out("bound_death", i + 1, b_death(i), -19, "la gola si chiude, l'aria che esce", squeeze=True, lead=None)
+        out("bound_cuffs", i + 1, b_cuffs(i), -19, "pugni legati a 0,50 e 0,96 s", squeeze=True, lead=None)
+        out("bound_flog", i + 1, b_flog(i), -19, "la catena spezzata a 0,44 0,78 1,12 s", squeeze=True, lead=None)
+        out("bound_fist", i + 1, b_fist(i), -17.5, "pugni e ferro che prendono il PG", squeeze=True)
+        out("bound_lash", i + 1, b_lash(i), -17.5, "la catena che prende il PG", squeeze=True)
+        out("bound_taut", i + 1, b_taut(i), -16, "la catena che si tende di colpo", wet=-8.0, squeeze=True)
+        out("bound_fall", i + 1, b_fall(i), -18, "un corpo a terra coi suoi ferri", squeeze=True)
+    out("bound_snap", 1, b_snap(), -18.5, "la tirano dentro sempre più in fretta fino a 0,95 s", squeeze=True, lead=None)
+    out("bound_yank", 1, b_yank(), -17.5, "lo strattone a 0,50 s, l'altro arriva gridando a 1,00", squeeze=True, lead=None)
+    out("bound_mow", 1, b_mow(), -17, "si tende; corrono gridando da 1,00 a 2,05 s", squeeze=True, lead=None)
+    out("bound_whirl", 1, b_whirl(), -17, "la tira vicino, poi la fa girare da 1,20 a 2,35 s", squeeze=True, lead=None)
+    out("bound_flail", 1, b_flail(), -17, "lo stesso con chi è morto, da 1,10 a 2,05 s", squeeze=True, lead=None)
+    out("bound_slam", 1, b_slam(), -17.5, "se lo carica e lo sbatte giù a 1,15 s", squeeze=True, lead=None)
+    out("bound_grief", 1, b_grief(), -15.5, "la furia: urla dentro il sacco", wet=-7.0, squeeze=True)
+    out("bound_neck", 1, b_neck(), -18, "il collo che torna dritto", squeeze=True)
+    save_loop(loop(b_drag(), 0.6), OUT / "bound_drag_01.ogg", -25, "un corpo trascinato per la catena, in cerchio")
+    for i in range(4):
+        out("bound_step", i + 1, b_step(i), -27, "piede nudo e il ferro alla caviglia", wet=0)
+
+
+for make in (gaunt, swathed, bound):
     if not ONLY or make.__name__ in ONLY:
         make()
 licence(OUT, "tools/audio/build_crypt_sounds.py", when="2026-12-28")
-SINGLE = ("gaunt_breath", "gaunt_drop", "swathed_strain", "swathed_wake", "swathed_light", "swathed_drop", "swathed_crumble")
+SINGLE = ("gaunt_breath", "gaunt_drop", "swathed_strain", "swathed_wake", "swathed_light", "swathed_drop", "swathed_crumble", "bound_neck")
 for g, files in names.items():
     if g not in SINGLE:
         bank(f"{RES}/{g}.tres", files, 1.08 if "step" in g else 1.04 if g in LANDS else 1.06, 1.5, LANDS.get(g, 0.0))

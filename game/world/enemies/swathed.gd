@@ -73,7 +73,7 @@ func _ready() -> void:
 		_anim.get_animation(&"call").set_meta(&"cues", [[0.5, &"tap", &"Rod"], [0.95, &"tap", &"Rod"], [1.4, &"tap", &"Rod"], [1.86, &"raise", &"LeftHand"]])
 
 
-func dress(who: CryptDeadData) -> void:
+func dress(who: CryptDeadData, _i := 0) -> void:
 	embers = who.attitude == CryptDeadData.Attitude.EMBERS
 
 

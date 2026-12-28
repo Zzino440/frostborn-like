@@ -578,8 +578,10 @@ Rifacendo le figure si è visto che i morti col nome cadevano in **5–10 second
 | Un grado sotto, rosso (17) | | | 19 su 24 | 32–52 s | 3–7 |
 
 - **Il posto giusto**: più di un capo, meno di un re (45–65 s). Col grado giusto si vince quasi sempre, perché la cripta è una deviazione e i sigilli delle terre rosse la prima volta passano da lì; il conto si paga in cure, dopo tre o quattro stanze di morti.
-- **Un grado sotto** si passa tre volte su quattro, a caro prezzo: più duri di tutti i gemelli (55% di quella vita a testa, ma picchiano in due) e chi beve, che si riprende quello che toglie.
+- **Un grado sotto** si passa tre volte su quattro, a caro prezzo: il più duro è chi beve, che si riprende quello che toglie.
 - **Il Veglio** con le mosse sue (Thordis, Hrolf, Brand, Asgerd; quattro semi a testa e per anello): 46 vinti su 48 col grado giusto, 26–31 s nelle verdi, 31–45 nelle arancioni, 30–41 nelle rosse, 1–3 cure; un grado sotto 36 su 40, 46–56 s e 2–5 cure. Coi primi numeri si vinceva sempre e quasi senza cure: colpi alzati due volte di circa un decimo, pausa fra gli attacchi da 2,4 a 2,1 s.
+- **I Legati** (60% di quella vita a testa, chi cade si rialza): 24 vinti su 24 col grado giusto, 20–40 s e una o due cure; un grado sotto 15 su 16, 34–55 s e 2–4 cure. Colpi alzati di un decimo dopo la prima misura (30 su 32 un grado sotto).
+- **Il Portachiusa** con la porta legata alla vita (`PIECE_TAKES`): 24 su 24, 21–40 s e 1–3 cure; un grado sotto 15 su 16, 40–57 s e 4–5 cure. La porta regge 12–19 secondi (Bersi, che l'ha già a metà, 7); contando i colpi scoppiava dopo 2.
 - Una figura nuova si misura così, su tutti e tre gli anelli.
 
 ### Con Giro e Balzo (2026-12-23)

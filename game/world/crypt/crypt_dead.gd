@@ -7,7 +7,7 @@ extends Node
 signal fell                            ## caduto per davvero (i gemelli: tutti e due)
 
 const SIZE := 1.1                      ## un po' più grande degli altri: si riconosce
-const TWIN_HEALTH := 0.55              ## vita di ognuno dei due
+const TWIN_HEALTH := 0.6               ## vita di ognuno dei due
 const TWIN_WAIT := 8.0                 ## secondi per far cadere anche l'altro
 const TWIN_RISES := 0.5                ## quota di vita con cui si rialza
 const CALLED_MIGHT := 0.6              ## chi risponde alla chiamata vale meno dei morti delle nicchie
@@ -32,7 +32,14 @@ func setup(which: CryptDeadData, ring: CryptData, worth: float) -> void:
 	might = worth
 	for i in 2 if who.attitude == CryptDeadData.Attitude.TWINS else 1:
 		_add_body(i, 1.0)
+	_tie()
 	get_parent().child_entered_tree.connect(_on_someone_came)
+
+
+## I due sono legati alla stessa catena (Bound).
+func _tie() -> void:
+	if bodies.size() == 2 and bodies[0] is Bound:
+		bodies[0].tie(bodies[1])
 
 
 func _add_body(i: int, health_left: float) -> Enemy:
@@ -43,7 +50,7 @@ func _add_body(i: int, health_left: float) -> Enemy:
 	(body.get_node(^"Model") as Node3D).scale = Vector3.ONE * SIZE * (figure.size if figure else 1.0)
 	if figure:
 		figure.look = data.look
-		figure.dress(who)
+		figure.dress(who, i)
 	get_parent().add_child(body)
 	body.health.health = body.health.max_health * health_left
 	if i < bodies.size():
@@ -163,6 +170,12 @@ func _on_died(i: int) -> void:
 	_count.landed.connect(_rise_again.bind(i))
 
 
+## Chi è rimasto se lo trascina dietro, o lo fa volare: il cerchio lo segue, per terra.
+func _process(_delta: float) -> void:
+	if _down and is_instance_valid(_count):
+		_count.global_position = Vector3(_down.global_position.x, _count.global_position.y, _down.global_position.z)
+
+
 ## Il cerchio è pieno e l'altro è ancora in piedi: chi era caduto torna su, con metà vita e senza altra Fama da dare.
 func _rise_again(i: int) -> void:
 	if _down == null:
@@ -175,7 +188,8 @@ func _rise_again(i: int) -> void:
 	body.home = body.global_position
 	body.rotation.y = fallen.rotation.y
 	fallen.queue_free()
-	body.rise(1.0)
+	_tie()
 	body.wake(true)
+	body.rise(1.0)
 	BarrowKit.sound(get_parent(), BarrowKit.WAKE, body.global_position + Vector3.UP, -2.0)
 	BarrowKit.dust(body.global_position + Vector3.UP * 0.2, Vector3(0.4, 0.1, 0.4), 18)

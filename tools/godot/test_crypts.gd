@@ -301,7 +301,7 @@ func _every_dead() -> void:
 		_player.global_position = vault.global_position + Vector3(0, 0.2, -4.5)
 		var fell := [0]
 		vault.fell.connect(func() -> void: fell[0] += 1)
-		await _seconds(12.5 if who.attitude == TWINS else 13.5)
+		await _seconds(15.5 if who.attitude == TWINS else 13.5)
 		_check(_bars.size() >= 1 and _bars[0] in ([who.title] + Array(who.names)), "%s: la barra dice «%s»" % [who.id, _bars[0] if _bars else "-"])
 		var body = vault.dead.bodies[0]
 		match int(who.attitude):
@@ -315,9 +315,12 @@ func _every_dead() -> void:
 				_check(await _uses(body, &"fling"), "  lancia braci che restano a terra")
 			LEAPS:
 				var up := 0.0
+				var away := -90                    # l'ultima volta che il PG si è allontanato
 				for i in 1200:
-					if i % 90 == 0 and body.state != 2:
+					if i - away >= 90 and body.state != 2:
+						away = i
 						_player.global_position = body.global_position + Vector3(0, 0.1, 6.0 if body.global_position.z < vault.global_position.z - 8.0 else -5.0)
+						body._cooldown = 0.0          # se no gli è già addosso quando può colpire, e da lì artiglia
 					up = maxf(up, body.get_node("Model").position.y)
 					await physics_frame
 					if up > 1.2:
@@ -340,9 +343,10 @@ func _every_dead() -> void:
 				body.health.damage(40.0, body.global_position + body.global_basis.z * 1.5)
 				var front: float = full - body.health.health
 				var hits := 0
+				body.health.damage_reduction = 0.0
 				while not body.broken and hits < 5:
 					hits += 1
-					body.health.damage(10.0, body.global_position - body.global_basis.z * 1.5)
+					body.health.damage(body.health.max_health * 0.13, body.global_position - body.global_basis.z * 1.5)
 					body._piece_in = 0.0
 				_check(front < 17.0 and body.data.guard == 0.0 and hits == (2 if who.half else 3), "  di fronte passano %d su 40, al colpo di fianco numero %d la porta va in pezzi" % [roundi(front), hits])
 				full = body.health.health

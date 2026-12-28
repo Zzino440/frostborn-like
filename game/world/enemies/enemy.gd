@@ -24,6 +24,7 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD, WANDER, MARCH }   # i nuovi in f
 @export var clip_dash := &""           ## carica (EnemyMoveData.Shape.CHARGE); vuoto = `clip_run`
 @export var dash_clip_speed := 0.0     ## m/s a cui i piedi di `clip_dash` non scivolano; 0 = va a occhio, come la corsa
 @export var fury: Animation            ## gesto con cui passa di fase (EnemyData.phases); vuoto = solo il verso
+@export var dead_drop := 0.1            ## la clip di morte (Meshy) lascia il fianco 10–14 cm sopra il terreno: il modello scende di tanto
 @export var claws := false             ## colpisce a mano aperta: dietro le dita restano tre graffi, non il soffio di un pugno (BlowTrail)
 @export var clip_idle_call := &"wolf_idle1"   ## da fermo ogni tanto, col suono `EnemyData.idle_sound` (ululato)
 @export var hit_fx: PackedScene        ## particelle a ogni colpo (ciuffo di pelo), nel genitore verso chi colpisce
@@ -53,7 +54,6 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD, WANDER, MARCH }   # i nuovi in f
 @export var spark := Color(0.25, 0.6, 1.0, 0.0)  ## la luce che lo teneva in piedi, sul filo che si consuma (alfa = quanta)
 
 const ATTACK_CLIP := &"enemy/attack"
-const DEAD_DROP := 0.1                  ## la clip di morte (Meshy) lascia il fianco 10–14 cm sopra il terreno: il modello scende di tanto
 const MAP_CLOSED := preload("res://data/map_icons/map_icon_corpse.tres")
 const MAP_OPENED := preload("res://data/map_icons/map_icon_corpse_opened.tres")
 const STRONG_ON_MAP := 1.25            ## la sagoma dei forti sulla minimappa, più grande
@@ -802,10 +802,14 @@ func _waits_turn() -> bool:
 
 
 func _circle(to_player: Vector3, distance: float, delta: float, at := WAIT_AT) -> void:
-	var way := 1.0 if get_instance_id() % 2 == 0 else -1.0
-	var around := to_player.normalized().cross(Vector3.UP) * way
+	var around := to_player.normalized().cross(Vector3.UP) * _way_round(to_player)
 	_pose(clip_walk)
 	_move(around + to_player.normalized() * clampf(distance - at, -0.8, 0.8) + _elbow_room(), data.speed * WAIT_PACE, delta)
+
+
+## Da che parte gli gira attorno.
+func _way_round(_to_player: Vector3) -> float:
+	return 1.0 if get_instance_id() % 2 == 0 else -1.0
 
 
 # --- mosse (EnemyData.moves) ----------------------------------------------
@@ -868,6 +872,8 @@ func _hunt(to_player: Vector3, distance: float, delta: float) -> void:
 			_detour = Vector3.ZERO
 			_moves.start(move)
 			return
+	if _takes_place(delta):
+		return
 	var near := data.keep.x + (FLEE_MARGIN if _fleeing else 0.0)
 	_fleeing = distance < near and _fled >= 0.0
 	if _fleeing:
@@ -882,11 +888,21 @@ func _hunt(to_player: Vector3, distance: float, delta: float) -> void:
 		_stride(-to_player.normalized() * 4.0, data.speed, delta)
 	elif distance > far + (BESIDE if _beside and data.keep.y <= 0.0 and _cooldown > 0.0 else 0.0) or (data.keep.y > 0.0 and not sees_prey()):
 		_beside = false
-		_stride(to_player, data.speed, delta)
+		_stride(_approach(to_player), data.speed, delta)
 	elif data.keep.y > 0.0 or not _stay_beside(to_player, distance, far, delta):
 		_pose(clip_idle if _faces(to_player, 0.45) else clip_walk)
 		_move(Vector3.ZERO, 0.0, delta)
 		turn_to_prey(delta)
+
+
+## Prima di colpire ha un posto suo dove andare, e ci va lui (i Legati). Di solito no.
+func _takes_place(_delta: float) -> bool:
+	return false
+
+
+## Verso dove corre per arrivargli addosso: di solito dritto.
+func _approach(to_player: Vector3) -> Vector3:
+	return to_player
 
 
 func _stride(to_goal: Vector3, speed: float, delta: float) -> void:
@@ -966,6 +982,31 @@ func _chill_around(distance: float, delta: float) -> void:
 	if _aura_in <= 0.0 and distance < data.aura_radius:
 		_aura_in = AURA_TICK
 		EnemyMoves.chill(_player, data.aura_slow, AURA_TICK + 0.3)
+
+
+## Per EnemyMoves: può farla adesso? Chi combatte insieme a un altro guarda dov'è (Bound).
+func can_make(_move: EnemyMoveData) -> bool:
+	return true
+
+
+## Per EnemyMoves: il colpo sta per essere annunciato, ancora in tempo per cambiarne origine, verso e misure.
+func aim(_move: EnemyMoveData, _strike: EnemyMoves.Strike) -> void:
+	pass
+
+
+## EnemyMoveData.Shape.SWEEP: un passo di quello che spazza; vero = in questo passo il PG ci sta in mezzo.
+func sweep(_move: EnemyMoveData, _delta: float) -> bool:
+	return false
+
+
+## …fra quanti secondi arriva sul PG, da quando parte o da adesso se è già partito (INF = non gli passa sopra)…
+func sweep_in() -> float:
+	return INF
+
+
+## …ed è finito.
+func sweep_over(_move: EnemyMoveData) -> void:
+	pass
 
 
 ## Per EnemyMoves: il gesto (arriva all'impatto in `lead` secondi), i suoni, il PG, i passi della carica.
@@ -1128,13 +1169,14 @@ func touch_down() -> void:
 		create_tween().tween_property(_model, ^"position:y", 0.0, 0.08)
 
 
-## Posto libero per chi arriva: niente corpi in mezzo metro.
-func free_at(at: Vector3) -> bool:
+## Posto libero per chi arriva: niente corpi in mezzo metro, senza contare `but`.
+func free_at(at: Vector3, but: Array[RID] = []) -> bool:
 	var query := PhysicsShapeQueryParameters3D.new()
 	var ball := SphereShape3D.new()
 	ball.radius = 0.5
 	query.shape = ball
 	query.collision_mask = 1
+	query.exclude = but
 	query.transform = Transform3D(Basis(), on_ground(at) + Vector3.UP * 1.1)
 	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
@@ -1680,12 +1722,19 @@ func _on_died() -> void:
 	_voice.cry(EnemyVoice.DEATH, data.death_sound, data.voice_pitch)   # guaito, caduta a 0,68 s, lamento
 	if data.rank == EnemyData.Rank.COMMON and is_instance_valid(health.attacker) and health.attacker.is_in_group(&"player"):
 		Melee.hitstop(get_tree(), KILL_STOP)   # forti e re hanno già il loro rallentatore (Player)
+	create_tween().tween_property(_model, "position:y", -dead_drop, 0.4).set_delay(0.5)   # mentre tocca terra
+	_pass_away(_anim.get_animation(clip_dead).length)
+	if hurt_by_player or not _hit_by_rival():   # l'ha abbattuto un viandante, da solo: non è merito del PG
+		GameEvents.enemy_killed.emit(data, self)
+
+
+## Quello che resta di lui, mentre cade (la clip dura `falls` secondi): si sgretola o scivola, poi è un contenitore o sparisce.
+func _pass_away(falls: float) -> void:
 	var away := _flat(global_position - health.attacker.global_position) if is_instance_valid(health.attacker) else -_flat(global_basis.z)
 	if remains:
-		_ending = Passing.crumble(self, _model, away.normalized(), _anim.get_animation(clip_dead).length)
+		_ending = Passing.crumble(self, _model, away.normalized(), falls)
 	else:
-		_slide(away.normalized(), _anim.get_animation(clip_dead).length * LANDS)
-	create_tween().tween_property(_model, "position:y", -DEAD_DROP, 0.4).set_delay(0.5)   # mentre tocca terra
+		_slide(away.normalized(), falls * LANDS)
 	if spoils:
 		var items := data.drops.duplicate()   # la risorsa è condivisa: il tiro va su una copia
 		for item in data.chance_drops:
@@ -1696,8 +1745,6 @@ func _on_died() -> void:
 		_lie_down()
 		get_tree().create_timer(BODY_STAYS, false).timeout.connect(_vanish)
 	state_changed.emit()
-	if hurt_by_player or not _hit_by_rival():   # l'ha abbattuto un viandante, da solo: non è merito del PG
-		GameEvents.enemy_killed.emit(data, self)
 
 
 func _hit_by_rival() -> bool:
@@ -1838,7 +1885,7 @@ func restore_corpse(saved: Dictionary) -> void:
 	health.health = 0.0
 	_anim.play(clip_dead, 0.0)
 	_anim.seek(_anim.current_animation_length, true)
-	_model.position.y = -DEAD_DROP
+	_model.position.y = -dead_drop
 	_lie_flat()
 	_snap(true)
 	Passing.rest(self, _model)

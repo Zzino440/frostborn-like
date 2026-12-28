@@ -1,0 +1,169 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="r1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="r7"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="fx"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_cuffs.tres" id="cuffs"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_fist.tres" id="fist"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_alert.tres" id="alert"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_hurt.tres" id="hurt"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_death.tres" id="death"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_step.tres" id="step"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_idle.tres" id="idle"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_grief.tres" id="grief"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_snap.tres" id="snap"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_taut.tres" id="taut"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_yank.tres" id="yank"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_flail.tres" id="flail"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_lash.tres" id="lash"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bound_slam.tres" id="slam"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_stone.tres" id="stone"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_bone.tres" id="bone"]
+
+[sub_resource type="Resource" id="blow"]
+script = ExtResource("r2")
+damage = 40.0
+reach = 1.2
+arc_deg = 100.0
+lunge = 0.8
+hitstop = 0.0
+
+[sub_resource type="Resource" id="m_cuffs"]
+script = ExtResource("r4")
+id = &"cuffs"
+clip_name = &"cuffs"
+windup = 0.5
+one_gesture = true
+recover = 0.8
+damage = 24.0
+reach = 1.2
+lunge = 0.8
+arc_deg = 100.0
+count = 2
+every = 0.46
+distance = Vector2(0, 2.2)
+weight = 2.0
+sound = ExtResource("cuffs")
+impact_sound = ExtResource("fist")
+
+[sub_resource type="Resource" id="m_snap"]
+script = ExtResource("r4")
+id = &"snap"
+shape = 2
+clip_name = &"snap"
+windup = 0.95
+trail = false
+recover = 0.8
+damage = 42.0
+reach = 5.4
+width = 1.1
+warning = 0.95
+slow = 0.35
+slow_time = 1.6
+distance = Vector2(0.7, 5)
+recharge = 6.0
+last_phase = 1
+weight = 1.6
+sound = ExtResource("snap")
+impact_sound = ExtResource("taut")
+
+[sub_resource type="Resource" id="m_yank"]
+script = ExtResource("r4")
+id = &"yank"
+shape = 9
+clip_name = &"flown"
+windup = 1.0
+trail = false
+recover = 1.0
+damage = 48.0
+reach = 1.7
+warning = 1.0
+at_player = true
+fx = ExtResource("fx")
+distance = Vector2(1.6, 6)
+recharge = 6.0
+last_phase = 1
+weight = 1.6
+then = Array[StringName]([&"cuffs"])
+then_chance = 0.3
+sound = ExtResource("yank")
+impact_sound = ExtResource("stone")
+
+[sub_resource type="Resource" id="m_flail"]
+script = ExtResource("r4")
+id = &"flail"
+shape = 10
+clip_name = &"flail"
+windup = 1.1
+trail = false
+recover = 1.45
+damage = 53.0
+reach = 3.6
+width = 0.0
+warning = 1.1
+every = 0.95
+distance = Vector2(0, 3.4)
+recharge = 3.0
+phase = 2
+weight = 4.0
+sound = ExtResource("flail")
+impact_sound = ExtResource("lash")
+
+[sub_resource type="Resource" id="m_slam"]
+script = ExtResource("r4")
+id = &"slam"
+shape = 2
+clip_name = &"slam"
+windup = 1.15
+trail = false
+recover = 1.2
+damage = 59.0
+reach = 4.6
+width = 1.4
+warning = 1.15
+fx = ExtResource("fx")
+distance = Vector2(0, 4.4)
+recharge = 3.0
+phase = 2
+weight = 4.0
+sound = ExtResource("slam")
+impact_sound = ExtResource("stone")
+
+[resource]
+script = ExtResource("r1")
+id = &"enemy_bound"
+display_name = "Legato"
+fame = 110
+biped = true
+max_health = 600.0
+bar_height = 2.15
+speed = 3.2
+detect_range = 11.0
+leash_range = 25.0
+attack = SubResource("blow")
+attack_interval = 2.0
+windup = 0.5
+moves = Array[ExtResource("r4")]([SubResource("m_cuffs"), SubResource("m_snap"), SubResource("m_yank"), SubResource("m_flail"), SubResource("m_slam")])
+phase_pace = 0.7
+drops = Dictionary[ExtResource("r3"), int]({
+ExtResource("r5"): 2,
+ExtResource("r6"): 1
+})
+chance_drops = Dictionary[ExtResource("r3"), float]({
+ExtResource("r7"): 0.5
+})
+alert_sound = ExtResource("alert")
+attack_sound = ExtResource("cuffs")
+bite_hit_sound = ExtResource("fist")
+hit_sound = ExtResource("hurt")
+body_sound = ExtResource("bone")
+death_sound = ExtResource("death")
+step_sound = ExtResource("step")
+idle_sound = ExtResource("idle")
+phase_sound = ExtResource("grief")
+idle_sound_every = Vector2(7, 16)

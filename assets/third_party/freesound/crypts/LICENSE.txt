@@ -444,3 +444,231 @@ swathed_slap_01.ogg: la benda, o la voce, che prende il PG
 swathed_slap_02.ogg: la benda, o la voce, che prende il PG
   assets/third_party/freesound/fight/blow_fist_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
   assets/third_party/freesound/building/build_place_banner_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_idle_01.ogg: fiato sotto il sacco, la gola che raschia, un anello che scivola
+  "Zombie breathing" di Huminaatio - https://freesound.org/s/189281/
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_hurt_01.ogg: gola chiusa e ferri
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_tug_01.ogg: uno strattone alla catena
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_idle_02.ogg: fiato sotto il sacco, la gola che raschia, un anello che scivola
+  "Zombie breathing" di Huminaatio - https://freesound.org/s/189281/
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_hurt_02.ogg: gola chiusa e ferri
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_tug_02.ogg: uno strattone alla catena
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_idle_03.ogg: fiato sotto il sacco, la gola che raschia, un anello che scivola
+  "Zombie breathing" di Huminaatio - https://freesound.org/s/189281/
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_hurt_03.ogg: gola chiusa e ferri
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_tug_03.ogg: uno strattone alla catena
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_alert_01.ogg: ti ha visto: la gola che si tende, la catena che scatta
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_death_01.ogg: la gola si chiude, l'aria che esce
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+bound_cuffs_01.ogg: pugni legati a 0,50 e 0,96 s
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_heavy_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  assets/third_party/freesound/blows/swing_heavy_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_flog_01.ogg: la catena spezzata a 0,44 0,78 1,12 s
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_fist_01.ogg: pugni e ferro che prendono il PG
+  assets/third_party/freesound/fight/blow_fist_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_lash_01.ogg: la catena che prende il PG
+  assets/third_party/freesound/blows/body_flesh_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_taut_01.ogg: la catena che si tende di colpo
+  assets/third_party/freesound/blows/slam_stone_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_fall_01.ogg: un corpo a terra coi suoi ferri
+  assets/third_party/freesound/blows/body_bone_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/slam_stone_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/home/bandage_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_alert_02.ogg: ti ha visto: la gola che si tende, la catena che scatta
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_death_02.ogg: la gola si chiude, l'aria che esce
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+bound_cuffs_02.ogg: pugni legati a 0,50 e 0,96 s
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_heavy_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  assets/third_party/freesound/blows/swing_heavy_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_flog_02.ogg: la catena spezzata a 0,44 0,78 1,12 s
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  assets/third_party/freesound/blows/swing_whirl_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_fist_02.ogg: pugni e ferro che prendono il PG
+  assets/third_party/freesound/fight/blow_fist_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_lash_02.ogg: la catena che prende il PG
+  assets/third_party/freesound/blows/body_flesh_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_taut_02.ogg: la catena che si tende di colpo
+  assets/third_party/freesound/blows/slam_stone_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_fall_02.ogg: un corpo a terra coi suoi ferri
+  assets/third_party/freesound/blows/body_bone_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/slam_stone_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/home/bandage_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_snap_01.ogg: la tirano dentro sempre più in fretta fino a 0,95 s
+  assets/third_party/freesound/barrow/grate_open.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+bound_yank_01.ogg: lo strattone a 0,50 s, l'altro arriva gridando a 1,00
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/grate_open.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_mow_01.ogg: si tende; corrono gridando da 1,00 a 2,05 s
+  assets/third_party/freesound/barrow/grate_open.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_08.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_12.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_whirl_01.ogg: la tira vicino, poi la fa girare da 1,20 a 2,35 s
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/grate_open.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_flail_01.ogg: lo stesso con chi è morto, da 1,10 a 2,05 s
+  assets/third_party/freesound/barrow/grate_open.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/home/bandage_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  assets/third_party/freesound/blows/swing_whirl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_slam_01.ogg: se lo carica e lo sbatte giù a 1,15 s
+  assets/third_party/freesound/blows/swing_heavy_strong_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/grate_open.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  assets/third_party/freesound/home/bandage_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+bound_grief_01.ogg: la furia: urla dentro il sacco
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+  assets/third_party/freesound/blows/body_iron_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_iron_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_neck_01.ogg: il collo che torna dritto
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+bound_drag_01.ogg: un corpo trascinato per la catena, in cerchio
+  assets/third_party/freesound/barrow/grate_open.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/home/bandage_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/home/bandage_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/lid_slide.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_step_01.ogg: piede nudo e il ferro alla caviglia
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_step_02.ogg: piede nudo e il ferro alla caviglia
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_step_03.ogg: piede nudo e il ferro alla caviglia
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bound_step_04.ogg: piede nudo e il ferro alla caviglia
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/barrow_near_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)

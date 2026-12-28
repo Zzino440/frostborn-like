@@ -24,8 +24,8 @@ func _ready() -> void:
 	spark = Color(light(), 0.5)
 
 
-## Quello che cambia da un morto all'altro: lo chiama CryptDead prima di metterlo nella scena.
-func dress(_who: CryptDeadData) -> void:
+## Quello che cambia da un morto all'altro: lo chiama CryptDead prima di metterlo nella scena. `i` = quale dei due, se sono gemelli.
+func dress(_who: CryptDeadData, _i := 0) -> void:
 	pass
 
 

@@ -31,6 +31,8 @@ class Strike extends RefCounted:
 	var at := 0.0
 	var origin := Vector3.ZERO
 	var dir := Vector3.BACK
+	var reach := 0.0                   ## quelli della mossa: chi la fa li adatta a dove sta (Enemy.aim)
+	var width := 0.0
 	var warning: Telegraph
 	var flying := false                ## è già partita dalla mano
 
@@ -63,6 +65,8 @@ var _next_at := 0.0
 var _dash := Vector3.ZERO              ## direzione della carica in corso, o della freccia in volo
 var _dash_left := 0.0
 var _dash_done := false                ## ha già preso il PG
+var _sweep_left := 0.0                 ## secondi in cui quello che spazza è ancora in giro…
+var _swept := false                    ## …ed è già passato sul PG
 var _arrow: Node3D                     ## la freccia in volo (null = nessuna)
 var _takeoff := Vector3.INF            ## da dove è partito il salto in corso (INF = coi piedi a terra)
 
@@ -124,7 +128,7 @@ func _fits(move: EnemyMoveData, distance: float, threatened: bool) -> bool:
 			return _me.sees_prey()
 		EnemyMoveData.Shape.RALLY:
 			return _me.get_parent().get_children().any(func(n: Node) -> bool: return n is Enemy and n != _me and n.is_fighting())
-	return true
+	return _me.can_make(move)
 
 
 ## Fino a dove deve avvicinarsi per avere almeno una mossa normale a portata.
@@ -143,6 +147,21 @@ func plain() -> EnemyMoveData:
 			if move.shape == shape and not move.on_threat and move.phase == 1:
 				return move
 	return null
+
+
+## L'ha appena fatta con un altro: la ricarica conta anche per lui.
+func spend(id: StringName) -> void:
+	for move in _moves:
+		if move.id == id:
+			_ready_at[move] = _clock + move.recharge
+
+
+## Secondi prima che quella mossa sia di nuovo pronta (INF = non ce l'ha).
+func ready_in(id: StringName) -> float:
+	for move in _moves:
+		if move.id == id:
+			return _ready_at.get(move, 0.0) - _clock
+	return INF
 
 
 func _alive_called() -> int:
@@ -181,6 +200,8 @@ func start(move: EnemyMoveData, row := 0) -> void:
 	_open_until = (_total - 1) * move.every + lead + _rest
 	if move.shape in [EnemyMoveData.Shape.CHARGE, EnemyMoveData.Shape.STEP]:
 		_open_until += move.reach / move.speed
+	elif move.shape == EnemyMoveData.Shape.SWEEP:
+		_open_until += move.every
 	_call_out(0, lead)
 
 
@@ -205,6 +226,10 @@ func tick(delta: float) -> bool:
 		_me.load_up(_strikes[0].at - _time)
 	if _dash_left > 0.0:
 		_run_dash(delta)
+	elif _sweep_left > 0.0:
+		_run_sweep(delta)
+		if current == null:
+			return false
 	elif current.shape == EnemyMoveData.Shape.LEAP and not _strikes.is_empty():
 		_fly(delta)
 	elif not _strikes.is_empty() and current.warning <= 0.0:
@@ -249,6 +274,7 @@ func cancel() -> void:
 	_strikes.clear()
 	_next = null
 	_dash_left = 0.0
+	_sweep_left = 0.0
 	if _takeoff.is_finite():
 		_takeoff = Vector3.INF
 		_me.touch_down()
@@ -257,7 +283,7 @@ func cancel() -> void:
 
 ## Scoperto: ha già colpito e non è ancora tornato in guardia.
 func is_open() -> bool:
-	return has_hit() and _strikes.is_empty() and _begun >= _total and _dash_left <= 0.0
+	return has_hit() and _strikes.is_empty() and _begun >= _total and _dash_left <= 0.0 and _sweep_left <= 0.0
 
 
 ## Almeno un colpo di questa mossa è già arrivato.
@@ -271,7 +297,8 @@ func stay_open(seconds: float) -> void:
 	_open_until += seconds
 
 
-## Schivato: i colpi che restano non partono e non ne comincia altri per almeno `window` secondi. Restituisce quanti.
+## Schivato: i colpi che restano non partono e non ne comincia altri per almeno `window` secondi. Restituisce quanti. Quello che sta già
+## spazzando non si ferma a metà.
 func overreach(window: float) -> float:
 	for strike in _strikes:
 		if is_instance_valid(strike.warning):
@@ -280,8 +307,9 @@ func overreach(window: float) -> float:
 	_stop_there()
 	_total = _begun
 	var pause := current.recover + _me._pause_after(current)
-	_open_until = _time + current.recover + maxf(window - pause, 0.0)
-	return maxf(window, pause)
+	var still := maxf(_sweep_left, 0.0)
+	_open_until = _time + still + current.recover + maxf(window - pause, 0.0)
+	return still + maxf(window, pause)
 
 
 ## Secondi a quando arriva il prossimo colpo (INF = nessuno); una carica o una freccia, dal via, deve ancora correre fin lì.
@@ -295,6 +323,8 @@ func blow_left(on_prey := false) -> float:
 		var from := _arrow.global_position if is_instance_valid(_arrow) else _me.global_position
 		var ahead := Enemy._flat(_me.prey_position() - from).dot(_dash) > 0.0
 		return _run_left(from) if ahead and _on_strip(from, _me.prey_position()) else INF
+	if on_prey and current.shape == EnemyMoveData.Shape.SWEEP:
+		return (_strikes[0].at - _time if not _strikes.is_empty() else 0.0 if _sweep_left > 0.0 and not _swept else INF) + _me.sweep_in()
 	for strike in _strikes:
 		if (_reaches_prey(strike) if on_prey else (not current.at_player or current.shape == EnemyMoveData.Shape.LEAP)):
 			out = minf(out, strike.at - _time + (_run_left(_me.global_position) if _runs() else 0.0))
@@ -361,6 +391,9 @@ func _announce(index: int) -> void:
 		strike.origin = _me.prey_position() + Vector3(cos(angle), 0.0, sin(angle)) * current.scatter * sqrt(randf())
 	elif current.ahead > 0.0:
 		strike.origin += strike.dir * current.ahead
+	strike.reach = current.reach
+	strike.width = current.width
+	_me.aim(current, strike)
 	if current.warning > 0.0:
 		strike.warning = _warn(strike)
 	_strikes.append(strike)
@@ -386,14 +419,16 @@ func _warn(strike: Strike) -> Telegraph:
 	var color := Telegraph.FROST if current.icy else Telegraph.DANGER
 	match current.shape:
 		EnemyMoveData.Shape.LINE, EnemyMoveData.Shape.CHARGE:
-			return Telegraph.line(parent, strike.origin, strike.dir, current.reach, current.width, lead, color)
+			return Telegraph.line(parent, strike.origin, strike.dir, strike.reach, strike.width, lead, color)
+		EnemyMoveData.Shape.SWEEP when strike.width > 0.0:
+			return Telegraph.line(parent, strike.origin, strike.dir, strike.reach, strike.width, lead, color)
 		EnemyMoveData.Shape.PROJECTILE:
-			return Telegraph.line(parent, strike.origin, strike.dir, current.reach, AIM_WIDTH, lead, color, true)
+			return Telegraph.line(parent, strike.origin, strike.dir, strike.reach, AIM_WIDTH, lead, color, true)
 		EnemyMoveData.Shape.CONE, EnemyMoveData.Shape.MELEE:
-			return Telegraph.cone(parent, strike.origin, strike.dir, current.reach, current.arc_deg, lead, color)
+			return Telegraph.cone(parent, strike.origin, strike.dir, strike.reach, current.arc_deg, lead, color)
 		EnemyMoveData.Shape.STEP, EnemyMoveData.Shape.SUMMON:
 			return null
-	return Telegraph.circle(parent, strike.origin, current.reach, lead, color)
+	return Telegraph.circle(parent, strike.origin, strike.reach, lead, color)
 
 
 ## Il colpo arriva. La mossa resta in mano (`move`): se il PG risponde e lo ammazza, `current` è già vuoto.
@@ -425,6 +460,9 @@ func _land(strike: Strike) -> void:
 			_dash_left = move.reach
 			_dash_done = true
 			_me.step_pose(_dash, move.reach / move.speed)
+		EnemyMoveData.Shape.SWEEP:
+			_sweep_left = move.every
+			_swept = false
 		EnemyMoveData.Shape.SUMMON:
 			_call_friends()
 		EnemyMoveData.Shape.RALLY:
@@ -445,7 +483,7 @@ func _land(strike: Strike) -> void:
 		impact(_me.get_parent(), move, strike.origin, strike.dir, warning, _me)
 	elif move.song and warning:            # un urlo del PG gridato contro di lui
 		GaldrEffect.look(Progress.song(move.song), _me, strike.origin, move.reach, move.slow_time)
-	if move.impact_sound and (hit or (warning and move.shape != EnemyMoveData.Shape.CHARGE)):   # una carica adesso scatta: suona se lo prende (_run_dash)
+	if move.impact_sound and (hit or (warning and not move.shape in [EnemyMoveData.Shape.CHARGE, EnemyMoveData.Shape.SWEEP])):   # quelle adesso partono: suonano se lo prendono (_run_dash, _run_sweep)
 		_me.voice(move.impact_sound)
 	elif hit:
 		_me.voice(_me.data.bite_hit_sound)
@@ -522,6 +560,24 @@ func _run_dash(delta: float) -> void:
 	if _dash_left <= 0.0 or done < current.speed * delta * DASH_STUCK:
 		_dash_left = 0.0
 		_me.end_dash()
+
+
+## Quello che spazza va avanti: dove sta lo sa chi lo muove. Sul PG passa una volta sola.
+func _run_sweep(delta: float) -> void:
+	var move := current
+	_sweep_left -= delta
+	if _me.sweep(move, delta) and not _swept:
+		_swept = true
+		if _hurt(move):
+			_me.voice(move.impact_sound)
+	if current == move and _sweep_left <= 0.0:
+		_me.sweep_over(move)
+
+
+## Quello che spazzava si è fermato prima (contro un muro): da qui è scoperto.
+func stop_sweep() -> void:
+	_sweep_left = 0.0
+	_open_until = _time + _rest
 
 
 ## I compagni arrivano da qualche metro dietro o di fianco, già in caccia.

@@ -2,13 +2,14 @@ class_name Gatekeeper
 extends CryptFigure
 ## Il Portachiusa (docs/dungeon.md → «Le figure delle cripte»): un guerriero grosso che combatte con la porta della sua tomba al
 ## braccio e la sbarra che la chiudeva in mano. Finché la porta regge, di fronte passa poco: spinge, gira la sbarra da fuori, la
-## pianta e la terra si apre, carica rannicchiato là dietro (contro un muro ci resta stordito). Ogni colpo che la porta non ferma (di
-## fianco, o quando è scoperto dopo una mossa) ne porta via un pezzo; finiti quelli, o sotto metà vita, la porta scoppia e lui impugna la sbarra a due mani: più svelto, scoperto, colpi larghi.
+## pianta e la terra si apre, carica rannicchiato là dietro (contro un muro ci resta stordito). I colpi che la porta non ferma (di
+## fianco, o quando è scoperto dopo una mossa) la scheggiano e ne portano via i pezzi; finiti quelli, o sotto metà vita, la porta scoppia e lui impugna la sbarra a due mani: più svelto, scoperto, colpi larghi.
 ## Modello e clip da script (tools/sculpt). Le mosse stanno in data/enemies/enemy_gatekeeper.tres: fase 1 la porta, fase 2 la furia.
 
 const UPPER := [3, 4, 5]               ## i pezzi alti della porta, i primi ad andarsene (0–2 sono quelli bassi)
 const GUARD := 0.5                     ## quanto ferma la porta con un pezzo solo di quelli alti: intera ferma `EnemyData.guard`
-const PIECE_EVERY := 0.8               ## secondi fra un pezzo e il successivo: una raffica di colpi non la smonta da sola
+const PIECE_EVERY := 0.8               ## secondi fra un pezzo e il successivo: una raffica di colpi non la smonta da sola…
+const PIECE_TAKES := 0.12              ## …e quanta della sua vita, tolta da colpi che la porta non ha fermato, vale un pezzo
 const RUSH := 6.9                      ## m/s a cui i piedi di `charge_run` non scivolano
 const PUSHES := 3.2                    ## m/s con cui scivola ancora quando frena
 const GRABS := 0.56                    ## secondi di `draw` in cui afferra porta e sbarra…
@@ -29,8 +30,9 @@ var broken := false                    ## la porta non c'è più
 var _pieces: Dictionary[int, MeshInstance3D] = {}
 var _growth: MeshInstance3D            ## quello che è cresciuto sulla porta
 var _bar: MeshInstance3D
-var _hits_left := 3                    ## colpi passati oltre la porta che le restano
+var _hits_left := 3                    ## pezzi da perdere prima che scoppi
 var _piece_in := 0.0
+var _worn := 0.0                       ## vita persa oltre la porta da quando è saltato l'ultimo pezzo
 var _trail_in := 0.0
 
 
@@ -72,7 +74,7 @@ func _ready() -> void:
 
 
 ## La porta di Bersi è già rotta a metà.
-func dress(who: CryptDeadData) -> void:
+func dress(who: CryptDeadData, _i := 0) -> void:
 	half = who.half
 
 
@@ -93,11 +95,18 @@ func _guards_from(from: Vector3) -> bool:
 	return super(from)
 
 
-## Un colpo che la porta non ha fermato la prende dal lato o mentre è di traverso: ne salta un pezzo.
-func _on_struck(_amount: float, from: Vector3) -> void:
-	if broken or not health.is_alive() or _piece_in > 0.0 or _guards_from(from):
+## Un colpo che la porta non ha fermato la prende dal lato o mentre è di traverso: la scheggia, e quando ne ha presi abbastanza ne
+## salta un pezzo.
+func _on_struck(amount: float, from: Vector3) -> void:
+	if broken or not health.is_alive() or _guards_from(from):
 		return
-	_lose_piece(_flat(global_position - from).normalized())
+	var way := _flat(global_position - from).normalized()
+	_worn += amount
+	if _piece_in > 0.0 or _worn < health.max_health * PIECE_TAKES:
+		var mesh: MeshInstance3D = _pieces.values().pick_random()
+		_splinters(_where(mesh, &"Door") * mesh.get_aabb().get_center(), 4, way)
+		return
+	_lose_piece(way)
 
 
 func _face(dir: Vector3, delta: float) -> void:
@@ -109,6 +118,7 @@ func _face(dir: Vector3, delta: float) -> void:
 
 func _lose_piece(way: Vector3) -> void:
 	_piece_in = PIECE_EVERY
+	_worn = 0.0
 	_hits_left -= 1
 	if _hits_left <= 0:
 		_shatter(way)
