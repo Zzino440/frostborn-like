@@ -213,6 +213,7 @@ Prima suonava solo il lamento di chi prendeva il colpo, più un tonfo sul terzo.
 |---|---|---|---|
 | Fruscio | `ActionData.swing_sound` | sempre, anche a vuoto | -8, +2 nel terzo colpo e nelle mosse |
 | Arma | `Player.IMPACTS`, uno per genere (`hit_sword`, `hit_seax`, `hit_spear`, `hit_axe`, `hit_hammer`) | una volta a fendente, quanti che ne prenda | -1,5 |
+| Fuoco del bastone | `Player.IMPACTS[&"staff"]`, `FIRE_BLAST` | dove il dardo scoppia, non dove sta chi tira | -1,5 |
 | Corpo | `EnemyData.body_sound`: carne, osso, ferro, ghiaccio | uno per nemico preso | -8,5 |
 | Schianto | `crit`, secco e pesante; su alberi e rocce `crit_dry` | terzo colpo, mosse, colpi speciali; più grave quando cade un nemico forte o un re | 0 |
 | Lamento | `EnemyVoice`, comincia 0,05 s dopo il colpo | ogni tanto ([gameplay.md](gameplay.md) → «Le voci dei nemici») | -6 |
@@ -274,20 +275,30 @@ Prima suonava solo il lamento di chi prendeva il colpo, più un tonfo sul terzo.
 
 ## Il Veggente
 
-(2026-12-28: **proposta di Claude, niente di costruito**; l'utente ha chiesto prima la base, cioè outfit e bastoni, poi animazioni, abilità e profondità «come abbiamo fatto per l'arciere».)
+(2026-12-28, la terza classe. L'utente ha chiesto il mago «come abbiamo fatto per l'arciere», poi «hai fatto l'attacco e gli effetti del bastone?». Regole e numeri di Claude, **da provare con F5** e da misurare sul telefono.)
 
-- **In che cosa è diverso**: il Guerriero sta in mezzo, il Cacciatore sceglie un bersaglio e lo tiene lontano, il Veggente **decide dove si può stare**. Fuoco del focolare, a zone: poco danno a uno solo, molto a un gruppo stretto.
-- **Colpo**: tenendo premuto Attacco il bastone batte a terra e dalla brace (`Ember`) parte un dardo di fuoco, più lento di una freccia e con portata più corta. Chi è colpito arde per un po' e scotta anche chi gli sta addosso. Danno per colpo sotto quello dell'arco dello stesso grado.
-- **La brace si scalda**: ogni dardo a segno la accende di più, si vede sul bastone; il terzo di fila scoppia. Fermandosi si raffredda. È la sua catena di tre colpi.
-- **Due mosse**, sugli stessi pulsanti e con le stesse ricariche:
+- **In che cosa è diverso**: il Guerriero sta in mezzo, il Cacciatore sceglie un bersaglio e lo tiene lontano, il Veggente **decide dove si può stare**. Fuoco del focolare, a zone: poco di più a uno solo, molto a un gruppo stretto. L'azzurro resta dei morti.
+- **Il punto unico**: `StaffData` (`ItemData.staff`: velocità del dardo, quanto segue, scottatura, scoppio, bruciatura) e `Staff` (`game/systems/combat/staff.gd`: brace, fiamma, luce, faville, dardo che parte). Il dardo è `Firebolt`, la stessa freccia dei nemici (`projectile.gd`) che però scoppia. Danno, portata e tempi stanno dove li hanno le altre armi. Scartato: una strada tutta sua per i colpi di magia; così rune, urli, vestiti e usura valgono da soli.
+- **Un bastone nuovo**: modello con `Grip` ed `Ember` (il centro della brace), un `.tres` con `staff`, ricetta. Niente codice.
+- **Colpo**: tenendo premuto, un dardo dalla brace ogni 0,6 s, 6,5 m di portata (l'arco 7,5), 14 m/s: più lento di una freccia, si vede arrivare. Chi è preso **arde** (tre vampate, un dardo nuovo le fa ripartire e non si sommano), chi gli sta a 1,5 m si scotta con un terzo del danno.
+- **La brace si scalda** con la catena, e si vede: più accesa dopo ogni dardo, il **terzo scoppia** a 2,3 m, fa ardere tutti e scuote. Fermandosi si raffredda. Una schivata prima che parta lo annulla.
+- La catena vale com'era quando il dardo è **partito** (`Player._as_was`): intanto chi tira è già al colpo dopo.
+- **Due mosse**, sugli stessi pulsanti, con le ricariche in comune e dopo le stesse uscite delle altre classi:
 
-| | Passo di cenere (F, al posto del Balzo) | Cerchio di braci (R, al posto del Giro) |
+| | Passo di cenere (F) | Cerchio di braci (R) |
 |---|---|---|
-| Cosa fa | si disfa in cenere e ricompare qualche metro più in là; dove stava resta una vampata | batte il bastone: un anello di braci attorno a sé, chi ci entra arde e rallenta |
-| Quando serve | gli arrivano addosso, il suo punto debole | tenere fermo un gruppo, chiudere un passaggio |
+| Cosa fa | sparisce in una nuvola di cenere e ricompare 5 m più in là, via dal bersaglio | pianta il bastone: un anello di fuoco di 3 m attorno a sé per 4,5 s |
+| Danno dell'arma | ×1,2 a chi sta entro 2,3 m da dove era | ×0,8 subito a chi c'è dentro |
+| In più | sparito (0,2 s) niente lo prende | chi c'è dentro o ci entra arde e va a poco più di metà passo |
+| Torna in | 14 s | 14 s |
 
-- **Come si costruirebbe**: il bastone sta all'arco come modello, un punto unico coi dati nel `.tres` (`ItemData.bow` → un suo `staff`), le mosse sono `.tres` in `data/moves/` con lo stesso `id` del pulsante; niente modi nuovi di colpire, si passa da dove passano la freccia (`_arrow_hit`) e le braci del martello di Ketill («Schianti»).
-- **Da decidere con l'utente**: fuoco o altro (il gelo è dei nemici e dei morti); quanto conta scaldare la brace; se gli urli costano meno a chi porta il bastone; il numero a 3 capi e l'abilità a 5 della sua armatura.
+  - Tutte e due si spendono anche senza nessuno davanti: servono a stare al sicuro, non solo a colpire.
+  - Il cerchio non segue chi lo fa: si combatte da dentro, o ci si tira dietro il branco.
+- **Portamento e gesti** → [character.md](character.md) → «Il bastone in mano». **Armatura del veggente** (urli più pronti, «Vede prima») → [balance.md](balance.md) → «Armature per tipo».
+- **Suoni** (`tools/audio/build_staff_sounds.py`, montati da registrazioni già nel progetto, **da ascoltare**): lancio, dardo addosso, scoppio, cenere, cerchio.
+- **Peso**: una luce sola per il bastone e una per dardo, senza ombre; fiamme e faville sono quelle del focolare e dei tumuli. Tre dardi in volo al massimo.
+- **Non ancora**: un'impresa sua, viandanti col bastone, raro ed epico.
+- Prova: `run_tests.sh staff` → `STAFF ok`.
 
 ## I colpi dei nemici
 

@@ -230,9 +230,9 @@ Tre passi per famiglia, a 3, 5 e 8 rune (`data/ways/`, `Progress.has_step`). Mes
 
 - **La classe è l'arma che hai in mano.** Nessuna schermata di scelta: la prima arma che ti fabbrichi dice da dove cominci (lancia = Guerriero, arco = Cacciatore). L'altra si apre abbattendo il primo re. Finché l'arco non c'è, tutti sono Guerrieri, e chi ha già una partita lo diventa senza perdere niente.
 - **Si cambia cambiando arma**, anche fuori casa. Le ricariche delle mosse sono in comune: cambiare arma non dà mosse in più.
-- **Ogni classe ha due mosse**, attive solo con le sue armi. Guerriero (lancia, spada, ascia): Giro e Balzo. Cacciatore (arco): Ventaglio e Balzo indietro, sugli stessi pulsanti (2026-12-26).
+- **Ogni classe ha due mosse**, attive solo con le sue armi. Guerriero (lancia, spada, ascia): Giro e Balzo. Cacciatore (arco): Ventaglio e Balzo indietro, sugli stessi pulsanti (2026-12-26). Veggente (bastone): Cerchio di braci e Passo di cenere (2026-12-28).
 - **Una mossa alla volta**, ognuna con una riga che la spiega: la schivata c'è subito, il Balzo dopo la prima uscita, il Giro dopo la seconda, in tempo per i primi nemici in gruppo (dalla terza visita alla stessa terra). Vale anche se l'uscita finisce male.
-- **La terza, il Veggente** (2026-12-28, l'utente: «manca solo il mago per le tre classi principali»; prima era «si decide giocando»): la sua arma è il **bastone**, con le stesse regole, due mosse sugli stessi pulsanti. Per ora c'è solo la base: un outfit non comune e due bastoni, comune e non comune, in attesa dell'ok → [character.md](character.md) → «Outfit mago: la veste lunga». Come combatte è una proposta da decidere → [combat.md](combat.md) → «Il Veggente».
+- **La terza, il Veggente** (2026-12-28, l'utente: «manca solo il mago per le tre classi principali»; prima era «si decide giocando»): la sua arma è il **bastone**, con le stesse regole e due mosse sugli stessi pulsanti, Passo di cenere e Cerchio di braci. Bastone di brace dal livello 4, del veggente dal 9, coi vestiti non comuni accanto a battitore e veterano. Come combatte → [combat.md](combat.md) → «Il Veggente»; vestiti → [character.md](character.md) → «Outfit mago: la veste lunga». Da provare con F5.
 - La classe non dà numeri suoi (niente «+10% di danno del Guerriero»). Come cresce si decide dopo aver giocato il Guerriero.
 
 ## Imprese

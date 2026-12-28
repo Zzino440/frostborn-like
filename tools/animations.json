@@ -333,6 +333,23 @@
 			"sorgenti": ["bow/humanpack_bow_shot_load.glb", "bow/humanpack_bow_shot_release.glb", "bow/humanpack_jump01.glb"],
 			"dipende_dal_corpo": "clip",
 			"note": "tiro (Load, mira, Release) e braccio sinistro che porta l'arco: da rifare dopo un cambio del fermo. Il profilo cita la posa: su un corpo nuovo serve prima un .tres vuoto. Il balzo indietro è il tiro sulle gambe di Jump01 (Human Archer). I tempi stampati vanno in data/actions/action_bow_draw.tres e action_move_leap_back.tres"
+		},
+		{
+			"nome": "bastone",
+			"script": "bake_staff.gd",
+			"profilo": "res://assets/characters/human/body/char_body_base_male_profile.tres",
+			"uscite": ["res://assets/characters/human/body/char_body_base_male_staff_idle.tres", "res://assets/characters/human/body/char_body_base_male_staff_walk.tres", "res://assets/characters/human/body/char_body_base_male_staff_run.tres"],
+			"sorgenti": [],
+			"dipende_dal_corpo": "clip",
+			"note": "fermo, camminata e corsa col bastone del mago, costruiti su quelli del profilo: da rifare dopo ogni cambio di fermo o passi. Riscrive anche il profilo (staff_idle, staff_walk, staff_run): Godot ci toglie walk_speed = 2.0 perché è il valore di base, si rimette a mano per non avere una riga cambiata in git"
+		},
+		{
+			"nome": "bastone_gesti",
+			"script": "bake_staff_clips.gd",
+			"uscite": ["res://assets/characters/human/poses/clip_staff_cast_a.tres", "res://assets/characters/human/poses/clip_staff_cast_b.tres", "res://assets/characters/human/poses/clip_staff_cast_c.tres", "res://assets/characters/human/poses/clip_staff_ring.tres", "res://assets/characters/human/poses/clip_staff_step.tres"],
+			"sorgenti": [],
+			"dipende_dal_corpo": "clip",
+			"note": "tre colpi della catena, Cerchio di braci e Passo di cenere, a pose chiave; partono e tornano nel fermo di «bastone», che va rifatto prima. I secondi dell'impatto stanno nelle pose e in data/actions/action_staff_cast.tres, action_move_ember_ring.tres, action_move_ash_step.tres"
 		}
 	]
 }

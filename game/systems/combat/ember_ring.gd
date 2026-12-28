@@ -47,7 +47,7 @@ func _ignite(ahead: Vector3) -> void:
 	for spot: Array in spots:
 		_starts.append(spot[1])
 		put(Kind.PYRE, spot[0], FLAME * randf_range(0.8, 1.2), Color(1.0, 0.57, 0.16), 0.0, 0.07)
-	_light.light_color = Color(1.0, 0.5, 0.2)
+	_light.light_color = Staff.WARM
 	_light.omni_range = RADIUS * 2.2
 	_light.shadow_enabled = false
 	_light.light_energy = 0.0

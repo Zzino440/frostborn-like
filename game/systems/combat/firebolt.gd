@@ -80,8 +80,8 @@ func _pop(at: Vector3) -> void:
 	Burst.spawn(map, at, {count = 6, color = Color(1.0, 0.42, 0.12, 0.8), end = Color(0.35, 0.1, 0.04, 0.01), size = 0.85 * big,
 			speed = 1.2, seconds = 0.32, fall = 1.5, radius = 0.12 * big, glow = true})
 	var light := OmniLight3D.new()
-	light.light_color = EMBER
-	light.light_energy = 3.0 * big
+	light.light_color = Staff.WARM
+	light.light_energy = 2.4 * big
 	light.omni_range = 3.5 * big
 	light.shadow_enabled = false
 	map.add_child(light)

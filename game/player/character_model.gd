@@ -397,7 +397,7 @@ func take(item: ItemData) -> void:
 
 ## Mette in mano un modello (null = mani vuote): il suo punto "Grip" va sul punto di presa della mano destra.
 ## Se ha anche "Grip2" è a due mani (docs/character.md → "A due mani"): un'arma, coi suoi colpi in `blows`, si porta davanti al
-## corpo con tutte e due (_carry_in_front); un attrezzo in spalla con la destra (BodyProfile.carry_two_handed), e la sinistra lo
+## corpo con tutte e due (`_stand`); un attrezzo in spalla con la destra (BodyProfile.carry_two_handed), e la sinistra lo
 ## prende solo nelle animazioni d'azione.
 ## Le dita si chiudono quanto permette lo spessore del manico ("handle_diameter" nel Grip, da finish_model.py).
 ## Un arco (`Bow`) sta nella sinistra, col braccio fermo accanto al fianco (BodyProfile.carry_bow); la destra resta libera. Un bastone

@@ -82,6 +82,9 @@ func follow(skeleton: Skeleton3D, blade: Node3D, left: float, tint: Color, longe
 		var ends := _ends_of(blade)
 		_grip = ends[0]
 		_tip = ends[1]
+	else:                              # segue il punto dov'è, non le misure dell'arma di prima
+		_grip = Vector3.ZERO
+		_tip = Vector3.ZERO
 	_tint = tint
 	strong = false
 	_time = BEFORE - left

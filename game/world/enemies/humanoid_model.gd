@@ -19,7 +19,7 @@ const LEAPS_AT := 0.07                       ## secondo in cui il Balzo stacca d
 const ROLL := preload("res://data/actions/action_dodge.tres")
 const SHOUT := preload("res://data/actions/action_galdr_cast_3.tres")   ## la terza parola: la più forte
 
-var _in_front := false                       ## la sua arma si porta davanti al corpo con tutte e due le mani (_carry_in_front)
+var _in_front := false                       ## la sua arma si porta davanti al corpo con tutte e due le mani (CharacterModel._stand)
 var _carrying := true                        ## sta suonando una di HELD_CLIPS
 var _fitted: Dictionary[Animation, Animation] = {}   ## `fit_clip`: clip → la sua per questo corpo
 

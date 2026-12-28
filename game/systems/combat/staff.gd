@@ -5,14 +5,14 @@ extends Node3D
 ## Quanto è calda la brace è la catena (`BattleRunes.streak`): al terzo colpo scoppia (docs/combat.md → «Il Veggente»).
 
 const BOLT := "res://game/systems/combat/firebolt.gd"   ## caricato al lancio, come la freccia (Bow.PROJECTILE)
-const WARM := Color(1.0, 0.46, 0.16)
+const WARM := Color(1.0, 0.66, 0.38)   ## la luce: più arancione di così il terreno diventa rosso
 const HEAT := [0.06, 0.34, 0.66]       ## quanto resta accesa con la catena all'inizio, dopo un colpo, dopo due
 const FULL := 1.0                      ## …al lancio, e a quello forte
 const FULL_GOLD := 1.7
 const COOLS := Vector2(3.2, 0.5)       ## al secondo: quanto in fretta si calma dopo il lancio, e poi quanto piano si raffredda
 const GLOW := Vector2(1.6, 7.0)        ## emissione della brace, da fredda a piena
 const FLAME := Vector2(0.34, 0.46)     ## metri, a forza 1
-const LIGHT := 2.4
+const LIGHT := 1.5
 const LIGHT_REACH := 4.5
 const SPARK_EVERY := 0.05              ## secondi fra uno sbuffo di faville e l'altro mentre il colpo forte si carica
 

@@ -53,6 +53,14 @@ Posa, clip e misure: `docs/character.md` → «Armi a due mani davanti al corpo�
 4. **Uno scatto entrando o uscendo**: cerca il fotogramma e l'osso prima di allungare i tempi (`HAFT_*` in `character_model.gd`).
 5. **Verifica**: `test_two_hands.gd` → `TWO HANDS ok`, poi guarda i fotogrammi, anche col martello e con `jarl`. Per sapere se il manico taglia il corpo conta gli attraversamenti del suo asse coi **triangoli** di corpo e vestiti: la distanza dalle superfici inganna.
 
+## Bastone e aste lunghe (dal 2026-12-28)
+Portamento: `bake_staff.gd` (`bake_all.gd -- bastone`), tre clip costruite su fermo e passi del corpo; gesti: `bake_staff_clips.gd` (`bastone_gesti`), a pose chiave.
+1. Nella posa si scrive **dove sta l'asta** (pugno in metri, verso della cima), mai la mano: la presa più comoda per il polso la sceglie lo script.
+2. Sotto il pugno c'è più di un metro d'asta: deve passare di fianco al corpo. Si guardano le due misure stampate: polso oltre 70/40 gradi si vede, asta a meno di 0,20 m dalla linea bacino–petto entra nella veste.
+3. Un portamento nuovo è un nome in `CharacterModel._stand` (`""`, `"weapon_"`, `"staff_"`) con le sue tre clip nel `BodyProfile`; se tiene fermo un braccio, quel braccio si toglie anche dal filtro della parte alta del corpo.
+4. `ResourceSaver.save` del profilo toglie `walk_speed = 2.0` (è il valore di base): si rimette la riga.
+Si guarda in striscia da più lati e dalla camera di gioco, poi in partita.
+
 ## Problemi noti
 
 - **Prima e dopo ogni modifica al fermo, ai passi o allo scheletro**: `tools/godot/action_sheet.gd` con `--against` confronta tutti i gesti; se il fermo cambia, va rifatta la catena di `docs/character.md` → «Corpo v10».

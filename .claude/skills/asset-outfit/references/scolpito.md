@@ -1,6 +1,6 @@
 # Outfit scolpito da script: le vesti lunghe
 
-Dal 2026-12-28, col primo outfit del mago (`seer`, «del veggente», in attesa dell'ok dell'utente). La forma e il colore li scrive
+Dal 2026-12-28, col primo outfit del mago (`seer`, «del veggente», nel gioco dallo stesso giorno). La forma e il colore li scrive
 uno script a volumi (`tools/sculpt/`, lo stesso metodo dei nemici delle cripte e degli zaini), poi pesi, prova nei gesti, `WEAR` e
 viewer sono quelli della strada principale. Senza crediti, senza 3D Builds, senza passi a mano: 75 secondi dall'inizio alla fine.
 
@@ -87,4 +87,5 @@ vira all'azzurro.
 - **Uno spiraglio sotto il cinturone quando si china** (piccone, raccolta): il cinturone sale col busto e il corpino finiva poco sotto. Dietro il corpino
   scende 6 cm dentro la gonna e lì sta 1 cm più stretto.
 - **Le braghe che spuntano dalla gonna dietro** (natiche, retro della coscia): 8 mm di braghe in meno e 7 mm di gonna in più in quel punto. Prima la forma, poi i pesi.
+- **Stivali nell'icona col fondo tappato**: il tappo che chiude la cima serve solo nel gioco; per l'icona si toglie, sennò si vede un disco piatto.
 - **Restano**: in capriola, da seduto e negli affondi più larghi cosce e veste si attraversano per un attimo; correndo un nastro lungo si torce un po'.

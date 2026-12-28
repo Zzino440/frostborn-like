@@ -241,7 +241,7 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 | Grado | Vestiti | Armi | Stazione | Livelli | Forza | Difesa / riduzione | Vestiti, attivo | Arma, attivo |
 |---|---|---|---|---|---|---|---|---|
 | 1 cacciatore | pelle, ossa, fune, tessuto | lancia d'osso | a mano | 2–5 | 20 | 8 / **15%** | 9,3 min | 2,8 min |
-| 2 battitore o veterano | + lingotti, chiodi, cuoio | spada di ferro, seax, ascia da guerra | fucina | 8–11 | 40 | 12 / **30%** | 33–37 min | 15–18 min |
+| 2 battitore, veterano o veggente | + lingotti, chiodi, cuoio (veggente: tessuto, resina, ossa) | spada di ferro, seax, ascia da guerra, arco di corno, bastone del veggente | fucina | 8–11 | 40 | 12 / **30%** | 33–37 min | 15–18 min |
 | 3 esploratore o corvo | + rame, argento, pelliccia d'orso (corvo: ferro al suo posto) | spada e arco del corvo (lancia e ascia: buco, sotto) | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / **45%** | 91–102 min | 46–51 min |
 | 4 signore dei lupi o jarl (armi: solo il martello di Ketill) | + acciaio, schegge runiche, argento (lupo: anche pelli di lupo; jarl: rame) | nessuna da creare | pietra delle rune; stivali e bracciali all'incudine | 19–22 | 80 | 20 / **60%** | 217–230 min | — |
 
@@ -251,6 +251,7 @@ I costi scritti nei punti qui sotto (materiali e minuti) sono di prima del 2026-
 
 - **Ogni grado toglie 15 punti in più ai colpi** (2026-12-27, l'utente: «passare da un item all'altro sia un vero salto»; prima 15 · 22 · 30 · 37%, e a chi schivava bene l'abito non serviva) e i nemici picchiano in proporzione. Col grado giusto si sente poco più di prima, con uno in meno si perde quasi il doppio, con due circa il triplo → «Quanto costa uno scontro». In percentuale e non in punti di difesa: tanta difesa fissa renderebbe innocui i nemici delle terre verdi che tornano più avanti. Divisa fra i capi: elmo e bracciali 4 · 6 · 8%, giacca 10 · 15 · 20%, braghe e stivali 6 · 9 · 12%. Tetto con rune e doni 75% (`Health.MAX_REDUCTION`).
 - **Due vestiti del grado 2** (2026-12-24, serie del guerriero): il veterano (`bulwark`) sta accanto al battitore, stessi livelli, stazione, difesa, Forza e segni. Finché la serie non è finita è una scelta d'aspetto; poi «Armature per tipo», qui sotto. Costa più ferro e meno cuoio: oltre ai pezzi da cacciatore, 13 minerali di ferro contro 9 e una pelle contro quasi 5. Lavoro attivo 16,3 min contro 16,2. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia.
+- **Il terzo vestito del grado 2** (2026-12-28, il non comune del mago): il veggente (`seer`) sta accanto agli altri due, stessi livelli, stazione, Forza e segni; difesa 12 e passo come il battitore, con due righe sue in «Armature per tipo». Lavoro attivo 33 min, nella fascia degli altri. Sta anche nei bauli.
 - **Vestiti del grado 3** (scelta dell'utente del 2026-12-23): dell'esploratore (`explorer`) al posto del guardiano, con gli stessi costi, livelli, difesa e Forza. Dal 2026-12-28 il guardiano non c'è più: chi lo portava (predoni, guardie, tre abitanti) ha capi del cacciatore, del battitore, del veterano, del corvo.
 - **Due vestiti del grado 3** (2026-12-24, il raro della serie del guerriero): il corvo (`raven`) sta accanto all'esploratore, stessi livelli, stazioni, difesa, Forza e segni. Parte dai pezzi del veterano. Stesso rame (9 lingotti) e stesso argento (2); al posto di 4 pellicce d'orso e 4 cuoi, 2 lingotti di ferro e 13 chiodi (una decina di minerali). Lavoro attivo 41,6 min per tutti e due. Chi va di ferro non ha bisogno degli orsi per vestirsi: gli serve ancora il legno duro per gli attrezzi. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia. Dai pezzi del corvo si sale allo jarl, da quelli dell'esploratore al signore dei lupi.
 - **Due vestiti del grado 4** (dal 2026-12-28, senza il custode; il testo che segue è di quando erano tre, coi costi misurati su di lui) (scelta dell'utente del 2026-12-24: «accanto al custode», livelli, costi e difesa uguali): il signore dei lupi (`wolf`) sta accanto al custode, stessi livelli, stazioni, difesa, Forza e segni. È una scelta d'aspetto, non di forza. Nei capi col pelo le pelli di lupo prendono il posto di una scheggia runica (cappuccio, guanti, stivali) o della pelliccia d'orso (giacca); le braghe costano uguale. Lavoro attivo 109,9 min contro 110,0. Dal 2026-12-25 c'è anche lo jarl (`jarl`, l'epico della serie del guerriero), stessi numeri, ma dai pezzi del corvo: stesso acciaio (15 lingotti) e argento (3); 2 lingotti di rame, l'oro di corazza ed elmo, al posto di una scheggia runica e di 2 pellicce d'orso: chi va di ferro continua a non aver bisogno degli orsi per vestirsi. Lavoro attivo 109,7 min. I bauli danno i pezzi pronti di tutti e tre e quanto spesso non cambia. Un altro epico si aggiunge a `TIER_WEAR` (`chest_loot.gd`) e ai traguardi di `balance_report.gd`.
@@ -274,9 +275,10 @@ I costi scritti nei punti qui sotto (materiali e minuti) sono di prima del 2026-
 | 3 capi | guerriero +15 vita; cacciatore +5% danno delle armi | la pelle rende in attacco quello che non ha in difesa; i prezzi delle risorse non cambiano | — |
 | 5 capi, guerriero | **Muro di ferro**: ogni 12 s il primo colpo preso è parato (ne passa metà, suono di ferro) e chi ha colpito barcolla e resta scoperto 1 s; i re no. Deciso «quasi niente danni», portato a metà dopo le misure qui sotto, confermato dall'utente il 2026-12-25 | premia chi sta in mezzo | `fight_cost.gd` esce dalle fasce |
 | 5 capi, cacciatore | **Passo di lupo**: schivato davvero un colpo, la schivata torna pronta subito e per 3 s si corre il 20% più veloce | l'opposto del guerriero: non farsi prendere | `fight_cost.gd` esce dalle fasce |
-| Custode delle rune | tolto il 2026-12-28: l'epico del mago si fa nuovo, con la sua serie | metodo vecchio | la serie è cominciata lo stesso giorno dal non comune (`seer`, in attesa dell'ok): prima di metterlo nel gioco si decide il suo tipo, numero a 3 capi e abilità a 5 |
+| 3 capi, veggente | urli e mosse pronti il 10% prima (`GALDR_HASTE`; 2026-12-28, scelta di Claude) | il mago vive di mosse; difesa e passo come il cacciatore, 12 al grado 2 | prova con F5 |
+| 5 capi, veggente | **Vede prima**: ogni 12 s, quando un colpo sta per prenderlo, il tempo rallenta per 0,6 s e il lampo dura un secondo (2026-12-28, scelta di Claude) | il veggente non para e non corre: lo sa prima | prova con F5: se il rallentamento dà fastidio |
 
-Tipi: cacciatore = `hunter`, `studded`, `explorer`, `wolf`; guerriero = `bulwark`, `raven`, `jarl`.
+Tipi: cacciatore = `hunter`, `studded`, `explorer`, `wolf`; guerriero = `bulwark`, `raven`, `jarl`; veggente = `seer`.
 
 **Misure** (`fight_cost.gd`, media dei gruppetti, vita persa in %: solo Attacco · normale · brava; vestiti con `--gear=`):
 
@@ -306,6 +308,8 @@ Costi dal 2026-12-28 (le note con la data, più sotto, portano costi e usi di pr
 | Spada di ferro · seax | 8 · 7 lingotti, 2 assi, 6 · 8 chiodi, 6 · 8 strisce |
 | Ascia da guerra | 10 lingotti, 4 assi, 6 chiodi, 6 strisce |
 | Arco di corno | arco di tasso, 12 ossa, 8 strisce, 3 resine, 5 lingotti |
+| Bastone di brace | 12 legna, 3 resine, 2 funi |
+| Bastone del veggente | bastone di brace, 3 rame, 8 ossa, 6 strisce, 5 resine |
 | Spada del corvo | spada di ferro o seax, 9 rame, 3 assi dure, 6 strisce, 4 argento |
 | Arco del corvo | arco di corno, 8 rame, 4 lingotti di ferro, 5 assi dure, 6 strisce, 4 argento |
 
@@ -328,6 +332,8 @@ Costi dal 2026-12-28 (le note con la data, più sotto, portano costi e usi di pr
 (2026-12-25, **martello di Ketill** `weapon_hammer_smith`, grado 4, non si crea: solo dallo scrigno del Fabbro, una discesa su cinque e sicuro entro la quinta. Danno 106 con i tempi dell'ascia (~117 al secondo) più le braci del terzo colpo, 3 bruciature da 12 (~14 al secondo): 130 come le altre armi del grado, se chi le prende ci resta sopra; di più contro un gruppo. Forza 30; usi e riparazione cambiati il 2026-12-28 (→ «Quanto durano le cose»). Dal 2026-12-28 è l'unica arma del grado 4: è il premio di chi torna da Ketill. `balance_report.gd` conta le braci e lo controlla (`UNIQUES`). Numeri di Claude.)
 
 (2026-12-26, **archi**, numeri di Claude: l'85% del danno al secondo del loro grado (`FROM_AFAR` in `balance_report.gd`), perché chi tira sta al sicuro. Un colpo ogni 1,18 s, portata 7,5 m. **Di tasso** `weapon_bow_base`, grado 1: danno 59 (50 al secondo), 145 usi, 10 legna, 2 funi, 3 ossa, livello 4, a mano: 2,0 min; si ripara con 6 funi (44%). **Di corno** `weapon_bow_horn`, grado 2: danno 76 (64 al secondo), 415 usi, dall'arco di tasso con 6 ossa, 6 strisce, 3 resine, 2 lingotti, fucina, livello 9: 9,4 min; si ripara con 3 lingotti (45%). **Del corvo** `weapon_bow_raven`, grado 3: danno 100 (85 al secondo), freccia più svelta (30 m/s), 560 usi, dall'arco di corno con 5 rame, 2 lingotti di ferro, 3 assi dure, 4 strisce, 2 argento, incudine, livello 15: 25,1 min; si ripara con 7 rame (49%). Tutti e tre anche nei bauli del loro grado. Le frecce sono gratis finché sono infinite.) **Con le due mosse** (stesso giorno), terre arancioni, arco di corno contro spada d'acciaio, 4 semi (`fight_cost.gd -- arancioni --weapon=weapon_bow_horn`): scontri lunghi uguali (6–15 s contro 7–16); con una mano normale si perde un po' meno vita (4–33% contro 7–34%), tenendo solo premuto Attacco in mezzo a un gruppo di più (tre lupi neri 134% contro 80%). Premia chi si muove, e va bene così.
+
+(2026-12-28, **bastoni**, numeri di Claude, da provare con F5: come gli archi l'85% del danno al secondo del loro grado, bruciatura compresa, su **un** bersaglio; chi sta accanto si scotta (35%, 60% nello scoppio), quindi contro un gruppo stretto rende di più, e la portata è più corta, 6,5 m contro 7,5. Danno per dardo 0,85 · 0,85 · 1,35, più tre vampate da 0,12. **Di brace** `weapon_staff_base`, grado 1: danno 31 (50 al secondo), 185 usi, 12 legna, 3 resine, 2 funi, a mano, livello 4: 2,2 min; si ripara con 2 resine (30%). **Del veggente** `weapon_staff_seer`, grado 2: danno 40 (65 al secondo), 380 usi, fucina, livello 9: 16 min; si ripara con 8 resine. Nei bauli del loro grado.)
 
 (2026-12-22, combattimento più fluido: spada e ascia colpiscono più spesso e ogni colpo fa in proporzione meno danno, il danno al secondo è lo stesso. Gli usi salgono altrettanto, così un'arma dura gli stessi scontri: spada 660/930/1410, ascia 590/830/1250. [combat.md](combat.md) → «Colpire senza sprechi».)
 
@@ -354,12 +360,12 @@ Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o 
 | 1 | attrezzi di pietra, lancia, fune, unguento, baule, banco, assi; cucina e altri arredi, che aspettano il focolare | 14 | piccone rinforzato, braghe dell'esploratore e del corvo |
 | 2 | bende, guanti da cacciatore | 15 | zaino da viaggio, tessuto spesso, accetta rinforzata, arco del corvo, cappello dell'esploratore, elmo del corvo |
 | 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | spada del corvo, giacca dell'esploratore, corazza del corvo |
-| 4 | fucina, lingotti, arco di tasso, braghe da cacciatore | 17 | (runa) |
+| 4 | fucina, lingotti, arco di tasso, bastone di brace, braghe da cacciatore | 17 | (runa) |
 | 5 | chiodi, casacca da cacciatore | 18 | lingotto d'acciaio, pozione di gelo |
 | 6 | zaino, conceria, banco delle riparazioni, cuoio, strisce | 19 | stivali e guanti del lupo e dello jarl |
 | 7 | piccone di ferro | 20 | braghe del lupo e dello jarl |
 | 8 | accetta di ferro, stivali e bracciali del battitore, stivali e guanti del veterano | 21 | cappuccio del lupo, elmo dello jarl |
-| 9 | spada di ferro, seax, arco di corno, cappuccio del battitore, elmo del veterano | 22 | giacca del lupo, corazza dello jarl |
+| 9 | spada di ferro, seax, arco di corno, bastone del veggente, cappuccio del battitore, elmo del veterano | 22 | giacca del lupo, corazza dello jarl |
 | 10 | ascia da guerra, braghe del battitore e del veterano | 23 | (runa) |
 | 11 | asse dura, corpetto del battitore, cotta del veterano | 24 | niente: buco noto (`OPEN_HOLES` in `balance_report.gd`), era l'ascia del custode |
 | 12 | telaio, tessuto, lingotto di rame | 25 | (runa) |
@@ -583,6 +589,7 @@ Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. L
 |---|---|---|
 | Lancia di legno; piccone e accetta di pietra; arco di tasso | 4 Legno; 4 Pietra; 6 Fune | 34–50% |
 | Lancia d'osso | 3 Ossa | 36% |
+| Bastone di brace; bastone del veggente | 2; 8 Resina | 30%; 17% |
 | Spada e seax di ferro, arco di corno, ascia da guerra; piccone e accetta di ferro | 3, 3, 3, 4; 2 Lingotti di ferro | 24–31% |
 | Spada e arco del corvo; attrezzi rinforzati | 7; 5 Lingotti di **ferro** (erano di rame) | 19–22% |
 | Martello di Ketill | 10 Lingotti di ferro (erano d'acciaio) | non si rifà |
