@@ -121,6 +121,7 @@ signal cured(wait: float)                       ## usata una cura nello scontro:
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
 @onready var model: CharacterModel = $Visual/CharacterModel
 @onready var inventory: Inventory = $Inventory
+@onready var _pockets: int = inventory.size   ## caselle senza niente sulla schiena
 @onready var equipment: Equipment = $Equipment
 @onready var stats: PlayerStats = $Stats
 @onready var health: Health = $Health
@@ -478,7 +479,7 @@ func _replace_broken() -> void:
 
 ## Indossa un vestito dello zaino nel suo slot. Esce dallo zaino; quello che era nello slot ci torna, con la sua usura
 ## (c'è sempre posto: il pezzo nuovo ha appena liberato il suo). `from` = la casella scelta: due pezzi uguali possono essere
-## consumati in modo diverso; senza, il più intero.
+## consumati in modo diverso; senza, il più intero. Uno zaino cambia le caselle: se le cose non ci starebbero resta tutto com'è, con l'avviso.
 func wear_item(item: ItemData, from: Inventory.Slot = null) -> void:
 	if not item or not item.can_wear() or (equipment.get_item(item.slot) == item and not from):
 		return
@@ -486,6 +487,8 @@ func wear_item(item: ItemData, from: Inventory.Slot = null) -> void:
 	var previous_wear: float = equipment.wear.get(item.slot, 0.0)
 	var cell := from if from else inventory.least_worn(item)
 	var wear := cell.wear if cell else 0.0
+	if item.slot == ItemData.Slot.BACK and _short_of_room(item, int(previous != null) - int(cell != null)):
+		return
 	if cell:
 		inventory.remove_from(inventory.slots.find(cell), 1)
 	if previous and not inventory.add_worn(previous, previous_wear):
@@ -494,9 +497,12 @@ func wear_item(item: ItemData, from: Inventory.Slot = null) -> void:
 	_set_wear(item.slot, item, wear)
 
 
-## Toglie il pezzo dello slot e lo rimette nello zaino. Zaino pieno = resta indossato.
+## Toglie il pezzo dello slot e lo rimette nello zaino. Zaino pieno = resta indossato; uno zaino si toglie solo se le cose, e lui
+## stesso, stanno nelle caselle che restano.
 func unwear(slot: ItemData.Slot) -> void:
 	var item := equipment.get_item(slot)
+	if item and slot == ItemData.Slot.BACK and _short_of_room(null, 1):
+		return
 	if not item or not inventory.add_worn(item, equipment.wear[slot]):
 		return
 	_set_wear(slot, null)
@@ -513,8 +519,24 @@ func restore(worn: Dictionary, item: ItemData, wear := 0.0, worn_wear := {}) -> 
 	held_changed.emit(held)
 
 
-## Equipaggiamento, modello e protezione insieme.
+## Le caselle dello Zaino con `bag` sulla schiena (null = niente).
+func room_with(bag: ItemData) -> int:
+	return bag.bag_size if bag else _pockets
+
+
+## Con `bag` sulla schiena, e `more` caselle occupate in più, le cose non ci starebbero: un avviso dice quante caselle liberare.
+func _short_of_room(bag: ItemData, more: int) -> bool:
+	var over := inventory.used() + more - room_with(bag)
+	if over > 0:
+		var shown := bag if bag else equipment.get_item(ItemData.Slot.BACK)
+		GameEvents.notice.emit(shown.icon, shown.display_name, "Troppe cose: libera prima %s" % ("una casella" if over == 1 else "%d caselle" % over))
+	return over > 0
+
+
+## Equipaggiamento, modello e protezione insieme; con uno zaino anche le caselle.
 func _set_wear(slot: ItemData.Slot, item: ItemData, wear := 0.0) -> void:
+	if slot == ItemData.Slot.BACK:
+		inventory.resize(room_with(item))
 	equipment.set_item(slot, item, wear)
 	model.set_wear(slot, item)
 
@@ -1405,13 +1427,11 @@ func _step_to_station(station: Node3D) -> void:
 	tween.tween_callback(func(): _glide_speed = 0.0)
 
 
-## Usarlo adesso serve a qualcosa: uno zaino più grande di com'è, una cura quando manca vita, un cibo caldo col gelo
+## Usarlo adesso serve a qualcosa: una cura quando manca vita, un cibo caldo col gelo
 ## addosso, un cibo con un effetto a tempo (sempre).
 func can_use_now(item: ItemData) -> bool:
 	if not item or not item.can_use() or dead or not inventory.has_item(item):
 		return false
-	if item.bag_size > 0:
-		return item.bag_size > inventory.slots.size()
 	if item.heal > 0.0 and (_cure_wait > 0.0 or fasting or Hearth.oaths.forbids(&"heal")):
 		return false
 	return (item.heal > 0.0 and health.health + health.mending() < health.limit()) or (item.thaw > 0.0 and health.frost > 0.0) or not item.buffs.is_empty()
@@ -1423,8 +1443,6 @@ func why_not(item: ItemData) -> String:
 		return ""
 	if not inventory.has_item(item):
 		return "Non ne hai più"
-	if item.bag_size > 0:
-		return "Ne porti già uno più grande"
 	if item.heal > 0.0 and Hearth.oaths.forbids(&"heal"):
 		return "Hai giurato di non curarti finché non torni"
 	if item.heal > 0.0 and fasting:
@@ -1434,7 +1452,7 @@ func why_not(item: ItemData) -> String:
 	return "La vita è già piena" if health.health >= health.limit() else "Ti stai già curando: la vita sta tornando"
 
 
-## Usa dallo Zaino o dagli slot rapidi. Uno zaino si apre subito; cibo, unguenti e bende vogliono un attimo (EAT, mezzo secondo
+## Usa dallo Zaino o dagli slot rapidi. Cibo, unguenti e bende vogliono un attimo (EAT, mezzo secondo
 ## camminando piano): il pezzo si toglie e cura quando il gesto arriva, una schivata prima lo annulla. Falso = non si può, e un
 ## avviso dice perché.
 func use_item(item: ItemData) -> bool:
@@ -1443,11 +1461,6 @@ func use_item(item: ItemData) -> bool:
 		if not dead:
 			GameEvents.notice.emit(item.icon, item.display_name, refusal)
 		return false
-	if item.bag_size > 0:
-		inventory.remove_item(item)
-		inventory.grow_to(item.bag_size)
-		GameEvents.used.emit(item)
-		return true
 	if not break_off(EAT):
 		return false
 	play_action(EAT, _consume.bind(item), false, true)

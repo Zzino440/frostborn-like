@@ -1,6 +1,6 @@
 class_name Inventory
 extends Node
-## Zaino a caselle (griglia da 5 colonne di docs/ui.md): 15 all'inizio, gli zaini creati lo allargano (grow_to). Gli slot sono stato di gioco, non asset: RefCounted.
+## Zaino a caselle (griglia da 5 colonne di docs/ui.md): 15 senza niente sulla schiena, di più con uno zaino addosso (resize). Gli slot sono stato di gioco, non asset: RefCounted.
 ## Ogni operazione che cambia il contenuto emette `changed` una volta sola: da lì si aggiorna la UI.
 
 signal changed
@@ -39,7 +39,7 @@ func _ready() -> void:
 		slots.append(Slot.new())
 
 
-## Allarga fino a `count` caselle (zaino usato, salvataggio); mai più piccolo.
+## Allarga fino a `count` caselle (salvataggio, contenitori); mai più piccolo.
 func grow_to(count: int) -> void:
 	if count <= slots.size():
 		return
@@ -47,6 +47,28 @@ func grow_to(count: int) -> void:
 		slots.append(Slot.new())
 	size = slots.size()
 	changed.emit()
+
+
+## Porta le caselle a `count` (zaino indossato o tolto). Le cose delle ultime passano nelle prime libere; se non ci stanno tutte non
+## cambia niente e risponde falso.
+func resize(count: int) -> bool:
+	if used() > count:
+		return false
+	if count >= slots.size():
+		grow_to(count)
+		return true
+	for i in range(count, slots.size()):
+		if not slots[i].is_empty():
+			slots[slots.find_custom(func(slot: Slot) -> bool: return slot.is_empty())] = slots[i]
+	slots.resize(count)
+	size = count
+	changed.emit()
+	return true
+
+
+## Quante caselle hanno qualcosa dentro.
+func used() -> int:
+	return slots.reduce(func(sum: int, slot: Slot) -> int: return sum + int(not slot.is_empty()), 0)
 
 
 ## Aggiunge e restituisce quanti non ci stanno (0 = tutti dentro).

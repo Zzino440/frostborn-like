@@ -539,3 +539,14 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
 3. ~~Script che monta corpo, capelli e barba dall'aspetto, con animazioni.~~ Manca l'equipaggiamento (vestiti negli slot, parti del corpo nascoste).
 4. Due vestiti di prova collegati a due `.tres`, provati in `playground/sandbox` (rimandato: questa sessione solo corpo e animazioni).
 5. Concept del PG, poi corpi MPFB2.
+
+## Lo zaino addosso (2026-12-28)
+
+Richiesta dell'utente: lo zaino si vede quando lo si indossa e sta bene con tutto il resto. Modelli da approvare.
+- **Un sacco rigido e due spallacci tesi al momento** (`game/player/pack_fit.gd`, `PackFit`): il sacco sta sull'osso `Chest`, indietro quanto la schiena della giacca o del cappuccio; gli spallacci sono una striscia di cuoio che il gioco posa sul capo indossato, dal sacco alla cima della spalla, prendendone i pesi delle ossa: seguono ogni gesto. Si rifà quando cambiano zaino, torso o testa.
+- **Davanti non si vede niente** (utente, 2026-12-28: l'imbracatura era «troppo evidente», «anche a costo di diminuire il realismo»): in cima alla spalla la cinghia si infila nel vestito. Provate e scartate: cinghie intere sul petto, e sottili accanto al braccio fin sotto l'ascella (sullo jarl disturbavano ancora).
+- **Una giacca nuova non chiede niente**: niente modelli per outfit, vale anche a torso nudo. Il pelo a ciuffi si ignora: cede sotto la cinghia.
+- **Faretra**: con uno zaino passa di fianco (nodo `Quiver` del modello), senza torna a tracolla (`CharacterModel._place_quiver`).
+- **Modelli**: volumi e colori di `tools/sculpt/bags.py`, gli stessi dell'icona → `build.py packs|pack_base` → `tools/blender/make_pack.py` (nodi `Pack`, `Strap`, `StrapTop`, `Quiver`). Comune 1.701 triangoli, da viaggio 3.320, più 232 e 292 per spallaccio; una texture da 512 ciascuno.
+- **Zaino nuovo**: volumi in `bags.py`, modulo da `packs.figure`, una riga in `KINDS` di `make_pack.py`, `pack_scene` nel `.tres`; poi `test_backpack.gd` misura quanta cinghia finisce sotto la stoffa.
+- Costo: la prima volta che si legge una giacca, poi resta in memoria (`PackFit._surfaces`); il caricamento le prova tutte (`Hud.warm_up`). Da misurare sul telefono.

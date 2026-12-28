@@ -1,6 +1,6 @@
-"""Zaino raro (stoffa spessa, cuoio, cinghie e anelli di ferro: quello che chiede la ricetta) e i suoi due materiali, tessuto spesso e
-anelli di ferro. Modelli da script solo per il render dell'icona, come la carne (meats.py); attrezzi comuni in still.py.
-`python tools/sculpt/bags.py <cartella d'uscita> [passo] [backpack|cloth|ring]` (passo 0.006; 0.012 per una prova veloce), poi
+"""I due zaini, ognuno con quello che chiede la sua ricetta (il comune: tela, corda e cuoio; il raro: stoffa spessa, cuoio, cinghie e anelli
+di ferro), tessuto spesso e anelli di ferro. Modelli da script solo per il render dell'icona, come la carne (meats.py); attrezzi comuni in still.py.
+`python tools/sculpt/bags.py <cartella d'uscita> [passo] [base|travel|cloth|ring]` (passo 0.006; 0.012 per una prova veloce), poi
 `render_icon.py -- <cartella>/<id>.glb <icona> --prop 0`: gli oggetti sono già in posa."""
 import numpy as np
 
@@ -310,6 +310,193 @@ BACKPACK = [
 ]
 
 
+# --- zaino comune -------------------------------------------------------------------------------------------------------------------------
+# sacco di canapa stretto in cima da una corda, fondo di cuoio cucito a mano, una toppa: più piccolo e più povero del raro. Stessi assi.
+
+HEMP, HEMP_DARK = lin(172, 136, 98), lin(118, 88, 62)
+CORD, CORD_DARK = lin(196, 166, 116), lin(112, 84, 52)
+LACE = lin(206, 178, 132)
+NECK, MOUTH = .93, 1.17
+
+
+def bag_profile(z):
+    """Mezza larghezza e mezza profondità a quell'altezza, e di quanto il collo pende verso la schiena."""
+    belly = 1 + .07 * np.sin(np.pi * np.clip(z / .75, 0, 1)) - .10 * smooth(.15, 0, z)
+    shut = smooth(.52, NECK - .02, z)
+    flare = smooth(NECK + .01, MOUTH, z)
+    return (.45 * belly * (1 - shut) + .155 * shut + .115 * flare, .31 * belly * (1 - shut) + .135 * shut + .085 * flare, .11 * shut)
+
+
+def hemp_bulk(p, fine=True):
+    z = p[:, 2]
+    a, b, back = bag_profile(z)
+    x, y = p[:, 0] + .02 * np.sin(z * 5), p[:, 1] - back
+    angle = np.arctan2(y / b, x / a)
+    gather = smooth(.50, .88, z)                                                                  # le grinze: poche in basso, fitte al collo e in cima
+    folds = np.sin(angle * 9 + 1.5 * noise(p, .5, 3)) * (.020 * gather * (1 - .35 * smooth(NECK + .02, NECK + .10, z))) + np.sin(angle * 6 + 1) * .032 * smooth(NECK + .03, MOUTH, z)
+    round_ = 2.0 + 1.1 * smooth(.75, .35, z)                                                        # squadrato in basso, tondo al collo
+    r = (np.abs(x / a) ** round_ + np.abs(y / b) ** round_) ** (1 / round_)
+    d = (r - 1) * np.minimum(a, b) * .85 - folds
+    d = both(d, -z, .13)
+    if fine:
+        d = d - .022 * (fbm(p, .30, 5, 2) - .5)
+    return d
+
+
+def hemp(p):
+    z = p[:, 2]
+    rim = MOUTH + .022 * np.sin(p[:, 0] * 17 + 2) + .016 * np.sin(p[:, 1] * 21)
+    d = both(hemp_bulk(p), z - rim, .02)
+    a, b, back = bag_profile(z)
+    hole = (np.hypot(p[:, 0] / a, (p[:, 1] - back) / b) - .72) * .12
+    d = cut(d, np.maximum(hole, NECK + .05 - z), .02)                                               # la bocca, aperta sopra la corda
+    u = p[:, 0] + p[:, 1]
+    return d - .0022 * np.maximum(np.cos(2 * np.pi * u / .030), np.cos(2 * np.pi * z / .030))
+
+
+def hemp_paint(p, n, edge, deep):
+    u, z = p[:, 0] + p[:, 1], p[:, 2]
+    deep = np.clip((.03 - hemp_bulk(p + n * .03)) / .03 * 1.6, 0, 1) * smooth(.5, .8, z)                  # solo fra le grinze: la trama qui faceva macchie nere
+    edge = edge * .5
+    c = mix(flat(HEMP, p), flat(HEMP_DARK, p), smooth(.38, .72, fbm(p, .32, 6)) * .7)
+    over = .5 + .5 * np.cos(2 * np.pi * u / .030) * np.cos(2 * np.pi * z / .030)
+    c = c * (.66 + .34 * over + .22 * (noise(p, .022, 4) - .5))[:, None]
+    c = mix(c, flat(lin(196, 172, 134), p), edge * .45)
+    c = mix(c, flat(HEMP_DARK, p), smooth(.45, .18, z) * .35)                                        # sporco verso il fondo
+    a, b, back = bag_profile(z)
+    inside = smooth(.92, .78, np.hypot(p[:, 0] / a, (p[:, 1] - back) / b)) * smooth(NECK + .02, NECK + .06, z)
+    return mix(c, flat(lin(40, 30, 22), p), np.maximum(deep * .8, inside * .75))
+
+
+def sole_line(p):
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    return z - .215 - .035 * np.sin(x * 6.0 + 1.2) - .02 * np.sin(y * 9)
+
+
+def laces(along, across, pace=.105, half=.050):
+    """Punti incrociati, grossi: × a cavallo di un orlo."""
+    t = (along / pace) % 1 - .5
+    v = across / half
+    near = np.minimum(np.abs(t * 2.1 - v * .62), np.abs(t * 2.1 + v * .62))
+    return smooth(.26, .15, near) * smooth(1.05, .9, np.abs(v))
+
+
+def sole(p):
+    d = both(hemp_bulk(p, False) - .024, sole_line(p), .02)
+    return d - .008 * (fbm(p, .10, 8, 3) - .5) - .005 * laces(p[:, 0] + p[:, 1], sole_line(p) + .02)
+
+
+def sole_paint(p, n, edge, deep):
+    c = hide_color(p, edge, deep, 2) * .95
+    return mix(c, flat(LACE, p), laces(p[:, 0] + p[:, 1], sole_line(p) + .02) * .95)
+
+
+PATCH = (.17, .53, 9)
+
+
+def patch_at(p):
+    a = np.radians(PATCH[2])
+    x, z = p[:, 0] - PATCH[0], p[:, 2] - PATCH[1]
+    return x * np.cos(a) + z * np.sin(a), z * np.cos(a) - x * np.sin(a)
+
+
+def patch(p):
+    """Toppa di cuoio davanti, storta, cucita a punti lunghi."""
+    u, v = patch_at(p)
+    out = np.maximum(np.abs(u) - .125 - .010 * np.sin(v * 25), np.abs(v) - .115 - .010 * np.sin(u * 30))
+    d = both(hemp_bulk(p) - .022, out, .015)
+    return np.maximum(d, p[:, 1]) - .006 * (fbm(p, .08, 14, 3) - .5)
+
+
+def patch_paint(p, n, edge, deep):
+    u, v = patch_at(p)
+    c = hide_color(p, edge, deep, 9) * 1.15
+    rim = np.maximum(np.abs(u) - .125, np.abs(v) - .115)
+    along = np.where(np.abs(u) > np.abs(v), v, u)
+    return mix(c, flat(LACE, p), dashes(rim + .026, along, .011, .055) * .95)
+
+
+COIL = .036
+
+
+def cord_twist(p, angle):
+    return np.cos(angle * 13 + p[:, 2] * 95)
+
+
+def cord(p):
+    """Tre giri di corda al collo, il nodo davanti e i due capi che pendono."""
+    d = np.full(len(p), 9., F)
+    for k in range(3):
+        z = NECK - .062 + k * .062
+        a, b, back = bag_profile(np.full(1, z, F))
+        y = p[:, 1] - back[0]
+        angle = np.arctan2(y / b[0], p[:, 0] / a[0])
+        flat_d = (np.hypot(p[:, 0] / a[0], y / b[0]) - 1) * min(a[0], b[0]) - .020
+        one = np.hypot(flat_d, p[:, 2] - z - .012 * np.sin(angle + k * 2)) - COIL
+        d = np.minimum(d, one - .005 * cord_twist(p, angle))
+    knot = join(ball_at(p, (.030, KNOT_Y - .015, NECK - .01), .058), ball_at(p, (-.035, KNOT_Y - .010, NECK - .035), .050), .03)
+    d = join(d, knot, .012)
+    for path in ENDS:
+        for i in range(len(path) - 1):
+            d = join(d, limb(p, path[i], path[i + 1], .027, .027), .008)
+        d = join(d, ball_at(p, path[-1], .040), .010)                                               # il nodo in fondo
+        tip = np.array(path[-1])
+        d = join(d, limb(p, tip, tip + (0, -.008, -.085), .022, .036), .008)                          # sfilacciato
+    return d - .004 * np.cos((p[:, 2] * .8 + p[:, 0]) * 130)
+
+
+def ball_at(p, c, r):
+    return np.linalg.norm(p - V(*c), axis=1) - r
+
+
+def cord_paint(p, n, edge, deep):
+    c = mix(flat(CORD, p), flat(CORD_DARK, p), smooth(.35, .8, noise(p, .035, 7)) * .55)
+    c = c * (.80 + .28 * np.cos((p[:, 2] * .8 + p[:, 0]) * 130))[:, None]
+    return mix(c, flat(lin(58, 40, 25), p), deep * .8)
+
+
+SLING = [(.10, .20, .93), (.17, .28, .88), (.24, .34, .80), (.30, .375, .70), (.33, .39, .58), (.345, .39, .46), (.35, .375, .35), (.35, .35, .24), (.34, .31, .14)]      # dal collo al fondo
+
+
+def slings(p):
+    """Spallacci dietro, solo nell'icona: due strisce morbide dalla corda al fondo di cuoio."""
+    d = np.full(len(p), 9., F)
+    for s in (1, -1):
+        for a, b in zip(SLING, SLING[1:]):
+            a, b = V(a[0] * s, *a[1:]), V(b[0] * s, *b[1:])
+            way = (b - a) / np.linalg.norm(b - a)
+            wide = np.cross(way, V(s * .5, 1, .3))
+            wide = wide / np.linalg.norm(wide)
+            q = p - a
+            q = q - np.clip(q @ way, 0, np.linalg.norm(b - a))[:, None] * way
+            across = q @ wide
+            d = join(d, np.hypot(np.maximum(np.abs(across) - .050, 0), np.linalg.norm(q - across[:, None] * wide, axis=1)) - .017, .012)
+    return d
+
+
+def slings_paint(p, n, edge, deep):
+    return hide_color(p, edge, deep, 8) * .85
+
+
+KNOT_Y = reach(lambda p: hemp_bulk(p, False) - .05, 0, NECK)
+ENDS = []
+for _s, _x, _long in ((1, .05, .40), (-1, -.055, .29)):
+    _path = [(_x * .6, KNOT_Y - .03, NECK - .03)]
+    for _i in range(1, 6):
+        _z = NECK - .03 - _long * _i / 5
+        _at = _x * (.6 + .32 * _i) + .012 * np.sin(_i * 1.7)
+        _path.append((_at, min(reach(lambda p: hemp_bulk(p, False), _at, _z) - .030, KNOT_Y - .03), _z))
+    ENDS.append(_path)
+
+SATCHEL = [
+    (hemp, hemp_paint, .95, (-.66, -.52, -.05), (.66, .52, 1.30)),
+    (sole, sole_paint, .62, (-.70, -.55, -.07), (.70, .55, .36)),
+    (patch, patch_paint, .60, (-.02, -.56, .36), (.36, .0, .70)),
+    (cord, cord_paint, .90, (-.32, -.58, .40), (.32, .40, 1.10)),
+    (slings, slings_paint, .60, (-.55, .10, .0), (.55, .62, 1.05)),
+]
+
+
 # --- tessuto spesso ------------------------------------------------------------------------------------------------------------------------
 # una coperta di lana pesante piegata a fisarmonica (le pieghe corrono lungo Y), orlo cucito a mano
 
@@ -422,6 +609,7 @@ RINGS = [(f, rings_paint, (.40, .80), (-1.3, -.75, -.75), (1.3, .75, 1.05)) for 
 
 
 MODELS = {
+    "bag_backpack_base": (lambda: turn((0, 0, 1), -32), SATCHEL),
     "bag_backpack_travel": (lambda: turn((0, 0, 1), -32), BACKPACK),
     "res_cloth_thick": (lambda: turn((0, 0, 1), -38), CLOTH),
     "res_ring_iron": (lambda: np.eye(3), RINGS),

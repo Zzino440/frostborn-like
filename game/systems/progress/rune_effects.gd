@@ -198,9 +198,9 @@ func _on_enemy_killed(data: EnemyData, enemy: Node3D) -> void:
 			loot.fill({kinds[_rng.randi() % kinds.size()]: more})
 
 
-## Gebo: un cibo o una cura in più, creato a mano o uscito da una stazione (uno zaino no: si usa ma non è un consumabile).
+## Gebo: un cibo o una cura in più, creato a mano o uscito da una stazione.
 func _on_made(item: ItemData, quantity: int) -> void:
-	if not _giving and Progress.has(&"rune_gebo") and item.can_use() and item.bag_size == 0:
+	if not _giving and Progress.has(&"rune_gebo") and item.can_use():
 		_give(item, quantity)
 
 

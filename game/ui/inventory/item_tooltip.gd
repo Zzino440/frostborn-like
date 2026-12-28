@@ -186,12 +186,12 @@ static func compared(item: ItemData) -> ItemData:
 	return now if now != item else null
 
 
-## Più Forza di quello che si porta adesso: la freccia sulle caselle (ItemSlot.show_better). Gli attrezzi mai.
+## Più Forza di quello che si porta adesso, o uno zaino più grande: la freccia sulle caselle (ItemSlot.show_better). Gli attrezzi mai.
 static func is_better(item: ItemData) -> bool:
 	if item == null or not is_instance_valid(wearer) or not (item.can_wear() or item.can_equip()):
 		return false
 	var now := in_use(item)
-	return item.power > (now.power if now else 0)
+	return item.power > (now.power if now else 0) or item.bag_size > (now.bag_size if now else 0)
 
 
 ## Numeri utili: nome → [valore, forma].

@@ -168,12 +168,12 @@ func _is_new(recipe: RecipeData) -> bool:
 	return recipe.level > 1 and not _seen.has(_key(recipe)) and _worth_it(recipe.result) and why_closed(recipe) == ""
 
 
-## Armi e vestiti meritano «Nuova» solo se danno più Forza di quello che si usa, addosso o nello zaino.
+## Armi e vestiti meritano «Nuova» solo se danno più Forza (uno zaino, più caselle) di quello che si usa, addosso o nello zaino.
 func _worth_it(item: ItemData) -> bool:
 	if not _player or not (item.can_wear() or item.can_equip()):
 		return true
 	return ItemTooltip.is_better(item) and not _player.inventory.slots.any(func(slot: Inventory.Slot) -> bool:
-		return slot.item and slot.item.power >= item.power and slot.item.kind == item.kind and (item.can_equip() or slot.item.slot == item.slot))
+		return slot.item and slot.item.power >= item.power and slot.item.bag_size >= item.bag_size and slot.item.kind == item.kind and (item.can_equip() or slot.item.slot == item.slot))
 
 
 func _news() -> int:

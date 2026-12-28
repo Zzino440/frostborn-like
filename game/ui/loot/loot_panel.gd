@@ -403,11 +403,13 @@ func _play_open_close() -> void:
 	(%OpenSound if visible else %CloseSound).play()
 
 
-## Una casella per ogni casella dello zaino; chiamata anche quando uno zaino lo allarga.
+## Una casella per ogni casella dello zaino, che cambiano con quello che si ha sulla schiena.
 func _add_bag_slots() -> void:
 	var count: int = _player.inventory.slots.size()
 	if _bag.size() == count:
 		return
+	while _bag.size() > count:
+		_bag.pop_back().free()
 	for i in range(_bag.size(), count):
 		var slot := ItemSlot.new()
 		slot.pressed.connect(_tap.bind(BAG + i))

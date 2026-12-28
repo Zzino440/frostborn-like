@@ -75,9 +75,9 @@ func _restore(saved: Dictionary) -> void:
 	refresh()
 
 
-## Va in uno slot rapido: un'arma, o qualcosa che si mangia o si usa (gli zaini no: si aprono una volta sola).
+## Va in uno slot rapido: un'arma, o qualcosa che si mangia o si usa.
 static func fits(item: ItemData) -> bool:
-	return item != null and (item.can_equip() or (item.can_use() and item.bag_size == 0))
+	return item != null and (item.can_equip() or item.can_use())
 
 
 ## Un tocco (o i tasti 1–5): arma in mano o di nuovo nello zaino, cibo e cure usati. Slot vuoto: si sceglie cosa metterci.

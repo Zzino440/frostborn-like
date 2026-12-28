@@ -2,12 +2,16 @@
 
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/items/bags/backpack/bag_backpack_travel_icon_v01.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/bags/backpack/bag_backpack_travel_model_v01.glb" id="3"]
 
 [resource]
 script = ExtResource("1")
 id = &"bag_backpack_travel"
+kind = 3
+slot = 5
+pack_scene = ExtResource("3")
 display_name = "Zaino da viaggio"
-description = "Tela doppia, cuoio e anelli di ferro. Usato, lo Zaino arriva a 25 caselle per sempre."
+description = "Tela doppia, cuoio e anelli di ferro."
 rarity = 2
 sound = 3
 bag_size = 25

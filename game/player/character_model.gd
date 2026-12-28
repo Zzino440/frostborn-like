@@ -51,7 +51,7 @@ var skeleton: Skeleton3D
 var hand_r: BoneAttachment3D           ## qui si agganciano attrezzi e armi tenuti in una mano
 var hand_l: BoneAttachment3D           ## seconda parte dell'arma (scudo)
 var bow_hand: BoneAttachment3D         ## l'arco
-var back: BoneAttachment3D             ## la faretra
+var back: BoneAttachment3D             ## la faretra e lo zaino
 var model: Node3D                      ## il corpo istanziato
 
 var _wear: Dictionary[int, Array] = {}                  ## slot → mesh del vestito montate sullo scheletro
@@ -62,6 +62,7 @@ var _tree: AnimationTree
 var _held: Node3D
 var _off_hand: Node3D
 var _quiver: Node3D
+var _pack: PackFit                     ## lo zaino nello slot Schiena; i suoi spallacci sono in _wear
 var _fading := false                   ## colpo interrotto che sta sfumando: non conta più come colpo in corso
 var _step: ActionData                  ## il gesto che sta suonando: uno della catena di _action
 var _blend: PoseBlend                  ## raccorda i gesti che si interrompono a vicenda
@@ -480,7 +481,51 @@ func _carry_quiver(bow: BowData) -> void:
 		_quiver = bow.quiver.instantiate()
 		back.add_child(_quiver)
 		_add_xray(_quiver)
-		_quiver.transform = (_quiver.get_node(^"Back") as Node3D).transform.affine_inverse()
+		_place_quiver()
+
+
+## La faretra a tracolla o, con uno zaino, legata al suo fianco.
+func _place_quiver() -> void:
+	if _quiver:
+		_quiver.transform = _pack.transform * _pack.quiver_spot if _pack else (_quiver.get_node(^"Back") as Node3D).transform.affine_inverse()
+
+
+## Mette sulla schiena lo zaino (null = niente), sopra i vestiti che ci sono adesso.
+func _carry_pack(item: ItemData) -> void:
+	if _pack:
+		_pack.queue_free()
+		_pack = null
+	if item and item.pack_scene:
+		_pack = PackFit.new()
+		_pack.setup(item.pack_scene, skeleton)
+		_add_xray(_pack)
+		back.add_child(_pack)
+	_fit_pack()
+
+
+## Lo zaino si appoggia al vestito e gli spallacci ci si tendono sopra: a ogni cambio di zaino, giacca o elmo.
+func _fit_pack() -> void:
+	for strap: Node in _wear.get(ItemData.Slot.BACK, []):
+		strap.queue_free()
+	_wear.erase(ItemData.Slot.BACK)
+	if _pack:
+		var under: Array = _wear.get(ItemData.Slot.CHEST, []).filter(func(mesh: MeshInstance3D) -> bool: return not mesh.has_meta(&"wear_zone"))
+		if under.is_empty():
+			under = ["torso", "upperarm", "pelvis"].map(func(region: String) -> Node: return model.find_child("body_" + region, true, false)).filter(func(mesh: Node) -> bool: return mesh != null)
+		var skin: Skin = under[0].skin
+		var chest := range(skin.get_bind_count()).find_custom(func(i: int) -> bool: return skin.get_bind_name(i) == &"Chest")
+		var straps := MeshInstance3D.new()
+		straps.mesh = _pack.fit(under, _wear.get(ItemData.Slot.HEAD, []), chest)
+		straps.skin = skin
+		var holder := Node.new()               # _add_xray guarda i figli
+		holder.add_child(straps)
+		_add_xray(holder)
+		holder.remove_child(straps)
+		holder.free()
+		skeleton.add_child(straps)
+		straps.skeleton = NodePath("..")
+		_wear[ItemData.Slot.BACK] = [straps]
+	_place_quiver()
 
 
 ## Punto di presa della mano per il manico di questo Grip: chiude le dita
@@ -555,7 +600,11 @@ static func _spare_light_parts(material: BaseMaterial3D) -> void:
 ## Le parti del corpo in `hides` spariscono finché almeno un pezzo indossato le copre; "hair" toglie i capelli; una zona
 ## dei vestiti ("sleeve_end", "leg_end") spegne la mesh `wear_part_<zona>` degli altri capi. Un corpo senza mesh
 ## `body_<regione>` (mesh unica, come il v04) non nasconde nulla. Un vestito senza modello non nasconde nulla.
+## Nella Schiena va uno zaino: un sacco rigido e gli spallacci (PackFit).
 func set_wear(slot: int, item: ItemData) -> void:
+	if slot == ItemData.Slot.BACK:
+		_carry_pack(item)
+		return
 	for mesh: Node in _wear.get(slot, []):
 		mesh.queue_free()
 	_wear.erase(slot)
@@ -568,6 +617,8 @@ func set_wear(slot: int, item: ItemData) -> void:
 		_wear_hides[slot] = item.hides
 	if slot == ItemData.Slot.CHEST:
 		_tree["parameters/coat/add_amount"] = 1.0 if scene and not _heavy else 0.0
+	if _pack and slot in [ItemData.Slot.CHEST, ItemData.Slot.HEAD]:
+		_fit_pack()
 	var hidden := {}
 	for regions in _wear_hides.values():
 		for region in regions:
@@ -601,7 +652,10 @@ func warm_wear(items: Array[ItemData], worn: Dictionary, frames := 2, seconds :=
 			rounds.append({item.slot: item})
 		else:
 			free[0][item.slot] = item
+	var bag := items.find_custom(func(item: ItemData) -> bool: return item.slot == ItemData.Slot.BACK)
 	for one in rounds:
+		if bag >= 0 and not one.has(ItemData.Slot.BACK):   # gli spallacci misurano ogni giacca una volta sola: adesso (PackFit)
+			one[ItemData.Slot.BACK] = items[bag]
 		for slot: ItemData.Slot in one:
 			set_wear(slot, one[slot])
 		for meshes: Array in _wear.values():

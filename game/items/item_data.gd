@@ -6,7 +6,7 @@ extends Resource
 ## WEAPON va sul pulsante Attacco; TOOL solo sul pulsante contestuale (accanto a un albero, una roccia…), docs/ui.md.
 ## WEAR si indossa in uno slot del corpo (Zaino), uno per slot: un'armatura futura sostituisce il vestito.
 enum Kind { RESOURCE, TOOL, WEAPON, WEAR }
-## Slot del corpo per i vestiti (docs/character.md). BACK non è ancora attivo nello Zaino.
+## Slot del corpo per i vestiti (docs/character.md). In BACK va lo zaino.
 enum Slot { HEAD, CHEST, HANDS, LEGS, FEET, BACK }
 ## Rarità (docs/gameplay.md → "Rarità degli oggetti"): negli slot COMMON non ha fondo, le altre il fondo colorato del tema (tipo Rarity).
 enum Rarity { COMMON, UNCOMMON, RARE, EPIC }
@@ -60,13 +60,14 @@ enum Armor { NONE, HUNTER, WARRIOR }
 @export var wear_female: PackedScene
 ## Parti del corpo nascoste quando è indossato: regioni `body_<regione>` (CharacterModel.BODY_REGIONS).
 @export var hides: PackedStringArray = []
+@export var bag_size := 0              ## zaino (slot BACK): quante caselle ha lo Zaino finché lo si porta (0 = non è uno zaino)
+@export var pack_scene: PackedScene    ## zaino: il modello da tools/blender/make_pack.py, uno per tutti i corpi (PackFit)
 ## Statistiche che aggiunge al personaggio finché è indossato.
 @export var modifiers: Array[StatModifier] = []
 
 @export_group("Consumabile")
 @export var heal := 0.0                ## vita resa usandolo (0 = non cura)
 @export var heal_time := 5.0           ## secondi in cui la rende, man mano (0 = subito: la pozione di gelo, docs/combat.md)
-@export var bag_size := 0              ## zaino: usato porta lo Zaino a tante caselle, una volta (0 = non è uno zaino)
 @export var is_food := false           ## si mangia (pulsante «Mangia»); falso = si usa (bende, unguento)
 @export var is_drink := false          ## è un cibo che si beve (idromele, infusi, zuppe): cambia solo il suono
 @export var thaw := 0.0                ## gelo tolto dalla barra della vita (0,3 = 30% della vita massima; cibi caldi)
@@ -90,9 +91,9 @@ func can_wear() -> bool:
 	return kind == Kind.WEAR
 
 
-## Si usa dallo Zaino (pulsante «Mangia» / «Usa»): il cibo e le cure, gli zaini.
+## Si usa dallo Zaino (pulsante «Mangia» / «Usa»): il cibo e le cure.
 func can_use() -> bool:
-	return heal > 0.0 or bag_size > 0 or thaw > 0.0 or not buffs.is_empty()
+	return heal > 0.0 or thaw > 0.0 or not buffs.is_empty()
 
 
 ## Arredo da piazzare nella base (Costruzione → Arredi): l'oggetto ha lo stesso id del pezzo (BuildPieceData).
@@ -108,7 +109,7 @@ func wears_out() -> bool:
 ## Un pezzo raro o epico da portare addosso, in mano o in casa: trovarlo o crearlo è una festa (suono, avviso che resta di
 ## più). I materiali rari no: argento e schegge arrivano a manciate.
 func is_treasure() -> bool:
-	return rarity >= Rarity.RARE and (kind != Kind.RESOURCE or bag_size > 0 or is_furniture())
+	return rarity >= Rarity.RARE and (kind != Kind.RESOURCE or is_furniture())
 
 
 func sound_family() -> Sound:

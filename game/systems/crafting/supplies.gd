@@ -151,7 +151,7 @@ static func store(item: ItemData, quantity: int, player: Node) -> int:
 ## Risorse e materiali: quello che «Deposita» manda ai bauli. Attrezzi, armi, vestiti, cibo, cure e arredi restano addosso.
 ## Senza guardare le ricette (type_of): l'HUD lo chiede a ogni cambio dello zaino.
 static func is_supply(item: ItemData) -> bool:
-	return item != null and item.kind == ItemData.Kind.RESOURCE and not item.can_wear() and item.bag_size == 0 \
+	return item != null and item.kind == ItemData.Kind.RESOURCE \
 			and not item.can_use() and not item.is_furniture()
 
 
@@ -401,7 +401,7 @@ static func _kept_for_pin(player: Node, making: ItemData, here: Dictionary[ItemD
 static func type_of(item: ItemData) -> Type:
 	if item.kind == ItemData.Kind.TOOL or item.kind == ItemData.Kind.WEAPON:
 		return Type.GEAR
-	if item.can_wear() or item.bag_size > 0:
+	if item.can_wear():
 		return Type.WEAR
 	if item.can_use():
 		return Type.FOOD

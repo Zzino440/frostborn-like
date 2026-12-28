@@ -1,0 +1,4 @@
+origine: tools/sculpt/bags.py, gli stessi volumi dell'icona (niente concept, niente crediti)
+comandi: tools/sculpt/build.py packs <cartella> 512; tools/blender/make_pack.py -- <out.glb> travel <cartella>; tools/blender/slim_model.py --tex 512
+risultato: 3.320 + 2 x 292 tris (spallacci, stesi: li posa sul vestito game/player/pack_fit.gd), texture 512, metri del corpo
+da approvare (2026-12-28)

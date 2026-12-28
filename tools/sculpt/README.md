@@ -25,9 +25,13 @@ Serve Python con `pip install bpy numpy scipy scikit-image xatlas pillow` (bpy 5
 5. Una prova sua (`tools/godot/test_gaunt.gd` è il modello): impatti a tempo coi gesti, clip senza scatti, mani e piedi a terra.
 6. Voci sue: `tools/audio/build_crypt_sounds.py`, montate sui secondi delle clip, poi `check_sync.py`.
 
+## Oggetti che si portano addosso
+Gli zaini (`packs.py`, `pack_base.py`) usano solo il passo 2, coi volumi della loro icona (`bags.py`); poi `tools/blender/make_pack.py` → `docs/character.md` → «Lo zaino addosso».
+
 ## Problemi noti
 - **Una mesh e un osso con lo stesso nome**: il glTF rinomina l'osso (`Bar` → `Bar_2`) e in Godot niente si aggancia più, senza errori. Nomi diversi.
 - Pezzi sottili strappati dalla riduzione: `build.py` li ingrossa di un filo e chiude i vuoti prima di ridurre.
 - Gli occhi e quello che si accende stanno nell'emissione del materiale, un `BaseMaterial3D`: li leggono risveglio (`CoffinWake`) e dissolvenza (`Passing`).
 - **Il corpo che buca i vestiti** quando si china o corre: la pelle finisce poco sotto l'orlo che la copre (il busto dei Legati sotto la corda dei calzoni), non continua dentro. Si vede solo in movimento e da dietro: `look.py --clip=run@.1,... --views=180/5`.
 - Vene e disegni sulla pelle vanno proiettati sulla superficie (`_channels` in `gaunt.py`): segnati a mano con pochi punti finiscono dentro la carne e non si vedono.
+- Trama della stoffa a macchie nere in gioco (zaino di canapa): rilievo dei fili troppo alto (0,005 → 0,002) e l'ombra degli incavi calcolata sulla trama invece che sulla forma liscia.

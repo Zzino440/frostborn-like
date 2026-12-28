@@ -19,6 +19,7 @@ extends Node
 ## non si sovrascrive.
 
 const VERSION := 1
+const BAGS := "res://data/items/bags/"
 const DELAY := 2.0   ## secondi dopo il primo cambiamento: una scrittura per raffica
 const MIN_HEALTH := 0.2   ## si riparte almeno con questa quota della vita massima: chiudere quasi morti non condanna
 const COPIES: Array[String] = ["", ".bak", ".day.bak"]   ## il file e le sue copie, nell'ordine in cui si provano
@@ -153,7 +154,7 @@ func apply(player: Node, data: Dictionary) -> void:
 	var saved: Dictionary = data.get("player", {})
 	var inventory: Inventory = player.inventory
 	var cells: Array = saved.get("inventory", [])
-	inventory.grow_to(int(saved.get("inventory_size", 0)))   # zaini usati; file vecchi senza: resta la misura di base
+	inventory.grow_to(int(saved.get("inventory_size", 0)))   # coi vestiti, sotto, le caselle tornano quelle dello zaino sulla schiena
 	for i in mini(cells.size(), inventory.slots.size()):
 		var slot: Inventory.Slot = inventory.slots[i]
 		var cell = cells[i]
@@ -169,12 +170,24 @@ func apply(player: Node, data: Dictionary) -> void:
 		if item and item.can_wear():
 			worn[item.slot] = item
 			worn_wear[item.slot] = float(saved.get("worn_wear", {}).get(key, 0.0))   # file vecchi senza: come nuovi
+	if not worn.has(ItemData.Slot.BACK) and inventory.slots.size() > player.room_with(null):
+		worn[ItemData.Slot.BACK] = _bag_for(inventory.slots.size())
 	var held := _item(saved.get("held"))
 	player.restore(worn, held if held and held.can_hold() else null, float(saved.get("held_wear", 0.0)), worn_wear)
 	for item_path in in_chests():
 		_item(item_path)   # i bauli li legge la base, saltando quello che non conosce: qui si guarda solo se serve la copia
 	if _skipped:
 		_keep_copy(_source)   # gli oggetti saltati sparirebbero alla prossima scrittura: il file com'era resta a parte
+
+
+## File di quando uno zaino si «usava» e le caselle restavano per sempre: lo zaino che le dava, o quello che ci va più vicino.
+func _bag_for(count: int) -> ItemData:
+	var best: ItemData
+	for file in ResourceLoader.list_directory(BAGS):
+		var bag := load(BAGS + file) as ItemData
+		if bag and (best == null or absi(bag.bag_size - count) < absi(best.bag_size - count)):
+			best = bag
+	return best
 
 
 ## La vita salvata, mai sotto MIN_HEALTH della massima (file vecchi senza: piena). A parte e non in `apply`: prima vestiti,

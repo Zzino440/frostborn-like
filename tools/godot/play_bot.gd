@@ -565,7 +565,7 @@ func _start_later(state: Dictionary) -> void:
 			continue
 		var item: Resource = load(path)
 		if item.bag_size > 0:
-			_player.inventory.grow_to(item.bag_size)
+			_player.wear_item(item)
 		else:
 			_stash[item] = 1
 	for name: String in ["con_salve_base", "con_bandage_base", "con_meat_roast"] + state.get("cures", []):   # chi è arrivato fin qui ne ha da parte
@@ -754,7 +754,10 @@ func _do_something_useful() -> bool:
 			await _wait(UI_SECONDS.build)
 		elif goal.what == "zaino":
 			_bring(goal.item, 1)
-			_player.use_item(goal.item)
+			var before: Resource = _player.equipment.get_item(goal.item.slot)
+			_player.wear_item(goal.item)
+			if before:                    # quello di prima non serve più: non occupa una casella
+				_player.inventory.remove_item(before)
 		return true
 	return false
 

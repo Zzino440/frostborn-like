@@ -128,7 +128,7 @@ Manici/impugnature standard: `brown wooden handle wrapped in leather straps with
 ## Categorie asset (attuali)
 
 - `items/tools` — piccone, accetta, … (strumenti per raccogliere risorse)
-- `items/bags` — zaini e sacchi che allargano lo Zaino (primo: `bag_backpack`, 2026-12-19)
+- `items/bags` — zaini, si indossano sulla schiena e danno le caselle (primo: `bag_backpack`, 2026-12-19)
 - `items/weapons` — armi
 - `items/resources` — materiali (prefisso `res`); `items/consumables` — oggetti che si usano dallo Zaino, come unguento e bende (prefisso `con`, dal 2026-12-19). Senza modello 3D: icona dal concept (`tools/icon_from_concept.py`)
 - `items/wear` — vestiti e armature indossabili (slot testa, torso, mani, gambe, piedi), raggruppati per outfit (`items/wear/<outfit>/`); concept = outfit intero sul PG con `FRAMING_WEAR`, file `wear_outfit_<outfit>_concept_vNN.png`. Dentro un outfit materiali e colori restano coerenti tra i capi
@@ -391,3 +391,5 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 - 2026-12-28 — tolti anche il custode delle rune (`runekeeper`: outfit e tre armi) e gli zaini dopo il primo, scelta dell'utente: confermato solo lo zaino di livello 1, gli altri si rifanno → `TODO.md` → «Scala di progressione da rifare». Tolti dal progetto anche i cinque outfit archiviati di metà dicembre: niente cartelle di archivio, quello che si toglie resta nella storia di git.
 - 2026-12-28 — **armi della serie del corvo** (spada `weapon_sword_raven`, approvata dall'utente): acciaio brunito coi fili chiari, penne d'acciaio, bronzo a treccia, cuoio nero, un granato. Il corvo si dice con le ali (guardia) e la penna incisa (lama), niente teste di corvo. Lancia e ascia seguono la stessa famiglia.
 - 2026-12-28 — **stoffa e zaini nelle icone** (zaino da viaggio, tessuto spesso, approvati dall'utente): lana a spina di pesce color avena, strati gonfi che cedono ai bordi, orlo cucito a mano col filo bruno; niente righe colorate sulla stoffa (rosse provate, tolte dall'utente) e niente bordi a costine, che sembrano cartone. Uno zaino mostra i materiali della sua ricetta.
+- 2026-12-28 — **zaino comune rifatto** (richiesta dell'utente: quello di Tripo, liscio e azzurro, stonava; deve essere «più scarno e piccolo» del raro; da approvare): sacco di canapa bruna stretto da una corda, fondo di cuoio cucito a croce, una toppa. Stessa famiglia del cacciatore povero. Gli zaini si vedono addosso: icona e modello escono dagli stessi volumi.
+- 2026-12-28 — **lo zaino non copre l'outfit**: cinghie solo dietro, niente sul petto (utente: meglio meno realismo che un'imbracatura troppo evidente).

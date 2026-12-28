@@ -20,7 +20,7 @@ const READY_PAUSE := 10000                ## ms: una stazione che finisce di nuo
 const PANEL_KEYS := {KEY_K: &"HeroPanel", KEY_J: &"SagaPanel"}   ## M (Magazzino, solo da casa) la tiene storehouse_button.gd
 
 var _player: Node
-const WEAR_DIR := "res://data/items/wear/"
+const WEAR_DIRS := ["res://data/items/wear/", "res://data/items/bags/"]
 var _warmed := false   ## warm_up già fatto in questa sessione
 var _worn_told := {}   ## oggetti per cui l'avviso «Quasi rotto» è già uscito
 var _ready_told := {}  ## stazione → quando (ms) si è detto che ha finito
@@ -321,10 +321,11 @@ func warm_up() -> void:
 		return
 	_warmed = true
 	var wear: Array[ItemData] = []
-	for file in ResourceLoader.list_directory(WEAR_DIR):
-		var item := load(WEAR_DIR + file) as ItemData
-		if item and item.can_wear():
-			wear.append(item)
+	for dir: String in WEAR_DIRS:
+		for file in ResourceLoader.list_directory(dir):
+			var item := load(dir + file) as ItemData
+			if item and item.can_wear():
+				wear.append(item)
 	for panel: Control in [_inventory, _crafting, _settings]:
 		_toggle(panel, true)
 		if panel == _inventory:
