@@ -220,6 +220,26 @@ def rope(u: np.ndarray, v: np.ndarray, p: np.ndarray, dull: np.ndarray, dark: tu
     return mix(np.asarray(dark) * 0.30, c, smoothstep(0.05, 0.50, round_)), 0.0016 * round_ - 0.0010 * smoothstep(0.5, 1.0, ply) + 0.0004 * hair
 
 
+def bronze(p: np.ndarray, arc: np.ndarray, s: np.ndarray) -> tuple:
+    """Bronzo del corvo: colore, rilievo, ruvidità, metallo."""
+    ratio, fleck = swatch("bronze", arc + 0.2, s, 0.16, 1.0)
+    old = smoothstep(0.48, 0.76, noise(p, 38, 51, 4))
+    c = mix(mix((0.310, 0.222, 0.112), (0.530, 0.400, 0.215), noise(p, 30, 52, 3)), (0.190, 0.135, 0.075), 0.60 * old) * ratio
+    return c, 0.0007 * np.clip(fleck - 1, -0.7, 0.7), 0.44 + 0.22 * old, 0.42 - 0.20 * old
+
+
+def inside(points: tuple, s: np.ndarray, t: np.ndarray) -> np.ndarray:
+    """Distanza dal bordo di un poligono, positiva dentro."""
+    near, hit = np.full(len(s), 1e9, np.float32), np.zeros(len(s), bool)
+    for (s0, t0), (s1, t1) in zip(points, points[1:] + points[:1]):
+        ds, dt = s1 - s0, t1 - t0
+        u = np.clip(((s - s0) * ds + (t - t0) * dt) / (ds * ds + dt * dt), 0, 1)
+        near = np.minimum(near, np.hypot(s - s0 - u * ds, t - t0 - u * dt))
+        if dt:
+            hit ^= ((t0 > t) != (t1 > t)) & (s < s0 + ds * (t - t0) / dt)
+    return np.where(hit, near, -near)
+
+
 def braid(across: np.ndarray, a: np.ndarray, pace: np.ndarray, reach: float, thick: float, gap: float) -> tuple:
     """Treccia di tre nastri che passano uno sopra l'altro: (rilievo con segno, quanto si è vicini al mezzo del nastro)."""
     signed, high = [], []

@@ -64,6 +64,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 
 L'utente ha fatto togliere guardiano e custode delle rune (armi e outfit, metodo vecchio) e gli zaini dopo il primo per avere ordine; la scala si rifà con calma, un passo alla volta. Buchi lasciati apposta → `docs/balance.md` → «Quattro gradi di equipaggiamento»:
 - [ ] Armi corpo a corpo del grado 3 (livelli 14–17): lancia, spada, ascia. I numeri aspettano in `docs/balance.md` → «Armi». Poi rimetterle in ricette, bauli (`ChestLoot.GEAR`), viandanti delle terre rosse (`Wanderers.WEAPONS`), incudine (testi), traguardo e scala in `balance_report.gd`, e rimisurare gli scontri rossi.
+  - Spada del corvo (`weapon_sword_raven`): candidata del 2026-12-28 da `tools/blender/make_sword_raven.py`, in attesa dell'ok dell'utente; poi icona e ingresso nel gioco.
 - [ ] Impresa della saga «Un'arma del guardiano» (200 Fama) tolta: rimetterne una con la prima arma nuova.
 - [ ] Seax di ferro e lancia d'osso non diventano più niente.
 - [ ] Armi corpo a corpo del grado 4: oggi c'è solo il martello di Ketill (dal Fabbro). Il livello 24 non apre niente (`OPEN_HOLES` in `balance_report.gd`: togliere il 24 quando arrivano). Rimettere anche l'impresa «Un'arma che si ricorda» (250 Fama, evento `made_set`, ancora nel codice).

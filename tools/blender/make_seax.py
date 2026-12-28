@@ -18,6 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 from atlas_paint import noise, smoothstep, store, texels
+from long_piece import inside as shape
 
 args = sys.argv[sys.argv.index("--") + 1:]
 out = args[0]
@@ -186,18 +187,6 @@ def grain(p: np.ndarray, stretch: tuple, seed: int, octaves: int = 3) -> np.ndar
 def bronze(p: np.ndarray, seed: int) -> tuple:
     old = smoothstep(0.45, 0.80, noise(p, 130, seed + 1, 4)) * 0.45
     return mix(mix((0.36, 0.270, 0.145), (0.63, 0.495, 0.285), noise(p, 75, seed, 3)), (0.19, 0.155, 0.10), old), 0.40 + 0.28 * old, 0.72 - 0.25 * old
-
-
-def shape(points: tuple, s: np.ndarray, t: np.ndarray) -> np.ndarray:
-    """Distanza dal bordo di un poligono, positiva dentro."""
-    near, inside = np.full(len(s), 1e9, np.float32), np.zeros(len(s), bool)
-    for (s0, t0), (s1, t1) in zip(points, points[1:] + points[:1]):
-        ds, dt = s1 - s0, t1 - t0
-        u = np.clip(((s - s0) * ds + (t - t0) * dt) / (ds * ds + dt * dt), 0, 1)
-        near = np.minimum(near, np.hypot(s - s0 - u * ds, t - t0 - u * dt))
-        if dt:
-            inside ^= ((t0 > t) != (t1 > t)) & (s < s0 + ds * (t - t0) / dt)
-    return np.where(inside, near, -near)
 
 
 def braid(q: np.ndarray, w: np.ndarray, reach, wave: float, thick, gap: float) -> tuple:
