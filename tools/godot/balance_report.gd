@@ -57,6 +57,7 @@ const MILESTONES := [
 	["Seax di ferro", {&"weapon_seax_iron": 1}, 5.0, 12.0],
 	["Arco di tasso", {&"weapon_bow_base": 1}, 1.5, 3.0],
 	["Arco di corno", {&"weapon_bow_horn": 1}, 5.0, 12.0],
+	["Spada del corvo", {&"weapon_sword_raven": 1}, 15.0, 32.0],
 	["Arco del corvo", {&"weapon_bow_raven": 1}, 15.0, 32.0],
 	["Attrezzo rinforzato", {&"tool_pickaxe_hard": 1}, 15.0, 28.0],
 ]
@@ -68,7 +69,7 @@ const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
 const TIERS := [
 	[["hunter"], [&"weapon_spear_bone", &"weapon_bow_base"], 20, 1, 7],
 	[["studded", "bulwark"], [&"weapon_sword_steel", &"weapon_seax_iron", &"weapon_axe_war", &"weapon_bow_horn"], 40, 7, 12],
-	[["explorer", "raven"], [&"weapon_bow_raven"], 60, 12, 18],
+	[["explorer", "raven"], [&"weapon_sword_raven", &"weapon_bow_raven"], 60, 12, 18],
 	[["wolf", "jarl"], [], 80, 18, 25],
 ]
 const GROWING := 25          ## livelli che devono aprire qualcosa (Progress.GROWING)
@@ -109,9 +110,9 @@ const MEND_WEAR := [0.2, 0.5]
 const WORN_IN := {
 	"pine_forest": ["hunter", &"weapon_spear_bone", &"tool_axe_base", &"tool_pickaxe_base"],
 	"stone_field": ["studded", &"weapon_sword_steel", &"tool_axe_iron", &"tool_pickaxe_iron"],
-	"dark_wood": ["explorer", &"weapon_sword_steel", &"tool_axe_hard", &"tool_pickaxe_hard"],
-	"rock_gorge": ["explorer", &"weapon_sword_steel", &"tool_axe_hard", &"tool_pickaxe_hard"],
-	"dead_forest": ["wolf", &"weapon_sword_steel", &"tool_axe_hard", &"tool_pickaxe_hard"],
+	"dark_wood": ["explorer", &"weapon_sword_raven", &"tool_axe_hard", &"tool_pickaxe_hard"],
+	"rock_gorge": ["explorer", &"weapon_sword_raven", &"tool_axe_hard", &"tool_pickaxe_hard"],
+	"dead_forest": ["wolf", &"weapon_sword_raven", &"tool_axe_hard", &"tool_pickaxe_hard"],
 	"iron_peaks": ["jarl", &"weapon_axe_war", &"tool_axe_hard", &"tool_pickaxe_hard"],
 }
 ## Colpi presi da ogni nemico secondo la mano di chi gioca (`fight_cost.gd`, 2026-12-24): chi schiva spende meno.
@@ -140,12 +141,12 @@ const ACTS := [
 		wear = ["", "studded"], better = [], use = {&"con_salve_base": 4.0, &"con_meat_roast": 1.0}, meat = 2.0, from_foes = 15, helpers = false, gardens = 1, last = true},
 	{name = "II", trips = 16, make = {&"hearth_4": 1, &"hearth_5": 1, &"build_loom": 1, &"build_anvil": 1, &"build_chest_wood": 2, &"build_floor_plank": 12,
 		&"build_wall_log": 14, &"build_banner_wool": 1, &"build_trophy_bear": 1, &"weapon_sword_steel": 1, &"tool_axe_iron": 1},
-		wear = ["studded", "explorer"], better = [[&"tool_pickaxe_hard", &"tool_pickaxe_iron"], [&"tool_axe_hard", &"tool_axe_iron"]],
+		wear = ["studded", "explorer"], better = [[&"weapon_sword_raven", &"weapon_sword_steel"], [&"tool_pickaxe_hard", &"tool_pickaxe_iron"], [&"tool_axe_hard", &"tool_axe_iron"]],
 		use = {&"con_bandage_base": 3.0, &"con_salve_base": 2.0, &"con_stew_hunter": 1.0, &"con_mead_berry": 0.5}, meat = 5.0, from_foes = 4, helpers = true, gardens = 2, last = true},
 	{name = "III", trips = 22, make = {&"hearth_6": 1, &"hearth_7": 1, &"build_rune_altar": 1, &"build_chest_wood": 2, &"build_floor_plank": 8, &"build_wall_log": 10},
 		wear = ["explorer", "wolf"], better = [],
 		use = {&"con_bandage_base": 4.0, &"con_stew_hunter": 1.0, &"con_mead_berry": 1.0, &"con_broth_bone": 0.5}, meat = 4.5, from_foes = 6, helpers = true, gardens = 2, last = false},
-	{name = "dopo", trips = 60, make = {&"build_floor_plank": 20, &"build_wall_log": 24, &"tool_pickaxe_hard": 1, &"tool_axe_hard": 1, &"weapon_sword_steel": 1},
+	{name = "dopo", trips = 60, make = {&"build_floor_plank": 20, &"build_wall_log": 24, &"tool_pickaxe_hard": 1, &"tool_axe_hard": 1, &"weapon_sword_raven": 1},
 		wear = [], better = [], use = {&"con_bandage_base": 4.0, &"con_stew_hunter": 1.0, &"con_mead_berry": 1.0, &"con_broth_bone": 0.5}, meat = 4.5, from_foes = 6,
 		helpers = true, gardens = 2, last = false},
 ]

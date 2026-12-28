@@ -330,6 +330,8 @@ func _ravens() -> void:
 	var closed_then: Array = _saga.done.duplicate()
 	_saga._load({"done": ["saga_runekeeper_coat"]})
 	_check(_saga.done == [&"saga_epic_coat"], "impresa che ha cambiato nome: resta chiusa")
+	_saga._load({"done": ["saga_warden_weapon"]})
+	_check(_saga.done == [&"saga_raven_weapon"], "chi aveva fatto l'arma del guardiano non rifà quella del corvo")
 	_saga._load({"stones": ["stone_pine_1"], "done": closed_then})
 
 

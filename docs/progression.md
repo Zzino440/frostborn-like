@@ -71,7 +71,7 @@ Ogni gradino costa 2,5–3 volte il precedente e chiede un materiale della terra
 |---|---|---|---|
 | 1 comune | **da cacciatore** 8 / 15% | lancia 25, lancia d'osso 32 | ossa, fune, tessuto, pelli |
 | 2 non comune | **del battitore** (`studded`) o, dal 2026-12-24, **del veterano** (`bulwark`) 12 / 30% | spada di ferro 78, ascia da guerra 105 | ferro, cuoio, chiodi |
-| 3 raro | **dell'esploratore** (`explorer`, dal 2026-12-23) o, dal 2026-12-24, **del corvo** (`raven`) 16 / 45% | solo l'arco del corvo; corpo a corpo da rifare (`TODO.md` → «Scala di progressione da rifare») | rame, legno duro, pelliccia d'orso (corvo: ferro), argento del tumulo |
+| 3 raro | **dell'esploratore** (`explorer`, dal 2026-12-23) o, dal 2026-12-24, **del corvo** (`raven`) 16 / 45% | spada e arco del corvo; lancia e ascia da rifare (`TODO.md` → «Scala di progressione da rifare») | rame, legno duro, pelliccia d'orso (corvo: ferro), argento del tumulo |
 | 4 epico | **del signore dei lupi** (`wolf`, 2026-12-24) o **dello jarl** (`jarl`, 2026-12-25) 20 / 60% (il custode `runekeeper` è stato tolto il 2026-12-28) | solo il martello di Ketill; le altre da rifare | acciaio, cristalli di gelo, schegge runiche, argento |
 
 - **Il vestito è il salto più grosso** (2026-12-27): ogni gradino toglie 15 punti in più ai colpi, e i nemici della terra dopo picchiano in proporzione. La serie del guerriero ha più difesa (16 · 22 · 28) → [balance.md](balance.md) → «Quattro gradi di equipaggiamento».

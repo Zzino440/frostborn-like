@@ -12,7 +12,7 @@ const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
 const TIERS := {
 	"hunter": [20, ["spear_bone"]],
 	"studded": [40, ["sword_steel", "seax_iron", "axe_war"]],
-	"explorer": [60, ["bow_raven"]],
+	"explorer": [60, ["sword_raven", "bow_raven"]],
 	"wolf": [80, ["hammer_smith"]],
 }
 const STOUT := {bulwark = 16.0 / 12.0, raven = 22.0 / 16.0, jarl = 28.0 / 20.0}   ## difesa del guerriero, su quella del cacciatore dello stesso grado

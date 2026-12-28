@@ -124,10 +124,10 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 |---|---|---|---|---|---|---|---|---|
 | 1 cacciatore | pelle, ossa, fune, tessuto | lancia d'osso | a mano | 2–5 | 20 | 8 / **15%** | 6,2 min | 2,1 min |
 | 2 battitore o veterano | + lingotti, chiodi, cuoio | spada di ferro, seax, ascia da guerra | fucina | 8–11 | 40 | 12 / **30%** | 16,2 min | 9,7–11,2 min |
-| 3 esploratore o corvo | + rame, argento, pelliccia d'orso (corvo: ferro al suo posto) | solo arco del corvo (corpo a corpo: buco, sotto) | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / **45%** | 41,6 min | 14,5–28,5 min |
+| 3 esploratore o corvo | + rame, argento, pelliccia d'orso (corvo: ferro al suo posto) | spada e arco del corvo (lancia e ascia: buco, sotto) | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / **45%** | 41,6 min | 14,5–28,5 min |
 | 4 signore dei lupi o jarl (armi: solo il martello di Ketill) | + acciaio, schegge runiche, argento (lupo: anche pelli di lupo; jarl: rame) | nessuna da creare | pietra delle rune; stivali e bracciali all'incudine | 19–22 | 80 | 20 / **60%** | 110 min | 43–74 min |
 
-**Guardiano e custode delle rune sono stati tolti** (2026-12-28, scelta dell'utente: roba fatta col metodo vecchio, si rifà la scala un passo alla volta). Via i capi e le armi `warden` e `runekeeper` e gli zaini dopo il primo. **Buchi lasciati apposta**, da riempire con le cose nuove: nessuna arma corpo a corpo da creare dopo il grado 2 (spada di ferro e ascia da guerra, 77 danni al secondo contro i 100 e 130 dei gradi 3 e 4), solo il martello di Ketill dal Fabbro; i viandanti delle terre rosse portano armi di ferro; seax e lancia d'osso non diventano più niente; lo Zaino si ferma a 20 caselle; il livello 24 non apre niente. Premi dei re provvisori: Skarde il cappuccio del lupo, il Senza Nome elmo e braghe dello jarl. I numeri qui sotto misurati «col grado 3» o «col grado 4» sono di prima, con le armi tolte → «I re misurati», `TODO.md` → «Scala di progressione da rifare».
+**Guardiano e custode delle rune sono stati tolti** (2026-12-28, scelta dell'utente: roba fatta col metodo vecchio, si rifà la scala un passo alla volta). Via i capi e le armi `warden` e `runekeeper` e gli zaini dopo il primo. **Buchi lasciati apposta**, da riempire con le cose nuove: dal 2026-12-28 il grado 3 ha di nuovo una spada, quella del corvo; mancano lancia e ascia del grado 3 e ogni arma da creare del grado 4 (130 danni al secondo), dove c'è solo il martello di Ketill dal Fabbro; la lancia d'osso e l'ascia da guerra non diventano niente; lo Zaino si ferma a 20 caselle; il livello 24 non apre niente. Premi dei re provvisori: Skarde il cappuccio del lupo, il Senza Nome elmo e braghe dello jarl. I numeri qui sotto misurati «col grado 3» o «col grado 4» sono di prima, con le armi tolte → «I re misurati», `TODO.md` → «Scala di progressione da rifare».
 
 - **Ogni grado toglie 15 punti in più ai colpi** (2026-12-27, l'utente: «passare da un item all'altro sia un vero salto»; prima 15 · 22 · 30 · 37%, e a chi schivava bene l'abito non serviva) e i nemici picchiano in proporzione. Col grado giusto si sente poco più di prima, con uno in meno si perde quasi il doppio, con due circa il triplo → «Quanto costa uno scontro». In percentuale e non in punti di difesa: tanta difesa fissa renderebbe innocui i nemici delle terre verdi che tornano più avanti. Divisa fra i capi: elmo e bracciali 4 · 6 · 8%, giacca 10 · 15 · 20%, braghe e stivali 6 · 9 · 12%. Tetto con rune e doni 75% (`Health.MAX_REDUCTION`).
 - **Due vestiti del grado 2** (2026-12-24, serie del guerriero): il veterano (`bulwark`) sta accanto al battitore, stessi livelli, stazione, difesa, Forza e segni. Finché la serie non è finita è una scelta d'aspetto; poi «Armature per tipo», qui sotto. Costa più ferro e meno cuoio: oltre ai pezzi da cacciatore, 13 minerali di ferro contro 9 e una pelle contro quasi 5. Lavoro attivo 16,3 min contro 16,2. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia.
@@ -184,12 +184,14 @@ Dati per scontati da Claude, da dire se non vanno: i segni per grado restano e s
 | legno | 45 | 25 | — | — |
 | 1 cacciatore | 59 | 32 | — | — |
 | 2 battitore | 77 | — | 47 | 71 |
-| 3 (armi tolte il 2026-12-28, numeri per le nuove) | 100 | 54 | 60 | 91 |
+| 3 (spada del corvo; lancia e ascia da fare, numeri pronti) | 100 | 54 | 60 | 91 |
 | 4 (oggi solo il martello; numeri pronti per le armi nuove) | 130 | 70 | 80 | 118 |
 
 (2026-12-23, catene: la tabella dà il danno dell'arma; i primi due colpi ne fanno 0,8–0,87, il terzo 1,2–1,31 (`ActionData.power`), il danno al secondo resta questo.)
 
-(2026-12-25, **seax di ferro** `weapon_seax_iron`, grado 2 accanto a spada e ascia: danno 40 ogni ~0,53 s, 75 al secondo come la spada; più svelto ma più corto, 1,45 m, ventaglio 100°. 780 usi: dura gli stessi scontri. 4 lingotti, 1 asse, 6 chiodi, 6 strisce: 9,5 min di lavoro contro 9,7; si ripara con 3 lingotti (44%). Dal 2026-12-28 non diventa più niente (diventava la spada del guardiano, tolta). Numeri di Claude.)
+(2026-12-25, **seax di ferro** `weapon_seax_iron`, grado 2 accanto a spada e ascia: danno 40 ogni ~0,53 s, 75 al secondo come la spada; più svelto ma più corto, 1,45 m, ventaglio 100°. 780 usi: dura gli stessi scontri. 4 lingotti, 1 asse, 6 chiodi, 6 strisce: 9,5 min di lavoro contro 9,7; si ripara con 3 lingotti (44%). Dal 2026-12-28 diventa la spada del corvo. Numeri di Claude.)
+
+(2026-12-28, **spada del corvo** `weapon_sword_raven`, grado 3, prima arma corpo a corpo nuova dopo quelle del guardiano; stessi numeri della sua spada: danno 60 ogni 0,63 s (95 al secondo, la spada di ferro 75), ventaglio 110°, Forza 22, 930 usi. Dalla spada di ferro **o dal seax** (due ricette, stesso prezzo) con 7 rame, 1 asse dura, 2 strisce, 2 argento, incudine, livello 16: 24,8 min di lavoro; si ripara con 7 rame (49%). Scontri delle terre rosse rimisurati: 39% di vita persa a mano normale (12 prove a gruppetto), 21% a mano brava (6 prove), dentro le fasce; Skarde → «I re misurati». Anche nei bauli del grado 3 e in mano ai viandanti delle terre rosse.)
 
 (2026-12-25, **martello di Ketill** `weapon_hammer_smith`, grado 4, non si crea: solo dallo scrigno del Fabbro, una discesa su cinque e sicuro entro la quinta. Danno 106 con i tempi dell'ascia (~117 al secondo) più le braci del terzo colpo, 3 bruciature da 12 (~14 al secondo): 130 come le altre armi del grado, se chi le prende ci resta sopra; di più contro un gruppo. Forza 30, 1.250 usi, si ripara con 10 acciai. Dal 2026-12-28 è l'unica arma del grado 4: è il premio di chi torna da Ketill. `balance_report.gd` conta le braci e lo controlla (`UNIQUES`). Numeri di Claude.)
 
@@ -219,7 +221,7 @@ Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o 
 |---|---|---|---|
 | 1 | attrezzi di pietra, lancia, fune, unguento, baule, banco, assi; cucina e altri arredi, che aspettano il focolare | 14 | piccone rinforzato, braghe dell'esploratore e del corvo |
 | 2 | bende, guanti da cacciatore | 15 | accetta rinforzata, arco del corvo, cappello dell'esploratore, elmo del corvo |
-| 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | giacca dell'esploratore, corazza del corvo |
+| 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | spada del corvo, giacca dell'esploratore, corazza del corvo |
 | 4 | fucina, lingotti, braghe da cacciatore | 17 | (runa) |
 | 5 | chiodi, casacca da cacciatore | 18 | lingotto d'acciaio, pozione di gelo |
 | 6 | zaino, conceria, cuoio, strisce | 19 | stivali e guanti del lupo e dello jarl |
@@ -424,7 +426,7 @@ Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. L
 | Lancia di legno; piccone e accetta di pietra | 4 Legno; 4 Pietra | 40–50% |
 | Lancia d'osso | 3 Ossa | 48% |
 | Spada e seax di ferro, ascia da guerra; piccone e accetta di ferro | 3, 3, 4; 3 Lingotti di ferro | 44–50% |
-| Arco del corvo; attrezzi rinforzati | 7; 6 Lingotti di rame | 48–49% |
+| Spada e arco del corvo; attrezzi rinforzati | 7; 6 Lingotti di rame | 48–49% |
 
 **Quanto pesa** (sezioni «RIPARARE» e «MANUTENZIONE» di `balance_report.gd`: nemici, nodi e bottino veri di ogni terra; colpi presi per nemico misurati con `fight_cost.gd`). Vestiti, arma e attrezzi insieme, in secondi di lavoro su quello che rende una visita:
 
@@ -562,6 +564,8 @@ L'utente: «boss più sfidanti», «necessario impegnarsi». Numeri di Claude, d
 - **Il giocatore automatico guarda il lampo**: i colpi trattenuti e il ritmo che cambia ([combat.md](combat.md) → «Nemici meno a memoria») a lui non costano niente, a una persona sì. Per questo si sta dalla parte facile dei traguardi.
 - **Coi gesti nuovi non cambia** (2026-12-28, un gesto per mossa e un passo nel colpo): Vemund 15 su 20 in 45 s (grado 2: 12 su 12, 31 s), Ketill 16 su 20 in 56 s, Skarde 16 su 20 in 57 s, Senza Nome 16 su 20 in 66 s. Nessun numero toccato.
 - **Senza le armi del custode** (2026-12-28, 8 semi a riga: indicativo): Skarde con esploratore e spada di ferro 1 su 8 in circa 66 s, col martello di Ketill 6 su 8 in 43 s; Senza Nome con lo jarl e la spada di ferro 4 su 8 in 95 s, col signore dei lupi e il martello 7 su 8 in 50 s. Finché non ci sono le armi nuove il martello è la strada giusta: è un buco noto, i re non si toccano.
+- **Con la spada del corvo** (2026-12-28, 24 semi): Skarde con l'esploratore, livello 22, 17 su 24 in 52 s: di nuovo nei traguardi, senza toccare il re. Resta il buco del grado 4 contro il Senza Nome.
+- **Più semi insieme: una cartella di salvataggio per uno.** `king_arena.gd` scrive sempre nella stessa e due lanci in parallelo si cancellano il file (alcuni si chiudono senza riga `RE`). Su Linux basta `XDG_DATA_HOME=<cartella diversa>` a ogni lancio.
 - **Per giudicare un re servono almeno 12 semi, meglio 24**: con 12 il caso sposta il risultato di 15 punti. Il primo re si misura anche con `--whole`: davanti alla sala si arriva con parte delle cure già usate.
 - **La settima discesa bloccata** della misura del 2026-12-22 era un difetto di `king_arena.gd`, non del gioco: portava il giocatore oltre la porta ad anelli senza aprirla, e sulla soglia la sala si spegneva col re dentro. Corretto.
 - **Cura man mano** (2026-12-24): scelti circa 10 punti al secondo; a 7 il primo re diventava un muro (0 su 3).

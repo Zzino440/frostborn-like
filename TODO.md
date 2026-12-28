@@ -63,10 +63,10 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 ## Scala di progressione da rifare (2026-12-28)
 
 L'utente ha fatto togliere guardiano e custode delle rune (armi e outfit, metodo vecchio) e gli zaini dopo il primo per avere ordine; la scala si rifà con calma, un passo alla volta. Buchi lasciati apposta → `docs/balance.md` → «Quattro gradi di equipaggiamento»:
-- [ ] Armi corpo a corpo del grado 3 (livelli 14–17): lancia, spada, ascia. I numeri aspettano in `docs/balance.md` → «Armi». Poi rimetterle in ricette, bauli (`ChestLoot.GEAR`), viandanti delle terre rosse (`Wanderers.WEAPONS`), incudine (testi), traguardo e scala in `balance_report.gd`, e rimisurare gli scontri rossi.
-  - Spada del corvo (`weapon_sword_raven`): modello v01 approvato il 2026-12-28 (`tools/blender/make_sword_raven.py`); manca l'ok sull'icona, poi l'ingresso nel gioco.
-- [ ] Impresa della saga «Un'arma del guardiano» (200 Fama) tolta: rimetterne una con la prima arma nuova.
-- [ ] Seax di ferro e lancia d'osso non diventano più niente.
+- [ ] Armi corpo a corpo del grado 3: restano **lancia** (livello 14) e **ascia** (livello 17, che oggi apre solo una runa). I numeri aspettano in `docs/balance.md` → «Armi». Poi ricetta (dalla lancia d'osso e dall'ascia da guerra), bauli (`ChestLoot.GEAR`), viandanti delle terre rosse (`Wanderers.WEAPONS`), testo della saga (`saga_raven_weapon`), traguardo e scala in `balance_report.gd`. La strada è quella della spada.
+  - [x] Spada del corvo (`weapon_sword_raven`, 2026-12-28): modello e icona v01 approvati, nel gioco → `docs/balance.md` → «Armi». Da provare con F5 e sul telefono.
+- [x] Passo della saga «Un'arma del corvo» (200 Fama) al posto di «Un'arma del guardiano» (2026-12-28).
+- [ ] Lancia d'osso e ascia da guerra non diventano niente (il seax, dal 2026-12-28, diventa la spada del corvo).
 - [ ] Armi corpo a corpo del grado 4: oggi c'è solo il martello di Ketill (dal Fabbro). Il livello 24 non apre niente (`OPEN_HOLES` in `balance_report.gd`: togliere il 24 quando arrivano). Rimettere anche l'impresa «Un'arma che si ricorda» (250 Fama, evento `made_set`, ancora nel codice).
 - [ ] Premi di Skarde (cappuccio del lupo) e del Senza Nome (elmo o braghe dello jarl): provvisori, da sostituire con armi loro (`uniques` in `BarrowData` e gli stessi pezzi in `PlaceData.chests`).
 - [ ] Senza Nome: veste lo jarl per non restare nudo; decidere il suo aspetto vero quando si rifà la sua sala.

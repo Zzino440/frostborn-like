@@ -38,7 +38,7 @@ const ICONS := {
 enum Ending { NONE, NAMED, SUNG }
 
 ## Obiettivi che hanno cambiato id: chi li aveva già chiusi in un salvataggio vecchio non li ritrova da fare.
-const RENAMED := {&"saga_runekeeper_coat": &"saga_epic_coat"}
+const RENAMED := {&"saga_runekeeper_coat": &"saga_epic_coat", &"saga_warden_weapon": &"saga_raven_weapon"}
 
 var tallies := {}                               ## «fatto:bersaglio» → quante volte; «fatto:» = con qualunque bersaglio
 var done: Array[StringName] = []                ## obiettivi chiusi

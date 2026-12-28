@@ -18,7 +18,7 @@ const GEAR := [                        ## armi e attrezzi di ogni grado (0 = i p
 	["weapons/weapon_spear_base", "tools/tool_axe_base", "tools/tool_pickaxe_base"],
 	["weapons/weapon_spear_bone", "weapons/weapon_bow_base"],
 	["weapons/weapon_sword_steel", "weapons/weapon_seax_iron", "weapons/weapon_axe_war", "weapons/weapon_bow_horn", "tools/tool_axe_iron", "tools/tool_pickaxe_iron"],
-	["weapons/weapon_bow_raven", "tools/tool_axe_hard", "tools/tool_pickaxe_hard"],
+	["weapons/weapon_sword_raven", "weapons/weapon_bow_raven", "tools/tool_axe_hard", "tools/tool_pickaxe_hard"],
 	[],                                ## le armi del grado 4 sono da rifare (TODO.md → «Scala di progressione da rifare»)
 ]
 const TIER_LEVEL := [1, 2, 8, 13, 19]  ## da questo livello di Fama il grado è a portata…
