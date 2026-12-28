@@ -50,7 +50,7 @@ Come cresce chi gioca, dal primo ramo raccolto al proprio nome inciso nella piet
 ## Fama: i livelli
 
 - Per passare dal livello *n* al successivo servono **100 × n** punti fino al 3 e **250 × n** dal 4 (dal 2026-12-28; prima 100 × n fino in fondo): **74.100** fino al 25, ~12 h. I primi tre si fanno in un'uscita o due, come prima; poi un'uscita vale da due terzi di livello nel primo atto a un terzo nel finale. 3 di vita a livello. Oltre il 25 ogni livello costa 6.250 e dà una runa, finché ce ne sono.
-- **Perché più cari**: con l'economia severa si fa il triplo delle uscite; coi livelli di prima si sarebbe arrivati al 25 a metà storia, e da lì in poi nessun livello avrebbe aperto più niente.
+- **Perché più cari**: con l'economia severa i materiali chiedono più del doppio delle uscite; coi livelli di prima si sarebbe arrivati al 25 a metà storia, e da lì in poi nessun livello avrebbe aperto più niente.
 - **Ogni livello apre qualcosa di visibile**: ricette nuove (`RecipeData.level`, prima si vedono col lucchetto) o una runa (3, 5, 7…). È l'aggancio che l'utente aveva già previsto («quando arrivano i livelli basta agganciarli», `gameplay.md` → «Progressione delle stazioni»).
 - **Mai un muro**: il livello di una ricetta sta sotto quello a cui si arriva giocando quando se ne hanno i materiali (controllo in `balance.md`).
 - Il livello non chiude mai un luogo: la Forza consigliata è un consiglio.
