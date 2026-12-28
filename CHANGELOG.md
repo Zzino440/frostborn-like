@@ -8,6 +8,7 @@ Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 - Tolti anche il custode delle rune (outfit e tre armi), gli zaini dopo il primo e i file vecchi di cacciatore e borchiato. Il Senza Nome veste lo jarl; Skarde e il Senza Nome lasciano per ora un pezzo epico già pronto. Resta una sola arma epica, il martello di Ketill.
 - Tolti dal progetto i file dei cinque outfit archiviati (`base`, `huscarl`, `seidr`, `berserker`, `raider`), già fuori dal gioco dal 2026-12-16.
 - Spada del corvo, la prima arma corpo a corpo rara della scala nuova: all'incudine dalla spada di ferro o dal seax (livello 16), nei bauli e in mano ai viandanti delle terre rosse; nella saga il passo «Un'arma del corvo».
+- Zaino da viaggio, raro: porta lo Zaino a 25 caselle per sempre (livello 15). Due materiali nuovi: il tessuto spesso, al telaio, e gli anelli di ferro, che si trovano solo nelle cripte e nei bauli delle terre arancioni e rosse.
 
 ## v0.13.0 (2026-12-28, `develop`)
 

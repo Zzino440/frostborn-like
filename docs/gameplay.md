@@ -587,15 +587,16 @@ Richiesta dell'utente: «Giocatori IA nelle zone: fanno le stesse cose del gioca
 
 Quanto valgono le borse: [balance.md](balance.md) → «Viandanti». Prova headless `tools/godot/test_wanderers.gd` → `WANDERERS ok`. Per vederne uno subito: menu cheat → Mappa → «Un viandante vicino a te».
 
-## Zaino: caselle e primo zaino (scelte dell'utente del 2026-12-19)
+## Zaino: caselle e zaini (scelte dell'utente del 2026-12-19 e 28)
 
 Allineato ai dati di Frostborn (wiki dei fan: 15 caselle di base, massimo 30, zaino +5 presto, sacco +10 molto dopo).
 - **15 caselle** all'inizio (`Inventory.size`), griglia da 5 colonne in Zaino, Bottino e Stazioni.
 - **Primo zaino** `bag_backpack_base` (`data/items/bags/`): a mano nel Crafting con 2 tessuti, 2 funi, 2 cuoi (come in Frostborn), 4 s. «Usa» dallo Zaino lo consuma e porta lo Zaino a **20 caselle per sempre** (`ItemData.bag_size` = caselle dopo l'uso; uno zaino non più grande non fa nulla e resta). Non si perde alla morte (si perde il contenuto, non le caselle). Salvato in `player.inventory_size`; i salvataggi vecchi senza tornano a 15 (le caselle oltre la 15 si perdono: per le prove, nuova partita).
 - Traguardo «Primo zaino» (telaio + zaino) in `balance_report.gd`: 6 minuti di lavoro attivo, `BALANCE ok`.
 - **Pile al massimo 20** per tutti i materiali (prima 100); attrezzi e armi 1, bauli 4. Da rivedere quando arriveranno livelli e abilità (un potenziamento delle pile è un'idea, non deciso).
-- Gli zaini dopo il primo (di cuoio, del guardiano, del custode) sono stati tolti il 2026-12-28: confermato solo questo, gli altri si rifanno → `TODO.md` → «Scala di progressione da rifare».
-- Poi: sacco da +10 (30 caselle) più avanti; icona e modello dello zaino da fare (oggi segnaposto col nome).
+- **Zaino da viaggio** `bag_backpack_travel` (raro, livello 15, 2026-12-28; icone, 25 caselle e ricetta approvate dall'utente): a mano nel Crafting con 8 tessuto spesso, 6 cuoi, 4 strisce, 4 anelli di ferro. «Usa» porta lo Zaino a **25 caselle per sempre**: vale due zaini base, al posto del primo e non in più.
+- **Due materiali nuovi**: `res_cloth_thick` *Tessuto spesso* (telaio, 2 tessuti → 1; il telaio sceglie la ricetta dal materiale messo sopra) e `res_ring_iron` *Anelli di ferro*, che **non si fanno, si trovano**: 2 sempre dal morto col nome delle cripte arancioni e rosse, 1 ogni tanto nei bauli buoni e sorvegliati di quelle terre (`needed_items`, finché lo zaino non è fatto). Numeri: `docs/balance.md` → «Prezzi».
+- Ci sono solo questi due zaini: quelli di cuoio, del guardiano e del custode sono stati tolti il 2026-12-28. Un gradino epico oltre le 25 caselle: da decidere.
 - Prova headless `tools/godot/test_backpack.gd` (`BACKPACK ok`).
 
 ## Piano (ordine proposto)

@@ -388,7 +388,7 @@ Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto 
 
 - **Dove**: la scala è un luogo unico della terra (`CryptEntrance`, scelta da `CryptLog`; una forma per terra: «Gli ingressi»): mai alla prima visita, sempre alla seconda, poi circa 6 volte su 10. Sotto, la cripta si costruisce a 400 m nella stessa mappa: morire, uscire e salvare seguono le regole della terra, e risalendo fuori non è cambiato niente.
 - **Chi c'è**: dodici morti con un nome e un modo loro di combattere (`data/crypts/dead/`, mosse in `moves/`), pescati senza ripetersi subito. Chi si avvicina alla bara lo sveglia e la grata si chiude; caduto lui sale il corredo e si toglie la sbarra alla porta in fondo, dietro cui c'è la scala.
-- **Premio**: un sigillo (la prima volta per terra), poi argento quando ce ne sono abbastanza; ogni tanto una cosa per la casa. **Nelle terre rosse, una volta su quattro, un pezzo già pronto** (2026-12-27; `CryptData.gear_odds`): stesse regole dei bauli buoni ([balance.md](balance.md) → «Bottino delle rovine»).
+- **Premio**: un sigillo (la prima volta per terra), poi argento quando ce ne sono abbastanza; ogni tanto una cosa per la casa. **Nelle terre arancioni e rosse sempre 2 anelli di ferro** (2026-12-28), per lo zaino da viaggio. **Nelle terre rosse, una volta su quattro, un pezzo già pronto** (2026-12-27; `CryptData.gear_odds`): stesse regole dei bauli buoni ([balance.md](balance.md) → «Bottino delle rovine»).
 - Dentro la nebbia delle terre è spenta (`ambience`): attorno alle stanze c'è la spaccatura («Oltre i muri»). Prova: `test_crypts.gd`.
 
 ## Gli ingressi (2026-12-27, da approvare)

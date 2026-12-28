@@ -36,6 +36,7 @@
 [ext_resource type="Resource" path="res://data/items/consumables/con_salve_base.tres" id="e53"]
 [ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="e54"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="e55"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ring_iron.tres" id="ring_iron"]
 [ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="leather_strip"]
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e56"]
 [ext_resource type="PackedScene" path="res://game/systems/audio/ambiences/ambience_dark_wood.tscn" id="amb_scene"]
@@ -126,7 +127,7 @@ good_chance = 0.3
 rich_items = Array[ItemData]([ExtResource("e52"), ExtResource("e48"), ExtResource("e53"), ExtResource("e54"), ExtResource("e55")])
 rich_counts = Array[Vector2i]([Vector2i(2, 3), Vector2i(1, 2), Vector2i(1, 2), Vector2i(2, 3), Vector2i(1, 1)])
 rich_odds = PackedFloat32Array(1, 0.8, 0.6, 0.6, 0.35)
-needed_items = Array[ItemData]([ExtResource("e52"), ExtResource("leather_strip"), ExtResource("e54")])
+needed_items = Array[ItemData]([ExtResource("e52"), ExtResource("leather_strip"), ExtResource("e54"), ExtResource("ring_iron")])
 
 [node name="MapEdge" parent="." instance=ExtResource("e56")]
 fog_start = 32.0

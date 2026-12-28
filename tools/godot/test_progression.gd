@@ -172,6 +172,10 @@ func _sources(place: Resource) -> Dictionary:
 				out[item.id] = [0, 0]
 		_check(place.king_loot == map.data.king_loot.keys() and place.chests == map.data.uniques, "%s: sulla mappa del mondo il bottino del re è un altro" % place.title)
 		_check(not map.data.uniques.is_empty(), "%s: il re non ha un pezzo suo" % place.title)
+	var crypts: Dictionary = load("res://game/world/crypt/crypt.gd").BY_RING   # sotto ogni terra può esserci una cripta: il baule del morto col nome
+	if place.kind != PlaceData.Kind.BARROW and crypts.has(place.difficulty):
+		for item: Resource in crypts[place.difficulty].king_loot:
+			out[item.id] = [0, 0]
 	if place.king != &"":
 		var king: Resource = load("res://data/enemies/%s.tres" % place.king)
 		_check(root.get_node(^"Saga").king_name(place.king) == king.display_name, "%s: nei pannelli ha un altro nome" % king.display_name)

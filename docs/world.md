@@ -135,6 +135,8 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
     | Foresta morta | legno duro 2–3; ossa 1–3 (80%), scheggia di runa (20%), argento (20%) | schegge di runa 1–2; argento 1–2 (85%), unguenti 1–2 (60%) |
     | Picchi di ferro | lingotti di ferro 1–2; cristalli 1–2 (60%), argento (20%) | lingotto d'acciaio (80%); cristalli 1–3 (90%), argento (60%) |
 
+    Dal 2026-12-28 le quattro terre arancioni e rosse danno anche un anello di ferro a chi deve ancora farsi lo zaino da viaggio (`needed_items`, sorvegliati e buoni).
+
     Dal 2026-12-24 ogni terra dà cose sue, anche nel materiale che segue chi gioca (`needed_items`): perché e quanto → `docs/balance.md` → «Ogni terra le sue cose». La finestra del viaggio lo dice prima di partire («Nei bauli: …», `PlaceData.chests`; `test_zones.gd` controlla che siano le stesse cose delle tabelle).
   - *Terreni*: cotti da `tools/godot/bake_zone_lands.gd` (`terrain_data` di ogni terra); piatti prima della nebbia come le altre. Musica: per ora quella della Pietraia e del Bosco di pini.
   - *Prova headless*: `tools/godot/test_zones.gd` → `ZONES ok` (5 visite per terra: materiale nella quantità giusta, luogo unico col baule pieno, nemici a ≥ 20 m dall'arrivo e quattro al massimo col corpo del personaggio, e da dove si arriva si raggiunge a piedi tutto).

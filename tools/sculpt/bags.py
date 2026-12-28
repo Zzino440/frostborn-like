@@ -240,8 +240,6 @@ def roll_paint(p, n, edge, deep):
     x = p[:, 0]
     a = np.arctan2(p[:, 2] - ROLL[1], p[:, 1] - ROLL[0])
     c = cloth_color(p, x, a * ROLL[2], .034, edge * .5, deep, 3) * V(.60, .66, .78)                      # grigia, lana di pecora scura
-    for at, wide in ((.60, .030), (.52, .012)):
-        c = mix(c, flat(lin(142, 44, 36), p) * (.7 + .5 * weave(x, a * ROLL[2], .034))[:, None], smooth(wide + .008, wide, np.abs(np.abs(x) - at)))
     return c
 
 

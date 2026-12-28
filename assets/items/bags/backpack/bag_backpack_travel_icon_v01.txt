@@ -1,0 +1,4 @@
+origine: tools/sculpt/bags.py (bag_backpack_travel), modello da script solo per l'icona (niente concept né modello del gioco: sta nello zaino)
+comandi: python tools/sculpt/bags.py <cartella> 0.006 backpack; tools/blender/render_icon.py -- <cartella>/bag_backpack_travel.glb <icona> --prop 0
+risultato: 256x256 PNG RGBA
+approvata dall'utente il 2026-12-28

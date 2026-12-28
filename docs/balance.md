@@ -51,6 +51,7 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Porcini · cappelli rossi | 3 s · 12 s (2026-12-25) | ai piedi degli alberi, 2 pezzi a tocco: i porcini come le bacche; i rossi pochi e solo dopo il primo re, come il legno duro. Piatti: zuppa 16,5 s, infuso 40,5 s |
 | Ossa | 20 s | 1 a lupo (dal 2026-12-21; erano 2), con carne, pelle al 40% e fune al 20%; 2 a draugr, con fune al 40%, tessuto al 30% e un rottame di ferro al 10% (~47 s di bottino, 2026-12-21) |
 | Resina, rottami di ferro | 20 s | resina e rottami dai bauli delle rovine (bosco; Pietraia): metà di un minerale, un premio e non una scorciatoia. Dal 2026-12-21 un rottame raro anche dai draugr della Pietraia (10%, scelta dell'utente: il ferro resta del minerale) |
+| Anelli di ferro | 60 s (2026-12-28) | **solo trovati**: 2 dal morto col nome di ogni cripta arancione o rossa, 1 ogni tanto nei bauli buoni e sorvegliati di quelle terre, finché lo zaino da viaggio non è fatto. Il prezzo è quello di un cristallo di gelo: due cripte fanno uno zaino |
 | Strisce di pelle | 15 s | bauli della Pietraia; stesso prezzo della strada del banco (1 cuoio, 45 s → 3) |
 
 ## Regole
@@ -78,10 +79,12 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Rastrelliera da concia (gradino 3, 2026-12-21) | 6 assi + 2 lingotti + 4 funi + 4 ossa | 4 s | 339 s |
 | Telaio (gradino 4) | 10 assi + 3 lingotti + 2 resina + 4 ossa + 4 rottami (resina 4 fino al 2026-12-22: con ~0,45 a visita erano 9 uscite solo per lei, un muro) | 4 s | 544 s |
 | Paiolo (gradino 3) / incudine (5) / pietra delle rune (6), 2026-12-22 | 3 lingotti + 4 legna + 6 pietra / 8 lingotti + 4 assi dure + 12 pietra / 24 pietra + 4 lingotti di rame + 3 argento | 4–5 s | 298 / 826 / 706 s |
+| **Zaino da viaggio** (raro, livello 15, 2026-12-28): da 20 a **25 caselle**, due volte lo zaino base (+10 sulle 15 di partenza, al posto delle 5 del primo). Ricetta dal riferimento dell'utente (20 tessuto spesso, 15 pelle, 4 strisce, 4 viti ad anello) riportata alla nostra scala | 8 tessuto spesso + 6 cuoio + 4 strisce + 4 anelli di ferro | 4 s | 666 s |
 | Zaini dopo il primo: **tolti il 2026-12-28** (di cuoio 25 caselle, del guardiano 30, del custode 35), scelta dell'utente: confermato solo il primo, gli altri si rifanno. I numeri di allora: livelli 10 / 15 / 20 | 4 cuoio + 4 strisce + 2 funi + 4 chiodi / 2 pelli d'orso + 4 cuoio + 2 rame + 2 funi / 6 cuoio + 2 acciaio + 3 cristalli di gelo + 2 argento | 4 s | 347 / 547 / 979 s |
 | Fune (a mano) | 3 fibre → 1 | 2,5 s | 9 s |
 | Unguento / bende (a mano) | 2 fibre + 2 bacche / 2 tessuto + 1 fune | 2,5 s | 12 / 21 s |
 | Tessuto (telaio) | 2 fibre → 1 | 20 s | 6 s |
+| Tessuto spesso (telaio, livello 15) | 2 tessuti → 1 | 40 s | 12 s |
 | Strisce di pelle (conceria) | 1 cuoio → 3 | 2 min 15 | 15 s |
 | Chiodi (fucina) | 1 lingotto + 1 legna → 4 | 4 min 30 | 22 s |
 | Lingotto dai rottami (fucina) | 4 rottami + 1 legna → 1 (seconda strada) | 4 min 15 | 85 s |
@@ -127,7 +130,7 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 | 3 esploratore o corvo | + rame, argento, pelliccia d'orso (corvo: ferro al suo posto) | spada e arco del corvo (lancia e ascia: buco, sotto) | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / **45%** | 41,6 min | 14,5–28,5 min |
 | 4 signore dei lupi o jarl (armi: solo il martello di Ketill) | + acciaio, schegge runiche, argento (lupo: anche pelli di lupo; jarl: rame) | nessuna da creare | pietra delle rune; stivali e bracciali all'incudine | 19–22 | 80 | 20 / **60%** | 110 min | 43–74 min |
 
-**Guardiano e custode delle rune sono stati tolti** (2026-12-28, scelta dell'utente: roba fatta col metodo vecchio, si rifà la scala un passo alla volta). Via i capi e le armi `warden` e `runekeeper` e gli zaini dopo il primo. **Buchi lasciati apposta**, da riempire con le cose nuove: dal 2026-12-28 il grado 3 ha di nuovo una spada, quella del corvo; mancano lancia e ascia del grado 3 e ogni arma da creare del grado 4 (130 danni al secondo), dove c'è solo il martello di Ketill dal Fabbro; la lancia d'osso e l'ascia da guerra non diventano niente; lo Zaino si ferma a 20 caselle; il livello 24 non apre niente. Premi dei re provvisori: Skarde il cappuccio del lupo, il Senza Nome elmo e braghe dello jarl. I numeri qui sotto misurati «col grado 3» o «col grado 4» sono di prima, con le armi tolte → «I re misurati», `TODO.md` → «Scala di progressione da rifare».
+**Guardiano e custode delle rune sono stati tolti** (2026-12-28, scelta dell'utente: roba fatta col metodo vecchio, si rifà la scala un passo alla volta). Via i capi e le armi `warden` e `runekeeper` e gli zaini dopo il primo. **Buchi lasciati apposta**, da riempire con le cose nuove: dal 2026-12-28 il grado 3 ha di nuovo una spada, quella del corvo; mancano lancia e ascia del grado 3 e ogni arma da creare del grado 4 (130 danni al secondo), dove c'è solo il martello di Ketill dal Fabbro; la lancia d'osso e l'ascia da guerra non diventano niente; ~~lo Zaino si ferma a 20 caselle~~ (zaino da viaggio, 25, dal 2026-12-28); il livello 24 non apre niente. Premi dei re provvisori: Skarde il cappuccio del lupo, il Senza Nome elmo e braghe dello jarl. I numeri qui sotto misurati «col grado 3» o «col grado 4» sono di prima, con le armi tolte → «I re misurati», `TODO.md` → «Scala di progressione da rifare».
 
 - **Ogni grado toglie 15 punti in più ai colpi** (2026-12-27, l'utente: «passare da un item all'altro sia un vero salto»; prima 15 · 22 · 30 · 37%, e a chi schivava bene l'abito non serviva) e i nemici picchiano in proporzione. Col grado giusto si sente poco più di prima, con uno in meno si perde quasi il doppio, con due circa il triplo → «Quanto costa uno scontro». In percentuale e non in punti di difesa: tanta difesa fissa renderebbe innocui i nemici delle terre verdi che tornano più avanti. Divisa fra i capi: elmo e bracciali 4 · 6 · 8%, giacca 10 · 15 · 20%, braghe e stivali 6 · 9 · 12%. Tetto con rune e doni 75% (`Health.MAX_REDUCTION`).
 - **Due vestiti del grado 2** (2026-12-24, serie del guerriero): il veterano (`bulwark`) sta accanto al battitore, stessi livelli, stazione, difesa, Forza e segni. Finché la serie non è finita è una scelta d'aspetto; poi «Armature per tipo», qui sotto. Costa più ferro e meno cuoio: oltre ai pezzi da cacciatore, 13 minerali di ferro contro 9 e una pelle contro quasi 5. Lavoro attivo 16,3 min contro 16,2. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia.
@@ -220,7 +223,7 @@ Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o 
 | Livello | Ricette | Livello | Ricette |
 |---|---|---|---|
 | 1 | attrezzi di pietra, lancia, fune, unguento, baule, banco, assi; cucina e altri arredi, che aspettano il focolare | 14 | piccone rinforzato, braghe dell'esploratore e del corvo |
-| 2 | bende, guanti da cacciatore | 15 | accetta rinforzata, arco del corvo, cappello dell'esploratore, elmo del corvo |
+| 2 | bende, guanti da cacciatore | 15 | zaino da viaggio, tessuto spesso, accetta rinforzata, arco del corvo, cappello dell'esploratore, elmo del corvo |
 | 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | spada del corvo, giacca dell'esploratore, corazza del corvo |
 | 4 | fucina, lingotti, braghe da cacciatore | 17 | (runa) |
 | 5 | chiodi, casacca da cacciatore | 18 | lingotto d'acciaio, pozione di gelo |

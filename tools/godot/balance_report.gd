@@ -31,6 +31,7 @@ const PRICES := {
 	&"res_seed_fiber": 6.0,
 	&"res_mushroom_base": 3.0,
 	&"res_mushroom_red": 12.0,
+	&"res_ring_iron": 60.0,
 }
 
 ## Traguardi: nome, cosa serve (id ricetta o pezzo → quanti), fascia di lavoro attivo in minuti. Il lavoro attivo è
@@ -44,6 +45,7 @@ const MILESTONES := [
 	["Conceria e piccone", {&"build_tannery": 1, &"tool_pickaxe_iron": 1}, 10.0, 18.0],   # le strisce si fanno alla conceria (gradino 3, 2026-12-21)
 	["Telaio e bende", {&"build_loom": 1, &"con_bandage_base": 2}, 8.0, 15.0],   # telaio da metà gioco, gradino 4 (2026-12-21)
 	["Primo zaino", {&"build_tannery": 1, &"bag_backpack_base": 1}, 4.0, 10.0],   # obiettivo vicino: conceria per il cuoio; il tessuto prima del telaio viene dai draugr
+	["Zaino da viaggio", {&"bag_backpack_travel": 1}, 7.0, 12.0],   # raro, da 20 a 25 caselle: due cripte per gli anelli
 	["Set di ferro", {&"tool_axe_iron": 1, &"weapon_sword_steel": 1}, 12.0, 30.0],
 	["Vestiti da cacciatore", {&"hunter": 1}, 5.0, 8.0],
 	["Vestiti del battitore", {&"studded": 1}, 13.0, 20.0],
@@ -121,7 +123,7 @@ const UPKEEP := [0.02, 0.1]                ## quota di una visita che se ne va i
 
 ## Aiuti (docs/balance.md → regola 7). Quello che si va a prendere fuori resta fuori: mai in un orto o su una catasta.
 const NEVER := [&"res_ore_iron_base", &"res_ore_copper_base", &"res_scrap_iron_base", &"res_silver_barrow", &"res_frost_base", &"res_rune_shard",
-	&"res_hide_wolf", &"res_fur_bear", &"res_bone_base", &"res_mushroom_base", &"res_mushroom_red"]
+	&"res_hide_wolf", &"res_fur_bear", &"res_bone_base", &"res_mushroom_base", &"res_mushroom_red", &"res_ring_iron"]
 const AID_SHARE := 0.9                     ## quota massima del bisogno nell'atto in cui l'aiuto si completa
 const AID_FULL := [4.0, 10.0]              ## ore per riempirsi
 const AID_LOADS := [1.0, 5.0]              ## carichi pieni che ripagano il pezzo
@@ -140,7 +142,7 @@ const ACTS := [
 		&"bag_backpack_base": 1, &"tool_pickaxe_iron": 1, &"tool_axe_iron": 1, &"weapon_sword_steel": 1},
 		wear = ["", "studded"], better = [], use = {&"con_salve_base": 4.0, &"con_meat_roast": 1.0}, meat = 2.0, from_foes = 15, helpers = false, gardens = 1, last = true},
 	{name = "II", trips = 16, make = {&"hearth_4": 1, &"hearth_5": 1, &"build_loom": 1, &"build_anvil": 1, &"build_chest_wood": 2, &"build_floor_plank": 12,
-		&"build_wall_log": 14, &"build_banner_wool": 1, &"build_trophy_bear": 1, &"weapon_sword_steel": 1, &"tool_axe_iron": 1},
+		&"build_wall_log": 14, &"build_banner_wool": 1, &"build_trophy_bear": 1, &"weapon_sword_steel": 1, &"tool_axe_iron": 1, &"bag_backpack_travel": 1},
 		wear = ["studded", "explorer"], better = [[&"weapon_sword_raven", &"weapon_sword_steel"], [&"tool_pickaxe_hard", &"tool_pickaxe_iron"], [&"tool_axe_hard", &"tool_axe_iron"]],
 		use = {&"con_bandage_base": 3.0, &"con_salve_base": 2.0, &"con_stew_hunter": 1.0, &"con_mead_berry": 0.5}, meat = 5.0, from_foes = 4, helpers = true, gardens = 2, last = true},
 	{name = "III", trips = 22, make = {&"hearth_6": 1, &"hearth_7": 1, &"build_rune_altar": 1, &"build_chest_wood": 2, &"build_floor_plank": 8, &"build_wall_log": 10},

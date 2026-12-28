@@ -11,6 +11,7 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | Oggetto | Cartella | Variante | Concept | Modello | Icona | Stato |
 |---|---|---|---|---|---|---|
 | bag_backpack | items/bags/backpack | base | v01 | v01 (Tripo) | v01 | completo |
+| bag_backpack | items/bags/backpack | travel (raro, 2026-12-28) | n/a | n/a | v01 (da script, `tools/sculpt/bags.py`) | completo |
 | tool_pickaxe | items/tools/pickaxe | base | v01 | v03 (v01 + punti Grip/Grip2, a due mani + manico 5 cm) | v01 | completo |
 | tool_axe | items/tools/axe | base | v01 | v01 (a due mani, Grip/Grip2) | v01 | completo |
 | weapon_spear | items/weapons/spear | base | v01 | v01 (1,7 m, a una mano, punto Grip) | v01 | completo |
@@ -51,6 +52,8 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | res_scrap_iron | items/resources/scrap_iron | base (rottami di ferro, bauli della Pietraia, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
 | res_leather_strip | items/resources/leather_strip | base (strisce di pelle, banco o bauli della Pietraia, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
 | res_cloth | items/resources/cloth | base (tessuto dal telaio, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| res_cloth | items/resources/cloth | thick (tessuto spesso, telaio, 2026-12-28) | n/a | n/a | v01 (da script, `tools/sculpt/bags.py`) | completo |
+| res_ring | items/resources/ring | iron (anelli di ferro, solo trovati, 2026-12-28) | n/a | n/a | v01 (da script, `tools/sculpt/bags.py`) | completo |
 | res_nail_iron | items/resources/nail_iron | base (chiodi dalla fucina, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
 | res_seed_berry | items/resources/seed_berry | base (semi di bacche, solo inventario) | n/a | n/a (cestino di `basket.tscn` e semi da script) | v01 (`tools/godot/make_home_icons.gd`) | da approvare |
 | res_seed_fiber | items/resources/seed_fiber | base (semi di fibre, solo inventario) | n/a | n/a (come sopra) | v01 (`tools/godot/make_home_icons.gd`) | da approvare |

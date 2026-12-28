@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="ingot_copper"]
 [ext_resource type="Resource" path="res://data/items/consumables/con_bandage_base.tres" id="bandage"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="silver_barrow"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ring_iron.tres" id="ring_iron"]
 [ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="nail_iron"]
 
 [resource]
@@ -24,7 +25,7 @@ description = "Passaggi stretti tra pareti alte, e nella roccia vene di rame: ci
 map_path = "res://game/world/zones/rock_gorge/rock_gorge.tscn"
 preview = ExtResource("preview")
 resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("r_scrap_iron_base"), ExtResource("r_hide_wolf")])
-chests = Array[ExtResource("3")]([ExtResource("10"), ExtResource("r_scrap_iron_base"), ExtResource("leather_strip"), ExtResource("ingot_iron"), ExtResource("ingot_copper"), ExtResource("bandage"), ExtResource("silver_barrow"), ExtResource("nail_iron")])
+chests = Array[ExtResource("3")]([ExtResource("10"), ExtResource("r_scrap_iron_base"), ExtResource("leather_strip"), ExtResource("ingot_iron"), ExtResource("ingot_copper"), ExtResource("bandage"), ExtResource("silver_barrow"), ExtResource("nail_iron"), ExtResource("ring_iron")])
 difficulty = 2
 kind = 2
 kings_needed = 1

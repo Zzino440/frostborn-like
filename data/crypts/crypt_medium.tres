@@ -22,6 +22,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="e20"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="e21"]
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="e22"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ring_iron.tres" id="ring_iron"]
 [ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="e23"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/bones_01.ogg" id="snd_bones_01"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/bones_02.ogg" id="snd_bones_02"]
@@ -103,7 +104,8 @@ strength = 1.15
 silver = Vector2i(1, 2)
 king_loot = Dictionary[ExtResource("e2"), int]({
 ExtResource("e18"): 2,
-ExtResource("e19"): 1
+ExtResource("e19"): 1,
+ExtResource("ring_iron"): 2
 })
 side_loot = Dictionary[ExtResource("e2"), int]({
 ExtResource("e20"): 1,

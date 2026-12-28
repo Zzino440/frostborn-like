@@ -66,12 +66,12 @@ L'utente ha fatto togliere guardiano e custode delle rune (armi e outfit, metodo
 - [ ] Armi corpo a corpo del grado 3: restano **lancia** (livello 14) e **ascia** (livello 17, che oggi apre solo una runa). I numeri aspettano in `docs/balance.md` → «Armi». Poi ricetta (dalla lancia d'osso e dall'ascia da guerra), bauli (`ChestLoot.GEAR`), viandanti delle terre rosse (`Wanderers.WEAPONS`), testo della saga (`saga_raven_weapon`), traguardo e scala in `balance_report.gd`. La strada è quella della spada. **Lancia in sospeso** (utente, 2026-12-28: «niente lancia del corvo per ora»): non cominciarla finché non la chiede.
   - [x] Spada del corvo (`weapon_sword_raven`, 2026-12-28): modello e icona v01 approvati, nel gioco → `docs/balance.md` → «Armi». Da provare con F5 e sul telefono.
 - [x] Passo della saga «Un'arma del corvo» (200 Fama) al posto di «Un'arma del guardiano» (2026-12-28).
-- [ ] **Zaino raro «da viaggio»** (`bag_backpack_travel`, richiesta dell'utente del 2026-12-28, ricetta presa dal suo riferimento): icone candidate da `tools/sculpt/bags.py`, in attesa del suo ok (tessuto spesso rifatto il 2026-12-28 senza righe rosse, come lana piegata con l'orlo cucito), con due materiali nuovi, tessuto spesso (`res_cloth_thick`, telaio, 2 tessuti) e anelli di ferro (`res_ring_iron`, solo trovati: cripte e bauli buoni delle terre arancioni e rosse). Proposta: **25 caselle** (corretto dall'utente: vale due zaini, 15 di partenza + 10, al posto delle 5 del primo), a mano, livello 15, 8 tessuto spesso + 6 cuoio + 4 strisce + 4 anelli = 11 min di lavoro.
+- [x] **Zaino da viaggio** (`bag_backpack_travel`, raro, 25 caselle, 2026-12-28): icone e ricetta approvate dall'utente, nel gioco con tessuto spesso e anelli di ferro → `docs/gameplay.md` → «Zaino: caselle e zaini». Da provare con F5.
 - [ ] Lancia d'osso e ascia da guerra non diventano niente (il seax, dal 2026-12-28, diventa la spada del corvo).
 - [ ] Armi corpo a corpo del grado 4: oggi c'è solo il martello di Ketill (dal Fabbro). Il livello 24 non apre niente (`OPEN_HOLES` in `balance_report.gd`: togliere il 24 quando arrivano). Rimettere anche l'impresa «Un'arma che si ricorda» (250 Fama, evento `made_set`, ancora nel codice).
 - [ ] Premi di Skarde (cappuccio del lupo) e del Senza Nome (elmo o braghe dello jarl): provvisori, da sostituire con armi loro (`uniques` in `BarrowData` e gli stessi pezzi in `PlaceData.chests`).
 - [ ] Senza Nome: veste lo jarl per non restare nudo; decidere il suo aspetto vero quando si rifà la sua sala.
-- [ ] Zaini dopo il primo (erano 25, 30 e 35 caselle ai livelli 10, 15 e 20): nuovi, su disegno da approvare.
+- [ ] Uno zaino epico oltre le 25 caselle (quello non comune non serve più: fra 20 e 25 non c'è posto): da decidere con l'utente.
 - [ ] Skarde e Senza Nome da rimisurare con le armi nuove: senza il martello di Ketill oggi sono duri (`docs/balance.md` → «I re misurati»).
 - [ ] Serie del mago.
 

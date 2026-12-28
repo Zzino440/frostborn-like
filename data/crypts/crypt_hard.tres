@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://game/world/enemies/guard_chief.tscn" id="e18"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="e19"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="e20"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ring_iron.tres" id="ring_iron"]
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="e21"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/bones_01.ogg" id="snd_bones_01"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/bones_02.ogg" id="snd_bones_02"]
@@ -103,7 +104,8 @@ strength = 1.2
 silver = Vector2i(2, 3)
 king_loot = Dictionary[ExtResource("e2"), int]({
 ExtResource("e19"): 2,
-ExtResource("e20"): 1
+ExtResource("e20"): 1,
+ExtResource("ring_iron"): 2
 })
 side_loot = Dictionary[ExtResource("e2"), int]({
 ExtResource("e21"): 1,

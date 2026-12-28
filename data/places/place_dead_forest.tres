@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="r_hide_wolf"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="silver_barrow"]
 [ext_resource type="Resource" path="res://data/items/consumables/con_salve_base.tres" id="salve"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ring_iron.tres" id="ring_iron"]
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="plank_hard"]
 
 [resource]
@@ -21,7 +22,7 @@ description = "Terra grigia e alberi spenti da tanto. Le guardie dei tumuli camm
 map_path = "res://game/world/zones/dead_forest/dead_forest.tscn"
 preview = ExtResource("preview")
 resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("r_hide_wolf"), ExtResource("mushroom_red")])
-chests = Array[ExtResource("3")]([ExtResource("11"), ExtResource("13"), ExtResource("10"), ExtResource("silver_barrow"), ExtResource("salve"), ExtResource("plank_hard")])
+chests = Array[ExtResource("3")]([ExtResource("11"), ExtResource("13"), ExtResource("10"), ExtResource("silver_barrow"), ExtResource("salve"), ExtResource("plank_hard"), ExtResource("ring_iron")])
 difficulty = 3
 kind = 1
 kings_needed = 2

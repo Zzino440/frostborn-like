@@ -1,0 +1,4 @@
+origine: tools/sculpt/bags.py (res_cloth_thick), modello da script solo per l'icona (niente concept né modello del gioco: sta nello zaino)
+comandi: python tools/sculpt/bags.py <cartella> 0.006 cloth; tools/blender/render_icon.py -- <cartella>/res_cloth_thick.glb <icona> --prop 0
+risultato: 256x256 PNG RGBA
+approvata dall'utente il 2026-12-28

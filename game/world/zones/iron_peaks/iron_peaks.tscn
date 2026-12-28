@@ -29,6 +29,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="e41"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="e43"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="e44"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ring_iron.tres" id="ring_iron"]
 [ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="nail_iron"]
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e46"]
 [ext_resource type="Script" path="res://game/world/zones/cold/biting_cold.gd" id="cold"]
@@ -123,7 +124,7 @@ good_chance = 0.4
 rich_items = Array[ItemData]([ExtResource("e44"), ExtResource("e41"), ExtResource("e43")])
 rich_counts = Array[Vector2i]([Vector2i(1, 1), Vector2i(1, 3), Vector2i(1, 1)])
 rich_odds = PackedFloat32Array(0.8, 0.9, 0.6)
-needed_items = Array[ItemData]([ExtResource("e44"), ExtResource("nail_iron")])
+needed_items = Array[ItemData]([ExtResource("e44"), ExtResource("nail_iron"), ExtResource("ring_iron")])
 
 [node name="MapEdge" parent="." instance=ExtResource("e46")]
 fog_start = 32.0
