@@ -22,7 +22,7 @@ Creazione PG ──► Base (prima mappa)
                Zona (generata) ──► nebbia ai bordi ──► Mappa del mondo ──► Base o altra zona
                   │  chi porta il sigillo
                   ▼
-               Tumulo (stanze a caso, il re in fondo) ──► una terra nuova sulla mappa
+               Tumulo (tre ali a caso, il re in fondo) ──► una terra nuova sulla mappa
 ```
 
 ## Cosa resta e cosa si azzera
@@ -59,7 +59,7 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 | Giuramenti (una regola più dura per un viaggio, più Fama) | [progression.md](progression.md) → «I giuramenti» | `game/systems/hearth/oaths.gd`, `data/oaths/`, `game/ui/hearth/oaths_tab.gd` | fatti il 2026-12-24, da provare con F5 |
 | Storia: pietre, sussurri, racconti della gente, i cinquanta | [progression.md](progression.md) → «La storia» | `game/systems/saga/` (`whispers.gd`, `fifty.gd`), `game/ui/saga/`, `data/stones/`, `data/folk/` | riscritta il 2026-12-25 da Claude, da confermare |
 | Terre conosciute (otto tacche per terra) e presagi (una terra cambiata per una visita) | [progression.md](progression.md) → «Le terre conosciute», «I presagi» | `game/systems/saga/notches.gd`, `data/notches/`, `game/systems/seasons/omens.gd`, `data/omens/` | fatti il 2026-12-25, da provare con F5 |
-| Tumuli e cripte | [dungeon.md](dungeon.md) | `game/world/barrow/`, `game/world/crypt/` | quattro re, tumulo senza fondo, cripte con dodici morti, porte fra le stanze e camerette: fatti; aspetto rifatto, fonderia e sala del Fabbro come pilota (approvati il 2026-12-24), una scena per stanza e il re che si avvicina (approvati il 2026-12-25); ingressi, uscite, zone nere, suoni propri e tumuli sulla mappa rifatti (2026-12-27, da approvare); armi del custode da Skarde e dal Senza Nome, pezzi pronti nelle cripte rosse (2026-12-27); un gesto per ogni mossa dei re e quattro figure nuove per i morti delle cripte (2026-12-28, da approvare); prossimo: tumuli meno lineari, forma da scegliere |
+| Tumuli e cripte | [dungeon.md](dungeon.md) | `game/world/barrow/`, `game/world/crypt/` | quattro re, tumulo senza fondo, cripte con dodici morti, porte fra le stanze e camerette: fatti; aspetto rifatto, fonderia e sala del Fabbro come pilota (approvati il 2026-12-24), una scena per stanza e il re che si avvicina (approvati il 2026-12-25); ingressi, uscite, zone nere, suoni propri e tumuli sulla mappa rifatti (2026-12-27, da approvare); armi del custode da Skarde e dal Senza Nome, pezzi pronti nelle cripte rosse (2026-12-27); un gesto per ogni mossa dei re e quattro figure nuove per i morti delle cripte (2026-12-28, da approvare); tumuli dei re con la sala di mezzo e tre ali al posto delle stanze in fila (2026-12-28, da approvare) |
 | La caccia del branco (fretta nelle terre) | [gameplay.md](gameplay.md) → «La caccia del branco» | `game/systems/hunt/`, `game/ui/hud/hunt_clock.gd` | fatta il 2026-12-24, da provare con F5 |
 | Viandanti (altri che girano le terre e fanno le cose del PG) | [gameplay.md](gameplay.md) → «Viandanti» | `game/world/wanderers/` | fatti il 2026-12-25, da provare con F5 |
 | Assalto alla casa | [gameplay.md](gameplay.md) → «Assalto» | `game/systems/raid/` | sette livelli fatti, da tarare |

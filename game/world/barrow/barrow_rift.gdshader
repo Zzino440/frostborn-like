@@ -6,6 +6,7 @@ shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled;
 
 #include "barrow_dark.gdshaderinc"
+#include "barrow_wake.gdshaderinc"
 
 const float STEP = 2.0 / 1023.0;       // mezzo scalino del buffer a 10 bit (barrow_stone.gdshader)
 const float ROOM = 3.4;                // metri fra un lumino e l'altro
@@ -23,8 +24,6 @@ uniform vec4 lights = vec4(2.4, 0.1, 0.0, 0.0);                        // quota,
 uniform float exposure = 1.35;
 uniform float night = 1.0;
 uniform float stir = 1.0;
-uniform vec4 wake = vec4(0.0, 0.0, 100.0, -100000.0);                  // come barrow_stone.gdshader
-uniform float shut = -100000.0;                                        // z della porta ancora chiusa: più in là solo nebbia
 
 varying vec3 v_world;
 varying vec3 v_normal;
@@ -63,7 +62,7 @@ void fragment() {
 	float down = max(-v_world.y, 0.0);
 	n = normalize(n + v_normal);
 
-	vec3 rock = unlit_rock(stone, n, ambient_color, v_world.z) * (0.25 + 0.75 * COLOR.r);
+	vec3 rock = unlit_rock(stone, n, ambient_color, v_world.xz) * (0.25 + 0.75 * COLOR.r);
 	vec3 warm = mix(vec3(dot(torch_color, vec3(0.3, 0.59, 0.11))) * vec3(0.95, 0.9, 0.85), torch_color, 0.35);
 	rock += stone.rgb * (0.3 + stone.a) * warm * (UV.x * 0.42 * v_flicker);
 	rock += stone.rgb * (0.4 + stone.a) * deep_glow.rgb * (deep_glow.a * v_flicker * (1.0 - 0.6 * max(n.y, 0.0)) * smoothstep(0.5, 8.0, down));
@@ -91,7 +90,7 @@ void fragment() {
 	shown *= 1.0 - smoothstep(5.0, 18.0, UV.y * 20.0);
 
 	vec2 at = bank_point(v_world, v_view);
-	float known = smoothstep(-1.6, 1.4, at.y - shut) * (at.y > wake.w ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(at, wake.xy)));
+	float known = (1.0 - smoothstep(-1.4, 1.6, unknown_in(at))) * (elsewhere(at) ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(at, wake.xy)));
 	if (known < 1.0) {
 		shown = mix(fog_bank(mist_tex, at, deep_color), shown, known);
 	}

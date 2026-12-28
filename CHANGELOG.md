@@ -4,6 +4,7 @@ Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
 ## Prossima versione (in lavorazione)
 
+- Tumuli dei quattro re non più in fila: una sala di mezzo con la porta del re in vista e tre ali da fare nell'ordine che si vuole. In fondo a ognuna la lastra di un anello; al ritorno il suo braciere si accende e si alzano i morti che le avevano giurato. Cripte e tumulo senza fondo restano come prima. `docs/dungeon.md` → «La sala di mezzo».
 - Tolti l'outfit e le tre armi del guardiano, fatti col metodo vecchio. Predoni, guardie dei tumuli, Bersi, Ingunn e Odd hanno vestiti delle serie nuove. Le armi si rifanno una alla volta: `TODO.md` → «Scala di progressione da rifare».
 - Tolti anche il custode delle rune (outfit e tre armi), gli zaini dopo il primo e i file vecchi di cacciatore e borchiato. Il Senza Nome veste lo jarl; Skarde e il Senza Nome lasciano per ora un pezzo epico già pronto. Resta una sola arma epica, il martello di Ketill.
 - Tolti dal progetto i file dei cinque outfit archiviati (`base`, `huscarl`, `seidr`, `berserker`, `raider`), già fuori dal gioco dal 2026-12-16.

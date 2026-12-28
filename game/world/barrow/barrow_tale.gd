@@ -5,6 +5,7 @@ class_name BarrowTale
 
 const MARKS := "4567"
 const ODDS := 0.8                      ## una scena c'è sempre; gli altri posti della stanza a volte restano vuoti
+const COURT := "court"                 ## e chi ha giurato al re, davanti alla sua porta, non manca mai
 
 ## Scena → pezzi: [pezzo, x, z, gradi, grandezza]. Metri verso est e verso sud dal centro delle sue caselle; per quelle di WALLED dal filo
 ## del muro: x lungo il muro, z verso la stanza.
@@ -77,7 +78,7 @@ static func tell(room: BarrowRoom, seed_value: int) -> void:
 	var some := false
 	for i: int in places:
 		var cells := room.spot(MARKS[i])
-		var tale := _pick(room, room.tales[i], rng) if not some or not asked.is_empty() or rng.randf() < ODDS else &""
+		var tale := _pick(room, room.tales[i], rng) if not some or not asked.is_empty() or rng.randf() < ODDS or room.tales[i].begins_with(COURT) else &""
 		if cells.is_empty() or tale == &"":
 			for cell: Vector2i in cells:   # torna pavimento: lo veste BarrowDecor
 				room.cells[cell] = "."

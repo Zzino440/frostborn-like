@@ -12,6 +12,7 @@ shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled;
 
 #include "barrow_dark.gdshaderinc"
+#include "barrow_wake.gdshaderinc"
 
 // Il 3D del renderer Mobile ha 10 bit lineari (0–2): negli scuri sono quattro livelli in tutto, e la pietra andava a chiazze viola e verdi.
 // Una grana di mezzo scalino li fonde, sfasata nei tre colori: insieme si vedrebbe un tratteggio.
@@ -50,10 +51,8 @@ uniform float cover = 0.3;
 uniform float glitter = 0.0;
 uniform float exposure = 1.35;
 uniform float night = 1.0;                             // prova «Buio»: meno di 1
-uniform vec4 wake = vec4(0.0, 0.0, 100.0, -100000.0);  // da dove si accende (XZ), fin dove è arrivata, z oltre cui è ancora buio
 uniform float asleep = 0.1;
 uniform vec4 grow = vec4(0.0, 0.0, 1.0, 1.0);          // quello che ricopre la pietra cresce verso il re: z da cui comincia, 1/metri, quanto lì e quanto alla sua porta (BarrowRoom.grown)
-uniform float shut = -100000.0;                        // z della porta ancora chiusa: di là solo nebbia (BarrowRift.shut)
 uniform float stir = 1.0;                              // un segno del re: i fuochi si alzano o calano tutti insieme (BarrowOmen)
 
 uniform vec4 live[3];              // xyz posizione, w forza (0 = spento)
@@ -71,7 +70,7 @@ varying vec3 v_dir;
 varying vec3 v_view;
 varying vec4 v_mix;                // x taglio, y tremolio e sveglia, z ambiente, w altezza 0–1
 varying vec2 v_map;
-varying float v_open;              // 0 = la stanza dietro la porta che si sta aprendo, dove la luce non è ancora arrivata
+varying vec2 v_open;               // x 0 = la stanza dietro la porta che si sta aprendo, dove la luce non è ancora arrivata · y metri dentro quello che non si vede (unknown_in)
 varying vec4 v_fire;               // rgb colore del fuoco qui, w a che altezza brucia
 varying vec2 v_gone;                // x quanto si è dissolto, y sotto quale altezza resta
 varying vec4 v_top;                // x buio in cima ai muri, y contatto in basso (meno = al piede non più scuro di così), z 1 = carbone di un braciere, w quanto arde da sotto (canale)
@@ -118,13 +117,13 @@ void vertex() {
 			UV2.x < -500.0 ? 1.0 : 0.0,
 			atlas || bare ? 0.0 : UV.x);
 
-	float king = 1.0 - smoothstep(-3.0, 0.0, world.z - king_from);
+	float king = in_his_hall(world.xz);
 	v_fire = vec4(mix(torch_color, king_color, king), mix(2.6, 1.3, king));
 	float place = world.x * 0.31 + world.z * 0.23;                         // le torce non tremano tutte insieme (stesso conto in barrow_air)
 	float flicker = 1.0 + 0.07 * sin(TIME * 1.9 + place * 2.0) + 0.05 * sin(TIME * 7.3 + place) + 0.04 * sin(TIME * 12.1 - place * 1.7);
-	float lit = world.z > wake.w ? 1.0 : mix(asleep, 1.0, smoothstep(0.0, 3.5, wake.z - distance(world.xz, wake.xy)));
+	float lit = elsewhere(world.xz) ? 1.0 : mix(asleep, 1.0, smoothstep(0.0, 3.5, wake.z - distance(world.xz, wake.xy)));
 	blend.y = flicker * lit * night * stir;
-	v_open = world.z > wake.w ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(world.xz, wake.xy));     // nemmeno la luna: si comincia dal nero
+	v_open = vec2(elsewhere(world.xz) ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(world.xz, wake.xy)), unknown_in(world.xz));     // nemmeno la luna: si comincia dal nero
 
 	vec3 to_hand = player_pos + vec3(0.0, 1.6, 0.0) - world;
 	float h2 = dot(to_hand, to_hand);
@@ -187,7 +186,7 @@ void fragment() {
 	// umido: macchie grandi, più scure e più lisce; il pavimento smette di essere la stessa lastra ripetuta
 	float brim = max(-v_top.w, 0.0) * (1.0 - grain * 1.3);               // una pozza riempie prima le conche della terra: il bordo è suo, non della mesh
 	float still = smoothstep(0.4, 0.47, brim);                          // acqua ferma, o ghiaccio
-	float his = mix(1.0, mix(grow.z, grow.w, clamp((grow.x - v_world.z) * grow.y, 0.0, 1.0)), smoothstep(0.0, 3.0, v_world.z - king_from));       // la sua sala è com'è
+	float his = mix(1.0, mix(grow.z, grow.w, clamp((grow.x - v_world.z) * grow.y, 0.0, 1.0)), max(smoothstep(0.0, 3.0, v_world.z - king_from), smoothstep(0.0, 2.0, abs(v_world.x - king_at.x) - king_at.y)));       // la sua sala è com'è
 	float wet = min(damp * his, 1.0) * smoothstep(0.62 - damp * 0.35, 0.78 - damp * 0.35, way.a - grain * 0.35) * (0.35 + 0.65 * up);
 	wet = max(wet, max(still, smoothstep(0.06, 0.4, brim)));
 	vec3 n = normalize(v_normal + (tangent * bump.x + binormal * bump.y) * (0.9 - wet * 0.65 - still * 0.2) * (atlas ? 1.0 : 1.0 - soil * 0.7));
@@ -229,7 +228,7 @@ void fragment() {
 	vec3 other = shaft_color * max(way.b, 0.0) + glim_color * max(-way.b, 0.0) * v_mix.y;      // luna, o lumini (con il meno)
 	light += other * (0.35 + 0.65 * max(n.y, 0.0));
 	light += ambient_color * v_mix.z * (0.6 + 0.4 * n.y);
-	float dark = mix(COLOR.r, 0.9, cap) * mix(foot, 1.0, max(smoothstep(0.6, 1.8, v_world.y) * 0.7, v_mix.x)) * (v_top.y < 0.0 ? 1.0 : v_top.y);
+	float dark = mix(COLOR.r, 0.9, cap) * mix(foot, 1.0, max(smoothstep(0.6, 1.8, v_world.y) * 0.7, v_mix.x)) * (v_top.y < 0.0 ? 1.0 : v_top.y < 1.5 ? v_top.y : mix(v_top.y, 1.0, smoothstep(0.3, 0.8, power)));       // uno sperone accanto a un braciere sbiancava
 	vec3 shown = color * light * dark;
 
 	// riflesso bagnato (e ferro): la torcia si specchia dove è umido
@@ -257,7 +256,7 @@ void fragment() {
 	// bordo: verso la camera e fuori dai muri la pietra si perde nel buio, a chiazze
 	float seen = smoothstep(0.04, 0.85, lamp.a * (1.0 + (1.0 - lamp.a) * (grain * 1.1 + (way.a - 0.5) * 0.9))) * (1.0 - cap * 0.45);
 	shown *= mix(1.0, 0.6, v_mix.x) * exposure;
-	shown = mix(atlas ? shown * 0.15 : unlit_rock(stone, v_normal, ambient_color, v_world.z) * exposure, shown, seen);
+	shown = mix(atlas ? shown * 0.15 : unlit_rock(stone, v_normal, ambient_color, v_world.xz) * exposure, shown, seen);
 	float hot = mix(atlas ? COLOR.b : 0.0, 0.3 + 0.7 * COLOR.g, v_top.z);
 	hot *= v_top.z < 0.5 ? 1.0 : clamp(power * 0.8 + length(v_light) - 0.45, 0.0, 1.0);            // un braciere spento non brilla
 	if (charred) {    // la testa della torcia: legna annerita, crepe più rosse della fiamma che si accendono e si spengono a chiazze
@@ -271,7 +270,7 @@ void fragment() {
 	} else {
 		shown += v_fire.rgb * hot * (0.4 + 0.9 * stone.a) * v_mix.y * 1.3;                 // braci
 	}
-	float known = v_open * (v_world.z > shut - 0.1 ? 1.0 : smoothstep(-1.6, 0.0, v_world.z - shut)) * (atlas ? 1.0 : 1.0 - UV.y);
+	float known = v_open.x * (v_open.y < 0.1 ? 1.0 : 1.0 - smoothstep(0.0, 1.6, v_open.y)) * (atlas ? 1.0 : 1.0 - UV.y);
 	if (known < 1.0) {
 		shown = mix(fog_bank(mist_tex, bank_point(v_world, v_view), deep_color), shown, known);
 	}

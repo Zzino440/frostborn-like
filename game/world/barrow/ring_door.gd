@@ -1,27 +1,26 @@
 class_name RingDoor
 extends StaticBody3D
-## Porta della sala del re: tre anelli di pietra col lupo, il corvo e il serpente. Si gira un anello toccandolo; quando in alto
-## ci sono i segni visti sulle tre lastre della discesa, la porta sprofonda. Mai un vicolo cieco: dopo `HINTS` mosse a vuoto i
-## segni giusti si accendono sulla cornice. docs/dungeon.md → «Porta ad anelli».
+## Porta della sala del re: tre anelli di pietra col lupo, il corvo e il serpente. Un anello gira toccandolo, ma solo dopo aver letto la sua
+## lastra in fondo a un'ala (`learn`): prima è bloccato, e a caso non si passa. Quando in alto ci sono i tre segni la porta sprofonda. Il
+## segno di ogni lastra letta resta acceso sulla cornice. docs/dungeon.md → «Porta ad anelli».
 
 signal opening                         ## comincia a sprofondare: dietro si vede
 signal opened
 
 const R := 1.32
-const HINT_AFTER := 9                  ## giri senza riuscirci (tre tentativi per tre anelli)
 const RINGS: Array[String] = ["ring_outer", "ring_middle", "ring_inner"]
 const MID: Array[float] = [1.13, 0.745, 0.375]      ## raggio a cui stanno i segni
 const EDGE: Array[float] = [1.31, 0.93, 0.55]       ## bordo esterno di ogni anello, per il tocco
 const FRONT: Array[float] = [0.175, 0.225, 0.275]
 const SIGN_SIZE: Array[float] = [0.4, 0.38, 0.33]
 const TURN_TIME := 0.75
+const JUDDER := 0.022                  ## di quanto si muove un anello bloccato (rad)
 const DOOR_ICON := preload("res://assets/third_party/game_icons/dungeon_gate.svg")
 const VIEW := preload("res://game/ui/barrow/ring_door_view.tscn")
 
 var answer: Array[int] = [0, 1, 2]     ## segno in alto per anello, da fuori a dentro
 var shown: Array[int] = [0, 0, 0]
 var known: Array[bool] = [false, false, false]      ## lastre lette lungo la strada
-var turns := 0
 var is_open := false
 
 var _disc := Node3D.new()
@@ -108,11 +107,20 @@ static func ring_at(point: Vector2) -> int:
 	return 2 if r <= EDGE[2] else 1 if r <= EDGE[1] else 0
 
 
+## Letta la lastra di quell'anello: si sblocca, e il suo segno si accende sulla cornice.
+func learn(ring: int) -> void:
+	known[ring] = true
+	_hints[ring].visible = true
+	BarrowKit.glow(_hints[ring], 0.8, 1.2)
+
+
 func turn(ring: int) -> void:
 	if is_open or _busy[ring]:
 		return
 	_busy[ring] = true
-	turns += 1
+	if not known[ring]:
+		await _balk(ring)
+		return
 	shown[ring] = (shown[ring] + 1) % 3
 	BarrowKit.works(self, BarrowKit.RING, global_position + Vector3.UP * R, 0.0, 1.12 + 0.08 * ring)
 	var tween := create_tween()
@@ -122,14 +130,17 @@ func turn(ring: int) -> void:
 	_busy[ring] = false
 	if shown == answer and not _busy.has(true):
 		_solve()
-	elif turns >= HINT_AFTER and not _hints[0].visible:
-		show_answer()
 
 
-func show_answer() -> void:
-	for hint in _hints:
-		hint.visible = true
-		BarrowKit.glow(hint, 0.8, 1.2)
+## Un anello di cui non si è letta la lastra: urta contro qualcosa e torna dov'era.
+func _balk(ring: int) -> void:
+	BarrowKit.works(self, BarrowKit.CLICK, global_position + Vector3.UP * R, 0.0, 0.7)
+	var from := _rings[ring].rotation.z
+	var tween := create_tween()
+	tween.tween_property(_rings[ring], ^"rotation:z", from + JUDDER, 0.06)
+	tween.tween_property(_rings[ring], ^"rotation:z", from, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await tween.finished
+	_busy[ring] = false
 
 
 func _solve() -> void:
