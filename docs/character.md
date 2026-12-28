@@ -542,7 +542,7 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
 
 ## Lo zaino addosso (2026-12-28)
 
-Richiesta dell'utente: lo zaino si vede quando lo si indossa e sta bene con tutto il resto. Modelli da approvare.
+Richiesta dell'utente: lo zaino si vede quando lo si indossa e sta bene con tutto il resto. Modelli approvati dall'utente il 2026-12-28.
 - **Un sacco rigido e due spallacci tesi al momento** (`game/player/pack_fit.gd`, `PackFit`): il sacco sta sull'osso `Chest`, indietro quanto la schiena della giacca o del cappuccio; gli spallacci sono una striscia di cuoio che il gioco posa sul capo indossato, dal sacco alla cima della spalla, prendendone i pesi delle ossa: seguono ogni gesto. Si rifà quando cambiano zaino, torso o testa.
 - **Davanti non si vede niente** (utente, 2026-12-28: l'imbracatura era «troppo evidente», «anche a costo di diminuire il realismo»): in cima alla spalla la cinghia si infila nel vestito. Provate e scartate: cinghie intere sul petto, e sottili accanto al braccio fin sotto l'ascella (sullo jarl disturbavano ancora).
 - **Una giacca nuova non chiede niente**: niente modelli per outfit, vale anche a torso nudo. Il pelo a ciuffi si ignora: cede sotto la cinghia.

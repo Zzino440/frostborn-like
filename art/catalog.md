@@ -10,8 +10,8 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 
 | Oggetto | Cartella | Variante | Concept | Modello | Icona | Stato |
 |---|---|---|---|---|---|---|
-| bag_backpack | items/bags/backpack | base | v01 (superato) | v02 (da script, 2026-12-28) | v02 | nel gioco, da approvare (v01 Tripo superato) |
-| bag_backpack | items/bags/backpack | travel (raro, 2026-12-28) | n/a | v01 (da script) | v01 (da script, `tools/sculpt/bags.py`) | modello addosso da approvare |
+| bag_backpack | items/bags/backpack | base | v01 (superato) | v02 (da script, 2026-12-28) | v02 | completo |
+| bag_backpack | items/bags/backpack | travel (raro, 2026-12-28) | n/a | v01 (da script) | v01 (da script, `tools/sculpt/bags.py`) | completo |
 | tool_pickaxe | items/tools/pickaxe | base | v01 | v03 (v01 + punti Grip/Grip2, a due mani + manico 5 cm) | v01 | completo |
 | tool_axe | items/tools/axe | base | v01 | v01 (a due mani, Grip/Grip2) | v01 | completo |
 | weapon_spear | items/weapons/spear | base | v01 | v01 (1,7 m, a una mano, punto Grip) | v01 | completo |
