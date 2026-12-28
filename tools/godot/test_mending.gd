@@ -160,6 +160,9 @@ func _mend_all() -> void:
 	_check(button.visible and panel.get_node("%Price").get_child(1).text.strip_edges() == "3", "dodici colpi in tutto: tre funi")
 	_check(button.size.x >= button.get_combined_minimum_size().x and panel.get_node("%Price").get_global_rect().position.x > button.global_position.x + 120.0,
 			"il costo sta nel pulsante, a destra della scritta (%.0f px)" % button.size.x)
+	var bench: Node = _plot.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n.get("station") == &"mending_bench")[0]
+	var stone: Node3D = bench.get_node(^"Model/Grindstone")
+	var still := stone.rotation.z
 	button.pressed.emit()
 	await _frames(3)
 	_check(_supplies.count(_rope, _player) == 2 and _player.equipment.wear.values().all(func(w: float) -> bool: return w == 0.0), "tutto come nuovo, tre funi in meno nel baule")
@@ -173,7 +176,12 @@ func _mend_all() -> void:
 	panel._refresh()
 	_check(not button.visible and not panel.get_node("%MendOne").visible, "fuori casa non si ripara")
 	_home()
+	_check(stone.rotation.z == still and bench.is_processing(), "la mola aspetta che si chiuda lo Zaino")
 	_hud.close_panels()
+	await _frames(60)
+	_check(stone.rotation.z != still and bench.find_children("*", "CPUParticles3D", true, false).size() > 0, "poi gira e fa scintille")
+	await _frames(240)
+	_check(not bench.is_processing(), "e si ferma da sola")
 
 
 ## Una fune sola per tre pezzi: va al più malridotto.

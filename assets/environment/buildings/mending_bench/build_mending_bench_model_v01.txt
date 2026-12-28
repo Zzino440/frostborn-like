@@ -1,0 +1,4 @@
+origine: tools/blender/make_mending_bench.py (forma, UV e colore PBR da script, senza crediti)
+risultato: 2772 tris, texture 512 JPEG, 1,70 x 0,89 x 0,91 m, due oggetti: Body e Grindstone (mola con manovella, origine sull'asse)
+collisione: Shape0 1,30 x 0,85 x 0,65 m, Reach 1,70 x 0,90 x 0,95 m
+forma e colori approvati dall'utente il 2026-12-28
