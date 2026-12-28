@@ -5,6 +5,7 @@ in locale. Qui i comandi e che cosa fa ogni script. Quando usarli, che cosa chie
 noti: skill `asset-outfit` → `references/3dbuilds.md`. Fatti così, tutti in `art/wear_bases/hunter/`: la base del cacciatore, l'outfit
 di pelle (`hunter_leather`) e quello dell'esploratore (`explorer`) il 2026-12-23, quelli del signore dei lupi (`wolf`), del veterano
 (`bulwark`) e del corvo (`raven`) il 2026-12-24, quello dello jarl (`jarl`) il 2026-12-25, il cacciatore povero (`trapper`, in gioco `hunter`) il 2026-12-26.
+Le vesti lunghe (il veggente, `seer`, 2026-12-28) hanno la forma da un'altra parte, `tools/sculpt/`, e qui solo pesi, prove ed export: sezione 3, «Outfit scolpito da script».
 
 Comandi da Bash, dalla radice del progetto; `<B>` = Blender, `<G>` = Godot console (percorsi in `CLAUDE.md`).
 
@@ -90,6 +91,14 @@ Un pezzo, un capo o un gesto solo:
 - `<B> --background --factory-startup --python tools/wear_3dbuilds/outfit_test.py -- <outfit> <gesto>,<gesto>`;
 - `<B> --background --factory-startup --python tools/wear_3dbuilds/outfit_skin.py -- <outfit> <capo> …` (~2 s).
 
+**Outfit scolpito da script** (c'è `tools/sculpt/<outfit>.py`, come `seer`): forma, UV e colore escono insieme, quindi i passi sono `sculpt` (~50 s:
+`tools/sculpt/build.py`, poi `outfit_sculpt.py` che ne fa `low.blend` e `tex/`), `weights`, `test`, `export` (~25 s in tutto). Nella ricetta la chiave `both` dà
+gli stessi pesi alle due facce di una stoffa. Metodo e problemi: skill `asset-outfit` → `references/scolpito.md`.
+
+**Fuori dal PC** (sessione cloud, Linux; provato il 2026-12-28): Python 3.13 con `pip install bpy==5.3.1 numpy scipy scikit-image xatlas pillow`, poi
+`BLENDER=tools/blender/bpy_run.py GODOT=<eseguibile di Godot> bash tools/wear_3dbuilds/outfit.sh <outfit>`: `bpy_run.py` prende gli stessi argomenti di
+`blender`. I file di Git LFS che servono si scaricano prima (`git lfs pull --include=…`): coi segnaposto l'import di Godot fallisce e li tocca.
+
 Vincoli di `outfit.sh`:
 - legge i capi dal testo: in `ITEMS` ognuno sta su una riga che comincia con `"nome":dict(slot`;
 - torso e gambe si chiamano `coat` e `trousers` (sono i due che taglia `split_wear.py`), e tra i pezzi ci dev'essere `trousers`
@@ -106,8 +115,11 @@ stesse toppe, solo incastrate in modo diverso nella texture, perché erano stati
   poi `<B> --background --factory-startup --python tools/wear_3dbuilds/posetest.py`. Un outfit usa le stesse pose nel passo `test`.
 - **Viewer**: `playground/character_viewer/character_viewer.tscn` (F6), outfit `hunterbase` o l'`ID` dell'outfit; screenshot da riga di
   comando nella skill, passo 7.
-- **Video**: `tools/godot/godot_bg.sh --path . --script tools/wear_3dbuilds/film.gd -- <cartella esistente> <ID> res://playground/model_review/candidate_wear`
-  (un PNG per fotogramma), poi `ffmpeg -framerate 24 -i <cartella>/f%04d.png -c:v libx264 -pix_fmt yuv420p prova.mp4`.
+- **Da vicino, in un punto preciso di un gesto**: `pose_shots.gd` (stessa luce del gioco, inquadrature a scelta, ~15 s per sei foto; argomenti in testa al file). Se c'è una
+  macchia, `<B> --background --factory-startup --python tools/wear_3dbuilds/outfit_ray.py -- <outfit> <gesto>@<frazione> <inquadratura> <px>,<py>` dice quale pezzo si vede in
+  quel pixel, e se è il suo rovescio.
+- **Video**: `tools/godot/godot_bg.sh --path . --script tools/wear_3dbuilds/film.gd -- <cartella esistente> <ID> res://playground/model_review/candidate_wear [gesto,gesto…]`
+  (un PNG per fotogramma; coi gesti si divide fra più processi, ognuno con la sua cartella), poi `ffmpeg -framerate 24 -i <cartella>/f%04d.png -c:v libx264 -pix_fmt yuv420p prova.mp4`.
 
 ## 5. Gli script, e cosa si cambia
 
@@ -131,6 +143,8 @@ stesse toppe, solo incastrate in modo diverso nella texture, perché erano stati
 | `outfit_hunter_leather.py`, `paint_hunter_leather.py`, `outfit_explorer.py`, `paint_explorer.py`, `outfit_wolf.py`, `paint_wolf.py`, `outfit_bulwark.py`, `paint_bulwark.py`, `outfit_raven.py`, `paint_raven.py`, `outfit_jarl.py`, `paint_jarl.py`, `outfit_trapper.py`, `paint_trapper.py` | ricetta e colore degli outfit | — | copie |
 | `pelt.py` | pelo che copre un capo intero: pettina la superficie, posa le ciocche, sceglie i ciuffi per il gioco (`cards`) | — | niente: lo richiama il generatore (`furs` in `gen_wolf.py`) |
 | `make_fur_atlas.py`, `fur_cards.py`, `fur_godot.py` | pelo: atlante (comune, o uno dell'outfit in `art/wear_bases/fur/<ID>_fur_color.png`), frange lungo i bordi e ciuffi, materiale in Godot | — | niente: linee e ciuffi in `low.json`, tinta in `<ID>_fur.tres` |
+| `outfit_sculpt.py` | dalla mesh e dalle texture di `tools/sculpt/build.py` a `low.blend` e `tex/` | — | niente: solo per gli outfit scolpiti |
+| `outfit_ray.py`, `pose_shots.gd` | quale pezzo si vede in un pixel, foto da vicino a metà gesto | — | — |
 | `to_godot.py` | candidati nel viewer (`playground/model_review/candidate_wear/`, fuori da git) | nomi e `hides` | niente |
 | `poses.gd`, `posetest.py`, `film.gd` | pose del gioco, compenetrazioni, video | — | — |
 

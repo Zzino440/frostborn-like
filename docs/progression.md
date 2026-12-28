@@ -224,7 +224,7 @@ Tre passi per famiglia, a 3, 5 e 8 rune (`data/ways/`, `Progress.has_step`). Mes
 | 5 | Colpo giusto: alberi e giacimenti cedono un colpo prima | Fiato: ogni urlo ridà 8 di vita | Marchio: schivando attraversi e segni, il colpo dopo +40% |
 | 8 | La terra parla: un cibo in più da riposati, sigillo e cripta già sulla mappa | Roccia: sotto un quarto di vita la pelle di pietra viene da sola, una volta a uscita | Falce: il terzo colpo di fila prende anche attorno e, se va a segno, Giro e Balzo tornano 1 s prima |
 
-## Le due classi: Guerriero e Cacciatore
+## Le classi: Guerriero, Cacciatore e Veggente (il mago)
 
 (Grill con l'utente del 2026-12-22. Fatte le mosse del Guerriero; la scelta con la prima arma arriva con l'arco. Prima il Guerriero, completo; il Cacciatore dopo il suo ok; il Veggente si decide giocando. Come si combatte: [combat.md](combat.md) → «Il Guerriero: cosa si costruisce».)
 
@@ -232,6 +232,7 @@ Tre passi per famiglia, a 3, 5 e 8 rune (`data/ways/`, `Progress.has_step`). Mes
 - **Si cambia cambiando arma**, anche fuori casa. Le ricariche delle mosse sono in comune: cambiare arma non dà mosse in più.
 - **Ogni classe ha due mosse**, attive solo con le sue armi. Guerriero (lancia, spada, ascia): Giro e Balzo. Cacciatore (arco): Ventaglio e Balzo indietro, sugli stessi pulsanti (2026-12-26).
 - **Una mossa alla volta**, ognuna con una riga che la spiega: la schivata c'è subito, il Balzo dopo la prima uscita, il Giro dopo la seconda, in tempo per i primi nemici in gruppo (dalla terza visita alla stessa terra). Vale anche se l'uscita finisce male.
+- **La terza, il Veggente** (2026-12-28, l'utente: «manca solo il mago per le tre classi principali»; prima era «si decide giocando»): la sua arma è il **bastone**, con le stesse regole, due mosse sugli stessi pulsanti. Per ora c'è solo la base: un outfit non comune e due bastoni, comune e non comune, in attesa dell'ok → [character.md](character.md) → «Outfit mago: la veste lunga». Come combatte è una proposta da decidere → [combat.md](combat.md) → «Il Veggente».
 - La classe non dà numeri suoi (niente «+10% di danno del Guerriero»). Come cresce si decide dopo aver giocato il Guerriero.
 
 ## Imprese

@@ -1,6 +1,6 @@
 # Outfit scolpito da script (tools/sculpt/<outfit>.py, volumi al posto di 3D Builds): dalla mesh e dalle texture di tools/sculpt/build.py a low.blend e tex/, cioè quello
 # che per gli altri outfit fanno low, uv, bake e paint. Poi la catena è la stessa: pesi, prova nei gesti, export. Lo lancia outfit.sh (passo sculpt).
-# blender --background --factory-startup --python from_sculpt.py -- <outfit>
+# blender --background --factory-startup --python outfit_sculpt.py -- <outfit>
 import sys,os,importlib; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
 O=importlib.import_module("outfit_"+sys.argv[sys.argv.index("--")+1]); OUT=os.path.abspath(O.WORK); os.makedirs(os.path.join(OUT,"tex"),exist_ok=True)

@@ -263,7 +263,7 @@ I costi scritti nei punti qui sotto (materiali e minuti) sono di prima del 2026-
 
 ### Armature per tipo
 
-(Grill con l'utente del 2026-12-25, costruite lo stesso giorno, **da provare con F5**. La classe resta l'arma in mano e non dà numeri: progression.md → «Le due classi».)
+(Grill con l'utente del 2026-12-25, costruite lo stesso giorno, **da provare con F5**. La classe resta l'arma in mano e non dà numeri: progression.md → «Le classi».)
 
 | Decisione | Scelta | Perché | Da rivedere quando |
 |---|---|---|---|
@@ -274,7 +274,7 @@ I costi scritti nei punti qui sotto (materiali e minuti) sono di prima del 2026-
 | 3 capi | guerriero +15 vita; cacciatore +5% danno delle armi | la pelle rende in attacco quello che non ha in difesa; i prezzi delle risorse non cambiano | — |
 | 5 capi, guerriero | **Muro di ferro**: ogni 12 s il primo colpo preso è parato (ne passa metà, suono di ferro) e chi ha colpito barcolla e resta scoperto 1 s; i re no. Deciso «quasi niente danni», portato a metà dopo le misure qui sotto, confermato dall'utente il 2026-12-25 | premia chi sta in mezzo | `fight_cost.gd` esce dalle fasce |
 | 5 capi, cacciatore | **Passo di lupo**: schivato davvero un colpo, la schivata torna pronta subito e per 3 s si corre il 20% più veloce | l'opposto del guerriero: non farsi prendere | `fight_cost.gd` esce dalle fasce |
-| Custode delle rune | tolto il 2026-12-28: l'epico del mago si fa nuovo, con la sua serie | metodo vecchio | si fa la serie del mago |
+| Custode delle rune | tolto il 2026-12-28: l'epico del mago si fa nuovo, con la sua serie | metodo vecchio | la serie è cominciata lo stesso giorno dal non comune (`seer`, in attesa dell'ok): prima di metterlo nel gioco si decide il suo tipo, numero a 3 capi e abilità a 5 |
 
 Tipi: cacciatore = `hunter`, `studded`, `explorer`, `wolf`; guerriero = `bulwark`, `raven`, `jarl`.
 

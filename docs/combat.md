@@ -272,6 +272,23 @@ Prima suonava solo il lamento di chi prendeva il colpo, più un tonfo sul terzo.
 - **Non ancora**: freccia caricata tenendo premuto (cambierebbe l'attacco normale), un'impresa sua, viandanti con l'arco (oggi non ne hanno).
 - Prova: `run_tests.sh bow` → `BOW ok`.
 
+## Il Veggente
+
+(2026-12-28: **proposta di Claude, niente di costruito**; l'utente ha chiesto prima la base, cioè outfit e bastoni, poi animazioni, abilità e profondità «come abbiamo fatto per l'arciere».)
+
+- **In che cosa è diverso**: il Guerriero sta in mezzo, il Cacciatore sceglie un bersaglio e lo tiene lontano, il Veggente **decide dove si può stare**. Fuoco del focolare, a zone: poco danno a uno solo, molto a un gruppo stretto.
+- **Colpo**: tenendo premuto Attacco il bastone batte a terra e dalla brace (`Ember`) parte un dardo di fuoco, più lento di una freccia e con portata più corta. Chi è colpito arde per un po' e scotta anche chi gli sta addosso. Danno per colpo sotto quello dell'arco dello stesso grado.
+- **La brace si scalda**: ogni dardo a segno la accende di più, si vede sul bastone; il terzo di fila scoppia. Fermandosi si raffredda. È la sua catena di tre colpi.
+- **Due mosse**, sugli stessi pulsanti e con le stesse ricariche:
+
+| | Passo di cenere (F, al posto del Balzo) | Cerchio di braci (R, al posto del Giro) |
+|---|---|---|
+| Cosa fa | si disfa in cenere e ricompare qualche metro più in là; dove stava resta una vampata | batte il bastone: un anello di braci attorno a sé, chi ci entra arde e rallenta |
+| Quando serve | gli arrivano addosso, il suo punto debole | tenere fermo un gruppo, chiudere un passaggio |
+
+- **Come si costruirebbe**: il bastone sta all'arco come modello, un punto unico coi dati nel `.tres` (`ItemData.bow` → un suo `staff`), le mosse sono `.tres` in `data/moves/` con lo stesso `id` del pulsante; niente modi nuovi di colpire, si passa da dove passano la freccia (`_arrow_hit`) e le braci del martello di Ketill («Schianti»).
+- **Da decidere con l'utente**: fuoco o altro (il gelo è dei nemici e dei morti); quanto conta scaldare la brace; se gli urli costano meno a chi porta il bastone; il numero a 3 capi e l'abilità a 5 della sua armatura.
+
 ## I colpi dei nemici
 
 Rifatti il 2026-12-22 (l'utente: scontro «legnoso e macchinoso»), da provare con F5. Vita, danni e intervalli non cambiano. Codice `enemy.gd` (`wind_up`, `reaches`, `strike_prey`); non passano da `Melee.hit`.

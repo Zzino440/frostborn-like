@@ -1,5 +1,6 @@
 extends SceneTree
 ## Tre PG con l'outfit in prova (tre quarti, fianco, dietro) nei gesti del gioco: un PNG per fotogramma.
+## -- <cartella> <ID> <cartella dei .tres> [gesti separati da virgola, coi nomi di SHOW]: i gesti si possono dividere fra più processi, ognuno con la sua cartella
 const FPS := 24.0
 const SHOW := [["fermo", "locomotion_idle01", 1.6], ["camminata", "locomotion_walk01", 2.2], ["corsa", "locomotion_run01", 2.4],
 	["colpo a una mano", "strike_attack1h03", 0.0], ["colpo dall'alto", "strike_attack2h02", 0.0], ["piccone", "strike_mining", 0.0], ["affondo", "strike_polearm03", 0.0],
@@ -14,6 +15,7 @@ func _run() -> void:
 	var out: String = args[0]
 	var outfit: String = args[1]
 	var dir: String = args[2]
+	var show := SHOW.filter(func(s: Array) -> bool: return args.size() < 4 or s[0] in args[3].split(","))
 	var view := SubViewport.new()
 	view.size = Vector2i(1280, 720)
 	view.own_world_3d = true
@@ -54,13 +56,14 @@ func _run() -> void:
 		model.transform = Transform3D(Basis(Vector3.UP, TURNS[i]), Vector3((1 - i) * 1.6, 0, 0))
 		view.add_child(model)
 		model.set_process(false)
+		model.set_outline_gap(50.0)          # niente sagoma dei coperti: in capriola la testa va sotto il pavimento, e da questa camera bassa si accendeva
 		for file in DirAccess.get_files_at(dir):
 			if file.begins_with("wear_") and file.ends_with("_%s.tres" % outfit):
 				var item := load(dir.path_join(file)) as ItemData
 				model.set_wear(item.slot, item)
 		model._tree.active = false
 		if i == 0:
-			for s: Array in SHOW:
+			for s: Array in SHOW.filter(func(s: Array) -> bool: return s in show or s == SHOW[0]):
 				var path := "res://assets/third_party/human_pack/%s.tres" % s[1]
 				library.add_animation(s[1], model.for_body(load(path if ResourceLoader.exists(path) else "res://game/player/%s.tres" % s[1])))
 		var player := AnimationPlayer.new()
@@ -73,7 +76,7 @@ func _run() -> void:
 	for i in 30:
 		await process_frame
 	var shot := 0
-	for s: Array in SHOW:
+	for s: Array in show:
 		var clip := library.get_animation(s[1])
 		var length: float = s[2] if s[2] > 0.0 else clip.length
 		label.text = s[0]

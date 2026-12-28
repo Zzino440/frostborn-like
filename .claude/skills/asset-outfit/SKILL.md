@@ -25,6 +25,9 @@ script: `tools/wear_3dbuilds/README.md`.
 | 7 | prova in Godot (viewer, sandbox, F5) | sì |
 | 8 | approvazione, icone, documenti | esplicito |
 
+**Vesti lunghe e strati di stoffa** (la serie del mago, dal 2026-12-28): stessi passi e stesse regole, ma forma e colore li scrive uno script a
+volumi al posto di 3D Builds, sulla base `tools/sculpt/gown.py`: `references/scolpito.md`. Forma, colore e movimento si approvano insieme, su foto e filmato.
+
 **Alternative con crediti**, per pezzi più decorati o se le chiede l'utente; hanno i loro passi per viste, forma e colore, poi
 «Finitura» e passi 7–8 qui sotto:
 - outfit intero in un colpo, dalle viste di Klein a Tripo: `references/outfit-intero.md`;
@@ -163,6 +166,6 @@ maniche lunghe; `--hide-covered` per le braghe; `--no-rim`), poi l'icona nel `.t
 Documenti (stessa chat):
 - `docs/character.md`: paragrafo dell'outfit (metodo, ritocchi, hides).
 - `CLAUDE.md` → «Stato del lavoro»: solo il rimando.
-- Questa skill: problemi nuovi e soluzioni nel file della strada usata (`references/3dbuilds.md`, `outfit-intero.md`,
+- Questa skill: problemi nuovi e soluzioni nel file della strada usata (`references/3dbuilds.md`, `scolpito.md`, `outfit-intero.md`,
   `capo-singolo.md`); basi e pezzi nuovi nelle tabelle di `3dbuilds.md`.
 - Uno standard cambiato: `docs/character.md` → «Standard dei capi» e una riga nello Storico di `art/style-guide.md`.

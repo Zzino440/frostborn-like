@@ -90,17 +90,20 @@ def half(f):
 def cloth(outer, edge, thick):
     """Una stoffa spessa `thick` (metri, o una funzione: dove è quasi in piano, sulla testa, ne serve di più o si buca): la buccia di `outer` dove `edge` è negativo."""
     def f(p):
-        d = outer(p)
-        return np.maximum.reduce([d, -d - (thick(p) if callable(thick) else thick), edge(p)])
+        d, e = outer(p), edge(p)
+        t = thick(p) if callable(thick) else thick
+        return np.maximum.reduce([d, -d - t, e])
     return f
 
 
 def back_of(outer, edge, lip=.03):
-    """Il rovescio di una stoffa, tranne il risvolto vicino agli orli: in gioco lì si vede il rovescio del davanti, i triangoli servono altrove."""
+    """Il rovescio di una stoffa, tranne il risvolto vicino agli orli: in gioco lì si vede il rovescio del davanti, i triangoli servono altrove. Si riconosce da come guarda e
+    insieme da quanto sta sotto il dritto (le stoffe sono spesse almeno 7 mm): su un gradino o in fondo a una piega una delle due inganna, e restavano buchi nel dritto.
+    `lip` = quanto rovescio resta all'orlo: 3 cm dove la stoffa sta ferma, 6 mm dove si piega (gonne, tuniche, maniche larghe), sennò piegandosi passa davanti al dritto."""
     def f(p, n):
-        e = .003
+        e = .006
         g = np.stack([outer(p + V(*i)) - outer(p - V(*i)) for i in ((e, 0, 0), (0, e, 0), (0, 0, e))], 1)
-        return ((g * n).sum(1) < 0) & (edge(p) < -lip)
+        return ((g * n).sum(1) < 0) & (outer(p) < -.0030) & (edge(p) < -lip)
     return f
 
 

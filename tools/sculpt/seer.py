@@ -1,5 +1,5 @@
 """Vestiti del mago, non comune («del veggente», id `seer`), sulla base `gown.py`: cinque capi, un atlante ciascuno.
-`python tools/sculpt/build.py seer <cartella> 1024` (forma e colore), poi `tools/wear_3dbuilds/from_sculpt.py` e il resto della catena degli outfit.
+Tutto in un comando, dalla forma ai candidati nel viewer: `bash tools/wear_3dbuilds/outfit.sh seer`.
 L'idea viene dalla veggente della saga di Erik il Rosso: veste azzurra, cappuccio foderato di pelle chiara, perle di vetro, cintura con la borsa dei
 talismani. Assi e unità di gown.py; `D` = quanto rilievo fine c'è (0 nella mesh, 1 nella texture)."""
 import numpy as np
@@ -162,17 +162,19 @@ def robe_outer(p):
     drape = .004 * folds(z * 22 + np.abs(x) * 7, 1, 5) * smooth(1.18, 1.26, z) * smooth(.02, .09, np.abs(x))
     w = x - wrap_line(z)
     front = y < -.02
-    over = np.where(front, smooth(-.004, .004, w) * .006 + smooth(.0225, .0205, np.abs(w - .022)) * (.0030 + ribs(z)), 0)
-    return tube(p, "COAT", .009, bump=pull + drape + over + fuzz(p) - groove(np.where(front, 9.0, x)))
+    # il lembo sopra è più spesso solo davanti: finiva di netto sotto il braccio, e quel gradino in gioco era una macchia nera a braccio alzato
+    over = smooth(-.004, .004, w) * .006 * smooth(-.035, -.105, y) + np.where(front, smooth(.0225, .0205, np.abs(w - .022)) * (.0030 + ribs(z)), 0)
+    tucked = .010 * smooth(1.112, 1.092, z) * smooth(-.06, -.01, y)                          # dietro il corpino scende dentro la gonna: chinandosi il cinturone si alza, e lì si vedeva il vuoto
+    return tube(p, "COAT", .009, bump=pull + drape + over - tucked + fuzz(p) - groove(np.where(front, 9.0, x)))
 
 
 def robe_edge(p):
     x, y, z = p.T
     q = np.stack([np.abs(x), y, z], 1)
-    arm = np.where(q[:, 0] > .172, -tube(q, "SLEEVE", -.012, axis=0), -1.0)                  # il giro della manica: lì sotto c'è già la manica
+    arm = np.where(q[:, 0] > .172, -tube(q, "SLEEVE", -.012, axis=0) - .024 * smooth(-.03, .03, y), -1.0)      # il giro della manica: lì sotto c'è già la manica; dietro entra di più, col braccio in avanti la schiena si apre
     hid = (cape_rim(p) - .26) * .22                                                        # sotto la mantellina non si vede mai
     hid = np.where(y < 0, np.minimum(hid, np.abs(x) - (1.462 - z) * .52 - .034), hid)
-    return np.maximum.reduce([z - 1.50, 1.085 - z, arm, hid])
+    return np.maximum.reduce([z - 1.50, 1.085 - .050 * smooth(-.06, -.01, y) - z, arm, hid])
 
 
 def robe_paint(p, edge, deep, up):
@@ -223,7 +225,8 @@ def skirt_outer(p):
     up, side, seam, along = skirt_lines(p)
     trim = np.maximum(smooth(.049, .046, up), smooth(.043, .040, side)) * .0030
     fine = ribs(np.where(side < .043, z, along)) * (trim > .0015) - groove(seam) + gown.D * .0011 * np.maximum(herring(seam, z), herring(up - .062, along))
-    return tube(p, "ROBE", .002, bump=f - .010 * low + trim + fuzz(p) + fine)
+    room = .007 * smooth(.0, .08, p[:, 1]) * smooth(1.01, .92, z) * smooth(.50, .60, z)                              # dietro un po' più larga: accucciandosi il sedere e la coscia la bucavano
+    return tube(p, "ROBE", .002, bump=f - .010 * low + trim + room + fuzz(p) + fine)
 
 
 def skirt_edge(p):
@@ -251,16 +254,28 @@ STOLE_HALF, STOLE_TIP = .053, .500
 SIGNS = [RUNES[k] for k in ("ansuz", "naudiz", "gebo", "kenaz", "perth")]
 
 
+def ahead(p):
+    """Tunica e stola stanno 5 mm più avanti sulle cosce (correndo la coscia che sale arriva fin lì), ma sotto i lembi della veste la tunica rientra, sennò li buca."""
+    x, z = np.abs(p[:, 0]), p[:, 2]
+    return .005 * smooth(.56, .66, z) * smooth(1.00, .92, z) * smooth(gap(z) + .012, gap(z) - .012, x) - .008 * smooth(gap(z) - .004, gap(z) + .030, x)
+
+
 def tunic_outer(p):
     a, _ = angle(p, "TUNIC")
     low = smooth(1.08, .65, p[:, 2])
     rim = smooth(.046, .043, p[:, 2] - TUNIC_HEM) * .0022
-    return tube(p, "TUNIC", 0, bump=folds(a, 17, 6) * .013 * low - .004 * low + rim + weave(p, .0026, .0005))
+    free = smooth(-.004, .024, stole_rim(p))                                                  # sotto la stola niente pieghe e un po' più in dentro, sennò camminando la bucano
+    return tube(p, "TUNIC", 0, bump=folds(a, 17, 6) * .013 * low * free - .004 * low - .009 * (1 - free) + ahead(p) + rim * free + weave(p, .0026, .0005))
 
 
 def tunic_edge(p):
     x, y, z = p.T
     return np.maximum.reduce([TUNIC_HEM - z, z - 1.10, np.abs(x) - gap(z) - .075, y + .06])
+
+
+def tunic_unseen(p, n):
+    """Il rovescio, e il pezzo coperto dalla stola: non si vede mai, e piegandosi sull'anca la tagliava."""
+    return back_of(tunic_outer, tunic_edge, .006)(p, n) | (stole_rim(p) < -.012)
 
 
 def tunic_paint(p, edge, deep, up):
@@ -286,12 +301,14 @@ def stole_sign(p):
     return np.min([strokes(x / .032, (z - (.972 - .084 * k)) / .029, s) for k, s in enumerate(SIGNS)], axis=0) * .030
 
 
-def stole(p):
-    x, y, z = p.T
-    rim = stole_rim(p)
-    d = tube(p, "TUNIC", 0, bump=.0155 + .003 * np.sin(z * 17)) - gown.D * (.0018 * smooth(-.0125, -.0105, rim) + .0011 * smooth(.0062, .0045, stole_sign(p)))
-    d = d - weave(p, .0024, .0005) - sewn(rim + .0175, z)
-    return np.maximum.reduce([d, -d - .007, rim, z - 1.115, y + .05])
+def stole_outer(p):
+    rim, z = stole_rim(p), p[:, 2]
+    d = tube(p, "TUNIC", 0, bump=.0175 + ahead(p) + .003 * np.sin(z * 17)) - gown.D * (.0018 * smooth(-.0125, -.0105, rim) + .0011 * smooth(.0062, .0045, stole_sign(p)))
+    return d - weave(p, .0024, .0005) - sewn(rim + .0175, z)
+
+
+def stole_edge(p):
+    return np.maximum.reduce([stole_rim(p), p[:, 2] - 1.115, p[:, 1] + .05])
 
 
 def stole_paint(p, edge, deep, up):
@@ -699,7 +716,9 @@ def trousers(p):
     a, _ = angle(p, "LEG")
     side = np.where(p[:, 2] < .90, np.abs(a - 1.45) * .08, 9.0)
     out = gown.trousers(p) - .0045 * smooth(.0015, -.0015, d) - weave(p, .0024, .0004) + groove(quilt, .003, .0026) * smooth(0, -.004, d) - sewn(d + .008, p[:, 0] + p[:, 2]) + groove(side) - sewn(side - .008, p[:, 2])
-    return np.maximum.reduce([out - wound * (.0015 + .0030 * (1 - fold)), p[:, 2] - 1.116, .070 - p[:, 2]])
+    slim = .007 * smooth(-.06, -.11, p[:, 1]) * smooth(.76, .84, p[:, 2]) * smooth(1.0, .93, p[:, 2])              # l'inguine, che correndo sporge sotto la tunica
+    slim = slim + .008 * smooth(.015, .055, p[:, 1]) * smooth(.60, .68, p[:, 2]) * smooth(1.03, .97, p[:, 2])      # dietro, dove a gamba piegata la stoffa della veste arriva addosso
+    return np.maximum.reduce([out + slim - wound * (.0015 + .0030 * (1 - fold)) - .0035 * smooth(.135, .105, p[:, 2]), p[:, 2] - 1.116, .070 - p[:, 2]])
 
 
 def trousers_unseen(p, n):
@@ -848,15 +867,16 @@ PAINT = dict(robe=robe_paint, beads=beads_paint, skirt=skirt_paint, tunic=tunic_
 
 # --- PEZZI: forme e materiali, scatola, passo, triangoli, atlante ----------------------------------------------------------------------------
 robe = cloth(robe_outer, robe_edge, .008)
-skirt, tunic, cape = (half(cloth(o, e, t)) for o, e, t in ((skirt_outer, skirt_edge, .008), (tunic_outer, tunic_edge, .007), (cape_outer, cape_edge, .009)))
+skirt, tunic, cape = (half(cloth(*k)) for k in ((skirt_outer, skirt_edge, .008), (tunic_outer, tunic_edge, .007), (cape_outer, cape_edge, .009)))
+stole = cloth(stole_outer, stole_edge, .007)
 under, bell, hood = cloth(under_outer, under_edge, .007), cloth(bell_outer, bell_edge, .008), half(cloth(hood_outer, hood_edge, hood_thick))
 PARTS = {
-    "robe": ([(robe, "robe")], (-.26, -.24, 1.07), (.26, .16, 1.52), .005, 500, "coat"),
-    "skirt": ([(skirt, "skirt")], (0, -.32, .28), (.39, .30, 1.13), .005, 700, "coat"),
-    "tunic": ([(tunic, "tunic")], (0, -.27, .53), (.32, -.03, 1.11), .005, 130, "coat"),
+    "robe": ([(robe, "robe")], (-.26, -.24, 1.02), (.26, .16, 1.52), .005, 520, "coat"),
+    "skirt": ([(skirt, "skirt")], (0, -.32, .28), (.39, .30, 1.13), .005, 640, "coat"),
+    "tunic": ([(tunic, "tunic")], (0, -.27, .53), (.32, -.03, 1.11), .005, 120, "coat"),
     "shirt": ([(half(shirt), "tunic")], (0, -.22, 1.38), (.15, .09, 1.60), .004, 60, "coat"),
     "under": ([(under, "tunic")], (.41, -.09, 1.38), (.75, .12, 1.57), .004, 140, "coat"),
-    "bell": ([(bell, "bell")], (.15, -.16, 1.28), (.58, .17, 1.60), .005, 420, "coat"),
+    "bell": ([(bell, "bell")], (.15, -.16, 1.28), (.58, .17, 1.60), .005, 380, "coat"),
     "cape": ([(cape, "cape")], (0, -.25, 1.22), (.40, .17, 1.63), .0045, 610, "coat"),
     "belt": ([(half(belt), "belt")], (0, -.23, 1.06), (.23, .12, 1.20), .004, 110, "coat"),
     "cord": ([(half(cord), "twine")], (0, -.25, 1.04), (.25, .15, 1.12), .004, 130, "coat"),
@@ -874,7 +894,7 @@ PARTS = {
     "trousers": ([(trousers, "trousers")], (0, -.22, .05), (.28, .13, 1.13), .005, 1350, "trousers"),
     "boots": ([(boot, "boot"), (sole, "sole"), (boot_ties, "thong"), (boot_buttons, "bone")], (.06, -.26, -.01), (.28, .14, .49), .004, 1250, "boots"),
 }
-UNSEEN = {"under": back_of(under_outer, under_edge, .015), "robe": back_of(robe_outer, robe_edge), "skirt": back_of(skirt_outer, skirt_edge, .06), "tunic": back_of(tunic_outer, tunic_edge, .05), "bell": back_of(bell_outer, bell_edge, .06),
+UNSEEN = {"under": back_of(under_outer, under_edge, .015), "robe": back_of(robe_outer, robe_edge), "skirt": back_of(skirt_outer, skirt_edge, .006), "tunic": tunic_unseen, "stole": back_of(stole_outer, stole_edge, .006), "bell": back_of(bell_outer, bell_edge, .006),
           "cape": back_of(cape_outer, cape_edge, .02), "hood": back_of(hood_outer, hood_edge, .05), "trousers": trousers_unseen, "gloves": glove_unseen, "wraps": wraps_unseen}
 ATLASES = {"coat": 1.0, "helmet": 1.0, "bracers": 1.0, "trousers": 1.0, "boots": 1.0}
 HALVED = ("skirt", "tunic", "shirt", "cape", "belt", "cord", "fringe", "hood", "trousers")                 # metà di mezzo, da specchiare

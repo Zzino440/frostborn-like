@@ -23,7 +23,8 @@ ogni altezza, già provate addosso al corpo e nei gesti. Taglio, strati e pezzi 
 
 - Outfit aderente o di volume simile (cuoio, maglia, imbottito): si parte da `hunter`, passo 2.
 - Stesso taglio di `hunter`, altri colori: niente forma nuova, basta una copia di `paint_hunter.py` con altre tinte.
-- Base nuova, passo 1: solo se cambia il corpo o il volume è un altro (veste lunga, gonna larga).
+- Veste lunga, gonna larga, strati di stoffa: la base c'è già, `tools/sculpt/gown.py`, ed è un'altra strada → `scolpito.md`.
+- Base nuova, passo 1: solo se cambia il corpo o il volume è un altro ancora.
 
 ## 1. Base nuova
 

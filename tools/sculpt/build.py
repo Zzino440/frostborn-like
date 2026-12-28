@@ -12,7 +12,7 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt
 
 import paint
-from sdf import F, flip, mesh, slope
+from sdf import F, flip, mesh, slits, slope
 
 g = importlib.import_module(sys.argv[1] if len(sys.argv) > 1 else "gatekeeper")      # la figura (anche per look.py: è sempre il primo argomento)
 PAINT = {**{k: f for k, f in vars(paint).items() if callable(f)}, **g.PAINT}
@@ -35,6 +35,8 @@ def make(name):
     detail(0.0)
     f = of(*[s for s, _ in shapes])
     v, t = mesh(f, low, high, step, tris, getattr(g, "UNSEEN", {}).get(name))
+    for i in slits(v, t) if name in getattr(g, "UNSEEN", {}) else ():
+        print("  ! %s: buco o fessura a (%.2f %.2f %.2f)" % (name, *v[i]), flush=True)
     if name in getattr(g, "HALVED", ()):                                 # metà che si specchia: il taglio resta sul piano di mezzo
         v[np.abs(v[:, 0]) < .003, 0] = 0
     whole = getattr(g, "WHOLE", {}).get(name, f)                         # un pezzo tagliato da uno più lungo: le normali vengono dalla forma intera, o il taglio schiarisce
@@ -197,7 +199,11 @@ def main():
             for i, (name, _, v, t, n) in enumerate(parts):
                 back, tri, uv = atlas[i]
                 uv = uv * np.array([atlas.width, atlas.height]) / fit
-                n = straight(v[back], tri) if name in getattr(g, "SHEETS", ()) else n[back]
+                n, side_n = n[back], straight(v[back], tri)
+                if name in getattr(g, "SHEETS", ()):
+                    n = side_n
+                elif name in getattr(g, "UNSEEN", {}):                   # stoffe: sull'orlo la normale della forma guarda di lato e in gioco lì restava una macchia nera; vince la faccia grande
+                    n = np.where((n * side_n).sum(1, keepdims=True) < .80, side_n, n)
                 pieces.append((name, v[back], n, uv.astype(F), tri.astype(np.int32)))
                 base += len(tri)
             color = np.zeros((side, side, 3), F)

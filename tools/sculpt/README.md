@@ -28,8 +28,26 @@ Serve Python con `pip install bpy numpy scipy scikit-image xatlas pillow` (bpy 5
 ## Oggetti che si portano addosso
 Gli zaini (`packs.py`, `pack_base.py`) usano solo il passo 2, coi volumi della loro icona (`bags.py`); poi `tools/blender/make_pack.py` → `docs/character.md` → «Lo zaino addosso».
 
+**Bastoni del mago** (2026-12-28): `staves.py` (legno, corteccia, nodi, spago, penne, brace, crepe che ardono) e una figura per bastone, `staff_base.py` e `staff_seer.py`:
+`python tools/sculpt/build.py staff_seer <cartella> 512`, poi `tools/blender/make_staff.py -- <out.glb> staff_seer <cartella>` → skill `asset-3d` → 2c.
+
+## Vestiti
+Le vesti lunghe (`gown.py` la base, `seer.py` l'outfit del veggente): il passo 2 lo lancia `tools/wear_3dbuilds/outfit.sh <outfit>`, che poi fa pesi, prova nei gesti ed
+export come per gli altri outfit → skill `asset-outfit` → `references/scolpito.md`. Una figura può dire in più, tutto facoltativo:
+
+| Voce | Cosa fa |
+|---|---|
+| `ALSO` | altri file da cui prende gli attrezzi: `build.py` ci accende e spegne il rilievo fine insieme al suo |
+| `HALVED` | pezzi a metà, da specchiare sul piano di mezzo (texture due volte più fitta) |
+| `UNSEEN` | per pezzo, le facce che non si vedono mai (`back_of` di `gown.py`: il rovescio): si tolgono prima di ridurre, il taglio si liscia (`even`) e le fessure si cuciono (`sew`); se ne resta una, `build.py` scrive `  ! <pezzo>: buco o fessura` |
+| `WHOLE` | per un pezzo tagliato da uno più lungo, la forma intera da cui prendere le normali |
+| `SHEETS` | lamine sottili (penne, nastri): normali dritte fino all'orlo |
+| `SHADE` | quanta luce resta in fondo alle pieghe (0,12; stoffe chiare 0,32) |
+| `furs()` | le linee dei bordi di pelo, per `tools/wear_3dbuilds/fur_cards.py` |
+
 ## Problemi noti
 - **Una mesh e un osso con lo stesso nome**: il glTF rinomina l'osso (`Bar` → `Bar_2`) e in Godot niente si aggancia più, senza errori. Nomi diversi.
+- **Stoffa strappata o a macchie scure in gioco**: quasi sempre è il rovescio → skill `asset-outfit` → `references/scolpito.md` → «Problemi noti».
 - Pezzi sottili strappati dalla riduzione: `build.py` li ingrossa di un filo e chiude i vuoti prima di ridurre.
 - Gli occhi e quello che si accende stanno nell'emissione del materiale, un `BaseMaterial3D`: li leggono risveglio (`CoffinWake`) e dissolvenza (`Passing`).
 - **Il corpo che buca i vestiti** quando si china o corre: la pelle finisce poco sotto l'orlo che la copre (il busto dei Legati sotto la corda dei calzoni), non continua dentro. Si vede solo in movimento e da dietro: `look.py --clip=run@.1,... --views=180/5`.
