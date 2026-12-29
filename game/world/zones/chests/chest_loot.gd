@@ -18,7 +18,7 @@ const GEAR := [                        ## armi e attrezzi di ogni grado (0 = i p
 	["weapons/weapon_spear_base", "tools/tool_axe_base", "tools/tool_pickaxe_base"],
 	["weapons/weapon_spear_bone", "weapons/weapon_bow_base", "weapons/weapon_staff_base"],
 	["weapons/weapon_sword_steel", "weapons/weapon_seax_iron", "weapons/weapon_axe_war", "weapons/weapon_bow_horn", "weapons/weapon_staff_seer", "tools/tool_axe_iron", "tools/tool_pickaxe_iron"],
-	["weapons/weapon_sword_raven", "weapons/weapon_bow_raven", "tools/tool_axe_hard", "tools/tool_pickaxe_hard"],
+	["weapons/weapon_sword_raven", "weapons/weapon_bow_raven", "weapons/weapon_staff_stag", "tools/tool_axe_hard", "tools/tool_pickaxe_hard"],
 	[],                                ## le armi del grado 4 sono da rifare (TODO.md → «Scala di progressione da rifare»)
 ]
 const TIER_LEVEL := [1, 2, 8, 13, 19]  ## da questo livello di Fama il grado è a portata…
@@ -110,8 +110,13 @@ static func find_gear(ring: int, reach: Dictionary, rng: RandomNumberGenerator) 
 	if found.is_empty():
 		return null
 	var wear := minf(1.0, WEAR_SETS / TIER_WEAR[tier].size())
-	var weights := PackedFloat32Array(found.map(func(item: ItemData) -> float: return wear if item.can_wear() else 1.0))
+	var afar := 1.0 / maxi(found.filter(_from_afar).size(), 1)      # arco e bastone si dividono un posto: chi non è mago né cacciatore non ne trova il doppio
+	var weights := PackedFloat32Array(found.map(func(item: ItemData) -> float: return wear if item.can_wear() else (afar if _from_afar(item) else 1.0)))
 	return found[rng.rand_weighted(weights)]
+
+
+static func _from_afar(item: ItemData) -> bool:
+	return item.bow != null or item.staff != null
 
 
 ## Tutto quello che quel grado può dare a chi è arrivato lì.

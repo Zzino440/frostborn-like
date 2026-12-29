@@ -27,21 +27,34 @@ var _spark := 0.0
 
 
 static func follow(map: Node, shape: PackedScene, bolt: Node3D, from: Vector3) -> FireStag:
+	var me := _made(shape)
+	me._bolt = bolt
+	me._from = from
+	map.add_child(me)
+	me.global_position = from
+	me._place()
+	return me
+
+
+## Fermo in `at`, per far preparare lo shader durante il caricamento. Se ne va con `parent`.
+static func warm(parent: Node, shape: PackedScene, at: Vector3) -> void:
+	var me := _made(shape)
+	me.set_physics_process(false)
+	parent.add_child(me)
+	me.global_position = at
+
+
+static func _made(shape: PackedScene) -> FireStag:
 	var me := FireStag.new()
 	if not _meshes.has(shape):
 		var scene := shape.instantiate()
 		_meshes[shape] = (scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 		scene.free()
 	me.mesh = _meshes[shape]
-	me._bolt = bolt
-	me._from = from
 	me._look.shader = SHADER
 	me._look.set_shader_parameter(&"seed", randf() * 50.0)
 	me.material_override = me._look
 	me.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	map.add_child(me)
-	me.global_position = from
-	me._place()
 	return me
 
 

@@ -41,7 +41,7 @@ Come cresce chi gioca, dal primo ramo raccolto al proprio nome inciso nella piet
 | 0:30–1:00 | Pietraia, fucina, abiti da cacciatore, primo urlo | primo sigillo | 4–6 | primo ferro |
 | 1:00–1:30 (9–10 uscite) | focolare 3, tre sigilli | conceria, **banco delle riparazioni**, seconda fucina e secondo banco; **Tumulo del Cacciatore** | 6–9 | Vemund, il primo re |
 | 1:30–5:00 (17–21 uscite) | conceria, ferro: attrezzi, spada, abito del battitore o del veterano; Bosco cupo e Gola: primi legno duro e rame, orsi, predoni | telaio, mercante, seconda parola degli urli | 9–15 | Ketill |
-| 5:00–9:00 (19–24 uscite) | focolare 5: abito dell'esploratore, del corvo o del cervo, arma del corvo, attrezzi rinforzati; Foresta morta e Picchi | incudine, secondo orto e secondo capanno, terza parola | 15–21 | Skarde |
+| 5:00–9:00 (19–24 uscite) | focolare 5: abito dell'esploratore, del corvo o del cervo, arma del corvo o bastone del cervo, attrezzi rinforzati; Foresta morta e Picchi | incudine, secondo orto e secondo capanno, terza parola | 15–21 | Skarde |
 | 9:00–12:30 (15–16 uscite) | focolare 6: acciaio, abito del signore dei lupi o dello jarl | pietra delle rune, giuramenti, il tumulo senza nome | 21–25 | il finale, il nome |
 | dopo | tumulo senza fondo, prove più dure, **giuramenti** nelle terre (dal gradino 6 del focolare), trofei | rune mancanti, record | 25+ | quanto in fondo arrivi, tre anelli per ogni terra, le sei terre tue |
 
@@ -76,7 +76,7 @@ Ogni gradino costa da due volte e mezza a tre volte e mezza il precedente e chie
 |---|---|---|---|
 | 1 comune | **da cacciatore** 8 / 15% | lancia 25, lancia d'osso 32 | ossa, fune, tessuto, pelli |
 | 2 non comune | **del battitore** (`studded`) o, dal 2026-12-24, **del veterano** (`bulwark`) 12 / 30% | spada di ferro 47, seax 40, ascia da guerra 71 | ferro, cuoio, chiodi |
-| 3 raro | **dell'esploratore** (`explorer`, dal 2026-12-23) o, dal 2026-12-24, **del corvo** (`raven`) o, dal 2026-12-29, **del cervo** (`stag`, il mago) 16 / 45% | spada e arco del corvo; lancia e ascia da rifare (`TODO.md` → «Scala di progressione da rifare») | rame, legno duro, pelliccia d'orso (corvo: ferro; cervo: tessuto e ossa), argento del tumulo |
+| 3 raro | **dell'esploratore** (`explorer`, dal 2026-12-23) o, dal 2026-12-24, **del corvo** (`raven`) o, dal 2026-12-29, **del cervo** (`stag`, il mago) 16 / 45% | spada e arco del corvo, bastone del cervo; lancia e ascia da rifare (`TODO.md` → «Scala di progressione da rifare») | rame, legno duro, pelliccia d'orso (corvo: ferro; cervo: tessuto e ossa), argento del tumulo |
 | 4 epico | **del signore dei lupi** (`wolf`, 2026-12-24) o **dello jarl** (`jarl`, 2026-12-25) 20 / 60% (il custode `runekeeper` è stato tolto il 2026-12-28) | solo il martello di Ketill; le altre da rifare | acciaio, cristalli di gelo, schegge runiche, argento |
 
 - **Il vestito è il salto più grosso** (2026-12-27): ogni gradino toglie 15 punti in più ai colpi, e i nemici della terra dopo picchiano in proporzione. La serie del guerriero ha più difesa (16 · 22 · 28) → [balance.md](balance.md) → «Quattro gradi di equipaggiamento».
@@ -232,7 +232,7 @@ Tre passi per famiglia, a 3, 5 e 8 rune (`data/ways/`, `Progress.has_step`). Mes
 - **Si cambia cambiando arma**, anche fuori casa. Le ricariche delle mosse sono in comune: cambiare arma non dà mosse in più.
 - **Ogni classe ha due mosse**, attive solo con le sue armi. Guerriero (lancia, spada, ascia): Giro e Balzo. Cacciatore (arco): Ventaglio e Balzo indietro, sugli stessi pulsanti (2026-12-26). Veggente (bastone): Cerchio di braci e Passo di cenere (2026-12-28).
 - **Una mossa alla volta**, ognuna con una riga che la spiega: la schivata c'è subito, il Balzo dopo la prima uscita, il Giro dopo la seconda, in tempo per i primi nemici in gruppo (dalla terza visita alla stessa terra). Vale anche se l'uscita finisce male.
-- **La terza, il Veggente** (2026-12-28, l'utente: «manca solo il mago per le tre classi principali»; prima era «si decide giocando»): la sua arma è il **bastone**, con le stesse regole e due mosse sugli stessi pulsanti, Passo di cenere e Cerchio di braci. Bastone di brace dal livello 4, del veggente dal 9, coi vestiti non comuni accanto a battitore e veterano. Come combatte → [combat.md](combat.md) → «Il Veggente»; vestiti → [character.md](character.md) → «Outfit mago: la veste lunga». Da provare con F5.
+- **La terza, il Veggente** (2026-12-28, l'utente: «manca solo il mago per le tre classi principali»; prima era «si decide giocando»): la sua arma è il **bastone**, con le stesse regole e due mosse sugli stessi pulsanti, Passo di cenere e Cerchio di braci. Bastone di brace dal livello 4, del veggente dal 9, del cervo dal 15, coi vestiti non comuni accanto a battitore e veterano. Come combatte → [combat.md](combat.md) → «Il Veggente»; vestiti → [character.md](character.md) → «Outfit mago: la veste lunga». Da provare con F5.
 - La classe non dà numeri suoi (niente «+10% di danno del Guerriero»). Come cresce si decide dopo aver giocato il Guerriero.
 
 ## Imprese

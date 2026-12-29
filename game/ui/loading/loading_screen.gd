@@ -195,6 +195,9 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 			fx.spread(Vector3.BACK, 1.0, 360.0, 0.0)
 	if map is Barrow:
 		CoffinWake.warm(holder, at)
+	for staff in _staves(player):          # la bestia del terzo colpo e il suo segno: a ogni caricamento, il bastone può essere nuovo
+		FireStag.warm(holder, staff.stag, at)
+		HornMark.burn(holder, staff.mark, at, Vector3.FORWARD, 1.0)
 	if _fought:
 		return
 	_fought = true
@@ -241,11 +244,19 @@ func _note_effects(enemy: Enemy, effects: Dictionary) -> void:
 			effects[move.fx] = true
 
 
+## I bastoni con una bestia nel terzo colpo, in mano o nello zaino.
+func _staves(player: Node3D) -> Array:
+	return _carried(player).filter(func(item: ItemData) -> bool: return item and item.staff and item.staff.stag).map(func(item: ItemData) -> StaffData: return item.staff)
+
+
+func _carried(player: Node3D) -> Array:
+	return player.inventory.slots.map(func(slot: Inventory.Slot) -> ItemData: return slot.item) + [player.held]
+
+
 ## Modelli delle armi che ha con sé: in mano o nello zaino.
 func _weapons(player: Node3D) -> Array:
 	var found := {}
-	var items: Array = player.inventory.slots.map(func(slot: Inventory.Slot) -> ItemData: return slot.item)
-	for item: ItemData in items + [player.held]:
+	for item: ItemData in _carried(player):
 		if item and item.kind == ItemData.Kind.WEAPON and item.held_scene:
 			found[item.held_scene] = true
 	return found.keys()

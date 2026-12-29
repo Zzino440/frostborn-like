@@ -1,0 +1,4 @@
+weapon_staff stag, icona v01 (approvata dall'utente il 2026-12-29)
+origine: weapon_staff_stag_model_v01, dalla scultura
+script: tools/blender/make_staff.py --icon (asta accorciata solo nella foto, sennò a 64 px la testa è un puntino), poi render_icon.py --turn 0, set fisso
+risultato: 256x256 PNG RGBA

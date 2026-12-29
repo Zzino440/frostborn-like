@@ -1,0 +1,6 @@
+weapon_staff stag v01: bastone raro, «Bastone del cervo» (approvato dall'utente il 2026-12-29)
+origine: nessun concept, forma scolpita da script senza crediti
+script: tools/sculpt/build.py staff_stag <cartella> 1024, poi tools/blender/make_staff.py -- <out.glb> staff_stag <cartella>
+risultato: 2.825 tris, 4 texture 1024 (colore, ORM, normale, emissione della brace), alto 1,82 m
+presa: osso B-handProp.R, Grip; Ember = la brace, da dove parte il fuoco; TipL e TipR = punte dei palchi, coi fuochi del colpo forte
+terzo colpo: weapon_staff_stag_spirit.glb (tools/sculpt/fire_stag.py, cervo di 1.000 tris, pesi della corsa nel colore dei vertici) e weapon_staff_stag_mark.png (tools/sculpt/horn_mark.py, segno a terra 128 px)

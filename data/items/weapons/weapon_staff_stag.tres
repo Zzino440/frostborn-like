@@ -6,7 +6,7 @@
 [ext_resource type="Resource" path="res://data/actions/action_staff_cast.tres" id="4"]
 [ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="5"]
 [ext_resource type="Script" path="res://game/systems/combat/staff_data.gd" id="6"]
-[ext_resource type="Resource" path="res://data/items/resources/res_resin_base.tres" id="mend"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="mend"]
 [ext_resource type="PackedScene" path="res://assets/items/weapons/staff/weapon_staff_stag_spirit.glb" id="stag"]
 [ext_resource type="Texture2D" path="res://assets/items/weapons/staff/weapon_staff_stag_mark.png" id="mark"]
 
@@ -34,7 +34,7 @@ held_scene = ExtResource("3")
 action = ExtResource("4")
 attack = SubResource("attack")
 staff = SubResource("staff")
-durability = 480
+durability = 550
 mend_with = ExtResource("mend")
-mend_count = 14
+mend_count = 24
 power = 22
