@@ -88,4 +88,8 @@ vira all'azzurro.
   scende 6 cm dentro la gonna e lì sta 1 cm più stretto.
 - **Le braghe che spuntano dalla gonna dietro** (natiche, retro della coscia): 8 mm di braghe in meno e 7 mm di gonna in più in quel punto. Prima la forma, poi i pesi.
 - **Stivali nell'icona col fondo tappato**: il tappo che chiude la cima serve solo nel gioco; per l'icona si toglie, sennò si vede un disco piatto.
+- **Una scarpa che sembra una pantofola a punta** (l'utente, 2026-12-29: «meno a punta e più naturali»): non due capsule fuse, ma la **pianta** disegnata dalle
+  misure del piede vero (`FOOT` in `stag.py`: avanzamento, centro, larghezza, altezza), punta tonda e più lunga dal lato dell'alluce, suola a parte col bordo cucito.
+- **Una pelle appesa sopra la gonna si buca correndo**: niente gonna dove la pelle la copre sempre (`skirt_unseen`), e alla pelle gli stessi pesi della gonna (`skirt=True`, `fix=long`), non quelli presi dalla gonna.
+- **Pelo che copre fermagli e gioielli**: ciuffi a zero attorno al gioiello (`clear` in `furs()`) e gioiello 2–3 cm fuori dal guscio.
 - **Restano**: in capriola, da seduto e negli affondi più larghi cosce e veste si attraversano per un attimo; correndo un nastro lungo si torce un po'.

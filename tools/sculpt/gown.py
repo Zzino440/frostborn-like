@@ -4,9 +4,10 @@ Le sezioni sono in millimetri, come in tools/wear_3dbuilds/gen_hunter.py: posizi
 busto e le gambe l'asse è Z e le misure sono X e Y; per le braccia l'asse è X e le misure sono Y e Z)."""
 import numpy as np
 from scipy.interpolate import PchipInterpolator
+from scipy.spatial import cKDTree
 
 from paint import flat, mix, rgb
-from sdf import F, V, fbm, join, limb, noise, smooth
+from sdf import F, V, fbm, join, limb, noise, slope, smooth
 
 D = 1.0                                                             # 0 = forma grossa (mesh), 1 = anche il rilievo fine (texture): lo cambia build.py
 
@@ -224,6 +225,88 @@ def glove(p):
             g = join(g, limb(p, (.752, -.012, 1.458), f[0], .022, .0195), .012)
         d = join(d, g, .012 if i == 4 else .007)
     return d - .0028 * folds(x * 150 + np.sin(a), 1, 3) * smooth(.69, .715, x) * smooth(.762, .74, x)
+
+
+# --- cappuccio: l'apertura del viso ----------------------------------------------------------------------------------------------------------
+
+class Opening:
+    """L'apertura del viso in un cappuccio `base` (la sua forma grossa): il buco (mezze larghezze `wide` alle quote `heights`), l'orlo come linea nello spazio, la fascia tessuta
+    che gli gira attorno a `band` metri coi motivi tutti uguali (uno intero sulla fronte e uno sotto il mento), e i giri di pelo."""
+
+    def __init__(self, base, heights, wide, band, tape):
+        self.base, self.heights, self.wide = base, heights, wide
+        z = heights[0] + (heights[-1] - heights[0]) * (.5 + .5 * np.cos(np.linspace(0, np.pi, 160)))
+        x = np.interp(z, heights, wide)
+        ys = np.linspace(-.27, .02, 291)
+        p = np.stack([np.repeat(x, len(ys)), np.tile(ys, len(x)), np.repeat(z, len(ys))], 1).astype(F)
+        y = ys[np.argmax(base(p).reshape(len(x), -1) < 0, axis=1)]
+        y = np.convolve(np.pad(y, 4, mode="edge"), np.ones(9) / 9, "valid")
+        self.edge, _ = self._even(np.stack([x, y, z], 1))
+        line, run = self._even(self.walk(band))
+        one = tape * .84                                                                                  # passo dei rombi di una fascia larga `tape`
+        long = self._long
+        self.tree, self.line, self.run = cKDTree(self.edge), cKDTree(line), (run * (one * round(long / one) / long) + one / 2).astype(F)
+
+    def _even(self, line):
+        """Un punto al millimetro, e quanto si è avanti."""
+        run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
+        self._long = run[-1]
+        at = np.arange(0, run[-1], .001)
+        return np.stack([np.interp(at, run, line[:, i]) for i in range(3)], 1), at
+
+    def frame(self, p):
+        """In ogni punto dell'orlo: fuori dalla stoffa, e via dal viso restando sulla stoffa."""
+        along = np.gradient(p, axis=0)
+        out = slope(self.base, p.astype(F), .006).astype(float)
+        away = np.cross(along, out)
+        away /= np.linalg.norm(away, axis=1, keepdims=True)
+        return out, away * np.where(((p - V(0, -.10, 1.675)) * away).sum(1, keepdims=True) < 0, -1, 1)
+
+    def walk(self, far):
+        """La linea che gira attorno al viso a `far` metri dall'orlo, camminando sulla stoffa."""
+        p = self.edge[::4].copy()
+        for _ in range(max(1, round(far / .0065))):
+            _, away = self.frame(p)
+            p = p + away * far / max(1, round(far / .0065))
+            p = p - slope(self.base, p.astype(F), .006) * self.base(p.astype(F))[:, None]
+            p[0, 0] = p[-1, 0] = 0
+            p[1:-1] = (p[:-2] + p[1:-1] * 2 + p[2:]) / 4
+        return p
+
+    def rim(self, p):
+        """Distanza dall'orlo del viso, e quanto si è avanti lungo la fascia tessuta."""
+        far, run = np.full(len(p), .3, F), np.zeros(len(p), F)
+        k = p[:, 1] < .06
+        if k.any():
+            q = np.stack([np.abs(p[k, 0]), p[k, 1], p[k, 2]], 1)
+            far[k], run[k] = self.tree.query(q)[0], self.run[self.line.query(q)[1]]
+        return far, run
+
+    def hole(self, p):
+        """Il buco del viso: negativo dentro."""
+        x, y, z = p.T
+        w = np.interp(z, self.heights, self.wide).astype(F)
+        return np.where(y < -.03, np.maximum(np.abs(x) - w, np.maximum(z - self.heights[-1], self.heights[0] - z)), .2)
+
+    def fur(self, name, turn, start, hang, **how):
+        """Un giro di pelo a frange e ciuffi veri (tools/wear_3dbuilds/fur_cards.py): la linea [punto, fuori, verso del pelo], in millimetri.
+        `turn` = l'angolo attorno all'orlo: 0 coricato sulla stoffa, via dal viso; 90 dritto in fuori; 180 verso il viso. `start` = da dove nasce, `hang` = quanto pende."""
+        edge = self.edge[::12]
+        out, away = self.frame(edge)
+        down = V(0, 0, -1) * (np.clip(edge[:, 0] / .088, 0, 1) ** 2)[:, None]                              # ai lati pende
+
+        def around(v, soft):
+            """Il giro intero, dalla fronte al mento e ritorno, lisciato."""
+            v = np.concatenate([v, v[::-1] * V(-1, 1, 1)])
+            for _ in range(soft):
+                v = (np.roll(v, 1, 0) + 2 * v + np.roll(v, -1, 0)) / 4
+            return v
+
+        a, b = np.cos(np.radians(turn)), np.sin(np.radians(turn))
+        d, n = away * a + out * b + down * hang, out * a - away * b
+        n, d = (v / np.linalg.norm(v, axis=1, keepdims=True) for v in (around(n, 6), around(d, 6)))
+        line = [[[round(float(x), 4) for x in v] for v in row] for row in zip(around(edge + away * start[0] + out * start[1], 1) * 1000, n, d)]
+        return dict(kind="fur", piece=name, line=line, closed=True, pair=False, **how)
 
 
 # --- colori -------------------------------------------------------------------------------------------------------------------------------

@@ -80,7 +80,8 @@ L'utente ha fatto togliere guardiano e custode delle rune (armi e outfit, metodo
   3. [x] Icone approvate dall'utente (2026-12-28): cinque capi, due bastoni, due mosse, «Vede prima».
   4. [ ] Polso del secondo colpo, che si piega un po' troppo (`bake_staff_clips.gd`).
   5. [ ] Un'impresa sua e viandanti col bastone (come per l'arco).
-  6. [ ] Raro ed epico, dopo.
+  6. [ ] **Raro «del cervo»** (id `stag`, 2026-12-29, idea di Claude): forma, colore e movimento fatti (`tools/sculpt/stag.py`, `tools/wear_3dbuilds/outfit_stag.py`, `WEAR ok`), **aspetta l'ok dell'utente**; poi nel gioco accanto a esploratore e corvo, ricette dai pezzi del veggente, icone, documenti.
+  7. [ ] Epico, dopo.
 
 Trovato nel giro completo delle prove, c'era già prima di togliere il guardiano: `test_gather_walk` fallisce sempre sull'anello di `pickup_fiber` (0,90 m di raggio); `test_wanderers` (circa una volta su otto) e `test_enemy_detour` falliscono ogni tanto a caso.
 

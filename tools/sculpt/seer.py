@@ -6,7 +6,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import gown
-from gown import (RUNES, T, angle, back_of, cloth, fabric, face_on, folds, fuzz, groove, half, herring, leather, plait, ribs, sewn, spot, stave, strokes, tablet, thread, tube, weave, wool)
+from gown import (Opening, RUNES, T, angle, back_of, cloth, fabric, face_on, folds, fuzz, groove, half, herring, leather, plait, ribs, sewn, spot, stave, strokes, tablet, thread, tube, weave, wool)
 from paint import flat, mix, rgb
 from sdf import F, V, ball, both, box, cells, egg, fbm, join, limb, noise, ring, slope, smooth
 
@@ -546,88 +546,14 @@ def hood_base(p):
     return join(d, tail - .004 * folds(z * 70 - y * 40, 1, 15) * smooth(1.60, 1.66, z), .04)
 
 
-def _rim():
-    """L'orlo del viso come linea nello spazio, dalla fronte al mento, un punto al millimetro; e quanto si è avanti lungo di essa."""
-    z = FACE_Z[0] + (FACE_Z[-1] - FACE_Z[0]) * (.5 + .5 * np.cos(np.linspace(0, np.pi, 160)))
-    x = np.interp(z, FACE_Z, FACE_W)
-    ys = np.linspace(-.27, .02, 291)
-    p = np.stack([np.repeat(x, len(ys)), np.tile(ys, len(x)), np.repeat(z, len(ys))], 1).astype(F)
-    y = ys[np.argmax(hood_base(p).reshape(len(x), -1) < 0, axis=1)]
-    y = np.convolve(np.pad(y, 4, mode="edge"), np.ones(9) / 9, "valid")
-    line = np.stack([x, y, z], 1)
-    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
-    at = np.arange(0, run[-1], .001)
-    return cKDTree(np.stack([np.interp(at, run, line[:, i]) for i in range(3)], 1)), at.astype(F)
-
-
-RIM, RIM_RUN = _rim()
 BAND = .056                                                              # mezzo della fascia tessuta: metri dall'orlo del viso (prima c'è il pelo)
-
-
-def _frame(p):
-    """In ogni punto dell'orlo: fuori dalla stoffa, e via dal viso restando sulla stoffa."""
-    along = np.gradient(p, axis=0)
-    out = slope(hood_base, p.astype(F), .006).astype(float)
-    away = np.cross(along, out)
-    away /= np.linalg.norm(away, axis=1, keepdims=True)
-    return out, away * np.where(((p - V(0, -.10, 1.675)) * away).sum(1, keepdims=True) < 0, -1, 1)
-
-
-def _from_rim(far):
-    """La linea che gira attorno al viso a `far` metri dall'orlo, camminando sulla stoffa."""
-    p = np.asarray(RIM.data)[::4].copy()
-    for _ in range(max(1, round(far / .0065))):
-        _, away = _frame(p)
-        p = p + away * far / max(1, round(far / .0065))
-        p = p - slope(hood_base, p.astype(F), .006) * hood_base(p.astype(F))[:, None]
-        p[0, 0] = p[-1, 0] = 0
-        p[1:-1] = (p[:-2] + p[1:-1] * 2 + p[2:]) / 4
-    return p
-
-
-def _band():
-    """La linea in mezzo alla fascia, coi rombi tutti uguali: uno intero sulla fronte e uno sotto il mento."""
-    p = _from_rim(BAND)
-    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
-    at = np.arange(0, run[-1], .001)
-    one = .042 * .84                                                                                      # passo dei rombi di una fascia larga .042
-    return cKDTree(np.stack([np.interp(at, run, p[:, i]) for i in range(3)], 1)), (at * (one * round(run[-1] / one) / run[-1]) + one / 2).astype(F)
-
-
-BAND_LINE, BAND_RUN = _band()
-
-
-def rim(p):
-    """Distanza dall'orlo del viso, e quanto si è avanti lungo la fascia tessuta."""
-    far, run = np.full(len(p), .3, F), np.zeros(len(p), F)
-    k = p[:, 1] < .06
-    if k.any():
-        q = np.stack([np.abs(p[k, 0]), p[k, 1], p[k, 2]], 1)
-        far[k], run[k] = RIM.query(q)[0], BAND_RUN[BAND_LINE.query(q)[1]]
-    return far, run
+OPENING = Opening(hood_base, FACE_Z, FACE_W, BAND, .042)
+rim, face = OPENING.rim, OPENING.hole
 
 
 def furs():
-    """Il pelo bianco attorno al viso, a frange e ciuffi veri (tools/wear_3dbuilds/fur_cards.py): per ogni bordo la linea [punto, fuori, verso del pelo], in millimetri.
-    Tre giri che insieme fanno un ciambellone, ognuno col suo angolo attorno all'orlo: 0 = coricato sulla stoffa, via dal viso; 90 = dritto in fuori; 180 = verso il viso."""
-    edge = np.asarray(RIM.data)[::12]
-    out, away = _frame(edge)
-    down = V(0, 0, -1) * (np.clip(edge[:, 0] / .088, 0, 1) ** 2)[:, None]                                  # ai lati pende
-
-    def around_(v, soft):
-        """Il giro intero, dalla fronte al mento e ritorno, lisciato."""
-        v = np.concatenate([v, v[::-1] * V(-1, 1, 1)])
-        for _ in range(soft):
-            v = (np.roll(v, 1, 0) + 2 * v + np.roll(v, -1, 0)) / 4
-        return v
-
-    def one(name, angle, start, hang, **how):
-        a, b = np.cos(np.radians(angle)), np.sin(np.radians(angle))
-        d, n = away * a + out * b + down * hang, out * a - away * b
-        n, d = (v / np.linalg.norm(v, axis=1, keepdims=True) for v in (around_(n, 6), around_(d, 6)))
-        line = [[[round(float(x), 4) for x in v] for v in row] for row in zip(around_(edge + away * start[0] + out * start[1], 1) * 1000, n, d)]
-        return dict(kind="fur", piece=name, line=line, closed=True, pair=False, **how)
-
+    """Il pelo bianco attorno al viso, a frange e ciuffi veri: tre giri che insieme fanno un ciambellone, ognuno col suo angolo attorno all'orlo."""
+    one = OPENING.fur
     return [one("fur_back", -22, (.003, .012), .35, L=31, roll=10, lift=.30, every=13, loose=True),
             one("fur_face", 34, (.003, .002), .45, L=30, roll=19, lift=.50, every=26, lining=False),
             one("fur_inner", 150, (.002, .004), .30, L=25, roll=10, lift=.40, every=15, loose=True)]
@@ -647,13 +573,6 @@ def hood_outer(p):
     b = smooth(.0225, .0200, np.abs(far - BAND))
     seam = np.where((far > BAND + .025) & (z > 1.60), np.abs(x), 9.0)
     return d - b * (.0030 + ribs(run)) - fuzz(p) + groove(seam) - gown.D * .0011 * np.maximum(herring(seam * np.sign(x + 1e-6), crown(p)), hood_hem(p))
-
-
-def face(p):
-    """Il buco del viso: negativo dentro."""
-    x, y, z = p.T
-    w = np.interp(z, FACE_Z, FACE_W).astype(F)
-    return np.where(y < -.03, np.maximum(np.abs(x) - w, np.maximum(z - FACE_Z[-1], FACE_Z[0] - z)), .2)
 
 
 def hood_low(p):
