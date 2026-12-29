@@ -12,6 +12,7 @@ const FULL_GOLD := 1.7
 const COOLS := Vector2(3.2, 0.5)       ## al secondo: quanto in fretta si calma dopo il lancio, e poi quanto piano si raffredda
 const GLOW := Vector2(1.6, 7.0)        ## emissione della brace, da fredda a piena
 const FLAME := Vector2(0.34, 0.46)     ## metri, a forza 1
+const TIP_FLAME := Vector2(0.13, 0.20)
 const LIGHT := 1.5
 const LIGHT_REACH := 4.5
 const SPARK_EVERY := 0.05              ## secondi fra uno sbuffo di faville e l'altro mentre il colpo forte si carica
@@ -22,6 +23,7 @@ var ember: Node3D                      ## la brace: da qui parte il fuoco e qui 
 var _model: Node3D
 var _glow: BaseMaterial3D              ## il materiale con la brace, suo e di nessun altro bastone
 var _flame := Fire.new()
+var _tips: Array[Fire] = []            ## i fuochi in punta ai palchi (punti `Tip*` del modello): si accendono quando sta per partire il colpo forte
 var _light := OmniLight3D.new()
 var _runes: Node                       ## le sue BattleRunes, di chi lo tiene; null fuori dal gioco (viewer, icone)
 var _level := 0.0
@@ -58,6 +60,16 @@ func _ready() -> void:
 	_flame.sparks = 2
 	_flame.top_level = true                # sta dritta anche col bastone inclinato
 	add_child(_flame)
+	for point: Node3D in _model.find_children("Tip*", "Node3D", true, false):
+		var tip := Fire.new()
+		tip.wide = false
+		tip.size = TIP_FLAME
+		tip.halo = 0.4
+		tip.sparks = 1
+		tip.top_level = true
+		add_child(tip)
+		tip.set_meta(&"point", point)
+		_tips.append(tip)
 	_light.light_color = WARM
 	_light.omni_range = LIGHT_REACH
 	_light.shadow_enabled = false
@@ -85,6 +97,9 @@ func cast(golden := false) -> Node3D:
 	var bolt: Node3D = load(BOLT).new()
 	bolt.golden = golden
 	bolt.steer = data.steer
+	if golden:
+		bolt.beast = data.stag
+		bolt.mark = data.mark
 	_map().add_child(bolt)
 	return bolt
 
@@ -134,6 +149,9 @@ func _show_heat() -> void:
 	var fire := clampf(inverse_lerp(0.1, 1.0, _level), 0.0, 1.7)
 	_flame.global_position = ember.global_position - Vector3.UP * 0.05
 	_flame.burn(fire)
+	for tip in _tips:
+		tip.global_position = (tip.get_meta(&"point") as Node3D).global_position - Vector3.UP * 0.02
+		tip.burn(clampf(inverse_lerp(0.5, 1.3, _level), 0.0, 1.0) if _peak == FULL_GOLD or (_runes and _runes.streak == 2) else 0.0)
 	_light.visible = fire > 0.05
 	_light.light_energy = LIGHT * fire
 

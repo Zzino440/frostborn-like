@@ -1,9 +1,9 @@
-"""Bastone del mago: da `tools/sculpt/build.py staff_base|staff_seer <cartella> 512` al .glb da gioco.
+"""Bastone del mago: da `tools/sculpt/build.py staff_base|staff_seer|staff_stag <cartella> 512` al .glb da gioco.
 
   blender --background --factory-startup --python tools/blender/make_staff.py -- <out.glb> staff_base|staff_seer <cartella> [--icon]
 
 Una mesh e un materiale (colore, ORM, normali, e la brace che arde in una texture sua). Alto Z, puntale a 0. Punti: `Grip` (il pugno, col
-diametro del manico) ed `Ember` (il centro della brace: da lì parte il colpo). Stampa "STATS".
+diametro del manico), `Ember` (il centro della brace: da lì parte il colpo) e quelli in più del bastone (`POINTS`: `Tip*` = dove arde quando parte il colpo forte). Stampa "STATS".
 `--icon` = la versione da fotografare per l'icona: asta sotto il pugno più corta e brace più accesa, se no a 64 px resta una riga."""
 import importlib
 import os
@@ -70,6 +70,9 @@ for part in dict.fromkeys(k.split("/")[0] for k in data.files):
     vs.append(v), ns.append(data[part + "/n"]), uvs.append(data[part + "/uv"]), ts.append(data[part + "/t"] + base)
     base += len(v)
 v, n, uv, t = (np.concatenate(a) for a in (vs, ns, uvs, ts))
+yaw = 0 if icon else np.radians(getattr(staff, "FACING", 0))            # chi ha un davanti (una testa) si gira perché in mano guardi avanti
+turn = np.array([[np.cos(yaw), np.sin(yaw), 0], [-np.sin(yaw), np.cos(yaw), 0], [0, 0, 1]])
+v, n = v @ turn, n @ turn
 if icon:
     low, high, share = SHORT
     v[:, 2] -= (np.clip(v[:, 2], low, high) - low) * (1 - share)
@@ -86,9 +89,9 @@ mesh.normals_split_custom_set_from_vertices(n.tolist())
 mesh.materials.append(material())
 ob = bpy.data.objects.new(name, mesh)
 bpy.context.scene.collection.objects.link(ob)
-for label, at in (("Grip", (0, 0, staff.GRIP)), ("Ember", staff.COAL)):
+for label, at in (("Grip", (0, 0, staff.GRIP)), ("Ember", staff.COAL), *getattr(staff, "POINTS", ())):
     point = bpy.data.objects.new(label, None)
-    point.location = at
+    point.location = np.array(at) @ turn
     if label == "Grip":
         point["handle_diameter"] = staff.HANDLE
     bpy.context.scene.collection.objects.link(point)

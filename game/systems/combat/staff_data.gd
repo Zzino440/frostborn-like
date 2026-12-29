@@ -12,3 +12,8 @@ extends Resource
 @export var burn := 0.12               ## chi è preso arde: quota del danno dell'arma a ogni vampata…
 @export var burns := 3                 ## …quante vampate…
 @export var every := 0.7               ## …e ogni quanti secondi. Un dardo nuovo le fa ripartire, non si sommano
+
+@export_group("Terzo colpo")
+## Solo come si vede: danno, portata e scoppio sono gli stessi di ogni bastone. Vuoti = la palla di fuoco di sempre.
+@export var stag: PackedScene          ## la bestia di fuoco che corre col dardo (FireStag)
+@export var mark: Texture2D            ## il segno che resta bruciato a terra (HornMark)

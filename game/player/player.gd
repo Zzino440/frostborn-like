@@ -1028,7 +1028,8 @@ func _cast(weapon: ItemData, ahead: Vector3, locked: Health) -> void:
 	bolt.spare(get_tree().get_nodes_in_group(Targeting.STRANGERS).filter(func(one: Node) -> bool: return one != prey))
 	bolt.strike = func(foe: Health) -> void: _as_was(link, _arrow_hit.bind(foe, weapon, blow, null, 1.0, true))
 	bolt.popped.connect(func(where: Vector3, caught: Health) -> void: _as_was(link, _scorch.bind(where, caught, weapon, blow)))
-	bolt.whoosh = _whoosh
+	if is_instance_valid(_whoosh):         # se il gioco è andato a scatti il suono è già finito: il fuoco parte lo stesso
+		bolt.whoosh = _whoosh
 	bolt.launch(self, staff.ember.global_position, at, weapon.staff.speed)
 	runes.swung(0)
 	nudge_camera(-ahead, 0.3 if blow.golden else 0.1)

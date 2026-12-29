@@ -11,11 +11,15 @@ const EMBER := Color(1.0, 0.42, 0.1)
 const TRAIL := Vector2(1.9, 0.36)      ## scia: lunga, larga
 const SIZE := Vector2(0.42, 0.55)
 const BIG := 1.7                       ## il colpo forte
+const MARK := 2.8                      ## metri del segno a terra
 
 var golden := false
 var whoosh: AudioStreamPlayer3D        ## il suono del lancio, di chi lo tira
+var beast: PackedScene                 ## la bestia di fuoco del terzo colpo, e il segno che lascia (StaffData); null = solo il fuoco
+var mark: Texture2D
 
 var _flame := Fire.new()
+var _stag: FireStag
 
 
 ## Parte da `from` (la brace) verso `at`, un punto a terra. Fra chi tira e la brace c'è un metro: si guarda prima lì.
@@ -33,7 +37,7 @@ func launch(shooter: CollisionObject3D, from: Vector3, at: Vector3, speed: float
 	_flame.sparks = 5 if golden else 3
 	_flame.top_level = true
 	add_child(_flame)
-	_flame.burn(1.0)
+	_flame.burn(1.0 if beast == null else 0.0)
 	var way := at + Vector3.UP - from
 	_velocity = way.normalized() * speed
 	global_position = shooter.global_position + Vector3.UP * HEIGHT
@@ -44,6 +48,9 @@ func launch(shooter: CollisionObject3D, from: Vector3, at: Vector3, speed: float
 	_velocity.y += ARC * way.length() / speed * 0.5
 	look_at(from + _velocity)
 	_place_flame()
+	if beast:
+		_stag = FireStag.follow(get_parent(), beast, self, from)
+		_tail.hide()                       # il fuoco è lui
 	_air = _sound(FLAME_FLY)
 	_air.volume_db = FLY_VOLUME
 
@@ -73,6 +80,12 @@ func _meets(hit: Dictionary) -> bool:
 			return false
 	set_physics_process(false)
 	_hush()
+	if beast and _stag == null:            # addosso: nasce e si sfalda lì
+		FireStag.follow(get_parent(), beast, self, global_position).scatter(_velocity)
+	elif is_instance_valid(_stag):
+		_stag.scatter()
+	if mark:
+		HornMark.burn(get_parent(), mark, Vector3(hit.position.x, _shooter.global_position.y, hit.position.z), _velocity, MARK)
 	popped.emit(hit.position, health)
 	_pop(hit.position)
 	queue_free()

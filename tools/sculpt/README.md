@@ -28,8 +28,8 @@ Serve Python con `pip install bpy numpy scipy scikit-image xatlas pillow` (bpy 5
 ## Oggetti che si portano addosso
 Gli zaini (`packs.py`, `pack_base.py`) usano solo il passo 2, coi volumi della loro icona (`bags.py`); poi `tools/blender/make_pack.py` → `docs/character.md` → «Lo zaino addosso».
 
-**Bastoni del mago** (2026-12-28): `staves.py` (legno, corteccia, nodi, spago, penne, brace, crepe che ardono) e una figura per bastone, `staff_base.py` e `staff_seer.py`:
-`python tools/sculpt/build.py staff_seer <cartella> 512`, poi `tools/blender/make_staff.py -- <out.glb> staff_seer <cartella>` → skill `asset-3d` → 2c.
+**Bastoni del mago** (2026-12-28): `staves.py` (legno, corteccia, nodi, spago, penne, brace, crepe che ardono) e una figura per bastone, `staff_base.py`, `staff_seer.py` e `staff_stag.py`:
+`python tools/sculpt/build.py staff_seer <cartella> 512`, poi `tools/blender/make_staff.py -- <out.glb> staff_seer <cartella>` → skill `asset-3d` → 2c. Chi ha un davanti (la testa di cervo) dice `FACING`, i gradi perché in mano guardi avanti.
 
 ## Vestiti
 Le vesti lunghe (`gown.py` la base, `seer.py` l'outfit del veggente): il passo 2 lo lancia `tools/wear_3dbuilds/outfit.sh <outfit>`, che poi fa pesi, prova nei gesti ed

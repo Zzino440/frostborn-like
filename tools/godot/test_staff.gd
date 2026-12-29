@@ -6,7 +6,7 @@ extends SceneTree
 ## Deve dare `STAFF ok`.
 
 const SAVE := "user://test_staff/character.json"
-const STAVES := ["weapon_staff_base", "weapon_staff_seer"]
+const STAVES := ["weapon_staff_base", "weapon_staff_seer", "weapon_staff_stag"]
 const PLACE := Vector3(-6, 0, -14)
 
 var _fails := 0
@@ -42,6 +42,7 @@ func _run() -> void:
 	root.get_node("Seasons").days = 2
 	for id: String in STAVES:
 		await _shots(id)
+	await _beast()
 	await _dodged()
 	await _step()
 	await _ring()
@@ -86,6 +87,35 @@ func _shots(id: String) -> void:
 	_check(_player.held_wear > uses, "i colpi consumano il bastone")
 	for foe: Node3D in [wolf, near, far]:
 		foe.free()
+
+
+## Il terzo colpo del bastone del cervo: la bestia corre fino a chi prende, resta il segno, poi non c'è più niente. Gli altri bastoni no.
+func _beast() -> void:
+	await _frames(240)                     # l'ultimo segno di _shots
+	for id: String in STAVES:
+		var wolf := await _foe(id, 6.0)
+		var run := 0.0
+		var marks := 0
+		var strong := false
+		_player.attacking = true
+		for i in 260:
+			await physics_frame
+			for beast in _kin("FireStag"):
+				run = maxf(run, beast.global_position.distance_to(_player.global_position))
+			marks = maxi(marks, _kin("HornMark").size())
+			strong = strong or (_player._aim and _player._blow.golden)
+			if strong and not _player._aim:      # partito
+				_player.attacking = false
+		var its: bool = _player.held.staff.stag != null
+		_check((run > 4.0 and marks == 1) if its else (run == 0.0 and marks == 0), "%s: %s" % [id, "il cervo corre %.1f m, segni a terra %d" % [run, marks] if its else "fuoco semplice"])
+		await _frames(260)
+		_check(_kin("FireStag").is_empty() and _kin("HornMark").is_empty(), "poi non resta niente")
+		wolf.free()
+
+
+## Gli effetti stanno accanto al PG, non dentro la mappa.
+func _kin(kind: String) -> Array:
+	return _player.get_parent().find_children("*", kind, true, false)
 
 
 func _dodged() -> void:
@@ -140,7 +170,7 @@ func _ring() -> void:
 	await _frames(330)                     # il cerchio, e poi chi ne è uscito ardendo
 	_took.clear()
 	await _frames(120)
-	_check(_took.is_empty() and _main.map.get_parent().find_children("*", "EmberRing", true, false).is_empty(), "poi si spegne")
+	_check(_took.is_empty() and _kin("EmberRing").is_empty(), "poi si spegne")
 	wolf.free()
 	out.free()
 

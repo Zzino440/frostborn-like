@@ -299,7 +299,12 @@ Prima suonava solo il lamento di chi prendeva il colpo, più un tonfo sul terzo.
   - **A tempo col colpo** (2026-12-28, richiesta dell'utente: «che gli hit si sentano correttamente e coerentemente»): le fiammate restavano piatte per 0,2 s e l'orecchio non capiva quando il dardo prendeva. Ora il lancio cala appena il fuoco si stacca, il dardo in volo sventola piano, e dove scoppia lancio e volo si spengono in 0,05 s (`Firebolt.HUSH`) sotto un colpo secco, sempre allo stesso volume, col corpo di chi lo prende come per ogni arma. Misurato nel gioco: il massimo cade 17–42 ms dopo l'impatto.
   - Chi arde non si lamenta a ogni vampata (`Burning.ticking`): sembravano colpi in più.
 - **Peso**: una luce sola per il bastone e una per dardo, senza ombre; fiamme e faville sono quelle del focolare e dei tumuli. Tre dardi in volo al massimo.
-- **Non ancora**: un'impresa sua, viandanti col bastone, raro ed epico.
+- **Bastone del cervo, il terzo colpo** (2026-12-29, richiesta dell'utente: «effetti dedicati», poi «non cambiare le abilità sulla base del bastone, magari il terzo colpo ci sta»): cambia **solo come si vede**. Le stesse mosse, lo stesso scoppio e la stessa portata degli altri bastoni.
+  - Mentre si carica, due fuochi si accendono in punta ai palchi (punti `Tip*` del modello). Poi un **cervo di fuoco** salta fuori dalla brace, galoppa fino a chi prende, lo attraversa e si sfalda (`FireStag`); a terra restano i **palchi bruciati**, roventi un attimo e scuri finché svaniscono (`HornMark`, 3,4 s).
+  - A colpire è sempre il dardo: il cervo gli corre sotto. Un altro bastone può avere la sua bestia dai dati (`StaffData.stag` e `mark`); senza, resta la palla di fuoco.
+  - Peso: 1.000 triangoli, un disegno per il cervo e uno per il segno, niente luci né ossa (il galoppo lo fa lo shader). Forma e segno: `tools/sculpt/fire_stag.py`, `horn_mark.py`.
+- **Un colpo non si perde più quando il gioco va a scatti** (2026-12-29): se il suono del lancio era già finito, il dardo non partiva.
+- **Non ancora**: un'impresa sua, viandanti col bastone, epico.
 - Prova: `run_tests.sh staff` → `STAFF ok`.
 
 ## I colpi dei nemici
