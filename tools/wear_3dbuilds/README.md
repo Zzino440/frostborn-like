@@ -51,7 +51,7 @@ cambiato solo un colore, `run.sh paint` ~2 min):
 - `bake`: dalla scultura al capo, a lato doppio: rilievo, ombre, spigoli e cavità, distanza dai bordi, posizione in mm
   (`maps_<capo>.npz`);
 - `paint`: `paint_hunter.py` (Python di sistema, niente Blender) dipinge cuoio, lana, toppe, orli e cuciture su quelle mappe
-  → colore, ORM (alla metà del lato) e normal in `tex/`;
+  → colore, ORM (alla metà del lato), normal e, per un capo che arde, l'emissione (`_glow`) in `tex/`;
 - `weights`: pesi dalla pelle del corpo v10, gonna dalle braghe che ha sotto;
 - `export`: i 4 `.glb`, il taglio alle giunture, `WEAR` sul corpo v10 e i candidati nel viewer (outfit `hunterbase`).
 

@@ -243,7 +243,7 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 | 1 cacciatore | pelle, ossa, fune, tessuto | lancia d'osso | a mano | 2–5 | 20 | 8 / **15%** | 9,3 min | 2,8 min |
 | 2 battitore, veterano o veggente | + lingotti, chiodi, cuoio (veggente: tessuto, resina, ossa) | spada di ferro, seax, ascia da guerra, arco di corno, bastone del veggente | fucina | 8–11 | 40 | 12 / **30%** | 33–37 min | 15–18 min |
 | 3 esploratore, corvo o cervo | + rame, argento, pelliccia d'orso (corvo: ferro al suo posto; cervo: tessuto e ossa, tre pellicce) | spada e arco del corvo, bastone del cervo (lancia e ascia: buco, sotto) | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / **45%** | 91–102 min | 46–51 min |
-| 4 signore dei lupi o jarl (armi: solo il martello di Ketill) | + acciaio, schegge runiche, argento (lupo: anche pelli di lupo; jarl: rame) | nessuna da creare | pietra delle rune; stivali e bracciali all'incudine | 19–22 | 80 | 20 / **60%** | 217–230 min | — |
+| 4 signore dei lupi, jarl o brace (armi: solo il martello di Ketill) | + acciaio, schegge runiche, argento (lupo: anche pelli di lupo; jarl: rame; brace: tessuto e resina) | nessuna da creare | pietra delle rune; stivali e bracciali all'incudine | 19–22 | 80 | 20 / **60%** | 215–230 min | — |
 
 I costi scritti nei punti qui sotto (materiali e minuti) sono di prima del 2026-12-28: quelli di adesso stanno nella tabella e nei `.tres`.
 
@@ -254,7 +254,8 @@ I costi scritti nei punti qui sotto (materiali e minuti) sono di prima del 2026-
 - **Il terzo vestito del grado 2** (2026-12-28, il non comune del mago): il veggente (`seer`) sta accanto agli altri due, stessi livelli, stazione, Forza e segni; difesa 12 e passo come il battitore, con due righe sue in «Armature per tipo». Lavoro attivo 33 min, nella fascia degli altri. Sta anche nei bauli.
 - **Vestiti del grado 3** (scelta dell'utente del 2026-12-23): dell'esploratore (`explorer`) al posto del guardiano, con gli stessi costi, livelli, difesa e Forza. Dal 2026-12-28 il guardiano non c'è più: chi lo portava (predoni, guardie, tre abitanti) ha capi del cacciatore, del battitore, del veterano, del corvo.
 - **Due vestiti del grado 3** (2026-12-24, il raro della serie del guerriero): il corvo (`raven`) sta accanto all'esploratore, stessi livelli, stazioni, difesa, Forza e segni. Parte dai pezzi del veterano. Stesso rame (9 lingotti) e stesso argento (2); al posto di 4 pellicce d'orso e 4 cuoi, 2 lingotti di ferro e 13 chiodi (una decina di minerali). Lavoro attivo 41,6 min per tutti e due. Chi va di ferro non ha bisogno degli orsi per vestirsi: gli serve ancora il legno duro per gli attrezzi. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia. Dai pezzi del corvo si sale allo jarl, da quelli dell'esploratore al signore dei lupi.
-- **Il terzo vestito del grado 3** (2026-12-29, il raro del mago): il cervo (`stag`) sta accanto a esploratore e corvo, stessi livelli, stazioni, Forza e segni; difesa 16 e passo come l'esploratore, coi bonus del veggente. Parte dai pezzi del veggente. Stesso rame (15 lingotti) e stesso argento (4); 3 pellicce d'orso, 11 cuoi, 25 tessuti e 8 ossa. Lavoro attivo 93,6 min (esploratore 91,4, corvo 102,3). Si ripara col cuoio, come l'esploratore: col tessuto costava il 3%, niente. Per ora non sale di grado: l'epico del mago è da fare.
+- **Il terzo vestito del grado 3** (2026-12-29, il raro del mago): il cervo (`stag`) sta accanto a esploratore e corvo, stessi livelli, stazioni, Forza e segni; difesa 16 e passo come l'esploratore, coi bonus del veggente. Parte dai pezzi del veggente. Stesso rame (15 lingotti) e stesso argento (4); 3 pellicce d'orso, 11 cuoi, 25 tessuti e 8 ossa. Lavoro attivo 93,6 min (esploratore 91,4, corvo 102,3). Si ripara col cuoio, come l'esploratore: col tessuto costava il 3%, niente. Dai suoi pezzi si sale alla brace.
+- **Il terzo vestito del grado 4** (2026-12-29, l'epico del mago): la brace (`cinder`) sta accanto a signore dei lupi e jarl, stessi livelli, stazioni, Forza e segni; difesa 20 e passo come il lupo, coi bonus del veggente. Parte dai pezzi del cervo. Stesso acciaio (21) e stesso argento (6) del lupo, stesse schegge (10); al posto delle pelli di lupo 22 tessuti e 16 resine. Lavoro attivo 214,7 min. Si ripara come il lupo, col cuoio. Sta nei bauli. Numeri di Claude, da provare con F5.
 - **Un outfit in più nei bauli non toglie armi** (2026-12-29): i vestiti di un grado pesano come due outfit al massimo (`WEAR_SETS` in `chest_loot.gd`). Col terzo raro armi e attrezzi uscivano più di rado, e una visita nella Foresta morta valeva 15 s in meno.
 - **Due vestiti del grado 4** (dal 2026-12-28, senza il custode; il testo che segue è di quando erano tre, coi costi misurati su di lui) (scelta dell'utente del 2026-12-24: «accanto al custode», livelli, costi e difesa uguali): il signore dei lupi (`wolf`) sta accanto al custode, stessi livelli, stazioni, difesa, Forza e segni. È una scelta d'aspetto, non di forza. Nei capi col pelo le pelli di lupo prendono il posto di una scheggia runica (cappuccio, guanti, stivali) o della pelliccia d'orso (giacca); le braghe costano uguale. Lavoro attivo 109,9 min contro 110,0. Dal 2026-12-25 c'è anche lo jarl (`jarl`, l'epico della serie del guerriero), stessi numeri, ma dai pezzi del corvo: stesso acciaio (15 lingotti) e argento (3); 2 lingotti di rame, l'oro di corazza ed elmo, al posto di una scheggia runica e di 2 pellicce d'orso: chi va di ferro continua a non aver bisogno degli orsi per vestirsi. Lavoro attivo 109,7 min. I bauli danno i pezzi pronti di tutti e tre e quanto spesso non cambia. Un altro epico si aggiunge a `TIER_WEAR` (`chest_loot.gd`) e ai traguardi di `balance_report.gd`.
 - **Forza**: la somma di `ItemData.power` di vestiti e arma è la stessa con ogni arma del grado (elmo 2/4/6/8, giaco 5/9/13/17, bracciali 2/4/6/8, braghe 3/5/7/9, stivali 2/4/6/8; armi 6/14/22/30, lancia di legno 3); a questa si aggiunge il livello di Fama. È il numero da confrontare con la Forza consigliata di una zona.
@@ -280,7 +281,7 @@ I costi scritti nei punti qui sotto (materiali e minuti) sono di prima del 2026-
 | 3 capi, veggente | urli e mosse pronti il 10% prima (`GALDR_HASTE`; 2026-12-28, scelta di Claude) | il mago vive di mosse; difesa e passo come il cacciatore, 12 al grado 2 | prova con F5 |
 | 5 capi, veggente | **Vede prima**: ogni 12 s, quando un colpo sta per prenderlo, il tempo rallenta per 0,6 s e il lampo dura un secondo (2026-12-28, scelta di Claude) | il veggente non para e non corre: lo sa prima | prova con F5: se il rallentamento dà fastidio |
 
-Tipi: cacciatore = `hunter`, `studded`, `explorer`, `wolf`; guerriero = `bulwark`, `raven`, `jarl`; veggente = `seer`, `stag`.
+Tipi: cacciatore = `hunter`, `studded`, `explorer`, `wolf`; guerriero = `bulwark`, `raven`, `jarl`; veggente = `seer`, `stag`, `cinder`.
 
 **Misure** (`fight_cost.gd`, media dei gruppetti, vita persa in %: solo Attacco · normale · brava; vestiti con `--gear=`):
 
@@ -365,10 +366,10 @@ Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o 
 | 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | spada del corvo, giacca dell'esploratore, corazza del corvo, veste del cervo |
 | 4 | fucina, lingotti, arco di tasso, bastone di brace, braghe da cacciatore | 17 | (runa) |
 | 5 | chiodi, casacca da cacciatore | 18 | lingotto d'acciaio, pozione di gelo |
-| 6 | zaino, conceria, banco delle riparazioni, cuoio, strisce | 19 | stivali e guanti del lupo e dello jarl |
-| 7 | piccone di ferro | 20 | braghe del lupo e dello jarl |
-| 8 | accetta di ferro, stivali e bracciali del battitore, stivali e guanti del veterano | 21 | cappuccio del lupo, elmo dello jarl |
-| 9 | spada di ferro, seax, arco di corno, bastone del veggente, cappuccio del battitore, elmo del veterano | 22 | giacca del lupo, corazza dello jarl |
+| 6 | zaino, conceria, banco delle riparazioni, cuoio, strisce | 19 | stivali e guanti del lupo, dello jarl e della brace |
+| 7 | piccone di ferro | 20 | braghe del lupo, dello jarl e della brace |
+| 8 | accetta di ferro, stivali e bracciali del battitore, stivali e guanti del veterano | 21 | cappuccio del lupo, elmo dello jarl, cappuccio della brace |
+| 9 | spada di ferro, seax, arco di corno, bastone del veggente, cappuccio del battitore, elmo del veterano | 22 | giacca del lupo, corazza dello jarl, veste della brace |
 | 10 | ascia da guerra, braghe del battitore e del veterano | 23 | (runa) |
 | 11 | asse dura, corpetto del battitore, cotta del veterano | 24 | niente: buco noto (`OPEN_HOLES` in `balance_report.gd`), era l'ascia del custode |
 | 12 | telaio, tessuto, lingotto di rame | 25 | (runa) |
@@ -573,6 +574,7 @@ Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. L
 | cervo | 18 (36) | 2 Cuoio (4) | 540 s | 10% |
 | jarl | 21 (42) | 2 Lingotti di ferro (4) | 1.014 s | 7% |
 | signore dei lupi | 21 (42) | 4 Cuoio (8) | 1.080 s | 8% |
+| brace | 21 (42) | 4 Cuoio (8) | 1.080 s | 8% |
 
 ## Riparare (2026-12-25)
 

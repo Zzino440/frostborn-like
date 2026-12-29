@@ -42,7 +42,7 @@ Come cresce chi gioca, dal primo ramo raccolto al proprio nome inciso nella piet
 | 1:00–1:30 (9–10 uscite) | focolare 3, tre sigilli | conceria, **banco delle riparazioni**, seconda fucina e secondo banco; **Tumulo del Cacciatore** | 6–9 | Vemund, il primo re |
 | 1:30–5:00 (17–21 uscite) | conceria, ferro: attrezzi, spada, abito del battitore o del veterano; Bosco cupo e Gola: primi legno duro e rame, orsi, predoni | telaio, mercante, seconda parola degli urli | 9–15 | Ketill |
 | 5:00–9:00 (19–24 uscite) | focolare 5: abito dell'esploratore, del corvo o del cervo, arma del corvo o bastone del cervo, attrezzi rinforzati; Foresta morta e Picchi | incudine, secondo orto e secondo capanno, terza parola | 15–21 | Skarde |
-| 9:00–12:30 (15–16 uscite) | focolare 6: acciaio, abito del signore dei lupi o dello jarl | pietra delle rune, giuramenti, il tumulo senza nome | 21–25 | il finale, il nome |
+| 9:00–12:30 (15–16 uscite) | focolare 6: acciaio, abito del signore dei lupi, dello jarl o della brace | pietra delle rune, giuramenti, il tumulo senza nome | 21–25 | il finale, il nome |
 | dopo | tumulo senza fondo, prove più dure, **giuramenti** nelle terre (dal gradino 6 del focolare), trofei | rune mancanti, record | 25+ | quanto in fondo arrivi, tre anelli per ogni terra, le sei terre tue |
 
 **La saga va con la tabella** (passi riordinati il 2026-12-28, prova in `test_saga.gd`): ogni atto finisce col re, e le cose del grado nuovo si chiedono subito dopo, coi materiali appena trovati. Conceria, banco delle riparazioni, ferro e abito di grado 2 dopo Vemund; incudine e grado 3 dopo Ketill; pietra delle rune, acciaio e abito epico dopo Skarde; il settimo gradino del focolare dopo il finale. Perché: [balance.md](balance.md) → «La curva», regola 9.
@@ -77,7 +77,7 @@ Ogni gradino costa da due volte e mezza a tre volte e mezza il precedente e chie
 | 1 comune | **da cacciatore** 8 / 15% | lancia 25, lancia d'osso 32 | ossa, fune, tessuto, pelli |
 | 2 non comune | **del battitore** (`studded`) o, dal 2026-12-24, **del veterano** (`bulwark`) 12 / 30% | spada di ferro 47, seax 40, ascia da guerra 71 | ferro, cuoio, chiodi |
 | 3 raro | **dell'esploratore** (`explorer`, dal 2026-12-23) o, dal 2026-12-24, **del corvo** (`raven`) o, dal 2026-12-29, **del cervo** (`stag`, il mago) 16 / 45% | spada e arco del corvo, bastone del cervo; lancia e ascia da rifare (`TODO.md` → «Scala di progressione da rifare») | rame, legno duro, pelliccia d'orso (corvo: ferro; cervo: tessuto e ossa), argento del tumulo |
-| 4 epico | **del signore dei lupi** (`wolf`, 2026-12-24) o **dello jarl** (`jarl`, 2026-12-25) 20 / 60% (il custode `runekeeper` è stato tolto il 2026-12-28) | solo il martello di Ketill; le altre da rifare | acciaio, cristalli di gelo, schegge runiche, argento |
+| 4 epico | **del signore dei lupi** (`wolf`, 2026-12-24) o **dello jarl** (`jarl`, 2026-12-25) o **della brace** (`cinder`, il mago, 2026-12-29) 20 / 60% (il custode `runekeeper` è stato tolto il 2026-12-28) | solo il martello di Ketill; le altre da rifare | acciaio, cristalli di gelo, schegge runiche, argento |
 
 - **Il vestito è il salto più grosso** (2026-12-27): ogni gradino toglie 15 punti in più ai colpi, e i nemici della terra dopo picchiano in proporzione. La serie del guerriero ha più difesa (16 · 22 · 28) → [balance.md](balance.md) → «Quattro gradi di equipaggiamento».
 - **Forza** = livello + quello che dà ogni pezzo (`ItemData.power`): circa 20 a gradino pieno. Verde, ambra o rossa accanto a quella consigliata dal luogo.

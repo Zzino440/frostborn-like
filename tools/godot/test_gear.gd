@@ -87,7 +87,7 @@ func _data() -> void:
 		var now: Array = numbers.call()
 		_check(range(now.size()).all(func(i: int) -> bool: return is_equal_approx(now[i], first[i]) or absf(now[i] - first[i]) < 0.0001),
 				"%s: Forza e statistiche di %s, più quelle del suo tipo" % [pair[1], pair[0]])
-	for pair: Array in [["studded", "seer"], ["explorer", "stag"]]:   # il mago difende come il cacciatore: al posto del danno recupera prima urli e mosse
+	for pair: Array in [["studded", "seer"], ["explorer", "stag"], ["wolf", "cinder"]]:   # il mago difende come il cacciatore: al posto del danno recupera prima urli e mosse
 		_wear(pair[0], TIERS[pair[0]][1][-1])
 		var hunter: Array = numbers.call()
 		hunter[1 + StatModifier.Stat.WEAPON_DAMAGE] -= 0.05

@@ -1,0 +1,4 @@
+origine: art/blender/items/wear/cinder/glb/wear_helmet_cinder.glb (capo intero, da outfit.sh cinder)
+script: tools/blender/render_icon.py --wear --no-rim --grey-fur (set fisso)
+risultato: 256x256 PNG RGBA
+da approvare dall'utente

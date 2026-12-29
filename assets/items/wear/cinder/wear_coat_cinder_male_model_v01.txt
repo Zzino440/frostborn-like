@@ -1,0 +1,7 @@
+outfit epico «della brace» (cinder), il terzo del mago, capo: veste: nera con orlo e maniche bruciati, spalle a scaglie di carbone, mantellina rossa, lembi a scaglie, stola con le rune accese, fibbia a ruota di fuoco, braciere
+origine: nessun concept; tema scelto dall'utente, disegno di Claude (2026-12-29), forma e colore da script, nessun credito e nessuna texture generata
+forma e colore: tools/sculpt/cinder.py coi pezzi di gown.py, seer.py, stag.py, motifs.py e gear.py, pelo da tools/wear_3dbuilds/pelt.py e fur_cards.py; guida: skill asset-outfit → references/scolpito.md
+capo: bash tools/wear_3dbuilds/outfit.sh cinder (ricetta outfit_cinder.py); il capo intero, prima del taglio, esce in art/blender/items/wear/cinder/glb/ (solo in locale)
+finitura: python tools/finish_wear.py <capo intero> wear_coat_cinder
+risultato: 8232 triangoli, guida 5000, texture 1024 (anche emissione), 2407 KB, hides torso, upperarm, forearm, waist, hips; WEAR ok, CHECK ok
+forma, colore e movimento approvati dall'utente il 2026-12-29

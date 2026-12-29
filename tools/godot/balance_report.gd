@@ -57,6 +57,7 @@ const MILESTONES := [
 	["Vestiti del cervo", {&"stag": 1}, 75.0, 115.0],
 	["Vestiti del signore dei lupi", {&"wolf": 1}, 180.0, 260.0],
 	["Vestiti dello jarl", {&"jarl": 1}, 180.0, 260.0],
+	["Vestiti della brace", {&"cinder": 1}, 180.0, 260.0],
 	["Lancia d'osso", {&"weapon_spear_bone": 1}, 1.5, 4.0],
 	["Arma di ferro", {&"weapon_sword_steel": 1}, 11.0, 19.0],
 	["Seax di ferro", {&"weapon_seax_iron": 1}, 11.0, 19.0],
@@ -78,7 +79,7 @@ const TIERS := [
 	[["hunter"], [&"weapon_spear_bone", &"weapon_bow_base", &"weapon_staff_base"], 20, 1, 7],
 	[["studded", "bulwark", "seer"], [&"weapon_sword_steel", &"weapon_seax_iron", &"weapon_axe_war", &"weapon_bow_horn", &"weapon_staff_seer"], 40, 7, 12],
 	[["explorer", "raven", "stag"], [&"weapon_sword_raven", &"weapon_bow_raven", &"weapon_staff_stag"], 60, 12, 18],
-	[["wolf", "jarl"], [], 80, 18, 25],
+	[["wolf", "jarl", "cinder"], [], 80, 18, 25],
 ]
 const GROWING := 25          ## livelli che devono aprire qualcosa (Progress.GROWING)
 const OPEN_HOLES := [24]     ## livelli vuoti apposta da quando sono via guardiano e custode: si toglie quando arrivano le armi nuove (TODO.md → «Scala di progressione da rifare»)
