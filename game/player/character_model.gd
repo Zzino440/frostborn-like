@@ -41,6 +41,8 @@ const HAFT_BACK := 0.4
 const HAFT_EARLY := 0.28
 ## Parti del corpo diviso: mesh `body_<regione>` (L e R nella stessa mesh) che i vestiti nascondono (ItemData.hides).
 const BODY_REGIONS := ["head", "torso", "upperarm", "forearm", "hands", "pelvis", "thigh", "shin", "feet"]
+## Quanto arde la brace dei vestiti che ce l'hanno (texture di emissione): respira piano attorno a questo valore.
+const EMBER_GLOW := 1.15
 ## Parti dei vestiti che un altro capo copre: mesh `wear_part_<zona>` nel modello del capo (tools/blender/split_wear.py),
 ## spente quando un capo indossato ha la zona in hides (es. i guanti spengono la fine della manica, "sleeve_end").
 const WEAR_PART := "wear_part_"
@@ -55,6 +57,7 @@ var back: BoneAttachment3D             ## la faretra e lo zaino
 var model: Node3D                      ## il corpo istanziato
 
 var _wear: Dictionary[int, Array] = {}                  ## slot → mesh del vestito montate sullo scheletro
+var _embers: Array[BaseMaterial3D] = []                 ## i materiali dei vestiti che ardono
 var _wear_hides: Dictionary[int, PackedStringArray] = {} ## slot → parti del corpo che il vestito nasconde
 var hair_meshes: Array[MeshInstance3D] = [] ## mesh dei capelli: spariscono sotto un capo con "hair" in hides (cuffia, elmi)
 
@@ -354,6 +357,10 @@ func _show_move(delta: float) -> void:
 
 ## Fermo vivo: dopo qualche secondo da fermo suona una variazione a caso; muovendosi o colpendo sfuma via.
 func _process(delta: float) -> void:
+	if _embers:
+		var now := Time.get_ticks_msec() * 0.001
+		for ember in _embers:
+			ember.emission_energy_multiplier = EMBER_GLOW * (1.0 + 0.16 * sin(now * 1.3) + 0.07 * sin(now * 3.7))
 	_show_move(delta)
 	if _blow_left <= (HAFT_EARLY if _action == _heavy else _step.fade_out if _step else 0.0):
 		_leave_blow()
@@ -632,6 +639,13 @@ func set_wear(slot: int, item: ItemData) -> void:
 	if scene:
 		_wear[slot] = _attach(scene)
 		_wear_hides[slot] = item.hides
+	_embers.clear()
+	for meshes: Array in _wear.values():
+		for mesh: MeshInstance3D in meshes:
+			for surface in mesh.get_surface_override_material_count():
+				var material := mesh.get_active_material(surface) as BaseMaterial3D
+				if material and material.emission_enabled and not _embers.has(material):
+					_embers.append(material)
 	if slot == ItemData.Slot.CHEST:
 		_tree["parameters/coat/add_amount"] = 1.0 if scene and _stance != "weapon_" else 0.0
 	if _pack and slot in [ItemData.Slot.CHEST, ItemData.Slot.HEAD]:

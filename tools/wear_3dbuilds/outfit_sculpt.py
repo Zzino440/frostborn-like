@@ -32,4 +32,10 @@ for k,x in O.ITEMS.items():
         im=bpy.data.images.load(os.path.join(OUT,"%s_%s.png"%(k,what))); p=os.path.join(OUT,"tex","%s_%s.%s"%(k,what,ext)); im.colorspace_settings.is_data=what!="color"
         if ext=="png": import shutil; shutil.copyfile(bpy.path.abspath(im.filepath),p)
         else: im.file_format="JPEG"; im.save(filepath=p,quality=93)
+    im=bpy.data.images.load(os.path.join(OUT,"%s_glow.png"%k)); im.colorspace_settings.is_data=True; g=np.empty(len(im.pixels),np.float32); im.pixels.foreach_get(g); g=g.reshape(-1,4)[:,0]; p=os.path.join(OUT,"tex","%s_glow.jpg"%k)
+    if os.path.exists(p): os.remove(p)
+    if g.max()>.05:                                                          # quello che arde (quarto valore dei materiali di tools/sculpt): da brace spenta a viva, texture di emissione del capo
+        e=bpy.data.images.new(k+"_glow",*im.size); c=np.ones((len(g),4),np.float32)
+        for j,h in enumerate(((0,.42,.90,1.),(0,.05,.26,.58),(0,.008,.035,.17))): c[:,j]=np.interp(g,(0,.35,.7,1.),h)
+        e.pixels.foreach_set(c.ravel()); e.file_format="JPEG"; e.save(filepath=p,quality=93)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,"low.blend"))

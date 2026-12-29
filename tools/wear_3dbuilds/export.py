@@ -6,6 +6,7 @@ def mat(work,n,who):
     def tex(what,kind):
         x=t.nodes.new("ShaderNodeTexImage"); x.image=bpy.data.images.load(os.path.join(work,"tex","%s_%s"%(n,what))); x.image.colorspace_settings.is_data=kind; x.image.name=os.path.splitext(what)[0]; return x
     t.links.new(tex("color.jpg",False).outputs["Color"],b.inputs["Base Color"])
+    if os.path.exists(os.path.join(work,"tex",n+"_glow.jpg")): t.links.new(tex("glow.jpg",False).outputs["Color"],b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value=1.
     sep=t.nodes.new("ShaderNodeSeparateColor"); t.links.new(tex("orm.jpg",True).outputs["Color"],sep.inputs["Color"]); t.links.new(sep.outputs["Green"],b.inputs["Roughness"]); t.links.new(sep.outputs["Blue"],b.inputs["Metallic"])
     g=bpy.data.node_groups.get("glTF Material Output")                     # l'occlusione nel glTF passa da qui
     if g is None: g=bpy.data.node_groups.new("glTF Material Output","ShaderNodeTree"); g.interface.new_socket("Occlusion",socket_type="NodeSocketFloat")
