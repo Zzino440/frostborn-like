@@ -54,6 +54,7 @@ const MILESTONES := [
 	["Vestiti del veggente", {&"seer": 1}, 26.0, 40.0],
 	["Vestiti dell'esploratore", {&"explorer": 1}, 75.0, 110.0],
 	["Vestiti del corvo", {&"raven": 1}, 80.0, 120.0],
+	["Vestiti del cervo", {&"stag": 1}, 75.0, 115.0],
 	["Vestiti del signore dei lupi", {&"wolf": 1}, 180.0, 260.0],
 	["Vestiti dello jarl", {&"jarl": 1}, 180.0, 260.0],
 	["Lancia d'osso", {&"weapon_spear_bone": 1}, 1.5, 4.0],
@@ -75,7 +76,7 @@ const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
 const TIERS := [
 	[["hunter"], [&"weapon_spear_bone", &"weapon_bow_base", &"weapon_staff_base"], 20, 1, 7],
 	[["studded", "bulwark", "seer"], [&"weapon_sword_steel", &"weapon_seax_iron", &"weapon_axe_war", &"weapon_bow_horn", &"weapon_staff_seer"], 40, 7, 12],
-	[["explorer", "raven"], [&"weapon_sword_raven", &"weapon_bow_raven"], 60, 12, 18],
+	[["explorer", "raven", "stag"], [&"weapon_sword_raven", &"weapon_bow_raven"], 60, 12, 18],
 	[["wolf", "jarl"], [], 80, 18, 25],
 ]
 const GROWING := 25          ## livelli che devono aprire qualcosa (Progress.GROWING)

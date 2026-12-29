@@ -87,13 +87,14 @@ func _data() -> void:
 		var now: Array = numbers.call()
 		_check(range(now.size()).all(func(i: int) -> bool: return is_equal_approx(now[i], first[i]) or absf(now[i] - first[i]) < 0.0001),
 				"%s: Forza e statistiche di %s, più quelle del suo tipo" % [pair[1], pair[0]])
-	_wear("studded", TIERS.studded[1][-1])               # il mago difende come il cacciatore: al posto del danno recupera prima urli e mosse
-	var hunter: Array = numbers.call()
-	hunter[1 + StatModifier.Stat.WEAPON_DAMAGE] -= 0.05
-	hunter[1 + StatModifier.Stat.GALDR_HASTE] += 0.1
-	_wear("seer", TIERS.studded[1][-1])
-	var seer: Array = numbers.call()
-	_check(range(seer.size()).all(func(i: int) -> bool: return absf(seer[i] - hunter[i]) < 0.0001), "seer: Forza e statistiche di studded, più quelle del suo tipo")
+	for pair: Array in [["studded", "seer"], ["explorer", "stag"]]:   # il mago difende come il cacciatore: al posto del danno recupera prima urli e mosse
+		_wear(pair[0], TIERS[pair[0]][1][-1])
+		var hunter: Array = numbers.call()
+		hunter[1 + StatModifier.Stat.WEAPON_DAMAGE] -= 0.05
+		hunter[1 + StatModifier.Stat.GALDR_HASTE] += 0.1
+		_wear(pair[1], TIERS[pair[0]][1][-1])
+		var mage: Array = numbers.call()
+		_check(range(mage.size()).all(func(i: int) -> bool: return absf(mage[i] - hunter[i]) < 0.0001), "%s: Forza e statistiche di %s, più quelle del suo tipo" % [pair[1], pair[0]])
 	var same := PackedStringArray()
 	var bare := PackedStringArray()
 	for dir in ["resources", "wear", "weapons", "tools"]:

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_boots_stag.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_boots_seer.tres" id="wear_boots_seer"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="res_ingot_copper_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="res_fur_bear"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="res_leather_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="res_cloth_base"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("wear_boots_seer"): 1,
+ExtResource("res_ingot_copper_base"): 2,
+ExtResource("res_fur_bear"): 1,
+ExtResource("res_leather_base"): 2,
+ExtResource("res_cloth_base"): 2
+})
+craft_time = 4.0
+station = &"forge"
+level = 13
+category = 2
+order = 49

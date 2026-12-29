@@ -9,11 +9,11 @@ script = ExtResource("1")
 id = &"saga_explorer_coat"
 chapter = 3
 order = 3
-title = "Pelliccia o piume"
-text = "Dal Crafting, con l'incudine. Giacca dell'esploratore o corazza del corvo."
+title = "Pelliccia, piume o palchi"
+text = "Dal Crafting, con l'incudine: una giacca, una corazza o una veste rara."
 event = &"made"
 target = &"wear_coat_explorer"
-or_targets = Array[StringName]([&"wear_coat_raven"])
+or_targets = Array[StringName]([&"wear_coat_raven", &"wear_coat_stag"])
 fame = 200
 rewards = Dictionary[ExtResource("2"), int]({
 ExtResource("r0"): 2

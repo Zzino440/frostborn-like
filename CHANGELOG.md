@@ -4,6 +4,8 @@ Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
 ## Prossima versione (in lavorazione)
 
+- Mago: outfit raro «del cervo», accanto a esploratore e corvo (livelli 13–16, dai pezzi del veggente, nei bauli): cappuccio coi palchi, pelliccia sulle spalle, pelle pomellata. Da provare con F5 e misurare sul telefono.
+- Bauli: gli outfit in più di un grado danno più scelta, non meno armi e attrezzi.
 - Bastone del mago: il suono del dardo cade sul colpo ed è sempre uguale, il fuoco in volo si sente, chi arde non si lamenta a ogni vampata; da ascoltare con F5.
 
 ## v0.15.0 (2026-12-28, `develop`)

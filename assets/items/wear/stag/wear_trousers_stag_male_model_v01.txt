@@ -1,0 +1,7 @@
+outfit raro «del cervo» (stag), il secondo del mago, capo: braghe di lana scura, toppe trapuntate alle ginocchia, fasce
+origine: nessun concept; idea di Claude (2026-12-29), forma e colore da script, nessun credito e nessuna texture generata
+forma e colore: tools/sculpt/stag.py coi pezzi di gown.py, seer.py, motifs.py e gear.py, pelo da tools/wear_3dbuilds/pelt.py e fur_cards.py; guida: skill asset-outfit → references/scolpito.md
+capo: bash tools/wear_3dbuilds/outfit.sh stag (ricetta outfit_stag.py); il capo intero, prima del taglio, esce in art/blender/items/wear/stag/glb/ (solo in locale)
+finitura: python tools/finish_wear.py <capo intero> wear_trousers_stag
+risultato: 2852 triangoli, guida 3000, texture 1024, 1109 KB, hides pelvis, thigh, shin; WEAR ok, CHECK ok
+forma, colore e movimento approvati dall'utente il 2026-12-29

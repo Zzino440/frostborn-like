@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/stag/wear_bracers_stag_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/stag/wear_bracers_stag_icon_v01.png" id="4"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="mend"]
+
+[sub_resource type="Resource" id="defense"]
+script = ExtResource("2")
+value = 2.0
+
+[sub_resource type="Resource" id="reduction"]
+script = ExtResource("2")
+stat = 1
+value = 0.06
+
+[sub_resource type="Resource" id="warmth"]
+script = ExtResource("2")
+stat = 6
+value = 4.0
+
+[resource]
+script = ExtResource("1")
+id = &"wear_bracers_stag"
+icon = ExtResource("4")
+kind = 3
+display_name = "Guanti del cervo"
+description = "Cuoio morbido sotto i bracciali, una testa di cervo sul dorso. La brace scotta meno, la mano trema meno."
+rarity = 2
+slot = 2
+armor = 3
+wear_male = ExtResource("3")
+hides = PackedStringArray("hands", "sleeve_end")
+power = 6
+durability = 18
+mend_with = ExtResource("mend")
+mend_count = 2
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("warmth")])

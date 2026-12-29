@@ -1,0 +1,4 @@
+origine: art/blender/items/wear/stag/glb/wear_trousers_stag.glb (capo intero, da outfit.sh stag)
+script: tools/blender/render_icon.py --wear --no-rim --hide-covered (set fisso)
+risultato: 256x256 PNG RGBA
+nel gioco dal 2026-12-29, aspetta l'ok dell'utente

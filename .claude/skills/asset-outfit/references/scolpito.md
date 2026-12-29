@@ -87,9 +87,10 @@ vira all'azzurro.
 - **Uno spiraglio sotto il cinturone quando si china** (piccone, raccolta): il cinturone sale col busto e il corpino finiva poco sotto. Dietro il corpino
   scende 6 cm dentro la gonna e lì sta 1 cm più stretto.
 - **Le braghe che spuntano dalla gonna dietro** (natiche, retro della coscia): 8 mm di braghe in meno e 7 mm di gonna in più in quel punto. Prima la forma, poi i pesi.
-- **Stivali nell'icona col fondo tappato**: il tappo che chiude la cima serve solo nel gioco; per l'icona si toglie, sennò si vede un disco piatto.
+- **Stivali nell'icona col fondo tappato**: il tappo che chiude la cima serve solo nel gioco; per l'icona si toglie (`tools/blender/open_boots.py -- <stivali.glb> <aperti.glb>`), sennò si vede un disco piatto.
 - **Una scarpa che sembra una pantofola a punta** (l'utente, 2026-12-29: «meno a punta e più naturali»): non due capsule fuse, ma la **pianta** disegnata dalle
   misure del piede vero (`FOOT` in `stag.py`: avanzamento, centro, larghezza, altezza), punta tonda e più lunga dal lato dell'alluce, suola a parte col bordo cucito.
 - **Una pelle appesa sopra la gonna si buca correndo**: niente gonna dove la pelle la copre sempre (`skirt_unseen`), e alla pelle gli stessi pesi della gonna (`skirt=True`, `fix=long`), non quelli presi dalla gonna.
 - **Pelo che copre fermagli e gioielli**: ciuffi a zero attorno al gioiello (`clear` in `furs()`) e gioiello 2–3 cm fuori dal guscio.
+- **Corna, piume o punte alte sulla testa**: misurare quanto passa vicino l'arma nei gesti della classe prima di chiudere la forma; col cervo il bastone le attraversava in tre gesti. Meglio spostare l'arma di qualche centimetro nel gesto (vale per tutti) che rimpicciolire la forma.
 - **Restano**: in capriola, da seduto e negli affondi più larghi cosce e veste si attraversano per un attimo; correndo un nastro lungo si torce un po'.

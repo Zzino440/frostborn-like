@@ -54,7 +54,7 @@ func _steps() -> void:
 	_check(give.call(LIFE) == 15.0 and give.call(DAMAGE) == 0.0, "tre da guerriero di tre gradi e due da cacciatore: +15 vita e basta")
 	_wear(["studded", "wolf", "hunter", "jarl", "jarl"])
 	_check(give.call(LIFE) == 0.0 and is_equal_approx(give.call(DAMAGE), 0.05), "tre da cacciatore: +5% di danno")
-	_wear(["seer", "seer", "seer", "hunter", "hunter"])
+	_wear(["seer", "stag", "seer", "hunter", "hunter"])
 	_check(is_equal_approx(give.call(HASTE), 0.1) and give.call(DAMAGE) == 0.0, "tre da veggente: urli e mosse tornano il 10% prima")
 	_wear(["raven", "jarl", "wolf", "hunter"])
 	_check(give.call(LIFE) == 0.0 and give.call(DAMAGE) == 0.0, "due e due: niente")

@@ -11,7 +11,7 @@ enum Kind { SIMPLE, GUARDED, GOOD, SACK }
 
 const RESOURCES := "res://data/items/resources/res_%s.tres"
 const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
-const TIER_WEAR := [[], ["hunter"], ["studded", "bulwark", "seer"], ["explorer", "raven"], ["wolf", "jarl"]]   ## outfit di ogni grado: più d'uno = si sceglie
+const TIER_WEAR := [[], ["hunter"], ["studded", "bulwark", "seer"], ["explorer", "raven", "stag"], ["wolf", "jarl"]]   ## outfit di ogni grado: più d'uno = si sceglie
 const WEAR := {                        ## pezzo → casella del corpo
 	"helmet": ItemData.Slot.HEAD, "bracers": ItemData.Slot.HANDS, "trousers": ItemData.Slot.LEGS, "boots": ItemData.Slot.FEET}
 const GEAR := [                        ## armi e attrezzi di ogni grado (0 = i primi, di legno e pietra)
@@ -24,6 +24,7 @@ const GEAR := [                        ## armi e attrezzi di ogni grado (0 = i p
 const TIER_LEVEL := [1, 2, 8, 13, 19]  ## da questo livello di Fama il grado è a portata…
 const TIER_KINGS := [0, 0, 0, 1, 2]    ## …e dopo tanti re: come le terre che ne danno i materiali
 const SAME_TIER := 0.2                 ## probabilità che il pezzo sia del grado a portata e non di quello prima
+const WEAR_SETS := 2.0                 ## i vestiti di un grado contano come due outfit al massimo: uno in più (il mago) dà più scelta, non meno armi e attrezzi
 const WORN := Vector2(0.55, 0.8)       ## quanto è già consumato quello che si trova
 const FIND_GEAR := {Kind.SIMPLE: 0.0, Kind.GUARDED: 0.03, Kind.GOOD: 0.35, Kind.SACK: 0.0}
 const FIND_WANTED := {Kind.SIMPLE: 0.0, Kind.GUARDED: 0.35, Kind.GOOD: 1.0, Kind.SACK: 0.0}
@@ -106,7 +107,11 @@ static func find_gear(ring: int, reach: Dictionary, rng: RandomNumberGenerator) 
 	var top := tier_of(ring, reach)
 	var tier := top if top <= 1 or rng.randf() < SAME_TIER else top - 1   # del primo grado non c'è un «prima» che serva
 	var found := gear_of(tier, reach)
-	return found[rng.randi() % found.size()] if not found.is_empty() else null
+	if found.is_empty():
+		return null
+	var wear := minf(1.0, WEAR_SETS / TIER_WEAR[tier].size())
+	var weights := PackedFloat32Array(found.map(func(item: ItemData) -> float: return wear if item.can_wear() else 1.0))
+	return found[rng.rand_weighted(weights)]
 
 
 ## Tutto quello che quel grado può dare a chi è arrivato lì.
