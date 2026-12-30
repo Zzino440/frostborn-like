@@ -1,5 +1,6 @@
 extends Node
-## Salvataggio dei progressi (autoload SaveGame): un solo personaggio per giocatore, file unico JSON in `path`.
+## Salvataggio dei progressi (autoload SaveGame): un file JSON per partita, quella aperta è `path`. La prima è `character.json`, le
+## altre `character_2.json`, `character_3.json`… accanto (`games`, `open`, `start_another`); si riparte dall'ultima giocata.
 ## Si salvano zaino, vestiti, oggetto in mano, posizione (x, z), la parte `base` data da chi possiede la base e,
 ## per le mappe persistenti (la base), lo stato di alberi, rocce e raccoglibili (`world`, dato da GameMap).
 ## JSON e non .tres: il file è dell'utente e caricare una risorsa può eseguire codice. Gli oggetti si caricano
@@ -48,6 +49,10 @@ var _timer := Timer.new()
 
 
 func _ready() -> void:
+	if enabled:
+		var all := games()
+		if not all.is_empty():
+			path = all[0].path
 	if enabled and "--script" in OS.get_cmdline_args():
 		_use_copy()
 	_timer.one_shot = true
@@ -84,6 +89,47 @@ func _first_copy() -> String:
 		if FileAccess.file_exists(path + copy):
 			return path + copy
 	return ""
+
+
+## Le partite che si leggono, dall'ultima giocata: {path, level, name, days, at (ora dell'ultima scrittura), newer}.
+## Le copie tenute a parte (character.<data>.json, character.v1.json) non sono partite.
+func games() -> Array[Dictionary]:
+	var files := {}
+	for file in DirAccess.get_files_at(path.get_base_dir()):
+		if file.begins_with("character") and file.get_slice(".", 1) == "json":
+			files[path.get_base_dir().path_join(file.get_slice(".", 0) + ".json")] = true
+	var out: Array[Dictionary] = []
+	for file: String in files:
+		for copy in COPIES:
+			var data = _read(file + copy)
+			if data == null:
+				continue
+			var parts: Dictionary = data.get("parts", {})
+			var progress: Dictionary = parts.get("progress", {})
+			out.append({"path": file, "level": maxi(int(progress.get("level", 1)), 1), "name": str(progress.get("name", "")),
+					"days": int(parts.get("seasons", {}).get("days", 0)), "at": FileAccess.get_modified_time(file + copy), "newer": data.version > VERSION})
+			break
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at > b.at)
+	return out
+
+
+## Passa a un'altra partita (dal titolo, senza PG in gioco): la legge e ogni sistema riceve il suo stato.
+func open(file: String) -> Dictionary:
+	path = file
+	save_position = true
+	place = ""
+	return load_data()
+
+
+## Partita nuova in un file suo: quelle che ci sono restano come sono.
+func start_another() -> void:
+	var dir := path.get_base_dir()
+	path = dir.path_join("character.json")
+	var number := 1
+	while has_save():
+		number += 1
+		path = dir.path_join("character_%d.json" % number)
+	wipe()
 
 
 ## Legge il file ({} = non c'è o non si legge), dà a ogni parte registrata il suo stato e tiene i dati per register_base.
@@ -412,7 +458,7 @@ func new_game() -> void:
 	get_tree().reload_current_scene()
 
 
-## Partita nuova: il file com'era resta a parte con data e ora, le altre copie si tolgono (senza il file si ricomincerebbe da
+## Da capo nello stesso file: com'era resta a parte con data e ora, le altre copie si tolgono (senza il file si ricomincerebbe da
 ## quelle) e ogni sistema torna da zero. Chi apre poi la scena principale non trova un file: zaino vuoto, base intatta, casetta.
 func wipe() -> void:
 	_timer.stop()

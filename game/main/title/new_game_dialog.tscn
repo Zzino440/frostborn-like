@@ -48,14 +48,14 @@ theme_override_constants/separation = 18
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 26
-text = "Cominciare da capo?"
+text = "Cominciare una nuova partita?"
 uppercase = true
 
 [node name="Text" type="Label" parent="Center/Box/Pad/Content"]
 layout_mode = 2
 theme_type_variation = &"NameLabel"
 theme_override_font_sizes/font_size = 20
-text = "Base, zaino, livelli e saga ripartono da zero. La partita di adesso non si cancella: una copia resta nei file del gioco, con la data di oggi."
+text = "Si riparte da zero, con un personaggio e una base nuovi. La partita di adesso resta com'è: la ritrovi in «Carica partita»."
 autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="Center/Box/Pad/Content"]
@@ -77,5 +77,5 @@ custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
-theme_type_variation = &"DangerButton"
-text = "Comincia da capo"
+theme_type_variation = &"AccentButton"
+text = "Comincia"

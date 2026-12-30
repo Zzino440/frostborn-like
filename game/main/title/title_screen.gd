@@ -1,6 +1,6 @@
 extends Control
 ## Schermata del titolo, la prima cosa che si vede: «Continua» con a che punto si era (livello, soprannome, giornate, Forza),
-## «Nuova partita», Impostazioni e Riconoscimenti. Intanto la scena di gioco si carica in sottofondo; l'immagine è la stessa
+## «Nuova partita», «Carica partita» (se ce n'è un'altra), Impostazioni e Riconoscimenti. Intanto la scena di gioco si carica in sottofondo; l'immagine è la stessa
 ## della schermata di caricamento: premuto «Continua» spariscono solo i pulsanti e arriva la barra.
 ## Prove e strumenti che aprono `main.tscn` da soli non passano di qui; `-- --new-game` e la sonda delle prestazioni saltano il titolo.
 
@@ -34,7 +34,9 @@ func _ready() -> void:
 	%NewGame.pressed.connect(_on_new_game)
 	%Settings.pressed.connect(%SettingsPanel.show)
 	%Credits.pressed.connect(%CreditsPanel.show)
-	%Confirm.confirmed.connect(_start_over)
+	%Confirm.confirmed.connect(_start_new)
+	%Load.pressed.connect(%GamesDialog.open)
+	%GamesDialog.chosen.connect(_open_other)
 	%SettingsPanel.in_title = true
 	for window: Control in [%SettingsPanel, %CreditsPanel]:
 		window.visibility_changed.connect(_show_menu)
@@ -79,6 +81,7 @@ func _show_save() -> void:
 	%Summary.visible = not data.is_empty()
 	%NewGame.theme_type_variation = &"AccentButton" if data.is_empty() else &"SecondaryButton"
 	%Newer.visible = SaveGame.is_newer()
+	%Load.visible = SaveGame.enabled and SaveGame.games().any(func(game: Dictionary) -> bool: return game.path != SaveGame.path)
 	if data.is_empty():
 		return
 	var power: int = Progress.level
@@ -98,15 +101,21 @@ func _on_new_game() -> void:
 	if SaveGame.enabled and SaveGame.has_save():
 		%Confirm.show()
 	else:
-		_start_over()
+		_start_new()
 
 
-func _start_over() -> void:
-	SaveGame.wipe()
-	_open_game()
+func _start_new() -> void:
+	_open_game(func() -> void:
+		SaveGame.start_another()
+		_save = {})
 
 
-func _open_game() -> void:
+func _open_other(file: String) -> void:
+	_open_game(func() -> void: _save = SaveGame.open(file))
+
+
+## `switch` cambia partita. Solo a filo finito: dare ai sistemi il loro stato può caricare risorse, e i due si aspetterebbero a vicenda.
+func _open_game(switch := Callable()) -> void:
 	if _leaving:
 		return
 	_leaving = true
@@ -123,10 +132,18 @@ func _open_game() -> void:
 	while tween.is_running() or not _loader.is_started() or _loader.is_alive():
 		screen.follow(SHARE * parts.filter(ResourceLoader.has_cached).size() / parts.size())   # quanti pezzi della scena sono pronti
 		await get_tree().process_frame
+	var game: PackedScene = _loader.wait_to_finish()
+	if switch.is_valid():
+		switch.call()
+		await get_tree().process_frame   # le chiamate differite dei sistemi, come in _process
+		_loader.start(_load_game)        # il gioco c'è già: manca la mappa di quest'altra partita
+		while _loader.is_alive():
+			await get_tree().process_frame
+		_loader.wait_to_finish()
 	LoadingScreen.carried = SHARE
 	screen.follow(SHARE)
 	await get_tree().process_frame
-	get_tree().change_scene_to_packed(_loader.wait_to_finish())
+	get_tree().change_scene_to_packed(game)
 
 
 func _notification(what: int) -> void:
@@ -141,7 +158,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 ## Indietro (o Esc) chiude quello che è aperto; dal menu, sul telefono, esce dal gioco.
 func _go_back() -> void:
-	for window: Control in [%Confirm, %SettingsPanel, %CreditsPanel]:
+	for window: Control in [%Confirm, %GamesDialog, %SettingsPanel, %CreditsPanel]:
 		if window.visible:
 			window.hide()
 			return

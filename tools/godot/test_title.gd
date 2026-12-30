@@ -1,6 +1,6 @@
 extends SceneTree
 ## Prova headless della schermata del titolo: senza salvataggio c'è solo «Nuova partita», con un salvataggio «Continua» coi numeri
-## giusti; la conferma di «Nuova partita» tiene una copia; si entra in gioco e con «Torna al titolo» si ritrova tutto;
+## giusti; «Nuova partita» non tocca quella di prima e «Carica partita» passa dall'una all'altra; si entra in gioco e con «Torna al titolo» si ritrova tutto;
 ## impostazioni nuove (vibrazione, scossoni) salvate e lette da chi le usa.
 ## Uso: godot --headless --path . --script tools/godot/test_title.gd → TITLE ok
 
@@ -38,6 +38,7 @@ func _run() -> void:
 	_check(not _title.get_node("%Continue").visible and not _title.get_node("%Summary").visible, "primo avvio: niente «Continua»")
 	_title._on_new_game()
 	_check(not _title.get_node("%Confirm").visible, "senza una partita non si chiede conferma")
+	_check(not _title.get_node("%Load").visible, "senza altre partite niente «Carica partita»")
 	var main := await _in_game()
 	_check(FileAccess.file_exists(SAVE), "in gioco, col file già scritto")
 
@@ -80,18 +81,41 @@ func _run() -> void:
 	main._set_away(false)
 	_check(not paused and AudioServer.is_bus_mute(master) == silent, "al ritorno riparte")
 
-	# 6. Nuova partita: conferma, copia tenuta, tutto da zero
+	# 6. Nuova partita: conferma, un file suo, tutto da zero; quella di prima non cambia
 	save.leave()
+	var before := FileAccess.get_file_as_string(SAVE)
 	await _open_title()
 	_title.get_node("%NewGame").pressed.emit()
 	_check(_title.get_node("%Confirm").visible, "con una partita si chiede conferma")
 	_title.get_node("%Confirm").get_node("%Yes").pressed.emit()
 	main = await _in_game()
 	_check(main.get_node("Player").held == null and progress.level == 1, "nuova partita: mani nude, livello 1")
-	var copies := Array(DirAccess.get_files_at(DIR)).filter(func(f: String) -> bool: return f.begins_with("character.2"))
-	_check(copies.size() == 1, "la partita di prima è tenuta in una copia")
+	_check(save.path == DIR + "character_2.json" and FileAccess.file_exists(save.path), "la nuova ha il suo file")
+	_check(FileAccess.get_file_as_string(SAVE) == before, "la partita di prima non è stata toccata")
+	progress.level = 3
 
-	# 7. Impostazioni del gioco
+	# 7. «Carica partita»: la prima, poi di nuovo la seconda, ognuna com'era
+	save.leave()
+	await _open_title()
+	_check("Livello 3" in _title.get_node("%Summary").text, "«Continua» è l'ultima giocata")
+	_title.get_node("%Load").pressed.emit()
+	var games: Array = _title.get_node("%GamesDialog").get_node("%Rows").get_children()
+	_check(games.size() == 2 and _title.get_node("%Load").visible, "due partite nell'elenco")
+	_title._go_back()
+	_check(not _title.get_node("%GamesDialog").visible, "Indietro chiude l'elenco")
+	await _load_game("Livello 6")
+	main = current_scene
+	_check(save.path == SAVE and main.get_node("Player").held == sword and progress.level == 6, "caricata la prima: spada in mano, livello 6")
+	save.leave()
+	await _open_title()
+	await _load_game("Livello 3")
+	_check(current_scene.get_node("Player").held == null and progress.level == 3, "caricata la seconda: mani nude, livello 3")
+	save.leave()
+	for file: String in [SAVE, SAVE + ".day.bak"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+	_check(save.games().size() == 2, "file mancante: la partita si trova dalla sua copia")
+
+	# 8. Impostazioni del gioco
 	var settings := root.get_node(^"Settings")
 	settings.vibration = false
 	settings.camera_shake = false
@@ -106,6 +130,17 @@ func _run() -> void:
 func _open_title() -> void:
 	change_scene_to_file(TITLE)
 	await _wait_title()
+
+
+## Sceglie dall'elenco la partita che ha quel testo e aspetta di essere in gioco.
+func _load_game(text: String) -> void:
+	_title.get_node("%Load").pressed.emit()
+	for row: Button in _title.get_node("%GamesDialog").get_node("%Rows").get_children():
+		if text in row.text:
+			print("       ", row.text.replace("\n", " / "))
+			row.pressed.emit()
+			break
+	await _in_game()
 
 
 func _wait_title() -> void:
