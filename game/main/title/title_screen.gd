@@ -134,6 +134,7 @@ func _open_game(switch := Callable()) -> void:
 		await get_tree().process_frame
 	var game: PackedScene = _loader.wait_to_finish()
 	if switch.is_valid():
+		MessageLog.lines.clear()   # il Diario di quest'altra partita non racconta quella di prima
 		switch.call()
 		await get_tree().process_frame   # le chiamate differite dei sistemi, come in _process
 		_loader.start(_load_game)        # il gioco c'è già: manca la mappa di quest'altra partita

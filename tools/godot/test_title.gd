@@ -47,7 +47,7 @@ func _run() -> void:
 	var sword: ItemData = load("res://data/items/weapons/weapon_sword_steel.tres")
 	player.inventory.add_item(sword)
 	player.hold_item(sword)
-	progress.level = 6
+	progress._load({"level": 6, "carved": [&"rune_jera"]})
 	main.get_node("Hud").open_panel(&"SettingsPanel")
 	await process_frame
 	main.get_node("Hud/Root/SettingsPanel").get_node("%ToTitle").pressed.emit()
@@ -84,12 +84,15 @@ func _run() -> void:
 	# 6. Nuova partita: conferma, un file suo, tutto da zero; quella di prima non cambia
 	save.leave()
 	var before := FileAccess.get_file_as_string(SAVE)
+	MessageLog.add(null, "Della prima", "")
 	await _open_title()
 	_title.get_node("%NewGame").pressed.emit()
 	_check(_title.get_node("%Confirm").visible, "con una partita si chiede conferma")
 	_title.get_node("%Confirm").get_node("%Yes").pressed.emit()
 	main = await _in_game()
 	_check(main.get_node("Player").held == null and progress.level == 1, "nuova partita: mani nude, livello 1")
+	_check(progress.carved.is_empty() and not MessageLog.lines.any(func(line: Dictionary) -> bool: return line.title == "Della prima"),
+			"niente rune né messaggi della partita di prima")
 	_check(save.path == DIR + "character_2.json" and FileAccess.file_exists(save.path), "la nuova ha il suo file")
 	_check(FileAccess.get_file_as_string(SAVE) == before, "la partita di prima non è stata toccata")
 	progress.level = 3
