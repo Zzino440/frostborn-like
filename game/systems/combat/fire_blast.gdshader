@@ -158,7 +158,7 @@ void fragment() {
 		light += vec3(0.05, 0.026, 0.016) * smoke * (1.0 - cover);
 	} else if (kind == FLASH) {
 		float r = length(p);
-		float rays = noise(vec2(atan(p.y, p.x) * 3.5 + seed * 30.0, seed * 9.0)) * 0.55 + 0.45;      // non un disco: raggi disuguali
+		float rays = noise(p / max(r, 1e-3) * 3.5 + seed * 30.0) * 0.55 + 0.45;      // non un disco: raggi disuguali (dalla direzione: con l'angolo resta una riga dove fa il giro)
 		float core = max(1.0 - r / max(rays, 0.05), 0.0);
 		light = exp2(WARMTH * mix(1.6, 0.6, core)) * core * core * 2.6 * force;
 	} else if (kind == SPARK) {
@@ -168,8 +168,8 @@ void fragment() {
 	} else if (kind == WAVE) {
 		// polvere e scintillio spinti in fuori, a strisce: mai un cerchio netto, che a terra vuol dire «togliti di lì»
 		float r = length(p);
-		float turn = atan(p.y, p.x);
-		float rays = noise(vec2(turn * 5.0 + seed * 20.0, r * 2.0 - t)) * 0.7 + noise(vec2(turn * 14.0 - seed * 9.0, r * 3.0)) * 0.5;
+		vec2 way = p / max(r, 1e-3);
+		float rays = noise(way * 5.0 + seed * 20.0 + r - t * 0.5) * 0.7 + noise(way * 14.0 - seed * 9.0 + r) * 0.5;
 		float body = smoothstep(0.15 + 0.35 * t, 0.8, r) * (1.0 - smoothstep(0.62, 1.0, r + 0.25 * rays - 0.12));
 		body *= smoothstep(0.25, 0.95, rays + 0.25 * (1.0 - t));
 		light = exp2(WARMTH * mix(1.7, 3.0, t)) * body * (1.0 - t) * 0.5 * force + vec3(0.085, 0.07, 0.055) * air_tint * body * 0.5 * force;
