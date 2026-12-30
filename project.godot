@@ -32,6 +32,7 @@ Folk="*res://game/systems/folk/folk.gd"
 Homestead="*res://game/systems/homestead/homestead.gd"
 PerfProbe="*res://game/systems/debug/perf_probe.gd"
 SoundKeeper="*res://game/systems/audio/sound_keeper.gd"
+TapSounds="*res://game/systems/audio/tap_sounds.gd"
 
 [display]
 

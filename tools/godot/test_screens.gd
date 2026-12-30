@@ -8,7 +8,7 @@ extends SceneTree
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(1024, 768)]
 const MIN_TEXT := 19
 const MIN_TOUCH := 64.0
-const DEBUG := ["Cheat", "CheatPanel", "DebugOverlay"]     ## solo nelle build di prova
+const DEBUG := ["Cheat", "DebugOverlay"]     ## solo nelle build di prova
 
 var _fails := 0
 var _problems := {}                    ## problema → dove si è visto la prima volta
@@ -56,6 +56,7 @@ func _run() -> void:
 	await _build()
 	await _home()
 	await _panels()
+	await _cheat()
 	await _oaths()
 	await _world_map()
 
@@ -203,6 +204,14 @@ func _oaths() -> void:
 	hearth.oaths.swear(panel._promise)
 	panel.refresh()
 	await _look(panel, "Giuramenti, già giurato")
+	_hud.close_panels()
+
+
+func _cheat() -> void:
+	_hud._toggle(_hud._cheat, true)
+	for i in _hud._cheat._sections.size():
+		_hud._cheat._show_section(i)
+		await _look(_hud._cheat, "Cheat, " + _hud._cheat._sections[i][0])
 	_hud.close_panels()
 
 

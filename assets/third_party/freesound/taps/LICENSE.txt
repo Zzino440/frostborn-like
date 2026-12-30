@@ -1,0 +1,37 @@
+Suoni montati da tools/audio/build_tap_sounds.py (2026-12-30). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Scelti a orecchio.
+
+tap_button_01.ogg: pulsanti e linguette, cinghia di cuoio toccata
+  "leather_belt" di j1987 - https://freesound.org/s/829198/
+tap_button_02.ogg: pulsanti e linguette, cinghia di cuoio toccata
+  "leather_belt" di j1987 - https://freesound.org/s/829198/
+tap_button_03.ogg: pulsanti e linguette, cinghia di cuoio toccata
+  "leather_belt" di j1987 - https://freesound.org/s/829198/
+tap_main_01.ogg: pulsante principale, cinghia più piena
+  "leather_belt" di j1987 - https://freesound.org/s/829198/
+tap_main_02.ogg: pulsante principale, cinghia più piena
+  "leather_belt" di j1987 - https://freesound.org/s/829198/
+tap_material_01.ogg: risorse e cibo, legnetti
+  "Throwing_small_wood_pieces.wav" di Matislav - https://freesound.org/s/521469/
+tap_material_02.ogg: risorse e cibo, legnetti
+  "Throwing_small_wood_pieces.wav" di Matislav - https://freesound.org/s/521469/
+tap_material_03.ogg: risorse e cibo, legnetti
+  "Throwing_small_wood_pieces.wav" di Matislav - https://freesound.org/s/521469/
+tap_tool_01.ogg: attrezzi e armi, ascia e ceppi
+  "SFX_wood_stone_floor_axe_handling_ching.wav" di EricsSoundschmiede - https://freesound.org/s/669463/
+tap_tool_02.ogg: attrezzi e armi, ascia e ceppi
+  "Wood logs - woodshed" di Vrymaa - https://freesound.org/s/734628/
+tap_tool_03.ogg: attrezzi e armi, ascia e ceppi
+  "Wood logs - woodshed" di Vrymaa - https://freesound.org/s/734628/
+tap_cloth_01.ogg: vestiti, stoffa pesante
+  "Denim_And_Cloth_Step_Foley_01" di BlondPanda - https://freesound.org/s/778503/
+tap_cloth_02.ogg: vestiti, stoffa pesante
+  "Denim_And_Cloth_Step_Foley_09" di BlondPanda - https://freesound.org/s/778511/
+tap_cloth_03.ogg: vestiti, stoffa pesante
+  "Denim_And_Cloth_Step_Foley_11" di BlondPanda - https://freesound.org/s/778513/
+tap_metal_01.ogg: armature di metallo che si muovono
+  "Heavy Armor Moving" di CAT-FOX_ALEX - https://freesound.org/s/887408/
+tap_metal_02.ogg: armature di metallo che si muovono
+  "Heavy Armor Moving" di CAT-FOX_ALEX - https://freesound.org/s/887408/
+tap_metal_03.ogg: armature di metallo che si muovono
+  "Heavy Armor Moving" di CAT-FOX_ALEX - https://freesound.org/s/887408/

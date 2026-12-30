@@ -125,5 +125,5 @@ func sound_family() -> Sound:
 		Kind.RESOURCE:
 			return Sound.MATERIAL
 		Kind.WEAR:
-			return Sound.CLOTH
+			return Sound.METAL if armor == Armor.WARRIOR else Sound.CLOTH
 	return Sound.TOOL

@@ -40,7 +40,7 @@ var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_
 @onready var _screens: Array[Control] = _with_new_panels([_inventory, _crafting, _settings, _loot, _station])
 @onready var _panels: Array[Control] = _screens + ([_build, _cheat] as Array[Control])
 ## Finestre dentro un pannello: conferma di distruzione, elenco delle ricette.
-@onready var _dialogs: Array[Control] = [_inventory.get_node(^"%DestroyDialog"), _loot.get_node(^"%DestroyDialog"), _station.get_node(^"%RecipeList"), %QuickSlots.picker, %HeroPanel.get_node(^"%AskForget"), $Root/AskLeaveFire]
+@onready var _dialogs: Array[Control] = [_inventory.get_node(^"%DestroyDialog"), _loot.get_node(^"%DestroyDialog"), _station.get_node(^"%RecipeList"), %QuickSlots.picker, %HeroPanel.get_node(^"%AskForget"), _cheat.get_node(^"%Ask"), $Root/AskLeaveFire]
 @onready var _quick: Array[ItemSlot] = %QuickSlots.slots
 
 
@@ -118,6 +118,8 @@ func close_top_panel() -> bool:
 
 func bind(player: Node) -> void:
 	_player = player
+	for button: Button in [_attack, _gather]:
+		button.set_meta(TapSounds.SILENT, true)   # comandi di gioco: niente suono del tocco (TapSounds)
 	_attack.button_down.connect(func(): player.attacking = true)
 	_attack.button_up.connect(func(): player.attacking = false)
 	_gather.button_down.connect(func(): player.gathering = true)

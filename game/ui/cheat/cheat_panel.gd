@@ -1,14 +1,20 @@
-extends Control
-## Menu cheat, solo nelle build di debug (docs/ui.md → "Menu cheat"): F1 o il pulsante in alto dell'HUD.
-## Serve per provare senza restare senza risorse, visto che la base non si rigenera (docs/gameplay.md).
-## Schede: Oggetti (ogni ItemData di res://data/items/ con +1, +10, pila piena), Progressi (corredo di prova, Fama, re,
-## sigilli, focolare), Mappa (+50 risorse, lupo vicino, il branco adesso, un presagio, una tacca, rigenera le risorse e i lupi della mappa, azzera le costruzioni, nuova partita, teletrasporto), Grafica (atmosfera e neve da provare, un interruttore per effetto, non salvati, e i
-## tempi in diretta: docs/optimization.md → «Qualità grafica»). Costruito da codice: è uno strumento, non fa parte del
-## design dell'interfaccia di gioco (canvas UI).
+extends ScreenPanel
+## Menu cheat, solo nelle build di debug (docs/ui.md → «Menu cheat»): F1 o il pulsante in alto dell'HUD.
+## Sezioni a sinistra (`_sections`), la pagina scelta a destra, in alto la riga che dice com'è andata l'ultima azione.
+## Un cheat nuovo è una riga `_action(griglia, "Titolo", func() -> String)`: rende cosa è successo, o perché non si può.
+## Non sta nel gruppo `screen_panel`: sotto, il mondo 3D continua, se no i tempi della Grafica non direbbero niente.
 
 const ITEMS_DIR := "res://data/items/"
-const RESOURCES_DIR := "res://data/items/resources/"
 const ATMOSPHERES := [["overcast", "Coperto"], ["sunset", "Tramonto"], ["night", "Notte"], ["rain", "Pioggia"], ["storm", "Temporale"], ["snowfall", "Nevicata"], ["blizzard", "Bufera"]]
+const SNOW := [[0.0, "Senza neve"], [0.35, "Poca neve"], [0.7, "Tanta neve"]]
+## Effetti spegnibili: chiave di Ambience.debug_off.
+const EFFECTS := [["shadows", "Ombre del sole"], ["clouds", "Ombre di nuvole"], ["tonemap", "Resa colore"], ["adjust", "Regolazioni colore"], ["fog", "Nebbia"]]
+const CATEGORIES := [["Risorse", ["resources"]], ["Attrezzi e zaini", ["tools", "bags"]], ["Armi", ["weapons"]], ["Vestiti", ["wear"]], ["Cibo e cure", ["consumables"]], ["Arredi", ["build"]]]
+const PILE := 0                         ## quantità «una pila»
+const TOUCH := 64
+const TILE := 96
+const CLOSE_STRIP := 104.0             ## la fascia della X, a destra
+const NARROW := 0.55                    ## quota dello schermo in Grafica: accanto si vede il mondo mentre cambia
 const WOLF_SCENE := preload("res://game/world/enemies/wolf.tscn")
 ## «Corredo di prova»: attrezzi e armi per provare senza rifare la partita da capo.
 const KIT: Dictionary[ItemData, int] = {
@@ -31,238 +37,365 @@ const KIT: Dictionary[ItemData, int] = {
 	preload("res://data/items/resources/res_stone_base.tres"): 20,
 }
 
-var _player: Node
+@onready var _sections: Array = [["Oggetti", _items_page], ["Progressi", _progress_page], ["Mondo", _world_page], ["Grafica", _graphics_page], ["Partita", _game_page]]
+
+var _section := 0
+var _category := 0
+var _quantity := 1
+var _asked: Callable                    ## quello che si fa se la domanda ha un sì
 var _times: Label
-
-## Effetti spegnibili dalla scheda Grafica: chiave di Ambience.debug_off.
-const GRAPHICS_TOGGLES := [
-	["shadows", "Ombre del sole"], ["clouds", "Ombre di nuvole"], ["tonemap", "Resa colore (spenta = lineare)"],
-	["adjust", "Regolazioni colore"], ["fog", "Nebbia"],
-]
-
-
-func bind(player: Node) -> void:
-	_player = player
+var _swallow_tap := false               ## scheda dell'oggetto appena aperta: il rilascio non dà l'oggetto
 
 
 func _ready() -> void:
+	super()
 	if not OS.is_debug_build():
 		return
-	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.03, 0.04, 0.7)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
+	%Ask.confirmed.connect(func() -> void: _tell(_asked.call()))
+	for i in _sections.size():
+		var tab := _button(_sections[i][0], &"ChoiceButton")
+		tab.toggle_mode = true
+		tab.pressed.connect(_show_section.bind(i))
+		%Rail.add_child(tab)
 
-	var panel := PanelContainer.new()
-	panel.theme_type_variation = &"GlassPanel"
-	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in [SIDE_LEFT, SIDE_TOP]:
-		panel.set_offset(side, 60)
-	for side in [SIDE_RIGHT, SIDE_BOTTOM]:
-		panel.set_offset(side, -60)
-	add_child(panel)
 
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override(&"separation", 12)
-	panel.add_child(content)
-	var header := HBoxContainer.new()
-	content.add_child(header)
-	var title := Label.new()
-	title.text = "Cheat (debug)"
-	title.theme_type_variation = &"PlaqueLabel"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-	header.add_child(_button("Chiudi [F1]", hide))
+## All'apertura: la pagina dell'ultima volta, rifatta (gli interruttori della Grafica sono quelli della mappa di adesso).
+func _refresh() -> void:
+	_show_section(_section)
 
-	var tabs := TabContainer.new()
-	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_child(tabs)
-	tabs.add_child(_items_tab())
-	tabs.add_child(_progress_tab())
-	tabs.add_child(_map_tab())
-	tabs.add_child(_graphics_tab())
+
+func _show_section(index: int) -> void:
+	_section = index
+	_times = null
+	_tell("")
+	for i in %Rail.get_child_count():
+		%Rail.get_child(i).set_pressed_no_signal(i == index)
+	for child in %Page.get_children():
+		%Page.remove_child(child)
+		child.queue_free()
+	var narrow: bool = _sections[index][1] == _graphics_page
+	%Panel.anchor_right = NARROW if narrow else 1.0
+	%Panel.offset_right = 0.0 if narrow else -CLOSE_STRIP
+	%Dim.self_modulate.a = 0.0 if narrow else 1.0   # trasparente, ma i tocchi li ferma lo stesso
+	_sections[index][1].call()
 
 
 func _process(_delta: float) -> void:
-	if _times and _times.is_visible_in_tree() and Engine.get_process_frames() % 30 == 0:
+	if _times and is_visible_in_tree() and Engine.get_process_frames() % 30 == 0:
 		_times.text = "Fotogramma %.1f ms (%d FPS) · GPU %.1f ms · risoluzione 3D %d%%" % [
 			1000.0 / maxf(Engine.get_frames_per_second(), 1.0), Engine.get_frames_per_second(),
 			RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()),
 			roundi(get_tree().root.scaling_3d_scale * 100.0)]
 
 
-func _graphics_tab() -> Control:
-	var box := VBoxContainer.new()
-	box.name = "Grafica"
-	box.add_theme_constant_override(&"separation", 8)
-	_times = Label.new()
-	box.add_child(_times)
-	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
-	var note := Label.new()
-	note.text = "Accesi = come la qualità scelta. Spegnere vale fino all'uscita, non si salva."
-	box.add_child(note)
-	var skies := HFlowContainer.new()
-	box.add_child(skies)
-	for sky: Array in ATMOSPHERES:   # sfuma in 4 s, come faranno il ciclo del giorno e il tempo
-		skies.add_child(_button(sky[1], func() -> void:
-			get_tree().get_first_node_in_group(&"ambience").set_atmosphere(load("res://data/world/light/%s.tres" % sky[0]), 4.0)))
-	for snow: Array in [[0.0, "Senza neve"], [0.35, "Poca neve"], [0.7, "Tanta neve"]]:
-		skies.add_child(_button(snow[1], Seasons.show_snow.bind(snow[0])))
-	for t: Array in GRAPHICS_TOGGLES:
-		var check := CheckBox.new()
-		check.text = t[1]
-		check.button_pressed = true
-		check.focus_mode = Control.FOCUS_NONE
-		check.custom_minimum_size.y = 48
-		check.toggled.connect(_set_effect.bind(t[0]))
-		box.add_child(check)
-	return box
+# --- Oggetti -----------------------------------------------------------------------------------------------------------------
+
+func _items_page() -> void:
+	var tabs := _row(%Page)
+	for i in CATEGORIES.size():
+		_choice(tabs, CATEGORIES[i][0], i == _category, func() -> void:
+			_category = i
+			_show_section(_section)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var amounts := _row(%Page)
+	var one := ButtonGroup.new()
+	for amount: Array in [["1", 1], ["10", 10], ["Pila", PILE]]:
+		var button := _choice(amounts, amount[0], amount[1] == _quantity, func() -> void: _quantity = amount[1])
+		button.button_group = one
+		button.custom_minimum_size.x = 84
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	amounts.add_child(gap)
+	_action(amounts, "Corredo di prova", func() -> String: return _give_all(KIT, "Corredo di prova"))
+	_action(amounts, "+50 di ogni risorsa", func() -> String:
+		var all: Dictionary[ItemData, int] = {}
+		for item in _items(ITEMS_DIR + "resources/"):
+			all[item] = 50
+		return _give_all(all, "+50 di ogni risorsa"))
+	var grid := HFlowContainer.new()
+	_spaced(grid)
+	_scroll(grid)
+	var items: Array[ItemData] = []
+	for dir: String in CATEGORIES[_category][1]:
+		items.append_array(_items(ITEMS_DIR + dir + "/"))
+	items.sort_custom(func(a: ItemData, b: ItemData) -> bool: return _order(a) < _order(b))
+	for item in items:
+		var slot := ItemSlot.new()
+		slot.custom_minimum_size = Vector2(TILE, TILE)
+		slot.mouse_filter = Control.MOUSE_FILTER_PASS   # il dito che trascina fa scorrere l'elenco
+		slot.long_pressed.connect(func() -> void: _swallow_tap = true)
+		slot.button_down.connect(func() -> void: _swallow_tap = false)
+		slot.pressed.connect(func() -> void:
+			if not _swallow_tap:
+				_tell(_give(item)))
+		grid.add_child(slot)
+		slot.show_item(item, 1, false)
 
 
-func _set_effect(on: bool, key: String) -> void:
-	var ambience := get_tree().get_first_node_in_group(&"ambience")
-	ambience.debug_off[key] = not on
-	ambience.apply(ambience.preset)
+## Vestiti: un outfit dopo l'altro, per tipo e grado. Il resto: per grado e nome.
+func _order(item: ItemData) -> Array:
+	return [item.armor, item.rarity, item.id.get_slice("_", 2) if item.can_wear() else "", item.display_name]
 
 
-func _items_tab() -> Control:
-	var scroll := ScrollContainer.new()
-	scroll.name = "Oggetti"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var grid := GridContainer.new()
-	grid.columns = 5
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override(&"h_separation", 8)
-	scroll.add_child(grid)
-	for item in _items(ITEMS_DIR):
-		var icon := TextureRect.new()
-		icon.texture = item.icon
-		icon.custom_minimum_size = Vector2(48, 48)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		grid.add_child(icon)
-		var name_label := Label.new()
-		name_label.text = item.display_name
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_child(name_label)
-		for q: Array in [["+1", 1], ["+10", 10], ["Pila", item.max_stack]]:
-			var b := _button(q[0], _give.bind(item, q[1]))
-			b.custom_minimum_size.x = 80   # il pulsante del tema ha gli angoli tagliati: stretto si schiaccia
-			grid.add_child(b)
-	return scroll
+func _give(item: ItemData) -> String:
+	var count := item.max_stack if _quantity == PILE else mini(_quantity, item.max_stack)
+	var left: int = _player.inventory.add_item(item, count)
+	if left == count:
+		return "Zaino pieno: %s non ci sta" % item.display_name
+	return "+%d %s" % [count - left, item.display_name] + (" · zaino pieno, %d fuori" % left if left > 0 else "")
 
 
-func _progress_tab() -> Control:
-	var box := VBoxContainer.new()
-	box.name = "Progressi"
-	box.add_theme_constant_override(&"separation", 12)
-	box.add_child(_button("Corredo di prova: attrezzi di ferro, lancia, spada, ascia da guerra", func() -> void:
-		for item in KIT:
-			_give(item, KIT[item])))
-	box.add_child(_button("+1 livello", func() -> void: Progress.add(Progress.cost() - Progress.fame)))
-	box.add_child(_button("+5 livelli", func() -> void:
-		for i in 5:
-			Progress.add(Progress.cost() - Progress.fame)))
-	box.add_child(_button("+1 sigillo da ogni terra (due per tumulo)", func() -> void:
+func _give_all(items: Dictionary[ItemData, int], what: String) -> String:
+	var out := 0
+	for item in items:
+		if _player.inventory.add_item(item, items[item]) > 0:
+			out += 1
+	return what + (": tutto nello zaino" if out == 0 else ": zaino pieno, %d oggetti su %d non ci stanno" % [out, items.size()])
+
+
+# --- Progressi ---------------------------------------------------------------------------------------------------------------
+
+func _progress_page() -> void:
+	var grid := _grid()
+	for levels: int in [1, 5]:
+		_action(grid, "+1 livello" if levels == 1 else "+%d livelli" % levels, func() -> String:
+			for i in levels:
+				Progress.add(Progress.cost() - Progress.fame, "", true)
+			return "Livello %d" % Progress.level)
+	_action(grid, "+1 sigillo da ogni terra", func() -> String:
+		var lands := 0
 		for land in Catalog.places():
 			if land.difficulty != PlaceData.Difficulty.NONE and land.kind != PlaceData.Kind.BARROW:
-				Progress.add_seal(land.difficulty, land.id)))
-	box.add_child(_button("Abbatti il prossimo re (apre le terre dopo)", func() -> void:
+				Progress.add_seal(land.difficulty, land.id)
+				lands += 1
+		return "+1 sigillo da %d terre" % lands)
+	_action(grid, "Abbatti il prossimo re", func() -> String:
 		for king: StringName in Progress.KINGS:
 			if not Progress.has_beaten(king):
 				Progress.beat_king(king)
-				break))
-	box.add_child(_button("Focolare su di un gradino (gratis)", Hearth.raise))
-	return box
+				return "Caduto: %s" % Saga.king_name(king)
+		return "I re sono già caduti tutti")
+	_action(grid, "Focolare su di un gradino", func() -> String:
+		if Hearth.next() == null:
+			return "Il focolare è già all'ultimo gradino"
+		if not Hearth.can_raise():
+			return "Prima deve cadere %s" % Saga.king_name(Hearth.next().king)
+		Hearth.raise()
+		return "Focolare al gradino %d" % Hearth.level)
+	_action(grid, "+1 tacca in questa terra", func() -> String:
+		var place := _place()
+		if not Notches.has_notches(place):
+			return "Qui non ci sono tacche: vai in una terra"
+		var before := Saga.notches.count(place)
+		Saga.notches.give()
+		var now := Saga.notches.count(place)
+		return "%s: %d tacche" % [place.title, now] if now > before else "%s ha già tutte le tacche" % place.title)
 
 
-func _map_tab() -> Control:
-	var box := VBoxContainer.new()
-	box.name = "Mappa"
-	box.add_theme_constant_override(&"separation", 12)
-	box.add_child(_button("+50 di ogni risorsa (legno, pietra, minerali)", func() -> void:
-		for item in _items(RESOURCES_DIR):
-			_give(item, 50)))
-	box.add_child(_button("Fai comparire un lupo vicino (non si salva)", func() -> void:
+# --- Mondo -------------------------------------------------------------------------------------------------------------------
+
+## Quello che si guarda succedere chiude il pannello; se non si può, resta aperto e lo dice.
+func _world_page() -> void:
+	var grid := _grid()
+	_action(grid, "Un lupo davanti a te", func() -> String:
 		var wolf: Node3D = WOLF_SCENE.instantiate()
 		_map().add_child(wolf)   # fuori da Enemies: non entra nel salvataggio
 		var ahead: Vector3 = -_player.visual.global_basis.z
 		wolf.global_position = _player.global_position + ahead * 8.0
 		wolf.look_at(_player.global_position, Vector3.UP, true)   # il lupo guarda +Z
-		hide()))
-	for foe: bool in [false, true]:
-		box.add_child(_button("Un viandante vicino a te, %s" % ("ostile" if foe else "in pace"), func() -> void:
-			var props := _map().get_node_or_null(^"Props") as ZoneProps
-			if props and props.place:
-				Seasons.wanderers.add(props, props.place, foe, _player.global_position - _player.visual.global_basis.z * 9.0)
-				hide()))
-	box.add_child(_button("Il branco ti fiuta adesso (e arriva fra 20 secondi)", func() -> void:
+		hide()
+		return "")
+	_action(grid, "Il branco arriva fra 20 secondi", func() -> String:
 		var hunt := _map().get_node_or_null(^"Hunt") as Hunt
-		if hunt:
-			hunt.hurry(20.0)
-			hide()))
-	box.add_child(_button("Fai cadere un presagio diverso su ogni terra aperta", func() -> void:
+		if not hunt:
+			return "Qui il branco non arriva: vai in una terra"
+		hunt.hurry(20.0)
+		hide()
+		return "")
+	for foe: bool in [false, true]:
+		_action(grid, "Un viandante ostile" if foe else "Un viandante in pace", func() -> String:
+			var props := _map().get_node_or_null(^"Props") as ZoneProps
+			if not props or not props.place:
+				return "Qui i viandanti non passano: vai in una terra"
+			Seasons.wanderers.add(props, props.place, foe, _player.global_position - _player.visual.global_basis.z * 9.0)
+			hide()
+			return "")
+	_action(grid, "Un presagio su ogni terra aperta", func() -> String:
 		var omens := Seasons.omens.all().duplicate()
+		var fallen := 0
 		omens.shuffle()
 		for place in Catalog.places():
 			for omen: OmenData in omens:
 				if Notches.has_notches(place) and Progress.is_open(place) and Seasons.omens.can_fall(omen, place):
 					Seasons.omens.fall(omen, place)
 					omens.erase(omen)
-					break))
-	box.add_child(_button("+1 tacca in questa terra", Saga.notches.give))
-	box.add_child(_button("Rigenera alberi, rocce, raccoglibili e lupi (le costruzioni restano)", func() -> void:
+					fallen += 1
+					break
+		return "Presagi caduti: %d, si vedono sulla mappa del mondo" % fallen)
+	_action(grid, "Rigenera alberi, rocce e lupi", func() -> String:
 		_player.target = null
 		_player.target_changed.emit(null)
-		_map().reset_resources()))
-	box.add_child(_button("Azzera le costruzioni (torna la casetta iniziale, senza rimborso)", func() -> void:
-		var plot := _map().get_node_or_null("BasePlot") as BasePlot
-		if plot:
-			plot.reset_pieces()))
-	var reset := _button("Nuova partita: cancella tutto e riparti da zero (due tocchi)", func() -> void: pass)
-	reset.pressed.connect(func() -> void:
-		if reset.text.begins_with("Sicuro"):
-			SaveGame.new_game()
-		else:
-			reset.text = "Sicuro? Tocca ancora: zaino, base e mappe si azzerano (copia del file tenuta)")
-	box.add_child(reset)
-	var label := Label.new()
-	label.text = "Teletrasporto (le altre mappe si aggiungono quando esistono)"
-	box.add_child(label)
-	box.add_child(_button("Torna alla base: punto di partenza (da qualunque mappa)", func() -> void:
+		_map().reset_resources()
+		return "Alberi, rocce, raccoglibili e lupi come all'inizio")
+	_action(grid, "Torna alla base", func() -> String:
 		hide()
-		get_tree().current_scene.go_home()))
-	return box
+		get_tree().current_scene.go_home()
+		return "")
 
 
-func _give(item: ItemData, quantity: int) -> void:
-	var left: int = _player.inventory.add_item(item, quantity)
-	if left > 0:
-		print("Cheat: zaino pieno, %d %s non aggiunti" % [left, item.display_name])
+# --- Grafica -----------------------------------------------------------------------------------------------------------------
+
+func _graphics_page() -> void:
+	_times = Label.new()
+	_times.text = "Misuro…"
+	_times.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	%Page.add_child(_times)
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	var box := VBoxContainer.new()
+	_spaced(box)
+	_scroll(box)
+	_heading(box, "Tempo e neve")
+	var skies := HFlowContainer.new()
+	_spaced(skies)
+	box.add_child(skies)
+	for sky: Array in ATMOSPHERES:   # sfuma in 4 s, come il ciclo del giorno e il tempo
+		_action(skies, sky[1], func() -> String:
+			_ambience().set_atmosphere(load("res://data/world/light/%s.tres" % sky[0]), 4.0)
+			return "%s: sfuma in 4 secondi" % sky[1])
+	for snow: Array in SNOW:
+		_action(skies, snow[1], func() -> String:
+			Seasons.show_snow(snow[0])
+			return snow[1])
+	_heading(box, "Effetti (tornano al cambio di mappa)")
+	var effects := HFlowContainer.new()
+	_spaced(effects)
+	box.add_child(effects)
+	for effect: Array in EFFECTS:
+		var check := _choice(effects, "", not _ambience().debug_off.get(effect[0], false), Callable())
+		check.custom_minimum_size.x = 226
+		var say := func(on: bool) -> void: check.text = "%s: %s" % [effect[1], "sì" if on else "no"]
+		say.call(check.button_pressed)
+		check.toggled.connect(func(on: bool) -> void:
+			say.call(on)
+			_ambience().debug_off[effect[0]] = not on
+			_ambience().apply(_ambience().preset))
+
+
+# --- Partita -----------------------------------------------------------------------------------------------------------------
+
+func _game_page() -> void:
+	var grid := _grid()
+	_danger(grid, "Azzera le costruzioni", "Azzerare le costruzioni?", "Torna la casetta iniziale. Quello che hai costruito si perde, senza rimborso.", func() -> String:
+		var plot := _map().get_node_or_null(^"BasePlot") as BasePlot
+		if not plot:
+			return "Si può solo nella base"
+		plot.reset_pieces()
+		return "Costruzioni azzerate: è tornata la casetta iniziale")
+	_danger(grid, "Nuova partita", "Cancellare tutto e ripartire?", "Zaino, base, progressi e mappe tornano da zero. Resta una copia del salvataggio di adesso.", func() -> String:
+		SaveGame.new_game()
+		return "")
+
+
+# --- pezzi -------------------------------------------------------------------------------------------------------------------
+
+func _tell(text: String) -> void:
+	%Result.text = text
 
 
 func _map() -> GameMap:
 	return get_tree().get_first_node_in_group(&"game_map") as GameMap
 
 
-func _button(text: String, on_pressed: Callable) -> Button:
+func _place() -> PlaceData:
+	return get_tree().current_scene.place
+
+
+func _ambience() -> Node:
+	return get_tree().get_first_node_in_group(&"ambience")
+
+
+func _button(text: String, look := &"SecondaryButton") -> Button:
 	var b := Button.new()
 	b.text = text
+	b.theme_type_variation = look
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size.y = 48
-	b.pressed.connect(on_pressed)
+	b.custom_minimum_size.y = TOUCH
+	b.mouse_filter = Control.MOUSE_FILTER_PASS   # il dito che trascina fa scorrere la pagina
 	return b
 
 
-## Tutti gli ItemData sotto `dir`, sottocartelle comprese. ResourceLoader.list_directory vede anche i file
-## rimappati nell'export (sul telefono DirAccess darebbe i .remap).
+## Pulsante che fa una cosa e scrive in alto com'è andata.
+func _action(into: Container, text: String, act: Callable) -> Button:
+	var b := _button(text)
+	b.pressed.connect(func() -> void: _tell(act.call()))
+	into.add_child(b)
+	return b
+
+
+## Come `_action`, ma prima chiede. Chiuso il pannello la domanda sparisce (AskDialog).
+func _danger(into: Container, text: String, title: String, what: String, act: Callable) -> void:
+	var b := _button(text, &"DangerButton")
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(func() -> void:
+		_asked = act
+		%Ask.ask(title, what, text))
+	into.add_child(b)
+
+
+func _choice(into: Container, text: String, on: bool, act: Callable) -> Button:
+	var b := _button(text, &"ChoiceButton")
+	b.toggle_mode = true
+	b.button_pressed = on
+	if act.is_valid():
+		b.pressed.connect(act)
+	into.add_child(b)
+	return b
+
+
+func _row(into: Container) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 8)
+	into.add_child(row)
+	return row
+
+
+func _heading(into: Container, text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = &"NameLabel"
+	into.add_child(label)
+
+
+## Due colonne di pulsanti larghi uguali, dentro una pagina che scorre.
+func _grid() -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	_spaced(grid)
+	_scroll(grid)
+	grid.child_entered_tree.connect(func(b: Node) -> void: (b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL)
+	return grid
+
+
+func _spaced(box: Container) -> void:
+	for gap: StringName in [&"separation", &"h_separation", &"v_separation"]:
+		box.add_theme_constant_override(gap, 10)
+
+
+func _scroll(inside: Control) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 12
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	inside.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(inside)
+	%Page.add_child(scroll)
+
+
+## Tutti gli ItemData di `dir`. ResourceLoader.list_directory vede anche i file rimappati nell'export (sul telefono
+## DirAccess darebbe i .remap).
 static func _items(dir: String) -> Array[ItemData]:
 	var out: Array[ItemData] = []
 	for entry in ResourceLoader.list_directory(dir):
-		if entry.ends_with("/"):
-			out.append_array(_items(dir + entry))
-		elif entry.ends_with(".tres"):
-			var item := load(dir + entry) as ItemData
-			if item:
-				out.append(item)
+		var item := load(dir + entry) as ItemData if entry.ends_with(".tres") else null
+		if item:
+			out.append(item)
 	return out

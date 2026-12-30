@@ -571,7 +571,7 @@ Richiesta dell'utente: «il giocatore deve sentire che la roba va raccolta anche
 - **Perché non un conto alla rovescia che chiude la zona**: sarebbe un muro. Qui chi è forte può restare, e lo decide lui.
 - **Ritmo**: col giocatore automatico (70 minuti dall'inizio, stesso seme) primo re a 43 minuti contro 42 e livello 15 contro 14: esce poco prima dell'arrivo e non resta indietro.
 
-Prova headless `tools/godot/test_hunt.gd` → `HUNT ok`. Per vederla subito: menu cheat → Mappa → «Il branco ti fiuta adesso».
+Prova headless `tools/godot/test_hunt.gd` → `HUNT ok`. Per vederla subito: menu cheat → Mondo → «Il branco arriva fra 20 secondi».
 
 ## Viandanti (2026-12-25, da provare con F5)
 
@@ -597,7 +597,7 @@ Richiesta dell'utente: «Giocatori IA nelle zone: fanno le stesse cose del gioca
 - **Scia dei colpi**: fra loro è grigia; resta calda solo quella dei colpi per il PG. Sulla minimappa è una persona, o il segno dei predoni se è ostile.
 - **Com'è fatto**: una macchina a stati su due livelli, sopra quella dei nemici, che lo fa già inseguire, girare attorno agli ostacoli e combattere. Scartati: navmesh (mappe piccole, nodi che spariscono), behavior tree con un addon (sette compiti non lo ripagano), stati a nodi (sarebbero stati un secondo cervello accanto a quello del nemico).
 
-Quanto valgono le borse: [balance.md](balance.md) → «Viandanti». Prova headless `tools/godot/test_wanderers.gd` → `WANDERERS ok`. Per vederne uno subito: menu cheat → Mappa → «Un viandante vicino a te».
+Quanto valgono le borse: [balance.md](balance.md) → «Viandanti». Prova headless `tools/godot/test_wanderers.gd` → `WANDERERS ok`. Per vederne uno subito: menu cheat → Mondo → «Un viandante in pace».
 
 ## Zaino: caselle e zaini (scelte dell'utente del 2026-12-19 e 28)
 
