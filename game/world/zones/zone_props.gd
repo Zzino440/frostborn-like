@@ -47,7 +47,7 @@ const GUARD := &"chest_guard"   ## segno di un nemico che sta a guardia di un ba
 const WAY_WIDTH := 0.7    ## raggio sgombro davanti a un baule
 const LEARNING := 2       ## prime visite al Bosco di pini: niente baule sorvegliato, due semplici
 const RUBBLE := preload("res://assets/environment/rocks/limestone/rock_limestone_base_model_v03.glb")
-const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
+const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")   ## dentro un luogo: segna dove sta il ceppo di questa terra
 const LOW_SCENES := ["res://game/world/ruins/ruin_bones.tscn", "res://game/world/ruins/ruin_planks.tscn", "res://game/world/tree_pine/tree_pine_log.tscn"]   ## dentro un luogo si adagiano (_lay_low)
 const LEVEL_MAX := 1.3    ## dislivello che si spiana sotto un luogo unico (m); di più = parete o conca, altro posto
 const LEVEL_FADE := 4.0   ## m di pendio attorno al ripiano
@@ -370,11 +370,16 @@ func _place_chests(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vecto
 
 
 ## Ossa, tronchi e funghi che fanno già parte di un luogo: inclinati e affondati come il terreno sotto (la scena li ha in
-## piano). Un ceppo resta dritto e affonda soltanto; i funghi passano dal lato che la camera vede (+Z).
+## piano). Un ceppo resta dritto e affonda soltanto, e diventa quello degli alberi di questa terra; i funghi passano dal lato che la
+## camera vede (+Z).
 func _lay_low(site: Node3D, data: Terrain3DData) -> void:
 	for node: Node3D in site.get_children().filter(func(n: Node) -> bool: return n.scene_file_path == STUMP.resource_path):
-		var p := node.global_position
-		node.global_position.y = Ground.height(data, p) - Ground.overhang(data, p, Vector3.UP, Ground.base_radius(node))
+		var stump: Node3D = _stump_kind().instantiate()
+		stump.transform = node.transform
+		site.add_child(stump)
+		node.free()
+		var p := stump.global_position
+		stump.global_position.y = Ground.height(data, p) - Ground.overhang(data, p, Vector3.UP, Ground.base_radius(stump))
 	for node: Node3D in site.get_children().filter(func(n: Node) -> bool: return n.scene_file_path in LOW_SCENES or n.scene_file_path in SHADE):
 		if node.scene_file_path in SHADE and site.global_basis.z.z < 0.0:
 			node.position.z *= -1.0
@@ -453,7 +458,7 @@ func _dress_ruins(rng: RandomNumberGenerator, terrain: Terrain3D) -> void:
 				var sink := Ground.overhang(data, p, Vector3.UP, 0.3)   # raggio del ceppo
 				if _blocked(p, 0.5) or not _clear_of_chest(ruin, p) or sink > Ground.MAX_SINK_UPRIGHT:
 					continue
-				var stump: Node3D = STUMP.instantiate()
+				var stump: Node3D = _stump_kind().instantiate()
 				ruin.add_child(stump)
 				stump.global_position = Vector3(p.x, Ground.height(data, p) - sink, p.z)
 				stump.rotation.y = rng.randf() * TAU
@@ -752,6 +757,14 @@ func _crow_perches(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vecto
 	var far: Array[Vector3] = []
 	far.assign(out.filter(func(p: Vector3) -> bool: return _flat(p - spawn) > crow_clear))
 	return far
+
+
+## Il ceppo dell'albero più comune di questa terra.
+func _stump_kind() -> PackedScene:
+	var tree: ResourceNode = (TREES if tree_kinds.is_empty() else tree_kinds)[0].instantiate()
+	var kind := tree.stump
+	tree.free()
+	return kind
 
 
 ## L'albero che capita: uno di `tree_kinds` secondo i pesi, o i pini di sempre con `green_share`.

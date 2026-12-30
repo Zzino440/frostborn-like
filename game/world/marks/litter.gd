@@ -36,6 +36,8 @@ func _init(kind: Kind) -> void:
 		_skin.vertex_color_use_as_albedo = true
 		_skin.roughness = 0.9
 		_skin.metallic_specular = 0.2
+		_skin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA   # opachi, la sagoma del PG nascosto ci si disegna sopra
+		_skin.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	process_material = _motion
 	material_override = _skin
 	draw_pass_1 = SHAPES[kind][0]

@@ -317,7 +317,7 @@ func _tools() -> void:
 	var gestures := {}
 	for tool in ["base", "iron", "hard"]:
 		var item: Resource = load("res://data/items/tools/tool_axe_%s.tres" % tool)
-		var pine: Node3D = load("res://game/world/tree_pine/tree_pine.tscn").instantiate()
+		var pine: Node3D = load("res://game/world/tree_fir/tree_fir.tscn").instantiate()
 		_main.map.add_child(pine)
 		pine.global_position = _player.global_position + Vector3(3.0, 0.0, 0.0)
 		var wood: Resource = pine.drop
@@ -330,7 +330,7 @@ func _tools() -> void:
 		gestures[tool] = count
 		_check(_player.inventory.get_item_count(wood) >= full, "accetta %s: %d gesti, %d legni" % [tool, count, _player.inventory.get_item_count(wood)])
 		await _frames(1)
-	_check(gestures.base == 4 and gestures.iron == 3 and gestures.hard == 2, "pino da 4: pietra 4 gesti, ferro 3, rinforzata 2")
+	_check(gestures.base == 4 and gestures.iron == 3 and gestures.hard == 2, "albero da 4: pietra 4 gesti, ferro 3, rinforzata 2")
 
 
 # --- aiuti ----------------------------------------------------------------

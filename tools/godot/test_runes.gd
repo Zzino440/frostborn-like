@@ -221,9 +221,9 @@ func _gathering() -> void:
 	_player.target = null
 	rock.free()
 
-	var first := _node("res://game/world/tree_pine/tree_pine.tscn")
-	var second := _node("res://game/world/tree_pine/tree_pine.tscn", Vector3(3.0, 0.0, 0.0))
-	var far := _node("res://game/world/tree_pine/tree_pine.tscn", Vector3(9.0, 0.0, 0.0))
+	var first := _node("res://game/world/tree_fir/tree_fir.tscn")
+	var second := _node("res://game/world/tree_fir/tree_fir.tscn", Vector3(3.0, 0.0, 0.0))
+	var far := _node("res://game/world/tree_fir/tree_fir.tscn", Vector3(9.0, 0.0, 0.0))
 	_carve([&"rune_wunjo"])
 	first.hits = 1
 	_player.inventory.clear()

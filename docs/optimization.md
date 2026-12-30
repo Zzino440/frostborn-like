@@ -187,7 +187,7 @@ Deciso con l'utente (skill `miglioramento-ux-ui`, prototipo di confronto): pochi
   - **Qualità** Bassa / Media / Alta (predefinita Alta). Alta = come oggi (AgX con regolazioni, ombre del sole, 3D a 1440 px). Media = resa colore Filmic, esposizione × `Ambience.FAST_EXPOSURE` per restare vicina ad AgX (misura: −2,7 ms senza regolazioni); **dal 2026-12-21 Media tiene le regolazioni colore** (scelta dell'utente: la luce unica «coperto diffuso» ha bisogno della saturazione bassa anche sul telefono; costo stimato ~1–2 ms dalla tabella sopra, da rimisurare sul telefono). Bassa = come Media, senza ombre del sole (−3,5 ms) e 3D a 1200 px. Le applica `Ambience.apply` (si riapplica a ogni `Settings.changed`).
   - **Risoluzione 3D** 50–100 % a passi del 5 %: spostarla rende la qualità «Personalizzata» (nessun pulsante acceso); scegliere una qualità la riporta al suo valore.
   - **Limite FPS** 30 / 60 (predefinito 30: con Alta il telefono di prova sta fra 40 e 48 e il vsync lo farebbe saltare fra 40 e 60; fermo a 30 è più regolare e scalda meno). `Engine.max_fps`; cambia subito, a gioco aperto.
-  - **Antialiasing** sì/no (predefinito sì, chiesto dall'utente per lo sfarfallio dei rami): MSAA 2× sul 3D. Da misurare sul telefono; sugli aghi in alpha scissor l'MSAA da solo non basta, serve l'alpha-to-coverage nei materiali (prossimo passo).
+  - **Antialiasing** sì/no (predefinito sì, chiesto dall'utente per lo sfarfallio dei rami): MSAA 2× sul 3D. Da misurare sul telefono; sugli aghi in alpha scissor l'MSAA da solo non basta. **Alpha-to-coverage provato e scartato il 2026-12-30**: porta le fronde nel passaggio dei trasparenti e la sagoma azzurra del PG sparisce dietro la chioma. Il tremolio si toglie nella forma degli aghi (→ «Alberi nuovi»).
   - **Mostra FPS** (predefinito sì nelle build di debug, no in quelle di rilascio, dove si vede solo la riga degli FPS; F3 lo cambia).
 - **Menu Cheat → Grafica** (solo debug, non salvato): tempi del fotogramma e della GPU in diretta e un interruttore per ombre del sole, ombre di nuvole, resa colore, regolazioni colore, nebbia e normal map del terreno (chiavi `Ambience.debug_off`). Serve per provare sul telefono senza riesportare.
 - Valutato e lasciato fuori: **risoluzione di tutto lo schermo** (interfaccia compresa: < 1 ms di guadagno, scritte sfocate); **preset di debug nel pannello del giocatore** (sostituiti dagli interruttori nel Cheat); ombre su meno fasce (nessun guadagno misurato).
@@ -454,7 +454,7 @@ Esploratore, signore dei lupi e veterano avevano 45 texture intere nella memoria
 - **Texture del terreno a 512** invece di 1024 (meno banda; con la camera a 14 m si vede poco).
 - **ASTC invece di ETC2**: oggi l'APK ha solo texture ETC2.
 - **Vestiti caricati solo quando servono**: le texture dei sette outfit occupano circa 92 MB (PC, 2026-12-25) anche se se ne porta uno. Da pesare contro lo scatto al primo capo indossato.
-- Esposizione di Media e Bassa (`FAST_EXPOSURE`) ritarata a vista sul telefono; costo dell'antialiasing e alpha-to-coverage sugli aghi.
+- Esposizione di Media e Bassa (`FAST_EXPOSURE`) ritarata a vista sul telefono; costo dell'antialiasing.
 
 ## Piano
 
@@ -494,6 +494,24 @@ Bosco di pini, 3216×1440, tre punti, due giri, tempi di GPU: coperto 0,79–0,8
 - Pozze e riflessi: nello shader del terreno, dalle mappe che legge già; con `rain_amount` a 0 si saltano.
 - Lampo: cambia solo luce ambiente, nebbia e tinta dell'aria; niente luce nuova né ombre.
 - Se sul telefono pesa: prima le pozze (sono a tutto schermo), poi il numero di gocce (`Rain.DROPS`).
+
+## Alberi nuovi (2026-12-30, su PC, **da misurare sul telefono**)
+
+L'abete (`tools/trees/README.md`) contro il pino che ha sostituito: 40 alberi in campo, 3216×1440, MSAA 2×, RTX 5070, millisecondi di GPU (`bash tools/trees/shots/shots.sh cost <cartella>`), media di due giri all'asciutto e tre con la neve. Fra un giro e l'altro lo stesso albero varia fino a 0,08: si confrontano solo numeri dello stesso giro.
+
+| | Pino | Abete a | Abete b | Abete c | Scena senza alberi |
+|---|---|---|---|---|---|
+| Triangoli | 977 | 4.204 | 4.451 | 3.307 | — |
+| Asciutto | 1,48 | 1,45 | 1,40 | 1,38 | 0,55 |
+| Neve 0,7 | 1,67 | 1,66 | 1,60 | 1,59 | 0,58 |
+| Tremolio, aria calma | 5,6 | 3,3 | 3,0 | 4,2 | |
+| Tremolio, raffica | 8,0 | 4,6 | 3,8 | 6,1 | |
+
+- **Quattro volte i triangoli, stesso costo**: all'asciutto dal 3 all'11% in meno (tolta la scena), con la neve pari entro lo scarto fra i giri. La spiegazione più probabile (non misurata da sola) è che pesino i pixel ritagliati e sovrapposti, non la geometria, e le fronde sono ritagliate strette sulla sagoma degli aghi.
+- **La neve non si calcola nel passaggio delle ombre** (`IN_SHADOW_PASS`): circa 0,05 ms in meno su 40 abeti, vicino allo scarto fra i giri. Se sul telefono pesa ancora, si toglie per prima la luce sul fianco dei cuscini (`up_light`, una lettura in meno).
+- **Neve a cuscini sulle foglie di tutte le altre piante** (`wind_sway_cutout.gdshader`): nel Bosco cupo, scena intera, da 0,77 a 0,79 e da 0,82 a 0,84 ms con la neve; all'asciutto niente. I conti che cambiano piano stanno nei vertici: tutti nei pixel costavano 0,09.
+- **Tremolio** = quanto cambia un pixel da un fotogramma all'altro oltre al movimento: meno 23–52%.
+- **Punto stretto da misurare**: Bosco cupo, asciutto e con la neve.
 
 ## Caricare le mappe ai passaggi
 

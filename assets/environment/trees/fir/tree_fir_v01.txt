@@ -1,0 +1,8 @@
+origine: da script, senza crediti e senza concept (scelta dell'utente del 2026-12-30: ci si può discostare dai concept)
+script: tools/trees/ (README.md): frond.py S, poi fir.py S --seeds 1,2,3; piede e corteccia in trunk.py, taglio in cut.py
+file: tree_fir_{a,b,c}_model_v01.glb = semi 1, 2, 3; tree_fir_stump_model_v01.glb = ceppo; tree_fir_butt_model_v01.glb = fondo del tronco che cade
+tris: a 4204, b 4451, c 3307, ceppo 840, fondo 400
+misure: alti 5,5 · 6,0 · 4,5 m da terra, larghi 4,2 · 3,8 · 3,4 m; ceppo 0,83 m con le schegge
+texture comuni: tree_fir_fronds_v01.png 1024x512 (quattro rametti asciutti e la loro neve), tree_fir_wood_v01.png 384x512, tree_fir_cut_v01.png 256x256 (legno fresco)
+materiali: tree_fir_fronds_material.tres, tree_fir_wood_material.tres (game/world/ambience/tree_fronds.gdshader, tree_wood.gdshader)
+approvato: dall'utente il 2026-12-30, nel gioco nella base e nel Bosco di pini

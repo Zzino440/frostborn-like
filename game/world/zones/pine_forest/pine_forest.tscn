@@ -44,6 +44,9 @@
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_berry_bush.tscn" id="pickup_berry"]
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_mushroom.tscn" id="pickup_mushroom"]
 
+[ext_resource type="PackedScene" path="res://game/world/tree_fir/tree_fir.tscn" id="tree_fir"]
+[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_dead.tscn" id="tree_dead"]
+[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_broken.tscn" id="tree_broken"]
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_log.tscn" id="decor_log"]
 [ext_resource type="PackedScene" path="res://game/world/plants/plant_bush.tscn" id="decor_bush"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_planks.tscn" id="decor_planks"]
@@ -90,6 +93,8 @@ birds = Array[AudioStream]([ExtResource("amb_bird_01"), ExtResource("amb_bird_02
 script = ExtResource("5")
 half = 32.0
 tree_max = 36
+tree_kinds = Array[PackedScene]([ExtResource("tree_fir"), ExtResource("tree_dead"), ExtResource("tree_broken")])
+tree_odds = PackedFloat32Array(0.6, 0.2, 0.2)
 rocks = 6
 pickups = 15
 extra_pickups = Array[PackedScene]([ExtResource("pickup_fiber"), ExtResource("pickup_berry"), ExtResource("pickup_mushroom")])

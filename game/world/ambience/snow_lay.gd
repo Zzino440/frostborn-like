@@ -6,10 +6,11 @@ class_name SnowLay
 const REACH := 3.0              ## metri attorno a un oggetto
 const PILE := 0.45              ## quanto si alza contro un oggetto…
 const LEE := 0.5                ## …e in più sottovento
-const CANOPY := 3.0             ## raggio al riparo di una chioma
+const SHELTER := Vector2(0.7, 2.7)   ## metri dal tronco: al riparo della chioma fino al primo, come altrove dal secondo
+const BARE := 0.62              ## quanta ne manca lì sotto
+const COLLAR := 0.8             ## quanta se ne ammucchia contro il tronco: il piede dell'albero ci affonda (tree_wood.gdshader)
 const GROUP := &"leafy"         ## gli alberi con la chioma ancora in piedi
-const LEAFY: PackedStringArray = ["tree_pine.tscn", "tree_pine_old.tscn", "tree_oak.tscn"]   ## alberi con la chioma
-const BARE := 0.75              ## quanta ne manca lì sotto
+const LEAFY: PackedStringArray = ["tree_fir.tscn", "tree_pine.tscn", "tree_pine_old.tscn", "tree_oak.tscn"]   ## alberi con la chioma
 
 
 static func paint(map: Node3D, data: Terrain3DData, half: float) -> void:
@@ -19,6 +20,9 @@ static func paint(map: Node3D, data: Terrain3DData, half: float) -> void:
 	var from := -ceili(half)
 	var wind := map.get_node_or_null(^"Ambience/Wind")
 	var lee := Vector2.from_angle(deg_to_rad(wind.direction_deg if wind else 20.0))
+	var edge := FastNoiseLite.new()
+	edge.seed = 4
+	edge.frequency = 0.33
 	for body: StaticBody3D in map.find_children("*", "StaticBody3D", true, false):
 		if body.get_parent() is MapEdge or body.is_queued_for_deletion():   # alberi già tagliati della base
 			continue
@@ -26,7 +30,8 @@ static func paint(map: Node3D, data: Terrain3DData, half: float) -> void:
 			continue
 		var at := map.to_local(body.global_position)
 		if body.scene_file_path.get_file() in LEAFY:
-			_spot(lay, side, from, at, CANOPY)
+			_shelter(lay, side, from, at, lee, edge)
+			continue
 		for shape: CollisionShape3D in body.find_children("*", "CollisionShape3D", true, false):
 			_heap(lay, side, from, map, shape, lee)
 	for z in side:
@@ -57,11 +62,15 @@ static func _weld(data: Terrain3DData, a: Vector3, b: Vector3) -> void:
 		data.set_roughness(p, lay)
 
 
-static func _spot(lay: PackedFloat32Array, side: int, from: int, at: Vector3, r: float) -> void:
-	for z in range(maxi(floori(at.z - r) - from, 0), mini(ceili(at.z + r) - from, side - 1) + 1):
-		for x in range(maxi(floori(at.x - r) - from, 0), mini(ceili(at.x + r) - from, side - 1) + 1):
-			var d := Vector2(from + x - at.x, from + z - at.z).length()
-			lay[z * side + x] -= BARE * (1.0 - smoothstep(r * 0.35, r, d))
+## Sotto una chioma: poca neve, dal bordo irregolare e più largo sottovento, e il mucchietto contro il tronco.
+static func _shelter(lay: PackedFloat32Array, side: int, from: int, at: Vector3, lee: Vector2, edge: FastNoiseLite) -> void:
+	const REACHED := 3.8
+	for z in range(maxi(floori(at.z - REACHED) - from, 0), mini(ceili(at.z + REACHED) - from, side - 1) + 1):
+		for x in range(maxi(floori(at.x - REACHED) - from, 0), mini(ceili(at.x + REACHED) - from, side - 1) + 1):
+			var off := Vector2(from + x - at.x, from + z - at.z)
+			var d := off.length()
+			var bent := d + edge.get_noise_2d((from + x) * 2.6 + 40.0, (from + z) * 2.6) * 1.1 - 0.35 * off.normalized().dot(lee)
+			lay[z * side + x] += COLLAR * exp(-maxf(d - 0.5, 0.0) / 0.42) - BARE * (1.0 - smoothstep(SHELTER.x, SHELTER.y, bent))
 
 
 static func _heap(lay: PackedFloat32Array, side: int, from: int, map: Node3D, shape: CollisionShape3D, lee: Vector2) -> void:

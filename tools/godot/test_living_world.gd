@@ -148,7 +148,7 @@ func _air() -> void:
 	var wind: Node = sky.get_node("Wind")
 	var dice: RandomNumberGenerator = load("res://game/world/marks/flurry.gd").dice
 	var here := _player.global_position
-	var tree: Node3D = load("res://game/world/tree_pine/tree_pine.tscn").instantiate()
+	var tree: Node3D = load("res://game/world/tree_fir/tree_fir.tscn").instantiate()
 	_main.map.add_child(tree)
 	tree.global_position = here + Vector3(4.0, 0.0, 0.0)
 	root.get_node("Seasons").show_snow(0.8)

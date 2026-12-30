@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" path="res://game/systems/harvest/hit_fx_wood.tscn" id="1"]
 
 [sub_resource type="StandardMaterial3D" id="leaf_mat"]
+transparency = 1
+depth_draw_mode = 2
 cull_mode = 2
 vertex_color_use_as_albedo = true
 vertex_color_is_srgb = true

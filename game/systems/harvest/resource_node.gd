@@ -1,7 +1,8 @@
 class_name ResourceNode
 extends StaticBody3D
 ## Nodo risorsa nella mappa (albero, roccia…): si colpisce con l'attrezzo giusto e a ogni colpo dà una parte del materiale.
-## Lo script sta sulla radice della scena (tree_pine*.tscn, rock.tscn): tutte le istanze nelle mappe lo ereditano.
+## Lo script sta sulla radice della scena (tree_pine*.tscn, rock.tscn): tutte le istanze nelle mappe lo ereditano. Le specie nuove
+## d'albero (tree_fir.tscn) usano tree_node.gd, che cambia tacca, caduta e ceppo.
 ## Il PG lo trova con la sua area Reach e lo colpisce dal pulsante contestuale (player.gd → gather).
 
 signal struck(hits_left: int)    ## a ogni colpo tranne l'ultimo
@@ -67,7 +68,7 @@ func hit(from := Vector3.ZERO) -> int:
 	_heard_at = Engine.get_process_frames()
 	if not heard and not _rustled:
 		_play(hit_sound)
-	SnowShed.shake(self, 0.3 if hits > 0 else 1.0)   # prima di `_fall`, che porta via il modello
+	_shed()   # prima di `_fall`, che porta via il modello
 	if hits > 0:
 		if not heard:
 			_play(debris_sound, debris_volume_db, 0.06)
@@ -140,6 +141,11 @@ func _add_stump() -> Node3D:
 func _place_stump(s: Node3D) -> void:
 	get_parent().add_child(s)
 	s.global_transform = global_transform
+
+
+## La neve che scende dai rami a ogni colpo; all'ultimo se ne va tutta.
+func _shed() -> void:
+	SnowShed.shake(self, 0.3 if hits > 0 else 1.0)
 
 
 ## Particelle sulla superficie verso chi colpisce, a `hit_height`: la scena guarda (-z) verso di lui.

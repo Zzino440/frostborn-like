@@ -11,7 +11,7 @@ const LOW := ["pickup_stone.tscn", "pickup_branch.tscn", "ruin_bones.tscn", "rui
 		"plant_bush.tscn", "pickup_mushroom.tscn"]
 const ENEMY := "res://game/world/enemies/enemy.gd"   # per percorso: la classe usa gli autoload e qui non si compilerebbe
 const SAVED_FERN := Vector3(-27.5, 0.0, 24.5)   ## vicino a una felce salvata nel terreno della Pietraia
-const UPRIGHT := ["tree_pine.tscn", "tree_pine_dead.tscn", "tree_pine_broken.tscn", "tree_pine_stump.tscn", "rock.tscn",
+const UPRIGHT := ["tree_fir.tscn", "tree_fir_stump.tscn", "tree_pine.tscn", "tree_pine_dead.tscn", "tree_pine_broken.tscn", "tree_pine_stump.tscn", "rock.tscn",
 		"rock_iron.tscn", "rock_copper.tscn", "boulder.tscn", "ruin_campfire.tscn"]
 
 var _space: PhysicsDirectSpaceState3D

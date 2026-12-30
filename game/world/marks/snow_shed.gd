@@ -20,7 +20,7 @@ static func shake(tree: ResourceNode, share: float) -> void:
 	var crown := _crown(tree)
 	Flurry.puff(crown.position, roundi(lerpf(26.0, 70.0, share) * full), {spread = crown.size, speed = 0.5, lift = 0.0,
 			ahead = Vector3.DOWN * 1.2, size = 0.36, life = 1.3, fall = 4.6, drag = 0.35, bits = 0.45})
-	_strip(tree.get_node(^"Model"), share)
+	strip(tree.get_node(^"Model"), share)
 	if GroundMarks.muted:
 		return
 	var at := tree.global_position
@@ -71,8 +71,7 @@ static func felled(at: Vector3, away: Vector3, tree := "") -> void:
 		var along := clampf((i + Flurry.dice.randf_range(-0.6, 0.6)) / BRANCHES, 0.0, 1.0)
 		var side := 1.0 if i % 2 else -1.0
 		var go := (way * Flurry.dice.randf_range(0.35, 1.3) + aside * side).normalized()
-		for n in 2 if along < Flurry.dice.randf_range(0.3, 0.9) else 1:
-			GroundMarks.leave(GroundMarks.Kind.BRANCH, at + way * lerpf(LONG * 0.3, LONG * 0.94, along) + go * (0.35 + 0.6 * n), atan2(go.x, go.z))
+		GroundMarks.leave(GroundMarks.Kind.BRANCH, at + way * lerpf(LONG * 0.3, LONG * 0.94, along) + go * lerpf(0.72, 0.42, along), atan2(go.x, go.z))
 	GroundMarks.drag(GroundMarks.Kind.TRUNK, at + way * 0.6, at + way * LONG)
 	var middle := at + way * LONG * 0.6
 	var along := Vector3(absf(way.x) * 2.2 + 0.5, 0.2, absf(way.z) * 2.2 + 0.5)
@@ -92,7 +91,7 @@ static func felled(at: Vector3, away: Vector3, tree := "") -> void:
 
 
 ## Meno neve su questo albero soltanto (parametro d'istanza, stesso materiale di tutti).
-static func _strip(model: Node3D, share: float) -> void:
+static func strip(model: Node3D, share: float) -> void:
 	for mesh: GeometryInstance3D in model.find_children("*", "GeometryInstance3D", true, false):
 		var was: Variant = mesh.get_instance_shader_parameter(&"snow_shed")
 		var now: float = was if was != null else 0.0

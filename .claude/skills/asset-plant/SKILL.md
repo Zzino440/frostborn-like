@@ -35,6 +35,8 @@ Nata dai due cespugli approvati il 2026-12-24: bacche (`plant_berry_bush` v02) e
 
 **Erbe a ciuffo (fibre)**: anche qui niente 3D Builds. `tools/blender/make_fiber.py -- <out.glb>`: foglie a nastro opache in più fasci (`TUFTS`), fili chiari che si staccano dai bordi, texture a otto colonne (`FOOT`, `MID`, `TIP`), neve nell'alfa dei vertici. 1.540 triangoli (10–14 per zona).
 
+**Neve sulle carte ritagliate** (`wind_sway_cutout`, dal 2026-12-30): si posa dove l'alfa della texture è piena, a cuscini in mezzo alla foglia, e lascia verdi le punte. Le carte vogliono quindi sagome piene al centro e punte sottili: su una carta quasi vuota la neve non si vede. Le stoffe (`foot` a 0) tengono il velo uguale su tutto.
+
 Tutte e due: un materiale, una texture 512, foglie più grandi del vero (~11 cm), sennò dalla camera di gioco diventano una macchia scura.
 
 ## 3. Forma e texture
