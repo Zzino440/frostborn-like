@@ -16,4 +16,5 @@ extends Resource
 @export_group("Terzo colpo")
 ## Solo come si vede: danno, portata e scoppio sono gli stessi di ogni bastone. Vuoti = la palla di fuoco di sempre.
 @export var stag: PackedScene          ## la bestia di fuoco che corre col dardo (FireStag)
+@export var flies := false             ## la bestia ha le ali: vola alla quota del dardo invece di correre a terra
 @export var mark: Texture2D            ## il segno che resta bruciato a terra (HornMark)

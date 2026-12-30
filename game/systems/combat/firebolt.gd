@@ -16,6 +16,7 @@ const MARK := 2.8                      ## metri del segno a terra
 var golden := false
 var whoosh: AudioStreamPlayer3D        ## il suono del lancio, di chi lo tira
 var beast: PackedScene                 ## la bestia di fuoco del terzo colpo, e il segno che lascia (StaffData); null = solo il fuoco
+var flies := false
 var mark: Texture2D
 
 var _flame := Fire.new()
@@ -49,7 +50,7 @@ func launch(shooter: CollisionObject3D, from: Vector3, at: Vector3, speed: float
 	look_at(from + _velocity)
 	_place_flame()
 	if beast:
-		_stag = FireStag.follow(get_parent(), beast, self, from)
+		_stag = FireStag.follow(get_parent(), beast, self, from, flies)
 		_tail.hide()                       # il fuoco è lui
 	_air = _sound(FLAME_FLY)
 	_air.volume_db = FLY_VOLUME
@@ -81,7 +82,7 @@ func _meets(hit: Dictionary) -> bool:
 	set_physics_process(false)
 	_hush()
 	if beast and _stag == null:            # addosso: nasce e si sfalda lì
-		FireStag.follow(get_parent(), beast, self, global_position).scatter(_velocity)
+		FireStag.follow(get_parent(), beast, self, global_position, flies).scatter(_velocity)
 	elif is_instance_valid(_stag):
 		_stag.scatter()
 	if mark:

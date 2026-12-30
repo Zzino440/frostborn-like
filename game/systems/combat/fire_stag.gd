@@ -2,7 +2,8 @@ class_name FireStag
 extends MeshInstance3D
 ## Il cervo di fuoco: il terzo colpo di un bastone con `StaffData.stag` (docs/combat.md → «Il Veggente»). È solo come si vede: a colpire è il
 ## dardo di sempre, e lui gli corre sotto coi piedi a terra. Balza fuori dalla brace, e dove il dardo scoppia lo attraversa e si sfalda.
-##   FireStag.follow(map, dardo, da_dove)       poi  .scatter()
+## Con `flies` è una bestia con le ali (il drago): sta alla quota del dardo e batte le ali.
+##   FireStag.follow(map, dardo, da_dove, vola)       poi  .scatter()
 
 const SHADER := preload("res://game/systems/combat/fire_stag.gdshader")
 const SIZE := 0.86
@@ -10,6 +11,8 @@ const GROWS := 0.13                    ## secondi da dentro la brace alla sua mi
 const LANDS := 0.20                    ## …e per arrivare coi piedi a terra
 const STRIDE := 3.6                    ## metri a balzo
 const HOP := 0.22
+const BEAT := 4.4                      ## metri a battito d'ali
+const FLIES_AT := 1.0                  ## a che quota ha il corpo, nel suo modello
 const SCATTER := 0.30                  ## secondi in cui si sfalda
 const ONWARD := 0.45                   ## quota della sua corsa che tiene mentre si sfalda
 const SPARK_EVERY := 0.03
@@ -17,6 +20,7 @@ const SPARK_EVERY := 0.03
 static var _meshes := {}
 
 var _bolt: Node3D
+var _flies := false
 var _look := ShaderMaterial.new()
 var _from := Vector3.ZERO
 var _speed := Vector3.ZERO
@@ -26,8 +30,10 @@ var _gone := -1.0                      ## secondi da quando si sfalda (−1 = co
 var _spark := 0.0
 
 
-static func follow(map: Node, shape: PackedScene, bolt: Node3D, from: Vector3) -> FireStag:
+static func follow(map: Node, shape: PackedScene, bolt: Node3D, from: Vector3, flies := false) -> FireStag:
 	var me := _made(shape)
+	me._flies = flies
+	me._look.set_shader_parameter(&"flies", flies)
 	me._bolt = bolt
 	me._from = from
 	map.add_child(me)
@@ -65,7 +71,10 @@ func scatter(rush := Vector3.ZERO) -> void:
 		if rush != Vector3.ZERO:
 			_speed = rush * Vector3(1, 0, 1)
 			scale = Vector3.ONE * SIZE
-			global_position.y = _ground(global_position)
+			if _flies:
+				global_position.y -= FLIES_AT * SIZE
+			else:
+				global_position.y = _ground(global_position)
 		_sparks(16, 0.5)
 
 
@@ -86,21 +95,23 @@ func _physics_process(delta: float) -> void:
 		_run += _speed.length() * delta
 	else:
 		scatter()
-	_look.set_shader_parameter(&"stride", _run / STRIDE)
+	_look.set_shader_parameter(&"stride", _run / (BEAT if _flies else STRIDE))
 	_spark -= delta
 	if _spark <= 0.0:
 		_spark = SPARK_EVERY
 		_sparks(2, 0.35)
 
 
-## Sotto il dardo: all'inizio scende dalla brace, poi tocca terra e va a balzi.
+## Sotto il dardo: all'inizio scende dalla brace, poi tocca terra e va a balzi. Chi vola sta dov'è il dardo.
 func _place() -> void:
 	var at := _bolt.global_position
 	var down := smoothstep(0.0, LANDS, _age)
 	var ground := _ground(at)
 	at.y = lerpf(_from.y - 0.9, ground + HOP * absf(sin(_run / STRIDE * TAU * 0.5)), down)
-	global_position = at
 	scale = Vector3.ONE * SIZE * lerpf(0.25, 1.0, smoothstep(0.0, GROWS, _age))
+	if _flies:
+		at.y = _bolt.global_position.y - FLIES_AT * scale.y
+	global_position = at
 	var way := -_bolt.global_basis.z * Vector3(1, 0, 1)
 	if way.length() > 0.01:
 		rotation = Vector3(0.0, atan2(-way.x, -way.z), 0.0)

@@ -99,6 +99,7 @@ func cast(golden := false) -> Node3D:
 	bolt.steer = data.steer
 	if golden:
 		bolt.beast = data.stag
+		bolt.flies = data.flies
 		bolt.mark = data.mark
 	_map().add_child(bolt)
 	return bolt
