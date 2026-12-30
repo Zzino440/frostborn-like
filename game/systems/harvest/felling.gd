@@ -10,19 +10,20 @@ const LAND := 2.62
 const REST := 6.0
 const SINK := 1.8
 const CUT_Y := 0.68                ## quota della tacca, la stessa di tools/trees/cut.py e di tree_wood.gdshader
-const HINGE := 0.13                ## dal centro del tronco al legno che cede per ultimo
-const PROP := 3.5                  ## metri dal fondo a cui la chioma tiene su il tronco…
-const PROP_HIGH := 0.40            ## …e quanto
-const LONG := 4.6                  ## metri di tronco a terra…
-const NEAR := 0.9                  ## …e a quanti dal PG se ne va prima
+const NEAR := 0.9                  ## metri dal tronco a terra a cui il PG lo fa sparire prima
 const EARTH := Color(0.17, 0.135, 0.10, 0.62)      ## terra smossa del sottobosco
 
-var tree: GeometryInstance3D
+var tree: MeshInstance3D
 var butt: GeometryInstance3D
 var way := Vector3.FORWARD         ## verso della caduta, orizzontale
 var size := 1.0
 var brushed: Array[ResourceNode]   ## alberi che sfiora
+var girth := 0.19                  ## raggio alla tacca
+var lying: Vector3                 ## quelli di tree_node.gd
+var sheds: Dictionary
+var leans := false                 ## piegato dal vento verso +X del modello: cadendo rotola finché la piega non sta di fianco
 var t := 0.0
+var _hinge: float                  ## dal centro del tronco al legno che cede per ultimo
 var _root: Vector3
 var _basis: Basis
 var _whip_way: Vector2
@@ -36,7 +37,7 @@ var _was := 0.0
 var _done := 0
 
 
-func start(model: GeometryInstance3D, cut_end: GeometryInstance3D, cut_angle: float, fall_way: Vector3, touched: Array[ResourceNode]) -> void:
+func start(model: MeshInstance3D, cut_end: GeometryInstance3D, cut_angle: float, fall_way: Vector3, touched: Array[ResourceNode]) -> void:
 	tree = model
 	butt = cut_end
 	way = fall_way
@@ -53,18 +54,23 @@ func start(model: GeometryInstance3D, cut_end: GeometryInstance3D, cut_angle: fl
 	butt.set_instance_shader_parameter(&"felled", 1.0)
 	var local := _basis.inverse() * way
 	_whip_way = Vector2(local.x, local.z).normalized()
-	var r := 0.19 * size
+	var r := girth * size
+	_hinge = girth * 0.68
 	_rest_at = _root + way * 0.52 * size
 	_rest_at.y = _ground(_rest_at) + r
-	var reach := PROP * size
+	var reach := lying.x * size
 	var prop := _rest_at + way * reach
-	var top: float = _ground(prop) + PROP_HIGH * size
+	var top: float = _ground(prop) + lying.y * size
 	for i in 6:                        # un dosso in mezzo tiene su il tronco
 		var p := _rest_at + way * reach * (i + 1) / 6.0
 		top = maxf(top, _rest_at.y + (_ground(p) + r * 0.95 - _rest_at.y) * 6.0 / (i + 1))
 	_rest_angle = PI * 0.5 - atan2(top - _rest_at.y, reach)
-	_land_angle = acos(clampf((top - _root.y - (CUT_Y + HINGE) * size) / reach, -0.9, 0.9))
+	_land_angle = acos(clampf((top - _root.y - (CUT_Y + _hinge) * size) / reach, -0.9, 0.9))
 	_roll = 0.10 * (1.0 if fmod(absf(_root.x * 7.0 + _root.z * 3.0), 2.0) > 1.0 else -1.0)
+	if leans:                          # la piega in su: la chioma resterebbe per aria; in giù: il tronco entrerebbe nel suolo
+		var bend := _basis.x.normalized()
+		var high := atan2(-bend.dot(way), bend.dot(way.cross(Vector3.UP)))
+		_roll = high - (0.10 if absf(high) < PI * 0.5 else signf(high) * PI - 0.10)
 	_place(0.0)
 
 
@@ -114,8 +120,8 @@ func _angle(s: float) -> float:
 func _place(s: float) -> void:
 	var angle := _angle(s)
 	var up := Vector3.UP * cos(angle) + way * sin(angle)                    # verso della cima
-	var hinge := _root + Vector3.UP * CUT_Y * size + way * HINGE * size
-	var at := hinge - (way * cos(angle) - Vector3.UP * sin(angle)) * HINGE * size
+	var hinge := _root + Vector3.UP * CUT_Y * size + way * _hinge * size
+	var at := hinge - (way * cos(angle) - Vector3.UP * sin(angle)) * _hinge * size
 	if s > DROP:                                                            # il fondo scivola dal ceppo e cade
 		var k := minf((s - DROP) / (LAND - DROP), 1.0)
 		var from := at
@@ -125,7 +131,7 @@ func _place(s: float) -> void:
 		if s > LAND:
 			at.y += 0.035 * size * absf(sin((s - LAND) * TAU * 2.0)) * exp(-9.0 * (s - LAND))
 	var turned := Basis(Vector3.UP.cross(way), angle) * _basis
-	turned = Basis(up, _roll * smoothstep(CRASH - 0.3, LAND + 0.15, s)) * turned
+	turned = Basis(up, _roll * (smoothstep(0.7, LAND, s) if leans else smoothstep(CRASH - 0.3, LAND + 0.15, s))) * turned
 	tree.global_transform = Transform3D(turned, at - up * CUT_Y * size)
 	butt.global_transform = tree.global_transform
 
@@ -140,7 +146,7 @@ func _walked_into() -> bool:
 		return false
 	var to := player.global_position - _rest_at
 	to.y = 0.0
-	return (to - way * clampf(to.dot(way), 0.0, LONG * size)).length() < NEAR
+	return (to - way * clampf(to.dot(way), 0.0, lying.z * size)).length() < NEAR
 
 
 func _snowy() -> bool:
@@ -161,22 +167,25 @@ func _crash() -> void:
 	Crow.startle(_root, SnowShed.SCARES, GroundMarks.here)
 	var aside := way.cross(Vector3.UP)
 	var dice := Flurry.dice
-	GroundMarks.drag(GroundMarks.Kind.TRUNK, _root + way * 0.6, _root + way * 2.1 * size, true, false)
-	for i in 13:                       # a lisca di pesce, più corti verso la cima, e la punta
-		var along := clampf((i + dice.randf_range(-0.4, 0.4)) / 13.0, 0.0, 1.0)
-		var side := (1.0 if i % 2 else -1.0) * (1.0 if i < 12 else 0.0)
+	var long := lying.z * size
+	var leafy: bool = tree.mesh.get_surface_count() > 1
+	var boughs := 13 if leafy else roundi(lying.z)
+	GroundMarks.drag(GroundMarks.Kind.TRUNK, _root + way * 0.6, _root + way * maxf(long * 0.46, 1.3), true, false)
+	for i in boughs:                   # a lisca di pesce, più corti verso la cima, e la punta
+		var along := clampf((i + dice.randf_range(-0.4, 0.4)) / boughs, 0.0, 1.0)
+		var side := (1.0 if i % 2 else -1.0) * (1.0 if i < boughs - 1 else 0.0)
 		var go := (way * dice.randf_range(0.7, 1.3) + aside * side).normalized()
-		GroundMarks.leave(GroundMarks.Kind.BRANCH, _root + way * lerpf(1.35, 4.4, along) * size + go * lerpf(0.72, 0.42, along) * size, atan2(go.x, go.z))
-	var middle := _root + way * 3.2 * size
+		GroundMarks.leave(GroundMarks.Kind.BRANCH, _root + way * lerpf(0.29, 0.96, along) * long + go * lerpf(0.72, 0.42, along) * size, atan2(go.x, go.z))
+	var middle := _root + way * long * 0.7
+	var wide := Vector3(absf(way.x) * 0.33 * long + 0.3, 0.1, absf(way.z) * 0.33 * long + 0.3)
 	for side: float in [-1.0, 1.0]:
-		var wide := Vector3(absf(way.x) * 1.5 + 0.3, 0.1, absf(way.z) * 1.5 + 0.3)
+		var at := middle + aside * side * (0.7 if leafy else 0.35)
 		if _snowy():
-			Flurry.puff(middle + aside * side * 0.7, 26, {spread = wide, speed = 1.2, lift = 1.5, ahead = aside * side * 1.5, size = 0.55, life = 1.2, fall = 1.6, drag = 1.9})
+			Flurry.puff(at, 26 if leafy else 14, {spread = wide, speed = 1.2, lift = 1.5, ahead = aside * side * 1.5, size = 0.55, life = 1.2, fall = 1.6, drag = 1.9})
 		else:
-			Flurry.puff(middle + aside * side * 0.7, 15, {color = EARTH, spread = wide, speed = 0.9, lift = 0.6, ahead = aside * side * 1.9, size = 0.42, life = 0.95, fall = 0.9, drag = 2.2, bits = 0.35})
-	var crown := Vector3(absf(way.x) * 1.8 + 0.5, 0.2, absf(way.z) * 1.8 + 0.5)
-	Litter.toss(Litter.Kind.NEEDLES, middle + Vector3.UP * 0.3, 30, _root.y, {spread = crown, speed = 2.0, lift = 2.6, life = 3.0})
-	Litter.toss(Litter.Kind.SPRIG, middle + Vector3.UP * 0.3, 10, _root.y, {spread = crown, speed = 2.0, lift = 2.4, life = 3.0})
+			Flurry.puff(at, 15 if leafy else 9, {color = EARTH, spread = wide, speed = 0.9, lift = 0.6, ahead = aside * side * 1.9, size = 0.42, life = 0.95, fall = 0.9, drag = 2.2, bits = 0.35})
+	for kind: Litter.Kind in sheds:
+		Litter.toss(kind, middle + Vector3.UP * 0.3, sheds[kind], _root.y, {spread = wide * 1.2 + Vector3(0.2, 0.1, 0.2), speed = 2.0, lift = 2.6, life = 3.0})
 	var player := get_tree().get_first_node_in_group(&"player") as Node3D
 	var near := 1.0 - player.global_position.distance_to(_root) / SnowShed.SHAKE_FROM if player else 0.0
 	if near > 0.0:

@@ -76,7 +76,7 @@ func lay_snow() -> void:
 		GroundMaps.give(terrain)
 		add_child(TerrainPlants.new(terrain))
 		add_child(GroundCover.new(self))
-		$Ambience/Wind.read_ground(terrain.data, Vector2($MapEdge.fog_start, $MapEdge.fog_full))
+		$Ambience/Wind.read_ground(self, terrain.data, Vector2($MapEdge.fog_start, $MapEdge.fog_full))
 		if shafts > 0:
 			add_child(SunShafts.new(self, shafts))
 

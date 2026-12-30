@@ -90,13 +90,15 @@ Trovato nel giro completo delle prove, c'era già prima di togliere il guardiano
 ## Urgente
 
 - [ ] **Alberi nuovi** (2026-12-30, richiesta dell'utente: «fatti al meglio») → `docs/world.md` → «Alberi: una famiglia per terra», `tools/trees/README.md`:
-  1. [x] Abete approvato dall'utente e nel gioco al posto del pino, nella base e nel Bosco di pini, col suo ceppo (`TREES ok`). **Da provare con F5.**
+  1. [x] Abete approvato dall'utente e nel gioco, nella base e nel Bosco di pini, col suo ceppo (`TREES ok`). **Da provare con F5.**
   2. [x] Neve a cuscini su felci, cespugli e chiome di tutte le terre. **Da provare con F5.**
-  3. [ ] Misura sul telefono nel Bosco cupo, asciutto e con la neve, prima delle altre specie.
-  4. [ ] Abete secco, spezzato e tronchi a terra: sono ancora quelli del pino (Bosco di pini e base per primi).
-  5. [ ] Altre specie, una terra alla volta, poi una skill per gli alberi (da proporre).
-  6. [ ] Quando le specie sono pronte: miniature della mappa del mondo (`tools/godot/bake_world_map.gd`, ancora pini vecchi), ceppo da spaccare, sgabello e sedili degli abitanti (modello del ceppo vecchio).
+  3. [ ] Misura sul telefono: Bosco cupo e Bosco di pini, asciutti e con la neve; stesso giro anche per l'antialiasing (`docs/optimization.md`).
+  4. [x] Secchi, spezzati, sradicati e tronchi a terra di ogni specie; silvestri, pini piegati, betulle, vecchi abeti, abeti di neve, carbonizzati, querce; il vecchio pino caduto rifatto con gli stessi pezzi (v02): nel gioco, approvati sulle foto il 2026-12-31. **Da provare con F5.**
+  5. [x] Boschi della mappa del mondo, ceppo da spaccare, sgabello (icone v02) e sedili degli abitanti, anteprime delle terre nella scheda del viaggio: approvati sulle foto il 2026-12-31. **Da provare con F5.**
+  6. [ ] Dopo l'ok: togliere i pini e la quercia di prima (`tree_pine`, `tree_oak_base`, `tree_oak_bare`, `landmark_old_pine` v01; attenzione: la corteccia della vecchia quercia la usa l'ingresso della cripta del Bosco cupo).
+  7. [ ] Una skill per gli alberi (da proporre): `tools/trees/README.md` ha già i passi.
 - [ ] **Bordi dritti fra terra, erba e sottobosco** (visto il 2026-12-30 nel Bosco di pini, c'era già): le macchie sono dipinte a un punto per metro e dove le dune sono piatte `edge_wobble` non basta a muoverle. Da provare senza costo per pixel: la mappa dei pesi (`GroundMaps`) cotta al caricamento più fitta e coi bordi mossi dal rumore.
+- [x] **Banco di nebbia che taglia i tronchi** (2026-12-30): i banchi si diradano attorno ai tronchi → `docs/world.md` → «Il mondo che reagisce e l'ambientazione». **Da provare con F5** nel Bosco cupo e nella Foresta morta.
 - [ ] **Più partite: tenerle o no?** (2026-12-30, in prova su richiesta dell'utente). Se restano: cancellare una partita dal gioco, limite al numero, nome scelto alla creazione; se no, togliere «Carica partita» e tornare a una partita sola → `docs/ui.md` → «Più partite».
 - [ ] **Economia severa** (2026-12-28, scelta dell'utente: «rendere davvero un po' grindy il gioco»). Fatto tutto, `BALANCE ok` e prove headless passate; numeri stimati su partite simulate, **da provare con F5 e sul telefono** → `docs/balance.md` → «Economia severa», «La curva»:
   - banco delle riparazioni: forma, colori e icona v01 approvati il 2026-12-28, da provare con F5; suono della mola fatto (`tools/audio/build_mending_sounds.py`, scelta di Claude fra tre), da ascoltare in gioco;
@@ -181,7 +183,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 
 - [ ] **Mappa del mondo, seguito**: plastico rifatto il 2026-12-25 (rilievo eroso, luce cotta, boschi, mare di nebbia, miniature dei luoghi unici, nebbia sulle terre chiuse, neve e corvi di oggi, viaggio sui sentieri → `docs/world.md` → *Plastico*), **tutto di Claude senza grill: da confermare** con F5; poi misura sul telefono (sonda `world_map`) e prova di trascinamento e pinch. Restano: ruscelli rifatti meglio, scheda «Mappa del mondo» del canvas da rivedere col gioco.
 
-- [ ] **Base persistente e menu cheat** (2026-12-14; fatto, prove headless passate → `docs/gameplay.md` → «Base persistente», «Costruire sopra», `docs/ui.md` → «Menu cheat»): prova F5 fatta dall'utente (2026-12-16); ceppo vero `tree_pine_stump` v01 fatto e in gioco (2026-12-14; da guardare con F5: altezza ~0,45 m, anelli del taglio poco leggibili); teletrasporto verso le altre mappe quando esistono.
+- [ ] **Base persistente e menu cheat** (2026-12-14; fatto, prove headless passate → `docs/gameplay.md` → «Base persistente», «Costruire sopra», `docs/ui.md` → «Menu cheat»): prova F5 fatta dall'utente (2026-12-16); teletrasporto verso le altre mappe quando esistono.
 - [ ] **Costruzione, seguito** (2026-12-14; fatta la prima versione → `docs/gameplay.md` → "Base: costruzione e salvataggio"): prova F5 fatta dall'utente (2026-12-16); bauli fatti (2026-12-16; potenziabili e livello della base da decidere), poi stazioni; ~~muri che sfumano~~ (scartato il 2026-12-18: muri bassi 1,5 m + sagoma del PG); porte apribili fatte (2026-12-18); modelli del livello 1 (graticcio e paglia) approvati con F5 (2026-12-18); livelli e Potenzia fatti e provati con F5 (2026-12-18; costi del livello 2 provvisori, solo legno; livello 3 pietra da fare; → `docs/gameplay.md` → «Livelli di pavimenti e muri»: livello 2 = kit a tronchi da abbassare a 1,5 m, requisiti con le stazioni del passo 1); icone (`asset-icon`), suoni di costruzione e passi sul legno (`asset-sfx`); gesto di costruzione del PG; livello della base e assalti dell'IA (da decidere). Salvataggio: copia di riserva se il file si rovina?
 
 - [ ] **Vento, seguito** (2026-12-11; fatto: pini, nebbia e, dal 2026-12-24, quello che vola in ogni terra → `docs/world.md` → "Vento visibile", «L'aria di ogni terra»): provato con F5 il 2026-12-12; restano: misura sul telefono, vento su vestiti, capelli e barba del PG; erba, cespugli e felci con `tools/godot/import_vegetation.gd` quando arrivano; forza e direzione del vento nei futuri `LightPreset` (es. coperto = più vento).
@@ -291,6 +293,10 @@ Regola in `CLAUDE.md` → "Addon Godot: segnalali sempre".
   Perché: genera alberi interi ed esporta `.glb`, con un componente per Godot (provato dall'autore in Forward+, non sul renderer Mobile).
   Come aiuta: no per l'abete (dalla nostra camera foglie ingrandite, chioma chiusa che copre il tronco, neve e tagli a colpi non visti); forse per lo scheletro dei rami di betulle, querce e alberi morti, da provare quando ci si arriva.
   Costo: niente nel gioco, si usa solo il file esportato; profilo Mobile da 4.500 a 8.700 triangoli; licenza MIT da allegare. Alternativa: la crescita da script di `tools/trees/fir.py`.
+- [ ] **Effekseer** (github.com/effekseer/EffekseerForGodot4) — *chiesto dall'utente il 2026-12-30, guardato sorgente e manuale, non installato né misurato; parere di Claude: per ora no*.
+  Perché: effetti particellari più curati, a strati, con un editor visivo.
+  Come aiuta: utile se gli effetti li disegna l'utente a mano o si parte da effetti pronti; non dà strati che Godot non abbia già.
+  Costo: GDExtension MIT con Android arm64, da Godot 4.6 in su; simula sulla CPU e disegna con mesh e shader di Godot (niente guadagno atteso, da misurare sul telefono); un secondo sistema accanto a `Fire`, `Burst` e agli shader nostri. Alternativa: ricetta a strati in Godot, primo candidato lo scoppio del Bastone di brace (`firebolt.gd`).
 
 ## Prove e test
 

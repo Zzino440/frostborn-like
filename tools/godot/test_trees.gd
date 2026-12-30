@@ -30,7 +30,7 @@ func _run() -> void:
 			if file.ends_with(".tscn"):
 				var scene: PackedScene = load(WORLD + folder + "/" + file)
 				var tree := scene.instantiate()
-				if &"looks" in tree:
+				if &"butt" in tree:
 					kinds.append(scene)
 				tree.free()
 	_check(not kinds.is_empty(), "specie trovate: %d" % kinds.size())
@@ -60,7 +60,7 @@ func _file(kind: PackedScene) -> String:
 
 ## Forma, specchio e giro vengono dal posto.
 func _variety(kind: PackedScene) -> void:
-	_check(_file(kind) in load("res://game/world/ambience/snow_lay.gd").LEAFY, _file(kind) + ": sta fra gli alberi con la chioma (SnowLay.LEAFY)")
+	print("== " + _file(kind))
 	var seen := {}
 	var most := 0.0
 	var same := true
@@ -77,12 +77,18 @@ func _variety(kind: PackedScene) -> void:
 		same = same and twins[0] == twins[1]
 		seen[twins[0]] = true
 	var tree: Node3D = kind.instantiate()
-	_check(seen.size() == tree.looks.size() * 2, _file(kind) + ": si vedono tutte le forme, dritte e specchiate (%d)" % seen.size())
+	root.add_child(tree)
+	_check(seen.size() == tree.looks.size() * (2 if tree.mirrors else 1), "si vedono tutte le forme%s (%d)" % [", dritte e specchiate" if tree.mirrors else "", seen.size()])
 	_check(same and most <= tree.TURN + 0.001, "lo stesso posto dà lo stesso albero, girato al più di %.2f" % most)
+	var surfaces: int = tree._tree.mesh.get_surface_count()
+	_check((_file(kind) in load("res://game/world/ambience/snow_lay.gd").LEAFY) == (surfaces > 1), "sta fra gli alberi con la chioma (SnowLay.LEAFY) solo se ha le fronde")
+	var girth: Variant = tree._tree.get_active_material(surfaces - 1).get_shader_parameter(&"girth")   # non scritto = quello dell'abete, nello shader
+	_check(is_equal_approx(girth if girth else 0.19, tree.hit_radius), "la tacca è larga quanto il tronco (%.2f)" % tree.hit_radius)
 	tree.free()
 
 
 func _in_the_land(kind: PackedScene) -> void:
+	print("== nel bosco: " + _file(kind))
 	_map = load(PLACE).map_scene.instantiate()
 	var props := _map.get_node(^"Props")
 	props.landmarks = [] as Array[PackedScene]
@@ -159,7 +165,7 @@ func _by_a_wall(tree: Node3D) -> void:
 	shape.shape.size = Vector3(1.6, 3.0, 0.3)
 	wall.add_child(shape)
 	_map.add_child(wall)
-	wall.look_at_from_position(at + blocked * 3.0 + Vector3.UP, at + Vector3.UP)
+	wall.look_at_from_position(at + blocked * minf(3.0, tree.lying.z) + Vector3.UP, at + Vector3.UP)
 	for i in 3:
 		await physics_frame
 	tree.hits = 1

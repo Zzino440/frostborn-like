@@ -7,6 +7,7 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform float height = 5.1;
 uniform float bend = 0.045;
+uniform float crust = 0.0;                      // la neve che porta sempre, anche quando attorno non ce n'è (Picchi di ferro); quella che cade si aggiunge
 instance uniform float wind_weight = 1.0;
 instance uniform float snow_shed = 0.0;
 instance uniform vec2 whip = vec2(0.0);         // colpi, caduta, schianto: di quanti metri si spostano cima e punte dei rami, nel verso del modello
@@ -31,7 +32,7 @@ vec3 sway(vec3 v, float flex, float phase, mat4 model, float time) {
 	o.y += f2 * (0.055 * force * (sin(time * 1.7 + seed + b - lag) + 0.6 * sin(time * 2.9 + b * 2.3 - lag * 1.5)) + gust * (0.030 * sin(time * 5.6 + b * 3.1 - lag * 2.4) - 0.06 + 0.10 * lee_side));   // 2: ogni ramo per conto suo
 	o += dir * f2 * (0.05 * force * sin(time * 1.3 + b * 1.7 - lag) + 0.07 * gust);
 	o += vec3(1.0, 0.5, -0.8) * f2 * (0.010 * (0.4 + force) * sin(time * 5.3 + dot(v, vec3(2.3, 1.7, 3.1))) + 0.007 * gust * sin(time * 11.0 + dot(v, vec3(5.1, 3.3, 4.7))));   // 3: gli aghi
-	o.y -= f2 * 0.17 * snow_amount * smoothstep(snow_shed - 0.08, snow_shed + 0.02, phase + 0.02);   // la neve pesa; quando cade il ramo torna su
+	o.y -= f2 * 0.17 * (1.0 - (1.0 - snow_amount) * (1.0 - crust)) * smoothstep(snow_shed - 0.08, snow_shed + 0.02, phase + 0.02);   // la neve pesa; quando cade il ramo torna su
 	o *= wind_weight;
 	vec2 out_ = v.xz / (length(v.xz) + 0.05);
 	o.xz += (whip - out_ * dot(whip, out_) * 0.7 * flex) * (0.30 * h * h + f2);         // il ramo si piega di lato, non si allunga

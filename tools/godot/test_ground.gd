@@ -1,18 +1,20 @@
 extends SceneTree
-## Oggetti delle zone a terra sui dislivelli. Bassi (felci, rametti, sassi, ossa, assi, tronchi, piante): il piano della
-## base non sta più di 5 cm sopra il terreno vero (raycast sulla collisione) sotto l'impronta. Dritti (pini, rocce, massi,
+## Oggetti delle zone a terra sui dislivelli. Bassi (felci, rametti, sassi, ossa, assi, piante): il piano della
+## base non sta più di 5 cm sopra il terreno vero (raycast sulla collisione) sotto l'impronta. Tronchi stesi: né sepolti né sospesi
+## lungo tutto il fusto (Ground.rest). Dritti (pini, rocce, massi,
 ## ceppi, fuocherello): sul bordo della base (raggio della collisione a cilindro) l'origine non sta più di 5 cm sopra
 ## il terreno. Le felci dell'instancer hanno l'origine a terra, anche dove un luogo unico ha spianato il terreno. Lancia: timeout 150 Godot_..._console.exe --headless --path . --script tools/godot/test_ground.gd
 ## Deve dare GROUND ok.
 
 const ZONES := ["res://game/world/zones/stone_field/stone_field.tscn", "res://game/world/zones/pine_forest/pine_forest.tscn",
 		"res://game/world/base/base.tscn"]
-const LOW := ["pickup_stone.tscn", "pickup_branch.tscn", "ruin_bones.tscn", "ruin_planks.tscn", "tree_pine_log.tscn",
-		"plant_bush.tscn", "pickup_mushroom.tscn"]
+const LOW := ["pickup_stone.tscn", "pickup_branch.tscn", "ruin_bones.tscn", "ruin_planks.tscn", "plant_bush.tscn",
+		"pickup_mushroom.tscn"]
 const ENEMY := "res://game/world/enemies/enemy.gd"   # per percorso: la classe usa gli autoload e qui non si compilerebbe
 const SAVED_FERN := Vector3(-27.5, 0.0, 24.5)   ## vicino a una felce salvata nel terreno della Pietraia
-const UPRIGHT := ["tree_fir.tscn", "tree_fir_stump.tscn", "tree_pine.tscn", "tree_pine_dead.tscn", "tree_pine_broken.tscn", "tree_pine_stump.tscn", "rock.tscn",
-		"rock_iron.tscn", "rock_copper.tscn", "boulder.tscn", "ruin_campfire.tscn"]
+const UPRIGHT := ["tree_fir.tscn", "tree_fir_dead.tscn", "tree_fir_broken.tscn", "tree_fir_stump.tscn", "tree_scots.tscn", "tree_birch.tscn",
+		"tree_birch_dead.tscn", "tree_birch_broken.tscn", "tree_birch_stump.tscn", "rock.tscn", "rock_iron.tscn", "rock_copper.tscn", "boulder.tscn",
+		"ruin_campfire.tscn"]
 
 var _space: PhysicsDirectSpaceState3D
 var _failed := false
@@ -34,7 +36,10 @@ func _run() -> void:
 			_space = scene.get_world_3d().direct_space_state
 			var count := 0
 			for node: Node3D in scene.find_children("*", "Node3D", true, false):
-				if node.scene_file_path.get_file() in LOW:
+				if &"under" in node:
+					_check_log(node, path.get_file())
+					count += 1
+				elif node.scene_file_path.get_file() in LOW:
 					_check_base(node, path.get_file())
 					count += 1
 				elif node.scene_file_path.get_file() in UPRIGHT:
@@ -89,6 +94,17 @@ func _check_base(node: Node3D, zone: String) -> void:
 				continue
 			var base := o.y - (n.x * (q.x - o.x) + n.z * (q.z - o.z)) / n.y
 			_check(base - y <= 0.05, "%s: %s a %s sollevato di %.2f m" % [zone, node.scene_file_path.get_file(), o, base - y])
+
+
+func _check_log(node: Node3D, zone: String) -> void:
+	for i in node.under.size() - 1:
+		for k in 5:
+			var at: Vector2 = node.under[i].lerp(node.under[i + 1], k / 4.0)
+			var q := node.global_transform * Vector3(at.x, 0.0, 0.0)
+			var y := _ground(q.x, q.z)
+			if not is_nan(y):
+				_check(q.y - y <= Ground.MAX_AIR + 0.02 and q.y + at.y - y >= -Ground.SOFT - 0.03,
+						"%s: %s a %s sta a %.2f m dal suolo" % [zone, node.scene_file_path.get_file(), q, q.y - y])
 
 
 func _check_upright(node: Node3D, zone: String) -> void:

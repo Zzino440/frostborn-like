@@ -45,8 +45,7 @@ static func sway(tree: ResourceNode, push: Vector3, raining: bool) -> void:
 		Flurry.puff(crown.position, 34, {color = Flurry.WATER, spread = crown.size, speed = 0.7, lift = 0.0, ahead = push * 1.8 + Vector3.DOWN * 1.2,
 				size = 0.2, life = 0.9, fall = 8.0, drag = 0.1, bits = 0.85})
 	else:
-		var oak := tree.scene_file_path.get_file().begins_with("tree_oak")
-		Litter.toss(Litter.Kind.LEAF if oak else Litter.Kind.NEEDLES, crown.position, 7, tree.global_position.y,
+		Litter.toss(tree.sheds.keys()[0] if &"sheds" in tree else Litter.Kind.NEEDLES, crown.position, 7, tree.global_position.y,
 				{spread = crown.size, speed = 0.6, lift = 0.2, ahead = push * 1.8, life = 3.6})
 
 

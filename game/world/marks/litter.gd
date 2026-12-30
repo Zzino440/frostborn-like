@@ -1,11 +1,11 @@
 class_name Litter
 extends GPUParticles3D
-## Aghi, rametti, foglie e fili d'erba che un gesto fa volare: l'albero che tocca terra, una pianta strappata. Salgono, ricadono
+## Aghi, rametti, foglie, stecchi e fili d'erba che un gesto fa volare: l'albero che tocca terra, una pianta strappata. Salgono, ricadono
 ## dondolando nel vento, restano un momento a terra e spariscono. Come Flurry: un emettitore per forma in ogni mappa, lanciato da
 ## codice, che non disegna niente finché nessuno lo chiama; nasce alla prima richiesta.
 ##   Litter.toss(Litter.Kind.NEEDLES, at, 24, {speed = 2.0, lift = 2.6, spread = Vector3(2, 0.2, 1)})
 
-enum Kind { NEEDLES, SPRIG, LEAF, BLADE }
+enum Kind { NEEDLES, SPRIG, LEAF, BLADE, TWIG, BIRCH, OAK }
 
 const AMOUNT := 90                     ## insieme al massimo per forma: oltre, le nuove si perdono
 const LOOK := {speed = 1.2, lift = 1.6, ahead = Vector3.ZERO, spread = 0.2, life = 2.6, size = 1.0}
@@ -13,7 +13,10 @@ const SHAPES := {                      ## forma, metri di lunghezza e i due colo
 	Kind.NEEDLES: [preload("res://assets/environment/air/air_needles_model_v01.res"), 0.24, Color(0.42, 0.48, 0.22), Color(0.72, 0.6, 0.34)],
 	Kind.SPRIG: [preload("res://assets/environment/air/air_sprig_model_v01.res"), 0.4, Color(0.3, 0.4, 0.2), Color(0.46, 0.5, 0.26)],
 	Kind.LEAF: [preload("res://assets/environment/air/air_leaf_oak_model_v01.res"), 0.15, Color(0.32, 0.42, 0.18), Color(0.56, 0.52, 0.24)],
-	Kind.BLADE: [preload("res://assets/environment/air/air_grass_model_v01.res"), 0.26, Color(0.4, 0.46, 0.22), Color(0.68, 0.62, 0.36)]}
+	Kind.BLADE: [preload("res://assets/environment/air/air_grass_model_v01.res"), 0.26, Color(0.4, 0.46, 0.22), Color(0.68, 0.62, 0.36)],
+	Kind.TWIG: [preload("res://assets/environment/air/air_twig_model_v01.res"), 0.34, Color(0.27, 0.22, 0.17), Color(0.5, 0.45, 0.38)],
+	Kind.BIRCH: [preload("res://assets/environment/air/air_leaf_birch_model_v01.res"), 0.085, Color(0.5, 0.47, 0.16), Color(0.78, 0.6, 0.2)],
+	Kind.OAK: [preload("res://assets/environment/air/air_leaf_oak_model_v01.res"), 0.15, Color(0.42, 0.26, 0.13), Color(0.68, 0.42, 0.17)]}
 const FLAGS := EMIT_FLAG_POSITION | EMIT_FLAG_VELOCITY | EMIT_FLAG_COLOR | EMIT_FLAG_CUSTOM
 
 static var _motion: ShaderMaterial

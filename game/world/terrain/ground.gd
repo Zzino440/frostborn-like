@@ -6,6 +6,8 @@ class_name Ground
 
 const MAX_SINK := 0.12            ## oggetti bassi: punti scartati se il terreno sotto è così curvo da doverli affondare di più
 const MAX_SINK_UPRIGHT := 0.25    ## oggetti dritti (pini, rocce, ceppi): idem, sui punti più ripidi
+const MAX_AIR := 0.14             ## tronchi stesi: punti scartati se sotto resta più aria di così (di meno la copre la lettiera)
+const SOFT := 0.03                ## …e quanto premono nel suolo dove poggiano
 
 
 ## Altezza della superficie vera del terreno (quella disegnata e della collisione): ogni quadrato da 1 m è diviso in due
@@ -41,6 +43,12 @@ static func lie(data: Terrain3DData, p: Vector3, yaw: float) -> Basis:
 ## dritto; affondato di quanto sporge il bordo della base. False (e niente cambiato) se il punto è così ripido da doverlo
 ## affondare oltre `MAX_SINK`/`MAX_SINK_UPRIGHT`, a meno di `force` (oggetti già messi a mano, come nella base).
 static func settle(node: Node3D, data: Terrain3DData, p: Vector3, yaw: float, size: float, flat: bool, force := false) -> bool:
+	if &"under" in node:
+		var laid := rest(data, p, yaw, size, node.under)
+		if not force and laid[1] > MAX_AIR:
+			return false
+		node.transform = laid[0]
+		return true
 	var tilt := (lie(data, p, yaw) if flat else Basis(Vector3.UP, yaw)).scaled(Vector3.ONE * size)
 	var sink := overhang_box(data, p, tilt, node) if flat else overhang(data, p, Vector3.UP, base_radius(node))
 	if not force and sink > (MAX_SINK if flat else MAX_SINK_UPRIGHT):
@@ -48,6 +56,32 @@ static func settle(node: Node3D, data: Terrain3DData, p: Vector3, yaw: float, si
 	node.basis = tilt
 	node.position = Vector3(p.x, height(data, p) - sink, p.z)
 	return true
+
+
+## Un tronco steso (fallen_log.gd) è rigido: poggia sulle due gobbe più alte ai lati del suo mezzo e scavalca gli avvallamenti.
+## `under` = il suo profilo di sotto: x lungo il tronco, y quanto lì sta sopra il piano del modello. Torna la posa e l'aria
+## che resta sotto nel punto peggiore.
+static func rest(data: Terrain3DData, p: Vector3, yaw: float, size: float, under: PackedVector2Array) -> Array:
+	var turn := Basis(Vector3.UP, yaw)
+	var at := PackedVector3Array()       # lungo il tronco, il suolo lì, e quanto lì il tronco sta su da solo
+	for i in under.size() - 1:
+		var n := maxi(ceili((under[i + 1].x - under[i].x) / 0.2), 1)
+		for k in n + int(i == under.size() - 2):
+			var q := under[i].lerp(under[i + 1], float(k) / n) * size
+			at.append(Vector3(q.x, height(data, p + turn.x * q.x), q.y))
+	var y := -INF
+	var slope := 0.0
+	for a in at:
+		for b in at:
+			if a.x < 0.0 and b.x >= 0.0:
+				var k := (b.y - b.z - a.y + a.z) / (b.x - a.x)
+				if a.y - a.z - k * a.x > y:
+					y = a.y - a.z - k * a.x
+					slope = k
+	var air := 0.0
+	for q in at:
+		air = maxf(air, y + slope * q.x - q.y)
+	return [Transform3D((turn * Basis(Vector3.BACK, atan(slope))).scaled(Vector3.ONE * size), Vector3(p.x, y - SOFT, p.z)), air]
 
 
 ## Raggio della base di un oggetto dritto: la collisione a cilindro (tronco, roccia, ceppo), o `metadata/radius`.

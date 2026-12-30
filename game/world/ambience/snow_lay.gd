@@ -10,7 +10,8 @@ const SHELTER := Vector2(0.7, 2.7)   ## metri dal tronco: al riparo della chioma
 const BARE := 0.62              ## quanta ne manca lì sotto
 const COLLAR := 0.8             ## quanta se ne ammucchia contro il tronco: il piede dell'albero ci affonda (tree_wood.gdshader)
 const GROUP := &"leafy"         ## gli alberi con la chioma ancora in piedi
-const LEAFY: PackedStringArray = ["tree_fir.tscn", "tree_pine.tscn", "tree_pine_old.tscn", "tree_oak.tscn"]   ## alberi con la chioma
+const LEAFY: PackedStringArray = ["tree_fir.tscn", "tree_fir_old.tscn", "tree_fir_snow.tscn", "tree_scots.tscn", "tree_bent.tscn", "tree_birch.tscn",
+		"tree_oak.tscn", "tree_pine.tscn"]   ## alberi con la chioma
 
 
 static func paint(map: Node3D, data: Terrain3DData, half: float) -> void:

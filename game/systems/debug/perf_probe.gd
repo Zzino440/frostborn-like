@@ -547,6 +547,7 @@ func _room_steps(map: Node3D, room: Node3D) -> Array:
 		[name + ": alta", func(_on: bool) -> void: pass, name + "_alta"],
 		[name + ": bassa", func(on: bool) -> void: Settings.set_quality(0 if on else 2), name + "_bassa"],
 		[name + ": MSAA spento", func(on: bool) -> void: vpn.msaa_3d = Viewport.MSAA_DISABLED if on else Viewport.MSAA_2X],
+		[name + ": FXAA acceso", func(on: bool) -> void: vpn.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if on else Viewport.SCREEN_SPACE_AA_DISABLED],
 		[name + ": scala 3D 0.5", func(on: bool) -> void: vpn.scaling_3d_scale = 0.5 if on else Settings.get_render_scale()],
 		[name + ": pietra a colore fisso", func(on: bool) -> void: dressed.call(flat, on)],
 		[name + ": pietra senza discard", func(on: bool) -> void: dressed.call(whole, on)],

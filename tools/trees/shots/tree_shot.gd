@@ -24,6 +24,8 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		var p := arg.trim_prefix("--").split("=")
 		a[p[0]] = p[1] if p.size() > 1 else "si"
+	if a.has("at"):
+		at = Vector3(float(a.at.get_slice(",", 0)), 0, float(a.at.get_slice(",", 1)))
 	var save := root.get_node(^"SaveGame")
 	save.path = "user://tree_shot/character.json"
 	save.enabled = false
@@ -150,6 +152,28 @@ func _shoot_row() -> void:
 	shot("gioco")
 
 
+# --- a terra: tronchi stesi e ossa, posati come fa ZoneProps; dalla camera di gioco, poi ognuno da vicino e di fianco
+
+func _plant_low() -> void:
+	var n := looks()
+	for i in n:
+		var tree := plant(a.tree, at + Vector3((i - (n - 1) * 0.5) * float(a.get("gap", "3.6")), 0, 0.8 * (i % 2)), i)
+		level.settle(tree, map.terrain.data, tree.position, deg_to_rad(float(a.get("yaw", "0")) + 34.0 * (i - 1)), 1.0, true, true)
+
+
+func _shoot_low() -> void:
+	stand(at + Vector3(0, 0, -1.8))
+	await wait(100)
+	shot("gioco")
+	stand(at + Vector3(16, 0, 0))
+	var c := lens()
+	for i in trees.size():
+		for view: Array in [["sopra", Lens, 3.6], ["fianco", Vector3(0.5, 0.35, 1.0), 2.8]]:
+			aim(c, trees[i].global_position + Vector3(0, 0.2, 0), view[2] * float(a.get("near", "1")), view[1])
+			await wait(16)
+			shot("%s_%d" % [view[0], i])
+
+
 # --- da vicino: piede, centro, cima; e l'attacco delle fronde ai rami da tre lati
 
 func _plant_close() -> void:
@@ -229,6 +253,8 @@ func _shoot_chop() -> void:
 	var from := deg_to_rad(float(a.get("from", "0")))
 	stand(at + Vector3(sin(from), 0, cos(from)) * 0.95)
 	player.visual.rotation.y = from
+	if trees[0].tier > 1:                      # la quercia non cede all'accetta di pietra
+		player.inventory.add_item(load("res://data/items/tools/tool_axe_iron.tres"), 1)
 	var spot := trees[0].global_position
 	if a.has("near"):
 		aim(lens(), spot + Vector3(float(a.get("nx", "0")), float(a.get("ny", "0.7")), float(a.get("nz", "0"))), float(a.near) if a.near != "si" else 3.2)
@@ -250,7 +276,7 @@ func _shoot_chop() -> void:
 # --- la terra com'è, dove gli alberi sono più fitti
 
 func _shoot_map() -> void:
-	var all := map.get_node(^"Props").find_children("*", "StaticBody3D", true, false).filter(func(n: Node3D) -> bool: return n.get(&"falls") == true and (not a.has("only") or a.only in n.scene_file_path))
+	var all := map.find_children("*", "Node3D", true, false).filter(func(n: Node3D) -> bool: return a.only in n.scene_file_path if a.has("only") else n.get(&"falls") == true)
 	var spots := []
 	for tree: Node3D in all:
 		var near := 0

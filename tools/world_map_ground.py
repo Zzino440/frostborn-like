@@ -304,8 +304,27 @@ def apart(a, b, d):
     return a[keep]
 
 
+CELLS = dict(fir=(0, 5), scots=(5, 3), old=(8, 3), oak=(11, 1), birch=(12, 2), bent=(14, 2), char=(16, 6), crust=(22, 3), dead=(25, 1), rock=(26, 6))   # prima cella e quante: l'ordine di TREES in bake_world_map.gd
+
+
+LIFT = dict(fir=1.7, old=1.9, scots=1.45, bent=1.45, oak=1.5, char=1.5, dead=1.3)   # quanto si schiarisce ognuno: da così lontano la chioma vera è troppo scura sul suolo chiaro
+
+
+def species(D, out):
+    """La cella di ognuno: ogni terra ha i suoi alberi, come nel gioco."""
+    r = np.random.default_rng(6)
+    kind, pick, luck = out[:, 0], r.random(len(out)), r.random(len(out))
+    here = lambda *lands: np.max([at(D["L_" + k], out[:, 1], out[:, 3]) for k in lands], 0) > 0.3 + 0.25 * (r.random(len(out)) - 0.5)
+    name = np.where(kind == 2, "rock", np.where(kind == 1, "dead", "fir")).astype(object)
+    for lands, was, now in ((("pine",), 0, np.where(pick < 0.4, "scots", "fir")), (("dark",), 0, np.where(pick < 0.1, "oak", "old")), (("stone",), 0, "birch"), (("gorge",), 0, "bent"),
+                            (("iron", "frost"), 0, "crust"), (("iron", "frost"), 1, "crust"), (("dead", "nameless"), 1, "char")):
+        name = np.where((kind == was) & here(*lands), now, name)
+    first, many = np.array([CELLS[k][0] for k in name]), np.array([CELLS[k][1] for k in name])
+    return first + (luck * many).astype(int)
+
+
 def plant(D):
-    """[tipo (0 pino, 1 secco, 2 masso), x, y, z, scala, caso]"""
+    """[tipo (0 vivo, 1 secco, 2 masso), x, y, z, scala, caso, cella]"""
     level, core = fog_ring(X, Z)
     seen = np.where(D["h"] < level - 1.5, 0.0, 1.0) * (1 - core)                    # sotto la nebbia non servono
     calm = (1 - D["path"]) * seen
@@ -325,6 +344,7 @@ def plant(D):
         size = lo + (hi - lo) * r.random(len(pts)) ** 1.3
         out.append(np.column_stack([np.full(len(pts), kind), pts[:, 0], at(D["h"], pts[:, 0], pts[:, 1]), pts[:, 1], size, r.random(len(pts))]))
     out = np.concatenate(out)
+    out = np.column_stack([out, species(D, out)])
     for k in BARROWS:                         # i tumuli dei re: niente alberi addosso, né davanti a coprire la porta
         x, z = PLACES[k][:2]
         out = out[(np.hypot(out[:, 1] - x, out[:, 3] - z + 0.35) > 3.3) & ((abs(out[:, 1] - x) > 2.5) | (out[:, 3] < z) | (out[:, 3] > z + 4.4))]
@@ -384,7 +404,7 @@ def light_up(D, items):
     blocks = H.copy()
     stamp(blocks, np.fromfile(WORK + "/models.f32", np.float32).reshape(-1, 3, 3), c)
     yy, xx = np.mgrid[0:H.shape[0], 0:H.shape[1]]
-    for kind, x, y, z, k, _ in items:         # ogni albero è un cono, ogni masso una gobba: per l'ombra bastano
+    for kind, x, y, z, k, *_ in items:        # ogni albero è un cono, ogni masso una gobba: per l'ombra bastano
         tall, wide = ((8.0 * k, 1.75 * k), (6.2 * k, 0.5 * k), (0.95 * k, 0.8 * k))[int(kind)]
         r = int(wide / c) + 2
         cx, cz = (x - X0) / c, (z - Z0) / c
@@ -415,7 +435,7 @@ def unwarp():
 def make_paint(ground_png, grain_png):
     D = dict(np.load(WORK + "/land.npz"))
     items = plant(D)
-    log("alberi: pini %d, secchi %d, massi %d" % tuple((items[:, 0] == k).sum() for k in range(3)))
+    log("alberi: vivi %d, secchi %d, massi %d" % tuple((items[:, 0] == k).sum() for k in range(3)))
     H, ny, facing, sun, ao, crown = light_up(D, items)
     small = lambda a: resize(a, D["h"].shape)
     level, _ = fog_ring(items[:, 1], items[:, 3])
@@ -592,9 +612,11 @@ def make_trees(out):
             k = a.shape[0] // H
             alpha = a[..., 3:].reshape(H, k, W, k, 1).mean((1, 3))
             c = (lin(a[..., :3]) * a[..., 3:]).reshape(H, k, W, k, 3).mean((1, 3)) / np.maximum(alpha, 1e-4)
+            name = next(k for k, (first, many) in CELLS.items() if first <= i < first + many)
             if i < 16:                        # verde freddo e spento, come le terre
                 l = (c @ np.float32([0.3, 0.59, 0.11]))[..., None]
                 c = (l + (c - l) * 0.80) * np.float32([1.30, 1.36, 1.42])
+            c = c * LIFT.get(name, 1.0) ** (1.0, 0.4, 0.0)[snow]
             alpha[:, :2] = alpha[:, -2:] = alpha[:2] = alpha[-2:] = 0                # un bordo vuoto: nei mip le celle non si toccano
             full = (alpha > 0.02).astype(np.float32)
             mean = (c * alpha).sum((0, 1)) / max(alpha.sum(), 1e-6)

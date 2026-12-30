@@ -7,13 +7,17 @@ const Felling := preload("res://game/systems/harvest/felling.gd")
 const TURN := 0.6                      ## la camera non gira mai e l'albero è fatto per quella vista: si gira al più di tanto (radianti)
 const BITE_DEG := -55.0                ## il filo dell'accetta arriva dalla sinistra di chi taglia
 const WAYS_DEG: Array[float] = [-25.0, 20.0, -65.0, 60.0, -100.0, 95.0]   ## dove cade rispetto a «lontano da chi taglia», dal preferito
-const PATH := Vector3(2.2, 1.0, 4.4)   ## lo spazio che occupa cadendo
+const PATH := Vector2(2.2, 1.0)        ## lo spazio che occupa cadendo, largo e alto; lungo quanto è a terra
 const AGING := 120.0                   ## secondi in cui il taglio fresco ingrigisce e si copre di nuovo di neve
 const SHOWN := Vector3(-0.56, 0.0, 0.83)   ## da che parte guarda il taglio di un ceppo ritrovato dal salvataggio: verso la camera
 
 @export var looks: Array[PackedScene]  ## le forme della specie, un .glb con una mesh sola ciascuna
 @export var butt: PackedScene          ## il fondo del tronco che cade
 @export var litter_id := 2             ## texture del terreno che la chioma lascia sotto di sé (crown_litter.gd)
+@export var litter_far := 2.7          ## …e fin dove, in metri dal tronco
+@export var mirrors := true            ## ogni forma vale anche specchiata; no per quelli piegati dal vento, che soffia sempre da lì (e pendono verso +X)
+@export var lying := Vector3(3.5, 0.40, 4.6)      ## a terra: metri dal fondo a cui i rami tengono su il tronco, quanto, e quanto è lungo
+@export var sheds := {Litter.Kind.NEEDLES: 30, Litter.Kind.SPRIG: 10}   ## quello che vola quando tocca terra; il primo se ne va anche col vento
 
 static var _meshes: Dictionary[PackedScene, Mesh] = {}
 
@@ -33,9 +37,9 @@ func _ready() -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash(global_position.snapped(Vector3(0.01, 0.01, 0.01)))
 	rotation.y = wrapf(rotation.y, -PI, PI) / PI * TURN
-	($Model as Node3D).scale.x = 1.0 if dice.randf() < 0.5 else -1.0
+	($Model as Node3D).scale.x = -1.0 if dice.randf() >= 0.5 and mirrors else 1.0
 	_tree = $Model.find_children("*", "MeshInstance3D", true, false)[0]
-	_tree.mesh = _mesh_of(looks[dice.randi() % looks.size()])
+	_tree.mesh = mesh_of(looks[dice.randi() % looks.size()])
 	_open_toward(SHOWN)
 
 
@@ -88,12 +92,16 @@ func _fall(from: Vector3) -> void:
 	var way := _clear_way(_away_from(from), brushed)
 	super._hit_fx(global_position + way)   # dall'altra parte il legno si strappa
 	var end := MeshInstance3D.new()
-	end.mesh = _mesh_of(butt)
+	end.mesh = mesh_of(butt)
 	var fell := Felling.new()
 	fell.name = name + "Falling"
 	get_parent().add_child(fell)
 	fell.add_child(end)
 	_tree.reparent(fell)
+	fell.girth = hit_radius
+	fell.lying = lying
+	fell.sheds = sheds
+	fell.leans = not mirrors
 	fell.start(_tree, end, _cut_at, way, brushed)
 
 
@@ -132,14 +140,14 @@ func _clear_way(away: Vector3, brushed: Array[ResourceNode]) -> Vector3:
 	var size := global_basis.y.length()
 	var query := PhysicsShapeQueryParameters3D.new()
 	var box := BoxShape3D.new()
-	box.size = PATH * size
+	box.size = Vector3(PATH.x, PATH.y, lying.z) * size
 	query.shape = box
 	query.exclude = [get_rid()]
 	var best := away
 	var least := INF
 	for turn in WAYS_DEG:
 		var way := away.rotated(Vector3.UP, deg_to_rad(turn))
-		query.transform = Transform3D(Basis.looking_at(way), global_position + (way * (PATH.z * 0.5 + 0.7) + Vector3.UP * 1.1) * size)
+		query.transform = Transform3D(Basis.looking_at(way), global_position + (way * (lying.z * 0.5 + 0.6) + Vector3.UP * 1.1) * size)
 		var trees: Array[ResourceNode] = []
 		var weight := 0.0
 		for met: Dictionary in get_world_3d().direct_space_state.intersect_shape(query):
@@ -155,7 +163,7 @@ func _clear_way(away: Vector3, brushed: Array[ResourceNode]) -> Vector3:
 	return best
 
 
-static func _mesh_of(scene: PackedScene) -> Mesh:
+static func mesh_of(scene: PackedScene) -> Mesh:
 	if not _meshes.has(scene):
 		var root := scene.instantiate()
 		_meshes[scene] = (root.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh

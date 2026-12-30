@@ -187,7 +187,7 @@ Deciso con l'utente (skill `miglioramento-ux-ui`, prototipo di confronto): pochi
   - **Qualità** Bassa / Media / Alta (predefinita Alta). Alta = come oggi (AgX con regolazioni, ombre del sole, 3D a 1440 px). Media = resa colore Filmic, esposizione × `Ambience.FAST_EXPOSURE` per restare vicina ad AgX (misura: −2,7 ms senza regolazioni); **dal 2026-12-21 Media tiene le regolazioni colore** (scelta dell'utente: la luce unica «coperto diffuso» ha bisogno della saturazione bassa anche sul telefono; costo stimato ~1–2 ms dalla tabella sopra, da rimisurare sul telefono). Bassa = come Media, senza ombre del sole (−3,5 ms) e 3D a 1200 px. Le applica `Ambience.apply` (si riapplica a ogni `Settings.changed`).
   - **Risoluzione 3D** 50–100 % a passi del 5 %: spostarla rende la qualità «Personalizzata» (nessun pulsante acceso); scegliere una qualità la riporta al suo valore.
   - **Limite FPS** 30 / 60 (predefinito 30: con Alta il telefono di prova sta fra 40 e 48 e il vsync lo farebbe saltare fra 40 e 60; fermo a 30 è più regolare e scalda meno). `Engine.max_fps`; cambia subito, a gioco aperto.
-  - **Antialiasing** sì/no (predefinito sì, chiesto dall'utente per lo sfarfallio dei rami): MSAA 2× sul 3D. Da misurare sul telefono; sugli aghi in alpha scissor l'MSAA da solo non basta. **Alpha-to-coverage provato e scartato il 2026-12-30**: porta le fronde nel passaggio dei trasparenti e la sagoma azzurra del PG sparisce dietro la chioma. Il tremolio si toglie nella forma degli aghi (→ «Alberi nuovi»).
+  - **Antialiasing** sì/no (predefinito sì, chiesto dall'utente per lo sfarfallio dei rami): MSAA 2× sul 3D, che smussa i contorni pieni, e **sul PC anche FXAA** (2026-12-30), che smussa aghi, foglie ed erba: sono ritagli di texture e l'MSAA lì non arriva. La stessa voce li accende e li spegne insieme. Servono tutti e due: distanza da un'immagine perfetta (16 foto a risoluzione doppia, quattro abeti a 1920×1057) 9,4 senza niente, 8,8 col solo MSAA 2×, 8,4 con MSAA 4×, 7,6 col solo FXAA, **6,9 insieme** (SMAA al posto di FXAA: uguale, costa di più); in millisecondi di GPU sul PC 0,07 l'MSAA, 0,04 l'FXAA, 0,12 insieme. Sul telefono resta il solo MSAA, che lì è gratis: FXAA lavora a schermo pieno, dove non c'è margine, e prima si misura (passo «FXAA acceso» di `PerfProbe`). I rametti più sottili di un pixel li allarga lo shader del legno. **Alpha-to-coverage provato e scartato**: porta le fronde nel passaggio dei trasparenti e la sagoma azzurra del PG sparisce dietro la chioma.
   - **Mostra FPS** (predefinito sì nelle build di debug, no in quelle di rilascio, dove si vede solo la riga degli FPS; F3 lo cambia).
 - **Menu Cheat → Grafica** (solo debug, non salvato): tempi del fotogramma e della GPU in diretta e un interruttore per ombre del sole, ombre di nuvole, resa colore, regolazioni colore, nebbia e normal map del terreno (chiavi `Ambience.debug_off`). Serve per provare sul telefono senza riesportare.
 - Valutato e lasciato fuori: **risoluzione di tutto lo schermo** (interfaccia compresa: < 1 ms di guadagno, scritte sfocate); **preset di debug nel pannello del giocatore** (sostituiti dagli interruttori nel Cheat); ombre su meno fasce (nessun guadagno misurato).
@@ -426,7 +426,7 @@ Tutto il nuovo acceso / tutto spento, stessa scena, qualità Media, 1608×720, m
 | Picchi, nevicata | 0,255 / 0,238 | +7% |
 | Picchi, bufera (ombre spente) | 0,206 / 0,177 | +16% |
 
-- **Dove va**: manto a terra 6–7% (quasi tutto l'erba comune; erica, fiori, sassi e rametti niente), lame di luce 2%, banchi di nebbia 2–3% (la quota del suolo si legge nei vertici, mai la profondità; la mappa delle altezze costa 5,5 ms di letture al caricamento), terreno 0–3% (una lettura in più per le impronte, solo con la neve). Rupi nuove appena meno care delle vecchie, luoghi 0–4% quando sono inquadrati. Circa 45 draw call in più.
+- **Dove va**: manto a terra 6–7% (quasi tutto l'erba comune; erica, fiori, sassi e rametti niente), lame di luce 2%, banchi di nebbia 2–3% (la quota del suolo si legge nei vertici, mai la profondità; la mappa delle altezze costa 5,5 ms di letture al caricamento; diradarli attorno ai tronchi è una lettura in più per pixel di nebbia: +0,003 ms sul PC, dentro lo scarto, e 1,4 ms al caricamento), terreno 0–3% (una lettura in più per le impronte, solo con la neve). Rupi nuove appena meno care delle vecchie, luoghi 0–4% quando sono inquadrati. Circa 45 draw call in più.
 - **Che cosa ha fatto guadagnare**: metà dei fili d'erba, più larghi (a vista uguale). Provati e inutili: luce per vertice sull'erba, erba senza ombre ricevute.
 - **Qualità Bassa**: metà erba, niente lame di luce né banchi di nebbia. Il totale è meno della metà di Media (Bosco di pini 0,131 ms).
 - **Se il telefono non regge**, in quest'ordine: `GroundCover` a metà anche a Media (`_thin`), `shafts = 0` nelle zone boscose, `mist = 0`.
@@ -507,6 +507,20 @@ L'abete (`tools/trees/README.md`) contro il pino che ha sostituito: 40 alberi in
 | Tremolio, aria calma | 5,6 | 3,3 | 3,0 | 4,2 | |
 | Tremolio, raffica | 8,0 | 4,6 | 3,8 | 6,1 | |
 
+**Le altre specie** (stessa prova, asciutto; ogni riga ha il suo giro, quindi si legge contro l'abete di quel giro, tolta la scena vuota):
+
+| Specie | Triangoli | Costo rispetto all'abete |
+|---|---|---|
+| Vecchio abete coi licheni | 3.776–4.788 | 1,03–1,13 |
+| Betulla viva · secca · spezzata | 3.255–4.289 · 1.840–2.227 · 740–1.086 | 0,82–1,11 · 0,18–0,20 · 0,08–0,11 |
+| Pino silvestre · piegato vivo · piegato secco | 3.856–3.928 · 3.188–3.360 · 1.701–1.910 | 0,59–0,67 · 0,53–0,57 · 0,20 |
+| Abete incrostato di neve, vivo · spezzato | 2.240–3.316 · 860–1.076 | 0,52–0,79 · 0,13 |
+| Quercia viva · spoglia | 5.488 · 4.460 | 1,36 · 0,52 |
+| Abete secco · spezzato | 2.565–2.665 · 867–1.328 | 0,24 · 0,14 |
+| Tronchi a terra · sradicati | 758–1.039 · 3.416–3.657 | 0,10 · 0,28 |
+| Carbonizzati | 1.506–1.772 | 0,72–0,75 del vecchio pino di cenere (scena compresa) |
+
+- **Dove si risparmia e dove no**: senza chioma un albero costa pochissimo, qualunque sia la forma; la quercia è la più cara, ma ce n'è una sola per visita nel Bosco cupo. Il vecchio pino caduto (luogo memorabile) è passato da 2.518 a 9.204 triangoli e costa 0,01 ms in più sul PC (quattro insieme 0,10 ms, erano 0,06): ce n'è uno per mappa, da guardare sul telefono.
 - **Quattro volte i triangoli, stesso costo**: all'asciutto dal 3 all'11% in meno (tolta la scena), con la neve pari entro lo scarto fra i giri. La spiegazione più probabile (non misurata da sola) è che pesino i pixel ritagliati e sovrapposti, non la geometria, e le fronde sono ritagliate strette sulla sagoma degli aghi.
 - **La neve non si calcola nel passaggio delle ombre** (`IN_SHADOW_PASS`): circa 0,05 ms in meno su 40 abeti, vicino allo scarto fra i giri. Se sul telefono pesa ancora, si toglie per prima la luce sul fianco dei cuscini (`up_light`, una lettura in meno).
 - **Neve a cuscini sulle foglie di tutte le altre piante** (`wind_sway_cutout.gdshader`): nel Bosco cupo, scena intera, da 0,77 a 0,79 e da 0,82 a 0,84 ms con la neve; all'asciutto niente. I conti che cambiano piano stanno nei vertici: tutti nei pixel costavano 0,09.

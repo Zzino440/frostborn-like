@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/terrain/fallen_log.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/environment/trees/scots/tree_bent_log_a_model_v01.glb" id="a"]
+[ext_resource type="PackedScene" path="res://assets/environment/trees/scots/tree_bent_log_b_model_v01.glb" id="b"]
+[ext_resource type="PackedScene" path="res://assets/environment/trees/scots/tree_bent_log_c_model_v01.glb" id="c"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(2.2, 0.42, 0.4)
+
+[node name="TreeBentLog" type="StaticBody3D"]
+script = ExtResource("script")
+looks = Array[PackedScene]([ExtResource("a"), ExtResource("b"), ExtResource("c")])
+metadata/radius = 1.2
+metadata/surface = &"wood"
+
+[node name="Model" parent="." instance=ExtResource("a")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+shape = SubResource("shape")
