@@ -22,6 +22,9 @@ for name in sorted(inside):
             continue
         code = "\n".join(l for l in source.read_text(encoding="utf-8").splitlines() if not l.lstrip().startswith("#"))
         found = re.findall(r'\b(?:pre)?load\("res://([^"%]+\.\w+)"\)', code)
+        # cartella in una costante (preload(CRYPT_SOUNDS + "…")): stesso guaio (2026-12-30, le figure delle cripte)
+        folders = dict(re.findall(r'const (\w+)(?::\s*\w+)?\s*:?=\s*"res://(assets/[^"%]*/)"', code))
+        found += [folders[c] + f for c, f in re.findall(r'\b(?:pre)?load\((\w+)\s*\+\s*"([^"%]+)"\)', code) if c in folders]
         # nomi composti ("…/amb_thunder_0%d.ogg"): export_android.sh non li riconosce e scarta i file (2026-12-26, i tuoni)
         for path in re.findall(r'"res://(assets/[^"]*%\d*[ds][^"]*\.\w+)"', code):
             shape = re.compile(re.sub(r"%\d*[ds]", "[^/]+", re.escape(path)) + r"(\.import|\.remap)?")

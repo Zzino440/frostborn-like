@@ -8,11 +8,10 @@ extends CryptFigure
 ## Modello e clip da script (tools/sculpt); il primo dei due è lo stesso allo specchio. Mosse di tutti in data/enemies/enemy_bound.tres,
 ## dei fratelli e delle sorelle in data/crypts/moves/bound_*.tres.
 
-const CRYPT_SOUNDS := "res://assets/third_party/freesound/crypts/"
 const TUG := preload("res://game/world/enemies/sounds/bound_tug.tres")
 const FALL := preload("res://game/world/enemies/sounds/bound_fall.tres")
-const NECK := preload(CRYPT_SOUNDS + "bound_neck_01.ogg")
-const DRAG := preload(CRYPT_SOUNDS + "bound_drag_01.ogg")       ## in cerchio
+const NECK := preload("res://assets/third_party/freesound/crypts/bound_neck_01.ogg")
+const DRAG := preload("res://assets/third_party/freesound/crypts/bound_drag_01.ogg")       ## in cerchio
 
 const TOGETHER: Array[StringName] = [&"snap", &"yank", &"mow", &"whirl"]
 const ALONE: Array[StringName] = [&"flail", &"slam"]
