@@ -1056,8 +1056,7 @@ func _scorch(at: Vector3, caught: Health, weapon: ItemData, blow: ActionData) ->
 		_set_alight(caught, weapon)
 	sound_at(FIRE_BLAST if strong else IMPACTS[&"staff"], at, IMPACT_VOLUME)
 	var near := _fire_wave(at, fire.blast if strong else fire.singe, blow.power * (fire.blast_share if strong else fire.singe_share), weapon, caught, strong)
-	if strong:
-		_blaze(at, fire.blast)
+	if strong:                             # il fuoco che si vede è tutto in FireBlast, grande quanto prende
 		nudge_camera(at - global_position, 0.5)
 		Melee.hitstop(get_tree(), weapon.attack.hitstop if near > 0 or caught else 0.0)
 	if not caught and near > 0:

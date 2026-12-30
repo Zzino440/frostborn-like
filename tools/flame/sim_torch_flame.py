@@ -1,4 +1,4 @@
-"""Simula in 3D il fuoco di una torcia, o quello largo di un falò (`--shape pyre`), e lo cuoce in un atlante a fotogrammi (docs/dungeon.md →
+"""Simula in 3D il fuoco di una torcia, quello largo di un falò (`--shape pyre`) o uno scoppio (`--shape blast`), e lo cuoce in un atlante a fotogrammi (docs/dungeon.md →
 «Fiamme simulate»).
 
 Solo numpy e pillow. Uso:
@@ -6,6 +6,8 @@ Solo numpy e pillow. Uso:
   python3 tools/flame/sim_torch_flame.py --from sim.npz --out ...        (rifà solo l'atlante, senza simulare)
   python3 tools/flame/sim_torch_flame.py --shape pyre --seed 12 --out assets/environment/fire/fire_pyre_sheet_v01.png   (focolare e bivacchi:
                                                                          6 × 5 fotogrammi da 170 × 204)
+  python3 tools/flame/sim_torch_flame.py --shape blast --n 60 --out assets/environment/fire/fire_blast_sheet_v01.png   (il dardo del bastone che scoppia:
+                                                                         5 × 4 fotogrammi da 204, meno di un minuto)
 
 Cosa simula: gas con velocità, combustibile, temperatura e fuliggine su una griglia n × n × 2,25n attorno alla testa della torcia (un
 solido). Il combustibile esce dalla legna a chiazze, brucia prima ai bordi dove trova l'aria, scalda e fa salire il gas; la fuliggine calda
@@ -13,6 +15,9 @@ solido). Il combustibile esce dalla legna a chiazze, brucia prima ai bordi dove 
 
 Gira senza salto: tutto quello che alimenta il fuoco (chiazze, soffi) si ripete ogni LOOP secondi. Il gas resta nel riquadro meno di un
 secondo, quindi dopo due giri di rodaggio il fuoco ripete sé stesso; quel poco che resta si chiude sfumando gli ultimi fotogrammi.
+
+Lo scoppio (`Blast`) non gira: una palla di gas già acceso, a grumi, parte a getti in tutte le direzioni, si arriccia, si strappa e si consuma dal
+bordo. Fotogrammi a BLAST_FPS; il punto dove scoppia sta al centro.
 
 Poi ogni riga dell'immagine si stringe salendo (`taper`) e le punte si consumano: la torcia è lingue, non una colonna. Griglia 56: più fitta il
 fuoco si arriccia e da lontano le lingue si perdono.
@@ -27,21 +32,24 @@ import numpy as np
 from PIL import Image
 
 FPS = 15.0
+BLAST_FPS = 30.0
 PITCH = np.radians(32.0)          # meno dei 50° della camera: la fiamma resta slanciata ma si vede che avvolge la testa
 MOVE = 0.32
 SUB = 4                           # passi di simulazione per fotogramma
 F32 = np.float32
 # Le due forme. TOP, WIDE, SLIM: la riga del piede nel fotogramma (0–1) e quanto si stringe da lì alla cima; FOOT: altezza del centro della legna
 # nella griglia (1 = larghezza), UNDER: quanto fotogramma le sta sotto; TALL: altezza della griglia; FLAT: legna schiacciata; HIDE: quanto la
-# legna copre il fuoco che ha dietro (il falò ha i ceppi veri del modello). Poi i valori di partenza della simulazione: un fuoco più grande è più
+# legna copre il fuoco che ha dietro (il falò ha i ceppi veri del modello); VIEW: quanta griglia si vede (meno di 1 = da più vicino). Poi i valori di partenza della simulazione: un fuoco più grande è più
 # lento per la sua misura, e la legna larga arde a chiazze, una lingua per chiazza.
 SHAPES = {
-    "torch": dict(COLS=8, ROWS=4, FW=128, FH=256, TOP=.83, WIDE=.66, SLIM=1.35, FOOT=.20, UNDER=.30, TALL=2.25, FLAT=.72, HIDE=1.5, WAVE=(8, 24)),
-    "pyre": dict(COLS=6, ROWS=5, FW=170, FH=204, TOP=.90, WIDE=.92, SLIM=1.12, FOOT=.14, UNDER=.14, TALL=1.75, FLAT=.34, HIDE=0., WAVE=(7, 15)),
+    "torch": dict(COLS=8, ROWS=4, FW=128, FH=256, TOP=.83, WIDE=.66, SLIM=1.35, FOOT=.20, UNDER=.30, TALL=2.25, FLAT=.72, HIDE=1.5, VIEW=1., WAVE=(8, 24)),
+    "pyre": dict(COLS=6, ROWS=5, FW=170, FH=204, TOP=.90, WIDE=.92, SLIM=1.12, FOOT=.14, UNDER=.14, TALL=1.75, FLAT=.34, HIDE=0., VIEW=1., WAVE=(7, 15)),
+    "blast": dict(COLS=5, ROWS=4, FW=204, FH=204, TOP=1., WIDE=1., SLIM=1., FOOT=.5, UNDER=.5, TALL=1.25, FLAT=1., HIDE=0., VIEW=.84, WAVE=(9, 26)),
 }
 TUNE = {
     "torch": dict(warm=1.0, head=.19, patch=.16, burn=8., heat=1.5, cool=9., lift=26., puff=1., sway=3., curl=.7, swell=.02, gain=2.6, eat=.3, haze=110., steady=0.),
     "pyre": dict(warm=1.0, head=.27, patch=.7, burn=7., heat=1.5, cool=12., lift=22., puff=1.2, sway=1.6, curl=.9, swell=.02, gain=2.3, eat=.3, haze=70., steady=.65),
+    "blast": dict(warm=0., head=.10, patch=.35, burn=9., heat=1.7, cool=7., lift=9., puff=1.5, sway=0., curl=1.6, swell=.05, gain=3.4, eat=.8, haze=30., steady=0., force=7., drag=9.),
 }
 
 
@@ -161,8 +169,8 @@ class Fire:
         cold = self.soot * np.clip(1 - self.temp / .2, 0, 1)
         up = self.vel[2] * np.cos(PITCH) - self.vel[1] * np.sin(PITCH)
         fields = np.stack([hot, cold, hot * self.vel[0], hot * up, self.solid], -1).reshape(-1, 5).astype(F32)
-        u = (np.arange(FW) + .5) / FW - .5
-        v = (FH - .5 - np.arange(FH)) / FW + FOOT - UNDER            # 0 = fondo del fotogramma
+        u = ((np.arange(FW) + .5) / FW - .5) * VIEW
+        v = (FH - .5 - np.arange(FH)) / FW * VIEW + FOOT - UNDER * VIEW            # 0 = fondo del fotogramma
         steps = int(n * 1.0)
         s = (np.arange(steps) + .5) / steps * 1.3 - .65             # dalla camera in dentro
         V, U = np.meshgrid(v, u, indexing="ij")
@@ -177,6 +185,64 @@ class Fire:
             out += got[:, :4] * (alive * (1.3 / steps))[:, None]
             alive *= 1 - np.clip(got[:, 4] * HIDE, 0, 1)
         return out.reshape(FH, FW, 4)
+
+
+class Blast(Fire):
+    """Uno scoppio: niente legna e niente che lo alimenti, solo quello che c'è all'inizio e la sua spinta."""
+
+    def __init__(self, n, seed, o):
+        super().__init__(n, seed, o.head)
+        self.solid[:] = 0; self.shell[:] = 0
+        self.floor[:] = 0
+        rng = np.random.default_rng(seed + 100)
+        z = self.z - FOOT
+        r = np.sqrt(self.x ** 2 + self.y ** 2 + z ** 2) + 1e-4
+        d = [self.x / r, self.y / r, z / r]
+        # getti: ognuno ha la sua direzione, quanto è stretto e quanto spinge; un po' più verso l'alto che verso terra
+        jets = np.zeros_like(r)
+        for i in range(o.jets):                                        # sparsi a spirale sulla sfera: a caso farebbero due braccia e un vuoto
+            up = 1 - 2 * (i + .5) / o.jets; turn = i * 2.39996 + rng.uniform(-.35, .35)
+            a = np.array([np.cos(turn) * (1 - up * up) ** .5, np.sin(turn) * (1 - up * up) ** .5, up]) + rng.normal(size=3) * .12; a /= np.linalg.norm(a)
+            jets = np.maximum(jets, np.clip(d[0] * a[0] + d[1] * a[1] + d[2] * a[2], 0, 1) ** rng.uniform(18, 50) * rng.uniform(.45, 1.))
+        lumps = sum(np.sin(k[0] * self.x + k[1] * self.y + k[2] * z + p) for k, _, p in self.spots) / 12 ** .5
+        ball = np.clip((1 - r / (o.head * np.maximum(.72 + .75 * jets + o.patch * lumps, .3))) * 4, 0, 1)
+        self.fuel = (ball * np.clip(.8 + .4 * lumps, .2, 1.1)).astype(F32)
+        self.temp = (ball * 1.25).astype(F32)
+        self.soot = (ball * 1.6).astype(F32)
+        push = o.force * (.35 + 1.0 * jets) * np.clip(r / o.head, 0, 1.3) * np.exp(-np.maximum(r / o.head - 1.3, 0) ** 2 * 3)
+        self.vel = np.stack([a * push for a in d]).astype(F32)
+
+    def step(self, t, dt, o):
+        super().step(t, dt, o)
+        self.vel /= 1 + o.drag * dt * np.clip(np.sqrt((self.vel ** 2).sum(0)) * .5, .15, 2)      # l'aria ferma lo frena: parte di scatto e si pianta
+
+
+def burst(o):
+    fire, dt, shots, t0 = Blast(o.n, o.seed, o), 1 / BLAST_FPS / SUB, [], time.time()
+    for f in range(FRAMES):
+        for k in range(SUB if f else 1):
+            fire.step(0.0, dt, o)
+        shots.append(fire.look())
+    print(f"{FRAMES} fotogrammi in {time.time() - t0:.0f}s")
+    return np.array(shots)
+
+
+def burst_sheet(shots, o):
+    out = np.zeros((ROWS * FH, COLS * FW, 4), np.uint8)
+    y, x = np.meshgrid(np.linspace(-1, 1, FH), np.linspace(-1, 1, FW), indexing="ij")
+    edge = np.clip((1 - np.maximum(abs(x), abs(y))) * 10, 0, 1)
+    for i, s in enumerate(shots):
+        old = i / (FRAMES - 1)
+        eat = o.eat * old ** 1.1                                      # si consuma: ogni fotogramma ne mangia di più, dal bordo
+        thick = 1 - np.exp(-soften(s[..., 0], 1) * o.gain)
+        heat = np.clip((thick - eat) / (1 - .55 * eat), 0, 1)
+        smoke = 1 - np.exp(-np.clip(soften(s[..., 1], 3) - .004, 0, 1) * o.haze)
+        w = soften(np.concatenate([s[..., 2:4], s[..., 0:1]], -1), 14) + np.array([0, 0, 1]) * 1e-3
+        move = np.clip(w[..., :2] / w[..., 2:] / BLAST_FPS / VIEW / MOVE, -1, 1)
+        px = np.stack([move[..., 0] * .5 + .5, move[..., 1] * .5 + .5, smoke * edge * np.clip(old * 4, 0, 1), heat * edge], -1)
+        a, b = i // COLS * FH, i % COLS * FW
+        out[a:a + FH, b:b + FW] = np.clip(px * 255 + .5, 0, 255).astype(np.uint8)
+    Image.fromarray(out, "RGBA").save(o.out, optimize=True)
 
 
 def taper(s):
@@ -240,8 +306,8 @@ def sheet(shots, o):
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--out", required=True); a.add_argument("--keep"); a.add_argument("--from", dest="src"); a.add_argument("--shape", choices=SHAPES, default="torch")
-    for name, v in dict(n=56, seed=7, tail=8).items(): a.add_argument("--" + name, type=int, default=v)
-    for name in TUNE["torch"]: a.add_argument("--" + name, type=float)
+    for name, v in dict(n=56, seed=7, tail=8, jets=22).items(): a.add_argument("--" + name, type=int, default=v)
+    for name in TUNE["blast"]: a.add_argument("--" + name, type=float)
     o = a.parse_args()
     globals().update(SHAPES[o.shape])
     FRAMES = COLS * ROWS
@@ -251,6 +317,6 @@ if __name__ == "__main__":
     if o.src:
         shots = np.load(o.src)["shots"].astype(F32)
     else:
-        shots = simulate(o)
+        shots = burst(o) if o.shape == "blast" else simulate(o)
         if o.keep: np.savez_compressed(o.keep, shots=shots.astype(np.float16))
-    sheet(shots, o)
+    (burst_sheet if o.shape == "blast" else sheet)(shots, o)
