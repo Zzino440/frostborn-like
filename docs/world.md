@@ -170,7 +170,7 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
     | Picchi di ferro | 30–60 s | 25–60 s |
     | Tumuli | 20–40 s | 10–26 s |
 
-- **Aria e luce tarate sulla camera** (2026-12-30, richiesta dell'utente: «migliorare ulteriormente l'atmosfera e la grafica anche su mobile»; numeri di Claude, da approvare sulle foto prima/dopo, provare con F5 e misurare sul telefono). Cinque cose, senza asset nuovi:
+- **Aria e luce tarate sulla camera** (2026-12-30, richiesta dell'utente: «migliorare ulteriormente l'atmosfera e la grafica anche su mobile»; numeri di Claude, aspetto approvato dall'utente sulle foto prima/dopo lo stesso giorno; da provare con F5 e misurare sul telefono). Cinque cose, senza asset nuovi:
   - *Aria*: la nebbia di profondità di base, Bosco di pini e Pietraia cominciava a 30 m dalla camera, ma il suolo si vede fino a ~21 m (27 negli angoli): non c'era. Ora va da 11,5 a 32 m, al massimo 0,5, grigio-azzurra (`FOG_DEPTH_*` e `fog_color` della luce D in `ambience.gd`); le altre quattro terre avevano già la loro. Quando la camera si allontana (zoom, Costruisci) la nebbia arretra con lei, se no la base si vedrebbe velata. Scartata la foschia bassa su tutto il suolo: si mangiava il PG.
   - *Luce*: più sole e meno luce ambiente, un po' più di contrasto in coperto, tramonto, notte e nevicata; il tramonto era marrone e spento. Pioggia, temporale e bufera non cambiano.
   - *Bordi del suolo*: i pesi delle texture si leggono a un punto ogni 2 m (primo livello delle mipmap di `ground_weights`) e il passaggio è meno netto (potenza 6 invece di 8 in `lay`): le chiazze non sembrano più ritagliate. Più morbido di così la Pietraia si impastava.

@@ -4,7 +4,7 @@ Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
 ## Prossima versione (in lavorazione)
 
-- Aria e luce: il fondo si vela e il personaggio si stacca anche in base, Bosco di pini e Pietraia; tramonto più caldo e luminoso, ombre più fredde; bordi del suolo sfumati; fasci di luce rifatti, solo al tramonto e solo nei varchi fra gli alberi; di notte la luce del focolare arriva più lontano sul prato. Da approvare, provare con F5 e misurare sul telefono.
+- Aria e luce: il fondo si vela e il personaggio si stacca anche in base, Bosco di pini e Pietraia; tramonto più caldo e luminoso, ombre più fredde; bordi del suolo sfumati; fasci di luce rifatti, solo al tramonto e solo nei varchi fra gli alberi; di notte la luce del focolare arriva più lontano sul prato. Da provare con F5 e misurare sul telefono.
 - Mago: outfit raro «del cervo», accanto a esploratore e corvo (livelli 13–16, dai pezzi del veggente, nei bauli): cappuccio coi palchi, pelliccia sulle spalle, pelle pomellata. Da provare con F5 e misurare sul telefono.
 - Mago: outfit epico «della brace», accanto a signore dei lupi e jarl (livelli 19–22, dai pezzi del cervo, nei bauli): veste nera dagli orli che ardono, spalle di carbone, corona di ferro; la brace respira e di notte si vede da lontano. Da provare con F5 e misurare sul telefono.
 - Bastone raro «del cervo» (incudine, livello 15, dal bastone del veggente, nei bauli): testa di cervo intagliata coi palchi attorno alla brace. Mosse uguali agli altri; al terzo colpo dalla brace esce un cervo di fuoco, che corre fino al nemico e lascia a terra i palchi bruciati. Da provare con F5 e misurare sul telefono.
