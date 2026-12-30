@@ -338,7 +338,7 @@ def crown(up):
     return P
 
 LEAF, TWIG = 6, 4                                 # Litter.Kind
-OLD = dict(butt="oak_butt", tier=2, drop="res_wood_hard", girth=GIRTH, radius=.46, sway=.9, fx="oak")
+OLD = dict(butt="oak_butt", tier=2, drop="res_wood_hard", girth=GIRTH, radius=.46, fx="oak")
 WOODY = dict(cut="tree_oak_cut", height=5.4, bend=.012, extra={"girth": GIRTH, "bark_v": BARK_V})
 GAME = {"oak": dict(folder="oak", node="TreeOak", fronds="tree_oak_fronds", wood_of={"": "tree_oak_wood", "bare": "tree_oak_bare_wood"},
     materials={"tree_oak_wood": WOODY, "tree_oak_bare_wood": dict(WOODY, ground=1), "tree_oak_fronds": dict(tex="tree_oak_leaves", albedo=(1.03, .97, .89), height=5.4, bend=.012, extra={"dust_at": .34})},

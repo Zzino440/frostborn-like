@@ -1,0 +1,5 @@
+origine: da script, senza crediti e senza concept (scelta dell'utente del 2026-12-30: ci si può discostare dai concept)
+script: tools/trees/ (README.md): char.py S (in piedi, spezzati, a terra, sradicati, ceppo, fondo del tronco)
+tris: in piedi a 1727, b 1506, c 1772 (4,7-5,4 m); spezzati 922-1199 (2,0-2,7 m); ceppo 888, fondo 412; tronchi 811-1016, sradicati 2975 e 2981
+texture: legno 384x768, a terra 512x768, taglio 256x256 (niente fronde)
+approvato: dall'utente il 2026-12-31 sulle foto in gioco; nella Foresta morta

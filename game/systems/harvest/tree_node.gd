@@ -67,10 +67,6 @@ func restore_hits(left: int) -> void:
 	_bitten = hits < _full
 
 
-func _shed() -> void:
-	SnowShed.shake(self, 0.22 if hits > 0 else 0.12)   # il resto lo perde quando tocca terra
-
-
 func _hit_fx(from: Vector3) -> void:
 	var bite := _bite_from(from)
 	super(global_position + bite)
@@ -80,10 +76,9 @@ func _hit_fx(from: Vector3) -> void:
 		_tree.set_instance_shader_parameter(&"chop", 0.0)
 	_tree.set_instance_shader_parameter(&"cut_new", 1.0)
 	create_tween().tween_property(_tree, "instance_shader_parameters/chop", 1.0 - float(hits) / _full, 0.06)
-
-
-func _sway_from(from: Vector3) -> void:
-	shake(-_bite_from(from), 1.9)
+	SnowShed.shake(self, 0.22 if hits > 0 else 0.12)   # il resto lo perde quando tocca terra
+	if hits > 0:
+		shake(-bite, 1.9)
 
 
 func _fall(from: Vector3) -> void:

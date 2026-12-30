@@ -166,8 +166,9 @@ func _air() -> void:
 		_main.map.add_child(crow)
 		crow.perch_at(here + Vector3(away, 0.0, 0.0), 0.0)
 		crows.append(crow)
-	load("res://game/world/marks/snow_shed.gd").felled(here, Vector3.FORWARD)
-	await _frames(40)
+	while tree.hits > 0:
+		tree.hit(here)
+	await _frames(60 * 2 + 40)     # la chioma tocca terra a 2 secondi (Felling.CRASH)
 	_check(crows[0].state != 1 and crows[1].state == 1, "allo schianto si alza il corvo vicino, non quello lontano")
 
 	var chest: Node3D = load("res://game/world/ruins/ruin_chest.tscn").instantiate()
@@ -186,7 +187,7 @@ func _air() -> void:
 	await _frames(60 * 5)
 	_check(not fires[0].visible, "aperto il baule si spegne")
 	sky.set_atmosphere(load("res://data/world/light/overcast.tres"))
-	for node: Node3D in [tree, chest, crows[0], crows[1]]:
+	for node: Node3D in [chest, crows[0], crows[1]]:
 		node.queue_free()
 	await process_frame
 

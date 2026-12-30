@@ -1,0 +1,5 @@
+origine: da script, senza crediti e senza concept (scelta dell'utente del 2026-12-30: ci si può discostare dai concept)
+script: tools/trees/ (README.md): tuft.py S (fronde), pine.py S scots (pino silvestre) e bent (pino piegato: vivo, secco, spezzato), logs.py S bent (tronchi a terra)
+tris: silvestre a 3928, b 3916, c 3856 (5,5-6,7 m), ceppo 780, fondo 412; piegato vivo 3188-3360 (3,3-4,1 m), secco 1701-1910, spezzato 937-1347, ceppo 732, fondo 364, tronchi 796-1017
+texture: fronde 1024x512 (per tutti e due), legno 384x512 (silvestre, piegato, piegato secco), a terra 512x768, taglio 256x256
+approvato: dall'utente il 2026-12-31 sulle foto in gioco; nel Bosco di pini (silvestre) e nella Gola delle rocce (piegato)

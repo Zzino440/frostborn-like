@@ -1,6 +1,6 @@
 @tool
 extends EditorScenePostImport
-## Script di import per la vegetazione (alberi, cespugli, erba): sostituisce i materiali del .glb
+## Script di import per le piante (cespugli, erba, felci; gli alberi hanno shader loro: tools/trees/README.md): sostituisce i materiali del .glb
 ## con game/world/ambience/wind_sway.gdshader (o wind_sway_cutout.gdshader dove c'è il ritaglio alfa), così la pianta si muove col vento.
 ## Si imposta nell'import del .glb: Import → Import Script = questo file (import_script/path).
 ## Fronde (nome del materiale con foliage, twigs, branch, leaf, grass) = fremito; il resto (corteccia, legno) si piega e basta.
@@ -21,12 +21,8 @@ const STIFF := ["plant_mushroom"]
 const STIFF_FOOT := 0.1
 
 ## Tinta sopra la texture di ogni modello, perché piante fatte in momenti diversi stiano nella stessa terra (art/style-guide.md →
-## «Direzione»): verdi spenti e scuri, legno morto grigio e non bianco. Dopo un cambio va reimportato il .glb.
+## «Direzione»): verdi spenti e scuri. Dopo un cambio va reimportato il .glb.
 const TINTS := {
-	"tree_pine_base": Color(0.72, 0.74, 0.7),
-	"tree_pine_dead": Color(0.66, 0.65, 0.66),
-	"tree_pine_broken": Color(0.7, 0.68, 0.68),
-	"tree_oak_base": Color(0.6, 0.55, 0.52),
 	"plant_bush": Color(0.6, 0.64, 0.56),
 	"plant_berry_bush": Color(0.72, 0.74, 0.68),
 	"plant_fiber_tuft": Color(0.68, 0.66, 0.54),

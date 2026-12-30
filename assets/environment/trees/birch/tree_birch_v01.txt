@@ -1,0 +1,5 @@
+origine: da script, senza crediti e senza concept (scelta dell'utente del 2026-12-30: ci si può discostare dai concept)
+script: tools/trees/ (README.md): birch.py S (vive, secche, spezzate, ceppo, fondo del tronco), logs.py S birch (tronchi a terra e sradicate)
+tris: vive a 3314, b 3255, c 4289 (5,7-6,3 m); secche 1840-2227 (4,2-5,4 m); spezzate 740-1086 (1,7-3,0 m); ceppo 672, fondo 304; tronchi 757-1008, sradicate 3244 e 3308
+texture: fronde 1024x512, legno 384x512, secco 384x768, a terra 512x768, taglio 256x256
+approvato: dall'utente il 2026-12-31 sulle foto in gioco; nella Pietraia

@@ -1,0 +1,4 @@
+Origine: script tools/trees/giant.py S --game, 0 crediti; fusto, zolla e rami coi pezzi dei tronchi a terra (logs.py).
+Risultato: 9.204 tris, 10,2 x 5,3 x 3,2 m, texture sua 1024x1280. La v01 (make_landmarks.py, 2.518 tris) è stata tolta il 2026-12-31: storia di git.
+Scena: game/world/zones/pine_forest/fallen_giant.tscn (3 scatole di collisione); uno per visita nel Bosco di pini (docs/world.md → «Luoghi memorabili»).
+Stato: approvato dall'utente il 2026-12-31 sulle foto in gioco.

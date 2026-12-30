@@ -110,8 +110,8 @@ TWIG = 4                                          # Litter.Kind
 DRY = dict(fx="wood", sheds={TWIG: 14}, litter_far=1.9)
 GAME = {"fir": dict(folder="fir", node="TreeFir", wood_of={"": "tree_fir_dead_wood"}, needs=["assets/environment/trees/fir/tree_fir_cut_v01.png"],
     materials={"tree_fir_dead_wood": dict(cut="tree_fir_cut", height=5.2, bend=.020, extra={"bark_v": .305})},
-    scenes={"tree_fir_dead": dict(DRY, looks=["fir_dead_a", "fir_dead_b", "fir_dead_c"], butt="fir_butt", stump="fir_dead_stump", hits=3, sway=1.2, icon="tree_dead", lying=(3.4, .27, 4.3)),
-        "tree_fir_broken": dict(DRY, looks=["fir_broken_a", "fir_broken_b", "fir_broken_c"], butt="fir_butt", stump="fir_dead_stump", keep_stump=True, hits=2, sway=.6, icon="tree_broken", lying=(1.0, .19, 1.6), sheds={TWIG: 6})})}
+    scenes={"tree_fir_dead": dict(DRY, looks=["fir_dead_a", "fir_dead_b", "fir_dead_c"], butt="fir_butt", stump="fir_dead_stump", hits=3, icon="tree_dead", lying=(3.4, .27, 4.3)),
+        "tree_fir_broken": dict(DRY, looks=["fir_broken_a", "fir_broken_b", "fir_broken_c"], butt="fir_butt", stump="fir_dead_stump", keep_stump=True, hits=2, icon="tree_broken", lying=(1.0, .19, 1.6), sheds={TWIG: 6})})}
 
 if __name__ == "__main__":
     k = KINDS[KIND]; k["skin"]().save(f"{D}/tree_{KIND}_dead_wood.png")

@@ -285,9 +285,9 @@ DRY = dict(butt="birch_butt", stump="birch_dead_stump", girth=.13, fx="wood", ra
 GAME = {"birch": dict(folder="birch", node="TreeBirch", fronds="tree_birch_fronds", wood_of={"": "tree_birch_wood", "dead": "tree_birch_dead_wood", "broken": "tree_birch_dead_wood"},
     materials={"tree_birch_fronds": dict(albedo=(1, 1, 1), height=5.6, bend=.055, extra={"dust_at": .30}), "tree_birch_wood": dict(cut="tree_birch_cut", ground=0, height=5.6, bend=.055, extra={"girth": .13, "bark_v": round(BARK_V, 4), "bark_deep": 1.7}),
         "tree_birch_dead_wood": dict(cut="tree_birch_cut", ground=0, height=4.6, bend=.024, extra={"girth": .13, "bark_v": round(BARK_V / 1.5, 4), "bark_deep": 1.9})},
-    scenes={"tree_birch": dict(looks=["birch_a", "birch_b", "birch_c"], butt="birch_butt", stump="birch_stump", girth=.13, sway=1.6, fx="birch", radius=.24, lying=(3.3, .36, 4.8), sheds={5: 26, TWIG: 8}, litter=0, litter_far=2.2),       # erba, non aghi: la chioma leggera lascia passare la luce
-        "tree_birch_dead": dict(DRY, looks=["birch_dead_a", "birch_dead_b", "birch_dead_c"], hits=3, sway=1.2, icon="tree_dead", lying=(3.0, .13, 3.7), sheds={TWIG: 14}),
-        "tree_birch_broken": dict(DRY, looks=["birch_broken_a", "birch_broken_b", "birch_broken_c"], keep_stump=True, hits=2, sway=.6, icon="tree_broken", lying=(1.0, .14, 1.5), sheds={TWIG: 6})})}
+    scenes={"tree_birch": dict(looks=["birch_a", "birch_b", "birch_c"], butt="birch_butt", stump="birch_stump", girth=.13, fx="birch", radius=.24, lying=(3.3, .36, 4.8), sheds={5: 26, TWIG: 8}, litter=0, litter_far=2.2),       # erba, non aghi: la chioma leggera lascia passare la luce
+        "tree_birch_dead": dict(DRY, looks=["birch_dead_a", "birch_dead_b", "birch_dead_c"], hits=3, icon="tree_dead", lying=(3.0, .13, 3.7), sheds={TWIG: 14}),
+        "tree_birch_broken": dict(DRY, looks=["birch_broken_a", "birch_broken_b", "birch_broken_c"], keep_stump=True, hits=2, icon="tree_broken", lying=(1.0, .14, 1.5), sheds={TWIG: 6})})}
 
 if __name__ == "__main__":
     os.makedirs(D, exist_ok=True); want = sys.argv[2:] or ["leaf", "wood", "live", "dead", "broken"]

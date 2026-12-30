@@ -60,7 +60,7 @@ if SHELL:
     shell.data.uv_layers[0].name = "UVMap"  # stesso nome delle cards: unendo resta un solo strato UV  # massa: si piega col vento ma non freme
 
 
-# --- texture (come make_pine_boughs.py) ------------------------------------------------
+# --- texture --------------------------------------------------------------------------
 def load_np(path):
     im = bpy.data.images.load(path)
     w, h = im.size

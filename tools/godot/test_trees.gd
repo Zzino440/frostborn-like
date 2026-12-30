@@ -1,8 +1,8 @@
 extends SceneTree
 ## Prova headless degli alberi fatti da script (tree_node.gd, felling.gd; docs/gameplay.md → «Abbattere un albero»). Per ogni specie:
-## lo stesso posto dà sempre lo stesso albero e insieme sono vari, sotto la chioma c'è il suo tappeto, la tacca cresce a ogni colpo,
-## resta il suo ceppo, la caduta finisce, gira alla larga dai muri e da chi taglia, chi ci cammina dentro la fa sparire prima, e lo
-## stato torna dal salvataggio. Una specie nuova entra da sola.
+## lo stesso posto dà sempre lo stesso albero e insieme sono vari, sotto la chioma c'è il suo tappeto, la tacca cresce a ogni colpo e i
+## rami si scuotono, resta il suo ceppo, la caduta finisce, gira alla larga dai muri e da chi taglia, chi ci cammina dentro la fa sparire
+## prima, e lo stato torna dal salvataggio. Una specie nuova entra da sola.
 ## timeout 150 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_trees.gd
 ## Deve dare `TREES ok`.
 
@@ -138,16 +138,20 @@ func _cut(tree: Node3D) -> void:
 	var left: Array[int] = []
 	var stumps: Array[Node3D] = []
 	var notch: Array[float] = []
+	var shaken := true
 	var mirror: float = tree.get_node(^"Model").scale.x
 	tree.struck.connect(func(n: int) -> void: left.append(n))
 	tree.depleted.connect(func(s: Node3D) -> void: stumps.append(s))
 	for i in full:
 		if i > 0:
 			notch.append(tree._tree.get_instance_shader_parameter(&"chop"))
+		var calm: float = tree._speed
 		tree.hit(from)
+		shaken = shaken and (i == full - 1 or tree._speed > calm + 1.0)
 		await _frames(20)
 	_check(range(full - 1, 0, -1) == left, "un segnale a ogni colpo: %s" % [left])
 	_check(range(1, full).all(func(i: int) -> bool: return is_equal_approx(notch[i - 1], float(i) / full)), "la tacca cresce a ogni colpo: %s" % [notch])
+	_check(shaken, "a ogni colpo i rami si scuotono")
 	_check(stumps.size() == 1 and stumps[0].is_in_group(&"stump") and stumps[0].get_node(^"Model").scale.x == mirror, "resta il suo ceppo, girato come lui")
 	var fell := _falling()
 	_check(fell != null and fell.way.dot((fell._root - from).normalized()) > 0.0, "cade dalla parte opposta a chi taglia")

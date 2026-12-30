@@ -1,0 +1,5 @@
+origine: da script, senza crediti e senza concept (scelta dell'utente del 2026-12-30: ci si può discostare dai concept)
+script: tools/trees/ (README.md): oak.py S (viva, spoglia, ceppi, fondo del tronco)
+tris: viva a 5488, b 5487 (5,2-5,5 m); spoglia 4460 e 4463; ceppo 868, fondo 292
+texture: foglie 1024x512, legno 512x512 e quello della spoglia 512x512, taglio 256x256
+approvato: dall'utente il 2026-12-31 sulle foto in gioco; nel Bosco cupo (viva) e nella Foresta morta (spoglia)

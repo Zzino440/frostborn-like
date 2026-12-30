@@ -40,7 +40,6 @@ hit_sound = ExtResource("rn_sound")
 debris_sound = ExtResource("rn_debris")
 debris_volume_db = -6.0
 fall_sound = ExtResource("rn_fall")
-sway_deg = 0.6
 
 [node name="Model" parent="." instance=ExtResource("a")]
 

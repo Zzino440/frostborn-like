@@ -24,7 +24,7 @@ FIR=res://assets/environment/trees/fir/tree_fir
 case $WHAT in
 	row | close | low | notch | map) shoot 150 $G --out="$OUT" "$@" ;;
 	cost)  shoot 260 $G --out="$OUT" "$@" ;;
-	cover) shoot 90 --script tools/trees/shots/cover.gd -- "${1:-res://game/world/tree_pine/tree_pine.tscn,${FIR}_a_model_v01.glb,${FIR}_b_model_v01.glb,${FIR}_c_model_v01.glb}" ;;
+	cover) shoot 90 --script tools/trees/shots/cover.gd -- "${1:-${FIR}_a_model_v01.glb,${FIR}_b_model_v01.glb,${FIR}_c_model_v01.glb}" ;;
 	wind | chop)
 		mkdir -p "$OUT/$WHAT"
 		shoot 260 --fixed-fps 30 $G --out="$OUT/$WHAT" "$@"

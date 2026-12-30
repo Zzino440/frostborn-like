@@ -160,8 +160,7 @@ func _crash() -> void:
 	for touched: Variant in brushed:
 		if is_instance_valid(touched) and touched.is_in_group(SnowLay.GROUP):
 			SnowShed.sway(touched, way, false)
-			if touched.has_method(&"shake"):
-				touched.shake(way, 1.2)
+			touched.shake(way, 1.2)
 	if GroundMarks.here == null:
 		return
 	Crow.startle(_root, SnowShed.SCARES, GroundMarks.here)

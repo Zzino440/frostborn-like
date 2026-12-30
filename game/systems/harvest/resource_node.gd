@@ -1,8 +1,8 @@
 class_name ResourceNode
 extends StaticBody3D
 ## Nodo risorsa nella mappa (albero, roccia…): si colpisce con l'attrezzo giusto e a ogni colpo dà una parte del materiale.
-## Lo script sta sulla radice della scena (tree_pine*.tscn, rock.tscn): tutte le istanze nelle mappe lo ereditano. Le specie nuove
-## d'albero (tree_fir.tscn) usano tree_node.gd, che cambia tacca, caduta e ceppo.
+## Lo script sta sulla radice della scena (rock.tscn): tutte le istanze nelle mappe lo ereditano. Gli alberi (tree_fir.tscn) usano
+## tree_node.gd, che aggiunge tacca, rami che si scuotono e caduta.
 ## Il PG lo trova con la sua area Reach e lo colpisce dal pulsante contestuale (player.gd → gather).
 
 signal struck(hits_left: int)    ## a ogni colpo tranne l'ultimo
@@ -19,7 +19,7 @@ const FEWEST := 3                      ## sotto questi colpi la via di Freyr non
 @export var extra_drop: ItemData       ## dato in più a ogni colpo (null = niente), es. la pietra di un giacimento di ferro
 @export var extra_per_hit := 0
 @export var hits := 4                  ## colpi prima che sparisca
-@export var falls := false             ## all'ultimo colpo il modello cade, lontano da chi colpisce, e sprofonda
+@export var falls := false             ## è un albero: all'ultimo colpo cade (tree_node.gd)
 @export var stump: PackedScene         ## resta al suo posto dopo l'ultimo colpo (null = niente)
 @export var break_fx: PackedScene      ## all'ultimo colpo, al posto del nodo e girato lontano da chi colpisce (shatter_fx_stone; null = niente)
 @export var hit_fx: PackedScene        ## particelle a ogni colpo (hit_fx_wood / hit_fx_stone; null = niente)
@@ -28,17 +28,14 @@ const FEWEST := 3                      ## sotto questi colpi la via di Freyr non
 @export var hit_sound: AudioStream     ## suono di ogni colpo, dal punto colpito, bus SFX (AudioStreamRandomizer con le varianti; null = niente)
 @export var debris_sound: AudioStream  ## sassolini che cadono dopo il colpo, sfumati sotto (non all'ultimo: lì c'è break_fx; null = niente)
 @export var debris_volume_db := -14.0  ## quanto sotto il colpo
-@export var fall_sound: AudioStream    ## con `falls`: scricchiolio, fruscio e schianto, già montato a tempo con _fall (dura 2,4 s, la chioma tocca terra verso 2 s; null = niente)
+@export var fall_sound: AudioStream    ## con `falls`: scricchiolio, fruscio e schianto, già montato a tempo con la caduta (felling.gd: la chioma tocca terra a 2 s; null = niente)
 @export var fall_volume_db := 0.0
-@export_range(0.0, 5.0) var sway_deg := 0.0  ## a ogni colpo (non l'ultimo) il modello si inclina di tanto lontano da chi colpisce e torna oscillando
 
 var whole := true                      ## nessuno l'ha ancora colpito (via di Freyr: il primo gesto vale un colpo in più)
 
-var _sway: Tween
 var _heard_at := -1                    ## fotogramma dell'ultimo colpo sentito: più colpi in un gesto solo fanno un suono
 var _rustled := false                  ## chi lo coglie si è già sentito (`rustle`)
 var _spare := 0.0                      ## mezzi colpi avanzati da un attrezzo migliore del necessario
-var _model_basis: Basis
 
 
 func _ready() -> void:
@@ -68,17 +65,11 @@ func hit(from := Vector3.ZERO) -> int:
 	_heard_at = Engine.get_process_frames()
 	if not heard and not _rustled:
 		_play(hit_sound)
-	_shed()   # prima di `_fall`, che porta via il modello
 	if hits > 0:
 		if not heard:
 			_play(debris_sound, debris_volume_db, 0.06)
 		struck.emit(hits)
-	if hits > 0 and sway_deg > 0.0:
-		_sway_from(from)
 	if hits == 0:
-		if _sway:
-			_sway.kill()
-			$Model.basis = _model_basis
 		if falls:
 			_fall(from)
 		if break_fx:
@@ -143,11 +134,6 @@ func _place_stump(s: Node3D) -> void:
 	s.global_transform = global_transform
 
 
-## La neve che scende dai rami a ogni colpo; all'ultimo se ne va tutta.
-func _shed() -> void:
-	SnowShed.shake(self, 0.3 if hits > 0 else 1.0)
-
-
 ## Particelle sulla superficie verso chi colpisce, a `hit_height`: la scena guarda (-z) verso di lui.
 ## Vanno nel genitore, così restano anche quando il nodo sparisce all'ultimo colpo.
 func _hit_fx(from: Vector3) -> void:
@@ -182,54 +168,6 @@ func _play(stream: AudioStream, volume_db := 0.0, delay := 0.0) -> void:
 		p.notification(NOTIFICATION_INTERNAL_PHYSICS_PROCESS)   # subito, insieme agli altri suoni del colpo (Player._play_at)
 
 
-## Oscillazione smorzata attorno alla base: si inclina lontano da chi colpisce e torna in ~0,45 s.
-func _sway_from(from: Vector3) -> void:
-	var model := $Model as Node3D
-	if _sway:
-		_sway.kill()
-		model.basis = _model_basis
-	else:
-		_model_basis = model.basis
-	var away := global_position - from
-	away.y = 0.0
-	if away.length_squared() < 0.0001:
-		return
-	var axis := global_basis.inverse() * Vector3.UP.cross(away.normalized())  # +angolo = cima verso `away`
-	axis = axis.normalized()
-	var base := _model_basis
-	var amp := deg_to_rad(sway_deg)
-	_sway = create_tween()
-	_sway.tween_method(func(t: float) -> void:
-		model.basis = Basis(axis, amp * exp(-5.0 * t) * sin(t * TAU * 2.6)) * base, 0.0, 0.45, 0.45)
-	_sway.tween_callback(func() -> void: model.basis = base)
-
-
-## Il modello passa a un nodo suo (sopravvive al nodo risorsa): ruota attorno alla base come un albero
-## che cade (accelera, piccolo rimbalzo a terra), poi sprofonda nel terreno e viene tolto.
-## Solo tween di proprietà: nessuna funzione di questo nodo, che intanto non esiste più.
-func _fall(from: Vector3) -> void:
-	_play(fall_sound, fall_volume_db)
-	var away := global_position - from
-	away.y = 0.0
-	if away.length_squared() < 0.0001:
-		away = Vector3.FORWARD
-	var log := Node3D.new()
-	log.name = name + "Falling"
-	get_parent().add_child(log)
-	log.global_position = global_position
-	log.rotation.y = atan2(-away.x, -away.z)  # -z locale = lontano da chi colpisce
-	var pivot := Node3D.new()
-	log.add_child(pivot)
-	$Model.reparent(pivot)  # tiene posa e scala dell'istanza
-	var tween := log.create_tween()
-	tween.tween_property(pivot, "rotation:x", -1.48, 2.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_callback(SnowShed.felled.bind(global_position, away, scene_file_path.get_file()))
-	tween.tween_property(pivot, "rotation:x", -1.36, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(pivot, "rotation:x", -1.48, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tween.tween_interval(0.6)
-	tween.tween_property(log, "position:y", log.position.y - 1.6, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tween.tween_callback(log.queue_free)
-	for mi: GeometryInstance3D in log.find_children("*", "GeometryInstance3D", true, false):  # a terra il vento non lo muove (wind_sway.gdshader)
-		var weight: Variant = mi.get_instance_shader_parameter(&"wind_weight")
-		mi.set_instance_shader_parameter(&"wind_weight", 1.0 if weight == null else weight)   # senza, il tween non trova la proprietà
-		log.create_tween().tween_property(mi, "instance_shader_parameters/wind_weight", 0.0, 1.5)
+## L'albero che cade: tree_node.gd.
+func _fall(_from: Vector3) -> void:
+	pass

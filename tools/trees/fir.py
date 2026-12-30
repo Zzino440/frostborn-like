@@ -132,13 +132,13 @@ def crusts(k, c, lit):
     c = c * .72 + (c @ [.4, .5, .1])[..., None] * rgb("a79c8a") * 1.62 * .28; m = step(.55, .68, fbm(k.P * [10, 10, 7], 91) + .30 * (fbm(k.P * 44, 92, 2) - .5)) * step(.35, .9, k.z); return c * (1 - .55 * m)[..., None] + rgb("958a63") * (.45 + .50 * lit)[..., None] * (.55 * m)[..., None]
 OLD_BARK = lambda: trunk.paint(OLD_FOOT, over=crusts, moss=(1.9, "262c18", "4b4f2b"), root="5d5445")
 
-BARE = dict(fx="wood", sheds={4: 6}, litter_far=1.9, looks=["fir_snow_broken_a", "fir_snow_broken_b", "fir_snow_broken_c"], butt="fir_butt", stump="fir_snow_dead_stump", hits=2, sway=.6, litter=3, icon="tree_broken", lying=(1.0, .19, 1.6))
+BARE = dict(fx="wood", sheds={4: 6}, litter_far=1.9, looks=["fir_snow_broken_a", "fir_snow_broken_b", "fir_snow_broken_c"], butt="fir_butt", stump="fir_snow_dead_stump", hits=2, litter=3, icon="tree_broken", lying=(1.0, .19, 1.6))
 CRUST = {"crust": .72}
 GAME = {"fir": dict(folder="fir", node="TreeFir", fronds="tree_fir_fronds", wood_of={"": "tree_fir_wood"},
         materials={"tree_fir_wood": dict(cut="tree_fir_cut"), "tree_fir_fronds": {}}, scenes={"tree_fir": dict(looks=["fir_a", "fir_b", "fir_c"], butt="fir_butt", stump="fir_stump")}),
     "fir_old": dict(folder="fir", node="TreeFir", fronds="tree_fir_old_fronds", wood_of={"": "tree_fir_old_wood"}, needs=["assets/environment/trees/fir/tree_fir_cut_v01.png"],
         materials={"tree_fir_old_wood": dict(cut="tree_fir_cut", height=6.6, bend=.032, extra={"girth": .26}), "tree_fir_old_fronds": dict(height=6.6, bend=.032)},
-        scenes={"tree_fir_old": dict(looks=["fir_old_a", "fir_old_b", "fir_old_c"], butt="fir_old_butt", stump="fir_old_stump", hits=5, girth=.26, radius=.38, icon="tree_old", sway=1.1, litter_far=3.0, lying=(4.0, .46, 5.6), sheds={0: 40, 1: 14})}),
+        scenes={"tree_fir_old": dict(looks=["fir_old_a", "fir_old_b", "fir_old_c"], butt="fir_old_butt", stump="fir_old_stump", hits=5, girth=.26, radius=.38, icon="tree_old", litter_far=3.0, lying=(4.0, .46, 5.6), sheds={0: 40, 1: 14})}),
     "fir_snow": dict(folder="fir", node="TreeFir", fronds="tree_fir_snow_fronds", wood_of={"": "tree_fir_snow_wood", "broken": "tree_fir_snow_dead_wood", "dead_stump": "tree_fir_snow_dead_wood"}, needs=[f"assets/environment/trees/fir/tree_fir_{q}_v01.png" for q in ("cut", "wood", "fronds", "dead_wood")],
         materials={"tree_fir_snow_wood": dict(tex="tree_fir_wood", cut="tree_fir_cut", ground=3, albedo=(.80, .82, .90), height=4.6, bend=.030, extra=CRUST), "tree_fir_snow_dead_wood": dict(tex="tree_fir_dead_wood", cut="tree_fir_cut", ground=3, albedo=(.84, .86, .94), height=4.6, bend=.02, extra={"bark_v": .305, **CRUST}), "tree_fir_snow_fronds": dict(tex="tree_fir_fronds", height=4.6, bend=.030, extra=CRUST)},
         scenes={"tree_fir_snow": dict(looks=["fir_snow_a", "fir_snow_b", "fir_snow_c"], butt="fir_butt", stump="fir_snow_stump", hits=3, litter=3, litter_far=1.7, lying=(2.7, .30, 3.6)), "tree_fir_snow_broken": BARE})}

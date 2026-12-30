@@ -1,9 +1,9 @@
 """Luoghi memorabili delle terre (docs/world.md → «Luoghi memorabili»): forme grandi fatte da modelli già approvati ingranditi e tagliati
-(statua dei tumuli, teschio delle rovine) e da pezzi disegnati qui (tronco, costole, nave). Niente texture nel .glb: i materiali si chiamano
-come i .tres che usano (wood_log, wood_plank, soil, bones, stone, sail) e li collega l'import.
+(statua dei tumuli, teschio delle rovine) e da pezzi disegnati qui (costole, nave). Il vecchio pino: tools/trees/giant.py. Niente texture nel .glb: i materiali si chiamano
+come i .tres che usano (wood_log, wood_plank, bones, stone, sail) e li collega l'import.
 
 Uso (Blender headless):
-  blender --background --factory-startup --python tools/blender/make_landmarks.py -- <colossus|bones|pine|ship>
+  blender --background --factory-startup --python tools/blender/make_landmarks.py -- <colossus|bones|ship>
 
 Il davanti guarda -Y in Blender (+Z in Godot), l'origine è a terra al centro.
 """
@@ -20,7 +20,7 @@ OUT = "assets/environment/landmarks/{0}/landmark_{0}_model_v01.glb"
 STATUE = "assets/environment/barrow/barrow_statue_base_model_v01.glb"
 BONES = "assets/environment/ruins/bones/ruin_bones_base_model_v01.glb"
 kind = sys.argv[sys.argv.index("--") + 1]
-dice = random.Random({"colossus": 7, "bones": 11, "pine": 5, "ship": 21}[kind])
+dice = random.Random({"colossus": 7, "bones": 11, "ship": 21}[kind])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
@@ -325,105 +325,6 @@ def bones():
     s.build(50)
 
 
-# --- il vecchio pino -----------------------------------------------------------------------------------------------------------------
-def pine():
-    """Un pino di mille anni sradicato: tronco cavo largo due metri, radici per aria, muschio sul dorso."""
-    s = Shape("OldPine", ("wood_log", "soil"))
-    start, length, rings = Vector((-3.3, 0.35, 0.92)), 8.6, 17
-    seed = Vector((3.1, 7.7, 1.3))
-
-    def bark(p, ang, k):
-        ridge = 0.055 * math.sin(ang * 9 + 1.5 * noise.noise(p * 0.8 + seed)) + 0.03 * math.sin(ang * 17 + p.x * 0.7)
-        return ridge + 0.16 * noise.noise(Vector((p.x * 0.55, math.cos(ang) * 1.3, math.sin(ang) * 1.3)) + seed) * lerp(1.0, 0.6, k)
-
-    def moss(p, n, k):
-        m = smooth(0.25, 0.85, n.z + 0.75 * noise.noise(p * 1.4 + seed)) * smooth(0.95, 0.7, k)
-        dark = lerp(0.42, 1.0, smooth(0.05, 0.9, p.z))
-        return lerp(0.8, 0.5, m) * dark, lerp(0.74, 0.74, m) * dark, lerp(0.66, 0.3, m) * dark
-
-    pts, radii = [], []
-    for i in range(rings):
-        k = i / (rings - 1)
-        flare = smooth(0.17, 0.0, k)
-        pts.append(start + Vector((length * k, 0.34 * math.sin(k * 2.6 + 0.4) - 0.1, lerp(0.0, -0.34, k) + 0.1 * flare)))
-        radii.append(lerp(0.98, 0.62, k) + 0.42 * flare)
-    around = 4.0
-    shell = tube(s, pts, radii, 20, "wood_log", u=(0.0, length / 1.9), v=(0.0, around), tint=moss, bump=bark)
-    # punta rotta: schegge fuori, cavo scuro dentro
-    last, end = shell[-1], pts[-1]
-    axis = (pts[-1] - pts[-2]).normalized()
-    hollow = []
-    for j, vi in enumerate(last):
-        out = s.co[vi] + axis * (dice.uniform(-0.45, 0.2) + (0.75 if j % 4 == 0 else 0.0) + 0.3 * noise.noise(s.co[vi] * 3.0))
-        s.co[vi] = out
-        spoke = out - end
-        hollow.append(s.v(end + (spoke - axis * spoke.dot(axis)) * 0.74 - axis * 0.12))
-    deep = [s.v(end - axis * 1.7 + (s.co[h] - end) * 0.62) for h in hollow]
-    core = s.v(end - axis * 1.8)
-    pale, dim, black = (1.25, 0.98, 0.7), (0.3, 0.22, 0.16), (0.03, 0.025, 0.02)
-    n = len(last)
-    for j in range(n):
-        q = (j + 1) % n
-        v0, v1 = j / n * around, (j + 1) / n * around
-        s.face((hollow[j], hollow[q], last[q], last[j]), ((0.16, v0), (0.16, v1), (0, v1), (0, v0)), (dim, dim, pale, pale), "wood_log")
-        s.face((deep[j], deep[q], hollow[q], hollow[j]), ((0.9, v0), (0.9, v1), (0.16, v1), (0.16, v0)), (black, black, dim, dim), "wood_log")
-        s.face((core, deep[q], deep[j]), ((0.2, v0), (0, v1), (0, v0)), (black,) * 3, "wood_log")
-    # zolla: la terra venuta su con le radici
-    plate = pts[0] + Vector((-0.1, 0, 0.05))
-    rows = [shell[0]]
-    for r, back in ((1.5, -0.12), (1.12, -0.42), (0.55, -0.55)):
-        row = []
-        for vi in shell[0]:
-            a = s.co[vi] - pts[0]
-            d = Vector((0, a.y, a.z)).normalized()
-            row.append(s.v(plate + d * r * (1.0 + 0.22 * noise.noise(d * 2.3 + Vector((back * 9, 0, 0)))) + Vector((back + 0.1 * noise.noise(d * 4.0), 0, 0))))
-        rows.append(row)
-    centre = s.v(plate + Vector((-0.58, 0, 0)))
-
-    def dirt(vi):
-        g = lerp(0.35, 0.85, smooth(-0.1, 1.6, s.co[vi].z))
-        return g * 0.55, g * 0.56, g * 0.6
-
-    def clod(ids):
-        s.face(ids, [(s.co[i].y * 0.45, s.co[i].z * 0.45) for i in ids], [dirt(i) for i in ids], "soil")
-
-    for a, b in zip(rows, rows[1:]):
-        for j in range(n):
-            q = (j + 1) % n
-            clod((a[j], a[q], b[q], b[j]))
-    for j in range(n):
-        clod((rows[-1][j], rows[-1][(j + 1) % n], centre))
-
-    def root_tint(p, n, k):
-        g = lerp(0.45, 0.95, smooth(0.0, 1.2, p.z)) * lerp(0.75, 1.0, k)
-        return 0.78 * g, 0.66 * g, 0.55 * g
-
-    for i in range(13):
-        a = math.tau * i / 13.0 + dice.uniform(-0.16, 0.16)
-        d = Vector((0, math.cos(a), math.sin(a)))
-        reach = dice.uniform(1.5, 2.5) if d.z > -0.35 else 0.9
-        r0 = dice.uniform(0.22, 0.36)
-        bend = Vector((dice.uniform(-1.3, 0.2), dice.uniform(-0.9, 0.9), dice.uniform(-1.1, 0.1)))
-        path = [plate + d * 0.75 + Vector((0.12, 0, 0))]
-        for k in range(1, 7):
-            t = k / 6.0
-            wobble = Vector((noise.noise(d * 5 + Vector((t * 4, 0, 0))), noise.noise(d * 7 + Vector((0, t * 4, 0))), 0)) * 0.55 * t
-            path.append(plate + d * (0.75 + reach * t) + bend * t * t + Vector((-0.18 * t, 0, 0)) + wobble)
-        tube(s, path, [lerp(r0, 0.03, (k / 6.0) ** 0.7) for k in range(7)], 7, "wood_log", u=(0, reach / 1.4), v=(0, 0.6), tint=root_tint, tip=True)
-        if i % 2 == 0:
-            fork = path[3]
-            way = (path[4] - fork).normalized() * 0.8 + Vector((dice.uniform(-0.8, 0.1), dice.uniform(-0.9, 0.9), dice.uniform(-0.5, 0.8)))
-            tube(s, [fork, fork + way * 0.4, fork + way * 0.75 + Vector((0, 0, -0.05)), fork + way * 1.05], [r0 * 0.5, r0 * 0.38, r0 * 0.22, 0.015], 5,
-                 "wood_log", u=(0, 0.6), v=(0, 0.4), tint=root_tint, tip=True)
-    # monconi dei rami
-    for k, a, l, r in ((0.3, 1.2, 0.8, 0.16), (0.42, 2.3, 1.25, 0.19), (0.55, 0.75, 0.6, 0.13), (0.66, 1.75, 1.5, 0.17), (0.78, 2.6, 0.75, 0.12), (0.86, 1.05, 0.9, 0.11)):
-        i = k * (rings - 1)
-        d = Vector((0.45, -math.cos(a), math.sin(a))).normalized()
-        base = pts[int(i)].lerp(pts[int(i) + 1], i % 1) + d * radii[int(i)] * 0.75
-        tube(s, [base, base + d * l * 0.45, base + d * l + Vector((0.1, 0, 0.06))], [r, r * 0.78, r * 0.5], 7, "wood_log", u=(0, l / 1.6), v=(0, 0.7), tint=moss, tip=True)
-    s.build(38)
-
-
 # --- la nave ---------------------------------------------------------------------------------------------------------------------------
 def ship():
     """Nave lunga portata fin quassù dal ghiaccio: prua a riccio, fasciame aperto, poppa strappata, albero e vela caduti sul fianco."""
@@ -595,9 +496,9 @@ def ship():
     c.build(80)
 
 
-{"colossus": colossus, "bones": bones, "pine": pine, "ship": ship}[kind]()
+{"colossus": colossus, "bones": bones, "ship": ship}[kind]()
 for o in bpy.context.scene.objects:   # misura finale: ognuno sta in un cerchio di circa cinque metri
-    o.data.transform(Matrix.Scale({"colossus": 1.0, "bones": 0.84, "pine": 0.92, "ship": 0.9}[kind], 4))
+    o.data.transform(Matrix.Scale({"colossus": 1.0, "bones": 0.84, "ship": 0.9}[kind], 4))
 
 
 def footprint(points):
@@ -613,7 +514,7 @@ def footprint(points):
     return best[1:] if best else None
 
 
-path = OUT.format({"colossus": "colossus", "bones": "giant_bones", "pine": "old_pine", "ship": "longship"}[kind])
+path = OUT.format({"colossus": "colossus", "bones": "giant_bones", "ship": "longship"}[kind])
 os.makedirs(os.path.dirname(path), exist_ok=True)
 tris, lo, hi = 0, Vector((9e9,) * 3), Vector((-9e9,) * 3)
 for o in bpy.context.scene.objects:

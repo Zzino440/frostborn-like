@@ -179,12 +179,12 @@ def log_sheet():
 LOGS = [lambda: logs.log(13, 2.10, .215, .185, 0, (.10, .30), stubs=[(.40, .6, .14), (.72, -.8, .40)], bow=.05, hollow=True), lambda: logs.log(17, 2.50, .170, .115, 1, (.32, .24), stubs=[(.20, -.7, .16), (.45, .9, .62), (.70, -.9, .50), (.88, .3, .18)], bow=.15), lambda: logs.log(23, 2.25, .190, .150, 2, (.26, .30), stubs=[(.35, -.8, .24), (.62, .5, .45), (.84, -.4, .16)], bow=.10)]
 FALLEN = [lambda: logs.fallen(15, 4.6, .180, .052, 2, .60, 8, turf="earth", dim=.62), lambda: logs.fallen(26, 4.5, .185, .060, -2, .66, 8, turf="earth", dim=.62)]
 
-LAND = dict(litter=1, litter_far=1.9, fx="wood", girth=.20, sway=.9)
+LAND = dict(litter=1, litter_far=1.9, fx="wood", girth=.20)
 GAME = {"char": dict(folder="char", node="TreeChar", wood_of={"": "tree_char_wood", "_log": "tree_char_log_wood", "_fallen": "tree_char_log_wood"},
     materials={"tree_char_wood": dict(cut="tree_char_cut", ground=1, height=5.2, bend=.016, extra={"girth": .2, "bark_v": round(.3055 * (1 - TOP), 4), "bark_deep": 10.0}),
         "tree_char_log_wood": dict(cut="tree_char_cut", ground=1, height=5, bend=0, extra={"bark_deep": 7.0})},
     scenes={"tree_char": dict(LAND, looks=["char_a", "char_b", "char_c"], butt="char_butt", stump="char_stump", hits=3, sheds={snag.TWIG: 9}, icon="tree_ash", lying=(3.3, .22, 4.3)),
-        "tree_char_broken": dict(LAND, looks=["char_broken_a", "char_broken_b", "char_broken_c"], butt="char_butt", stump="char_stump", keep_stump=True, hits=2, sway=.5, sheds={snag.TWIG: 5}, icon="tree_ash_broken", lying=(1.0, .19, 1.6)),
+        "tree_char_broken": dict(LAND, looks=["char_broken_a", "char_broken_b", "char_broken_c"], butt="char_butt", stump="char_stump", keep_stump=True, hits=2, sheds={snag.TWIG: 5}, icon="tree_ash_broken", lying=(1.0, .19, 1.6)),
         "tree_char_log": dict(looks=[f"char_log_{c}" for c in "abc"], log=logs.LOG), "tree_char_fallen": dict(looks=["char_fallen_a", "char_fallen_b"], log=logs.FALLEN, plate=(-2.15, .45, 1.05, 1.15), under=logs.UNDER)})}
 
 UPRIGHT = [lambda: standing(4, 5.30, .020, 22, 7), lambda: standing(9, 4.05, .096, 18, 6, "flue"), lambda: standing(16, 4.95, .022, 18, 6, "fork")]

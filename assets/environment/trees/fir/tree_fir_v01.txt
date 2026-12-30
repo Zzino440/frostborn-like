@@ -6,3 +6,11 @@ misure: alti 5,5 · 6,0 · 4,5 m da terra, larghi 4,2 · 3,8 · 3,4 m; ceppo 0,8
 texture comuni: tree_fir_fronds_v01.png 1024x512 (quattro rametti asciutti e la loro neve), tree_fir_wood_v01.png 384x512, tree_fir_cut_v01.png 256x256 (legno fresco)
 materiali: tree_fir_fronds_material.tres, tree_fir_wood_material.tres (game/world/ambience/tree_fronds.gdshader, tree_wood.gdshader)
 approvato: dall'utente il 2026-12-30, nel gioco nella base e nel Bosco di pini
+
+le altre forme, con gli stessi pezzi:
+vecchio abete (old): fir.py S fir_old; a 4390, b 4788, c 3776 (5,9-6,9 m), ceppo 948, fondo 508; fronde coi licheni 1024x512 e legno 384x512 suoi
+abete di neve (snow): fir.py S fir_snow; 2240-3316 (3,8-4,9 m), spezzati 860-1076, ceppi 840 e 768; texture dell'abete
+secco e spezzato (dead, broken): snag.py S fir; 2565-2665 (4,3-5,3 m) e 867-1328 (1,9-3,0 m), ceppo 768; legno 384x768
+a terra e sradicati (log, fallen): logs.py S fir; 758-1039, 3657 e 3416; legno 512x768
+ceppo segato (block: ceppo da spaccare, sgabello, sedili): block.py S; 408, alto 0,69 m
+approvato: dall'utente il 2026-12-31 sulle foto in gioco; old nel Bosco cupo, snow ai Picchi di ferro, il resto nella base e nel Bosco di pini

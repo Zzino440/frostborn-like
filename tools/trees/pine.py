@@ -213,12 +213,12 @@ bark_v = lambda foot: round((at(foot, .80) - at(foot, .56)) / .24, 3)
 TINT, CUT, DRY = (1.06, 1.05, .98), "tree_scots_cut", dict(snag.DRY, node=None, mirrors=False, girth=.17, stump="bent_dead_stump", butt="bent_butt", radius=.28, litter=1)      # nella gola: terra, non aghi
 GAME = {"scots": dict(folder="scots", node="TreeScots", fronds="tree_scots_fronds", wood_of={"": "tree_scots_wood"},
     materials={"tree_scots_wood": dict(cut=CUT, height=6.2, bend=.034, extra={"girth": .2, "bark_v": bark_v(SCOTS)}), "tree_scots_fronds": dict(height=6.2, bend=.034, albedo=TINT, extra={"dust_at": .17})},
-    scenes={"tree_scots": dict(looks=["scots_a", "scots_b", "scots_c"], butt="scots_butt", stump="scots_stump", girth=.2, lying=(4.2, .42, 5.2), sway=1.3)}),
+    scenes={"tree_scots": dict(looks=["scots_a", "scots_b", "scots_c"], butt="scots_butt", stump="scots_stump", girth=.2, lying=(4.2, .42, 5.2))}),
 "bent": dict(folder="scots", node="TreeBent", fronds="tree_bent_fronds", wood_of={"": "tree_bent_wood", "dead": "tree_bent_dead_wood", "broken": "tree_bent_dead_wood"},
     materials={"tree_bent_wood": dict(cut=CUT, height=3.8, bend=.022, ground=1, extra={"girth": .17, "bark_v": bark_v(BENT)}), "tree_bent_fronds": dict(tex="tree_scots_fronds", height=3.8, bend=.022, albedo=TINT, extra={"dust_at": .17}), "tree_bent_dead_wood": dict(cut=CUT, height=3.6, bend=.012, ground=1, extra={"girth": .17, "bark_v": bark_v(BENT)})},
-    scenes={"tree_bent": dict(looks=["bent_a", "bent_b", "bent_c"], butt="bent_butt", stump="bent_stump", girth=.17, radius=.28, mirrors=False, lying=(3.0, .30, 3.6), sway=1.1, sheds={0: 18, 1: 6}, litter=1, litter_far=1.9),
-        "tree_bent_dead": dict(DRY, looks=["bent_dead_a", "bent_dead_b", "bent_dead_c"], hits=3, sway=1.0, icon="tree_dead", lying=(2.7, .24, 3.3)),
-        "tree_bent_broken": dict(DRY, looks=["bent_broken_a", "bent_broken_b", "bent_broken_c"], keep_stump=True, hits=2, sway=.6, icon="tree_broken", lying=(1.0, .17, 1.6), sheds={snag.TWIG: 6})})}
+    scenes={"tree_bent": dict(looks=["bent_a", "bent_b", "bent_c"], butt="bent_butt", stump="bent_stump", girth=.17, radius=.28, mirrors=False, lying=(3.0, .30, 3.6), sheds={0: 18, 1: 6}, litter=1, litter_far=1.9),
+        "tree_bent_dead": dict(DRY, looks=["bent_dead_a", "bent_dead_b", "bent_dead_c"], hits=3, icon="tree_dead", lying=(2.7, .24, 3.3)),
+        "tree_bent_broken": dict(DRY, looks=["bent_broken_a", "bent_broken_b", "bent_broken_c"], keep_stump=True, hits=2, icon="tree_broken", lying=(1.0, .17, 1.6), sheds={snag.TWIG: 6})})}
 
 if __name__ == "__main__":
     only = sys.argv[3] if len(sys.argv) > 3 else ""; name = f"{D}/tree_{KIND}"; base = only in ("", "base"); cells = np.load(D + "/cells.npy"); LINES = tuft.lines(cells); foot = {"scots": SCOTS, "bent": BENT}[KIND]; g = foot.stem[2][1]

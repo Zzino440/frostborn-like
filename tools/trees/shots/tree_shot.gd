@@ -7,7 +7,7 @@ extends SceneTree
 const Lens := Vector3(0.0, 9.58, 8.03)     ## da dove guarda la camera di gioco
 
 var a := {mode = "row", place = "pine_forest", atmosphere = "overcast", snow = "0", out = "", tree = "res://game/world/tree_fir/tree_fir.tscn",
-		today = "res://game/world/tree_pine/tree_pine.tscn", seed = "7"}
+		today = "res://game/world/tree_fir/tree_fir.tscn", seed = "7"}
 var map: Node3D
 var level: Script                      ## Ground
 var player: CharacterBody3D
