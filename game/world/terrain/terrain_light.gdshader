@@ -18,7 +18,7 @@ uniform highp sampler2DArray _texture_array_albedo : source_color, filter_linear
 
 // GroundMaps: un punto per metro, `GROUND_SIDE` di lato, centrati sull'origine
 uniform highp sampler2D ground_height : filter_nearest, repeat_disable;
-uniform mediump sampler2D ground_weights : filter_linear, repeat_disable;                 // erba, terra, sottobosco, ghiaia; il resto è roccia
+uniform mediump sampler2D ground_weights : filter_linear_mipmap, repeat_disable;          // erba, terra, sottobosco, ghiaia; il resto è roccia
 uniform mediump sampler2D ground_tint : source_color, filter_linear, repeat_disable;      // tinta dipinta; A = quanta neve si posa (SnowLay)
 const int GROUND_SIDE = 128;
 global uniform vec3 ambient_now;               // luce ambiente di adesso, lineare (Ambience)
@@ -103,7 +103,7 @@ uniform mediump vec3 cloud_color : source_color = vec3(0.16, 0.19, 0.25);
 group_uniforms;
 
 // Una delle 5 texture del suolo, dove ce n'è (quasi ovunque è una sola). Passaggio per altezza (vince la più alta), sfumato: la
-// potenza 8 dice quanto; il fattore `share` evita scalini dove una texture sparisce. `mean` = suo colore medio lineare: ricalcolarlo
+// potenza 6 dice quanto (con 8 e i pesi a un metro le chiazze sembravano ritagliate); il fattore `share` evita scalini dove una texture sparisce. `mean` = suo colore medio lineare: ricalcolarlo
 // se cambia. Niente `mediump` fra i parametri: Godot non saprebbe più ottimizzare lo shader («SPIR-V Parsing error»).
 void lay(inout vec4 sum, inout float total, int id, float share, vec3 mean, float up) {
 	if (share < 0.002) {
@@ -115,8 +115,7 @@ void lay(inout vec4 sum, inout float total, int id, float share, vec3 mean, floa
 	c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, ground_sat) * _texture_color_array[id].rgb;
 	float w = share + tex.a * up;
 	w *= w;
-	w *= w;
-	w *= w * share;
+	w *= w * w * share;
 	sum += vec4(c, tex.a) * w;
 	total += w;
 }
@@ -171,7 +170,7 @@ void fragment() {
 	mediump vec3 drift = texture(drift_map, v_vertex.xz / drift_period).rgb;
 	mediump vec4 tint = texture(ground_tint, ground_uv(v_vertex.xz));
 	// le chiazze sono dipinte a un punto per metro: spostandone la lettura con le dune i bordi ondeggiano invece di andare dritti
-	mediump vec4 share = texture(ground_weights, ground_uv(v_vertex.xz + (drift.gb - 0.5) * edge_wobble));
+	mediump vec4 share = textureLod(ground_weights, ground_uv(v_vertex.xz + (drift.gb - 0.5) * edge_wobble), 1.0);
 	bool covered = false;   // sotto la neve piena le texture non si leggono
 
 	// Quanta neve qui: segue le dune e quello che c'è attorno (alfa della tinta, SnowLay), manca sui pendii

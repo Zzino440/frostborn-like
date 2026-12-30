@@ -12,12 +12,18 @@ const REST_AFTER := 3.0
 const TICK := 0.5                          ## ogni quanto guarda se il PG è lì accanto (s)
 const SWELL_TIME := 2.4                    ## quanto dura la fiammata quando sale di gradino
 const FIRE := preload("res://assets/third_party/game_icons/campfire.svg")
+const HAZE := preload("res://game/systems/hearth/hearth_haze.gdshader")
 const EMBERS_SHADER := preload("res://game/systems/crafting/forge_embers.gdshader")
 ## Per gradino, da spento all'ultimo: grandezza delle fiamme, forza e raggio della luce, volume del crepitio.
 const FLAME: PackedFloat32Array = [0.0, 0.6, 0.88, 1.15, 1.35, 1.42, 1.5, 1.65]
 const LOGS: PackedFloat32Array = [1.0, 0.72, 0.88, 1.0, 1.18, 1.22, 1.25, 1.25]   ## la catasta cresce col fuoco
 const ENERGY: PackedFloat32Array = [0.0, 1.0, 1.4, 1.8, 2.1, 2.3, 2.5, 3.0]
 const RANGE: PackedFloat32Array = [1.0, 5.0, 5.8, 6.6, 7.5, 8.2, 9.0, 10.5]
+const HAZE_SIZE := 1.1                      ## larghezza del chiarore nell'aria, in raggi della luce
+const NIGHT_REACH := 1.1                    ## col buio la luce arriva più lontano: quanto, per ogni punto di `fire` sopra 1 (notte 1,4)
+const NIGHT_FORCE := 2.6                    ## …e quanto è più forte
+const LIGHT_HEIGHT := 1.7                   ## m da terra
+const NIGHT_HEIGHT := 3.2                   ## …e quanto sale per punto di `fire`: da più in alto rischiara il prato, non solo le pareti
 const HEAT: PackedFloat32Array = [0.0, 0.25, 0.35, 0.75, 0.8, 0.85, 0.9, 1.0]   ## legna che arde da dentro
 const VOLUME: PackedFloat32Array = [-60.0, -10.0, -8.0, -6.5, -5.5, -5.0, -4.5, -3.0]
 const GROW_TIME := 0.12                    ## in quanto le fiamme vanno verso la grandezza nuova: senza, scattano
@@ -66,6 +72,7 @@ var _swell := 0.0                          ## 1 appena salito, cala a 0 in SWELL
 var _blaze := 0.0                          ## quanto la fiammata ingrandisce le fiamme adesso, insegue `_swell`
 var _near := 0.0                           ## da quanto il PG è lì accanto (s)
 var _player: Node3D
+var _haze: MeshInstance3D                  ## il chiarore nell'aria attorno al fuoco, solo col buio (non nel pannello)
 var _ambience: Node                        ## la sua `fire`: di notte e col brutto tempo il fuoco conta di più
 
 
@@ -93,6 +100,14 @@ func _ready() -> void:
 	tick.timeout.connect(_on_tick)
 	add_child(tick)
 	_ambience = get_tree().get_first_node_in_group(&"ambience")
+	_haze = MeshInstance3D.new()
+	var air := QuadMesh.new()
+	air.material = ShaderMaterial.new()
+	air.material.shader = HAZE
+	_haze.mesh = air
+	_haze.position.y = 1.2
+	_haze.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_haze)
 	_sync()
 
 
@@ -134,8 +149,7 @@ func _sync() -> void:
 		stone.visible = _stage >= 6
 		for mesh in stone.find_children("*", "MeshInstance3D", true, false):
 			(mesh as MeshInstance3D).set_instance_shader_parameter(&"glow", 1.0 if _stage < 7 else 1.8)
-	light.omni_range = RANGE[_stage]
-	light.light_color = Color(1.0, 0.64, 0.36) if _stage >= 7 else Color(1.0, 0.62, 0.26)
+	light.light_color = Color(1.0, 0.64, 0.36) if _stage >= 7 else Color(1.0, 0.64, 0.32)
 	fire_sound.volume_db = VOLUME[_stage]
 	if lit and shown < 0 and not fire_sound.playing:
 		fire_sound.play(randf() * fire_sound.stream.get_length())
@@ -168,7 +182,14 @@ func _apply() -> void:
 	core.burn(0.4 + 0.6 * boost if _stage >= 7 else 0.0)
 	logs.set_instance_shader_parameter(&"heat", minf(HEAT[_stage] * flicker * boost, 1.3))
 	embers.set_instance_shader_parameter(&"intensity", (0.55 if _stage < 3 else 0.95) * flicker * boost)
-	light.light_energy = ENERGY[_stage] * flicker * boost * boost * (_ambience.fire if _ambience else 1.0)
+	var dark: float = maxf(_ambience.fire - 1.0, 0.0) if _ambience else 0.0
+	light.omni_range = RANGE[_stage] * (1.0 + NIGHT_REACH * dark)
+	light.position.y = LIGHT_HEIGHT + NIGHT_HEIGHT * dark
+	light.light_energy = ENERGY[_stage] * flicker * boost * boost * (1.0 + dark) * (1.0 + NIGHT_FORCE * dark)
+	if _haze:
+		_haze.visible = _stage > 0 and dark > 0.01
+		_haze.scale = Vector3.ONE * RANGE[_stage] * HAZE_SIZE
+		_haze.set_instance_shader_parameter(&"force", minf(dark * flicker * boost, 0.6))
 
 
 func _on_tick() -> void:

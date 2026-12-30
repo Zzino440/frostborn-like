@@ -7,7 +7,7 @@ extends Node3D
 ## Nebbia di profondità di questa terra: la luce resta quella unica, cambia solo l'aria. Trasparente = quella del preset.
 @export var fog_color := Color(0, 0, 0, 0)
 var amb_color := Color(0, 0, 0, 0)     ## tumuli: il freddo di questo, per chi ci cammina (alfa 0 = quello del preset)
-@export var fog_begin := FOG_DEPTH_BEGIN   ## metri dalla camera dove comincia (il personaggio sta a 12,5)
+@export var fog_begin := FOG_DEPTH_BEGIN   ## metri dalla camera di gioco dove comincia (il personaggio sta a 12,5): allontanandola si sposta con lei
 @export var fog_end := FOG_DEPTH_END
 @export_range(0.0, 1.0) var fog_max := 0.7   ## quanto copre in fondo (conta solo con `fog_color`)
 @export_range(0.0, 1.5) var mist := 0.0      ## nebbia bassa che riempie le conche: quanto si infittisce ogni metro sotto `mist_level`
@@ -66,7 +66,7 @@ const PRESETS := [
 		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.5, "white": 4.0,
 		"saturation": 0.85, "contrast": 1.0, "glow": false,
 		"grade": [Color(0.01, 0.015, 0.03), Color(0.48, 0.50, 0.51), Color(0.96, 0.98, 1.0)],
-		"fog_color": Color(0.80, 0.83, 0.86), "fog_max": 0.7, "clouds": 0.0,
+		"fog_color": Color(0.46, 0.54, 0.60), "fog_max": 0.5, "clouds": 0.0,
 	},
 	{
 		# al chiuso (tumuli): buio grigio-azzurro appena leggibile, il caldo lo mettono le torce (docs/dungeon.md).
@@ -120,12 +120,17 @@ var snowfall: float:   ## fiocchi che cadono adesso, 0–1
 	get: return _air.snowfall
 var dark: float:       ## quanto è buio adesso, 0–1: il chiarore che serve attorno al PG (GraveFire)
 	get: return _air.player_glow
+var shafts: float:     ## quanto si vedono adesso i fasci di luce fra gli alberi, 0–1 (SunShafts)
+	get: return _air.shafts
+var sky: AtmosphereData:   ## l'atmosfera scelta, quella verso cui si sta sfumando
+	get: return _to
 var _air := AtmosphereData.new()   ## quella che si vede adesso, anche a metà di una dissolvenza
 var _from: AtmosphereData
 var _to: AtmosphereData = OVERCAST
 var _fade: Tween
 var _player: Node3D
 var _lightning: Lightning   ## solo dove c'è temporale
+var _set_back := 0.0        ## m di cui la nebbia arretra adesso, perché la camera è più lontana del solito
 var _grade_on := false   # correzione colore spenta di default (da rivalutare, TODO.md); G in debug
 ## Effetti spenti a mano dalla scheda Grafica del menu Cheat (solo debug, non salvati): chiave → true = spento.
 ## Chiavi: shadows, clouds, tonemap (resa colore lineare), adjust (regolazioni colore), fog.
@@ -135,10 +140,11 @@ var debug_off := {}
 ## l'esposizione ritarata perché i colori restino vicini all'AgX. Bassa spegne anche le regolazioni e le ombre del sole.
 ## docs/optimization.md → «Qualità grafica».
 const FAST_EXPOSURE := 0.8
-## Nebbia di profondità: comincia oltre la camera di gioco (14,5 m, a terra entro ~21 m) e si infittisce verso il fondo
-## con lo zoom (30 m) o la vista Costruisci.
-const FOG_DEPTH_BEGIN := 30.0
-const FOG_DEPTH_END := 90.0
+## Nebbia di profondità dove una terra non dice la sua: comincia appena davanti al PG e vela il fondo dello schermo, che sta a ~21 m
+## (27 negli angoli). Prima cominciava a 30: con questa camera non si vedeva mai.
+const FOG_DEPTH_BEGIN := 11.5
+const FOG_DEPTH_END := 32.0
+const USUAL_DISTANCE := 12.5                   ## camera di gioco (PlayerCamera.distance): più lontana (zoom, Costruisci), la nebbia arretra con lei
 
 
 func _ready() -> void:
@@ -207,8 +213,8 @@ func _write_air() -> void:
 	_env.adjustment_contrast = _air.contrast
 	var own := fog_color.a > 0.0
 	_env.fog_light_color = (fog_color if own else PRESETS[DAY].fog_color as Color) * air
-	_env.fog_depth_begin = maxf(fog_begin * _air.fog_reach, minf(fog_begin, NEAREST_FOG))
-	_env.fog_depth_end = maxf(fog_end * _air.fog_reach, minf(fog_end, NEAREST_FOG_END))
+	_env.fog_depth_begin = maxf(fog_begin * _air.fog_reach, minf(fog_begin, NEAREST_FOG)) + _set_back
+	_env.fog_depth_end = maxf(fog_end * _air.fog_reach, minf(fog_end, NEAREST_FOG_END)) + _set_back
 	_env.fog_density = minf((fog_max if own else PRESETS[DAY].fog_max as float) * _air.fog_thickness, 0.85)
 	RenderingServer.global_shader_parameter_set(&"air_tint", Vector3(air.r, air.g, air.b))
 	_wind.air_boost = _air.wind
@@ -243,6 +249,8 @@ func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera and &"distance" in camera and not is_equal_approx(_sun.directional_shadow_max_distance, camera.distance * SHADOW_REACH):
 		_sun.directional_shadow_max_distance = camera.distance * SHADOW_REACH   # zoom, vista Costruisci
+		_set_back = maxf(camera.distance - USUAL_DISTANCE, 0.0)
+		_write_air()
 	if not _glow.visible:
 		return
 	if not is_instance_valid(_player):
@@ -285,8 +293,8 @@ func apply(index: int) -> void:
 	_env.glow_enabled = p.glow
 	_env.glow_intensity = 0.3
 	_env.glow_hdr_threshold = 1.2
-	# Nebbia solo oltre la vista di gioco (FOG_DEPTH_*): l'esponenziale velava tutto lo schermo allo stesso modo
-	# (docs/world.md → Decisioni). fog_max = opacità massima, raggiunta a FOG_DEPTH_END.
+	# Per distanza e non esponenziale, che velava tutto lo schermo allo stesso modo (docs/world.md → Decisioni).
+	# fog_max = opacità massima, raggiunta a fog_end.
 	_env.fog_mode = Environment.FOG_MODE_DEPTH
 	_env.fog_depth_begin = fog_begin
 	_env.fog_depth_end = fog_end

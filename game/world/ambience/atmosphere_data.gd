@@ -21,6 +21,7 @@ extends Resource
 @export_range(0.0, 1.0) var rainfall := 0.0  ## pioggia: gocce, tutto bagnato, pozze
 @export_range(0.0, 1.0) var thunder := 0.0   ## lampi e tuoni
 @export var wind := 1.0                      ## moltiplica il vento di fondo della mappa
+@export_range(0.0, 1.0) var shafts := 0.0    ## fasci di luce fra gli alberi (SunShafts): solo col sole basso, col coperto sembrano un velo
 @export_group("Luci calde")
 @export var player_glow := 0.4               ## chiarore attorno al PG: di notte si deve leggere
 @export var fire := 1.0                      ## moltiplica focolare e fucina

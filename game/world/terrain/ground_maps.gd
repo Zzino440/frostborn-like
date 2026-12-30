@@ -23,7 +23,9 @@ static func give(terrain: Terrain3D) -> void:
 	var material: Terrain3DMaterial = terrain.material
 	material.set_shader_param(&"ground_height", ImageTexture.create_from_image(heights))
 	material.set_shader_param(&"ground_tint", ImageTexture.create_from_image(tint))
-	material.set_shader_param(&"ground_weights", ImageTexture.create_from_image(_weights(control)))
+	var weights := _weights(control)
+	weights.generate_mipmaps()      # lo shader legge il primo livello: un punto ogni 2 m, i bordi si sciolgono senza letture in più
+	material.set_shader_param(&"ground_weights", ImageTexture.create_from_image(weights))
 
 
 ## Pesi di erba, terra, sottobosco e ghiaia nei quattro canali; quello che manca a 1 è roccia. In ogni punto Terrain3D ha due texture

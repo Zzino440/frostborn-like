@@ -89,6 +89,57 @@ func _rain(ambience: Node3D, day: Resource) -> void:
 	sounds.free()
 
 
+## I fasci di luce: solo al tramonto, solo nei varchi (nessuno attraversa una chioma), spenti a qualità Bassa.
+func _shafts() -> void:
+	var settings = root.get_node("Settings")
+	var quality: int = settings.get_quality()
+	settings.set_quality(1)
+	var place = load("res://data/places/place_pine_forest.tres")
+	var map = place.map_scene.instantiate()
+	load("res://game/world/zones/zone_rules.gd").prepare(map, place)
+	root.add_child(map)
+	await process_frame
+	map.lay_snow()
+	var shafts = map.get_node("SunShafts")
+	var sky = map.get_node("Ambience")
+	sky.set_atmosphere(load("res://data/world/light/overcast.tres"))
+	for i in shafts.WARM_UP + 2: await process_frame
+	_check(not shafts.visible and shafts._laid_at > 0.0, "col coperto niente fasci, ma i varchi sono già cercati")
+	sky.set_atmosphere(load("res://data/world/light/sunset.tres"))
+	shafts._process(0.0)
+	var beams: MultiMesh = shafts._beams.multimesh
+	_check(shafts.visible and beams.instance_count >= 5 * shafts.EACH, "al tramonto si vedono: %d varchi" % (beams.instance_count / shafts.EACH))
+	var up: Vector3 = sky.get_node("Sun").global_basis.z
+	var trees: Array[Vector3] = []
+	for tree in map.find_children("*", "ResourceNode", true, false):
+		if tree.falls: trees.append(tree.global_position)
+	var blocked := 0
+	for spot: Vector3 in shafts.spots:      # non dal MultiMesh: senza finestra dà tutto a zero
+		blocked += int(shafts._crowns_near(spot, up / up.y, trees) == 0)
+	_check(blocked == 0 and shafts.spots.size() * shafts.EACH == beams.instance_count, "ogni fascio passa in un varco fra le chiome (%d no)" % blocked)
+	settings.set_quality(0)
+	shafts._process(0.0)
+	_check(not shafts.visible, "a qualità Bassa niente fasci")
+	settings.set_quality(quality)
+	map.free()
+
+
+## La nebbia di profondità si vede dalla camera di gioco (suolo fino a ~21 m) e arretra con la camera quando si allontana.
+func _haze(ambience: Node3D, env: Environment) -> void:
+	_check(env.fog_depth_begin < 13.0 and env.fog_depth_end < 40.0, "la nebbia comincia dentro l'inquadratura (%.1f–%.1f m)" % [env.fog_depth_begin, env.fog_depth_end])
+	var camera = load("res://game/player/player_camera.gd").new()
+	root.add_child(camera)
+	camera.make_current()
+	var near := env.fog_depth_begin
+	camera.distance = 26.0
+	ambience._process(0.0)
+	_check(is_equal_approx(env.fog_depth_begin, near + 13.5), "costruendo, con la camera lontana, arretra (%.1f m)" % env.fog_depth_begin)
+	camera.distance = 12.5
+	ambience._process(0.0)
+	_check(is_equal_approx(env.fog_depth_begin, near), "e poi torna")
+	camera.free()
+
+
 func _run() -> void:
 	root.get_node("SaveGame").enabled = false
 	var day = load("res://data/world/light/overcast.tres")
@@ -120,6 +171,8 @@ func _run() -> void:
 			and is_equal_approx(env.ambient_light_energy, 0.9), "tumulo: la sua luce, senza chiarore del PG")
 	ambience.apply(4)
 	_check(is_equal_approx(sun.light_energy, day.sun_energy), "e si torna all'aperto")
+	_haze(ambience, env)
+	await _shafts()
 	var seasons = root.get_node("Seasons")
 	var pine = load("res://data/places/place_pine_forest.tres")
 	seasons.days = 0

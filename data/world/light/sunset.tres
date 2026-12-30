@@ -6,11 +6,14 @@
 script = ExtResource("1")
 sun_elevation = 26.0
 sun_color = Color(1, 0.76, 0.55, 1)
-sun_energy = 1.2
+sun_energy = 2.5
 ambient_color = Color(0.42, 0.47, 0.66, 1)
-air_tint = Color(0.92, 0.84, 0.8, 1)
+air_tint = Color(1.02, 0.83, 0.8, 1)
 fog_reach = 0.9
 player_glow = 0.6
 fire = 1.2
-ambient_energy = 1.15
+ambient_energy = 1.2
 shadow_opacity = 0.85
+contrast = 1.16
+saturation = 1.02
+shafts = 1.0
