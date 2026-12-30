@@ -1,6 +1,6 @@
 """Bastone del drago, l'epico del mago (`weapon_staff_cinder`), compagno della veste della brace: frassino bruciato che diventa un drago da prua di nave
-lunga. Il collo a scaglie di carbone gira attorno alla brace e la testa le sta sopra, a fauci aperte; sulla schiena le lame della corona, sull'asta lingue
-di fuoco orlate di bronzo che ardono di più verso l'alto (e quando il colpo si carica). Puntale, anelli e bronzo vengono da staff_seer.py; comandi: staves.py."""
+lunga. Il collo a scaglie di carbone gira attorno alla brace, la zampa la artiglia e la testa le sta sopra, a fauci aperte. Il drago è una bestia vera, non un
+ornamento (l'utente, 2026-12-30: il primo «sembra un giocattolo»): cranio a cuneo, arcate sugli occhi, corna e spine tutte diverse. Sull'asta lingue di fuoco orlate di bronzo che ardono di più verso l'alto (e quando il colpo si carica). Puntale, anelli e bronzo vengono da staff_seer.py; comandi: staves.py."""
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial import cKDTree
@@ -9,7 +9,7 @@ import staff_seer as S
 import staves
 from gown import RUNES, strokes
 from paint import flat, mix, rgb
-from sdf import F, V, egg, fbm, join, limb, noise, ring, smooth
+from sdf import F, V, cells, egg, fbm, join, limb, noise, ring, smooth
 from staves import coal, cracks, embers, finish, grain, line, span, stick, strand, turning, wrapped
 
 ALSO = (staves, S)
@@ -124,7 +124,7 @@ def sleeve(p):
 # --- il collo: una curva che gira attorno alla brace ---------------------------------------------------------------------------------------------
 
 def _spine():
-    dots = np.array([(0, 1.312), (0, 1.350), (.007, 1.392), (.036, 1.440), (.074, 1.490), (.099, 1.550), (.102, 1.616), (.081, 1.678), (.037, 1.717), (-.016, 1.722)])
+    dots = np.array([(0, 1.312), (0, 1.350), (.007, 1.392), (.036, 1.440), (.076, 1.490), (.104, 1.550), (.108, 1.618), (.088, 1.684), (.044, 1.728), (-.012, 1.738)])
     way = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(dots, axis=0), axis=1))])
     fine = np.linspace(0, way[-1], 1400)
     c = PchipInterpolator(way, dots)(fine)
@@ -141,7 +141,7 @@ def _spine():
 SPINE, ALONG, RUN = _spine()
 SPINES = cKDTree(SPINE)
 LONG = float(RUN[-1])
-BODY = line([(0, .0172), (.035, .0178), (.10, .0236), (.18, .0256), (.28, .0238), (.38, .0212), (LONG, .0205)])
+BODY = line([(0, .0172), (.035, .0190), (.10, .0246), (.17, .0264), (.26, .0238), (.34, .0214), (.40, .0220), (LONG, .0250)])        # petto pieno, gola più stretta, e di nuovo grosso alla nuca
 
 
 def neck_at(p):
@@ -153,14 +153,7 @@ def neck_at(p):
     return RUN[i] + ds, r[:, 0] * t[:, 1] - r[:, 1] * t[:, 0], p[:, 0]
 
 
-def on_neck(s, out, x=0.0):
-    i = int(np.searchsorted(RUN, s))
-    t = ALONG[min(i, len(RUN) - 1)]
-    c = SPINE[min(i, len(RUN) - 1)] + out * np.array([t[1], -t[0]])
-    return x, float(c[0]), float(c[1])
-
-
-def scales(s, a, n=10, tall=.0200):
+def scales(s, a, n=12, tall=.0170):
     """Scaglie a punta, una fila sfalsata sull'altra, la punta verso la coda: quanto sporgono (0–1), dove si è nella scaglia (0 in mezzo, 1 sull'orlo), quale."""
     best, core, who = np.zeros(len(s), F), np.ones(len(s), F), np.zeros(len(s), F)
     for k in (0, 1):
@@ -168,102 +161,118 @@ def scales(s, a, n=10, tall=.0200):
         t = s / tall - row                                                               # 0 in punta, 1 alla radice
         turn = a / (2 * np.pi) * n + .5 * (row * 2 % 2)
         side = np.abs(turn % 1.0 - .5) / np.maximum(.55 * np.clip(t * 1.25 + .02, 0, 1) ** .72, .02)
-        high = np.where(side < 1, 1.0 - .72 * t - .20 * side, 0)
+        high = np.where(side < 1, 1.0 - .72 * t - .34 * side, 0)
         core, who, best = np.where(high > best, side, core), np.where(high > best, np.floor(turn) * 7.3 + row * 3.1, who), np.maximum(best, high)
     return best, core, who
 
 
 def belly(a):
     """Dove il collo guarda la brace: lì ha le piastre larghe del ventre (0–1)."""
-    return smooth(.78, .66, np.abs(a))
+    return smooth(.84, .72, np.abs(a))
+
+
+def plates(s, a):
+    """Le piastre del ventre, storte e una sull'altra: dove si è in quella (0 in basso, 1 in cima)."""
+    return (s / .0140 + .55 * a * a + .16 * np.sin(s * 210)) % 1.0
 
 
 def neck(p):
     s, out, x = neck_at(p)
+    x, out = x * 1.10, out * .94                                                          # più alto che largo, come un collo di bestia
     far = np.hypot(out, x)
-    r = BODY(np.clip(s, 0, LONG))[0]
     a = np.arctan2(x, -out)
+    r = BODY(np.clip(s, 0, LONG))[0] * (1 + .05 * np.sin(s * 34 + 1) * smooth(.8, 2.0, np.abs(a)))
     if D:
-        high, core, _ = scales(s, a)
+        high, core, who = scales(s, a)
         low = belly(a)
-        plate = (s / .0125) % 1.0
-        r = r + (1 - low) * (.0046 * high - .0018 + .0006 * smooth(.25, .0, core) * (high > 0)) + low * (.0022 * plate - .0010)
-        r = r - .0004 * smooth(.09, .02, cracks(p, .011, 5))
-    return np.maximum(far - r, np.maximum(-s, s - LONG - .012)) * .72
+        big = .75 + .5 * (np.sin(who * 12.9) * .5 + .5)
+        keel = smooth(.20, .0, core) * (high > 0)
+        r = r + (1 - low) * (.0042 * high * big - .0016 + .0011 * keel) + low * (.0030 * (1 - plates(s, a)) - .0012)
+        r = r - .0005 * smooth(.09, .02, cracks(p, .009, 5)) + .0005 * (noise(p, .004, 3) - .5)
+    return np.maximum(far - r, np.maximum(-s, s - LONG - .012)) * .70
 
 
-#          lungo il collo, altezza, larghezza, quanto si piega verso la coda (gradi)
-BLADES = [(.070, .026, .0200, 40), (.108, .036, .0250, 40), (.150, .047, .0300, 40), (.196, .057, .0340, 40), (.245, .064, .0360, 41), (.295, .066, .0360, 42), (.344, .060, .0330, 44), (.388, .049, .0280, 46), (.424, .036, .0220, 48)]
-LEAF = ([-.35, 0, .20, .52, .80, 1.0], [1.0, .98, .80, .70, .36, .0])                                     # le punte della corona, col piede largo: strette lì sembravano foglie attaccate
+#          lungo il collo, altezza, larghezza al piede: spine d'osso, una grande e una piccola
+THORNS = [(0.052, 0.014, 0.013), (0.078, 0.025, 0.016), (0.102, 0.017, 0.013), (0.130, 0.042, 0.020), (0.156, 0.020, 0.015), (0.186, 0.052, 0.024), (0.214, 0.025, 0.016), (0.246, 0.061, 0.026), (0.276, 0.029, 0.018), (0.308, 0.064, 0.027), (0.338, 0.030, 0.018), (0.369, 0.058, 0.025), (0.397, 0.026, 0.016), (0.424, 0.045, 0.021)]
 
 
-def _blades():
+def _thorns():
+    """Di ogni spina i tre pezzi della curva: centro, direzione del dorso, mezza larghezza."""
     out = []
-    for s, tall, wide, lean in BLADES:
+    for k, (s, tall, wide) in enumerate(THORNS):
         i = int(np.searchsorted(RUN, s))
-        t, c = ALONG[i], SPINE[i]
+        t, c = ALONG[i].astype(float), SPINE[i].astype(float)
         n = np.array([t[1], -t[0]])
-        k = np.radians(lean)
-        up = n * np.cos(k) - t * np.sin(k)                                               # verso la punta, piegata verso la coda
-        out.append((c + n * (float(BODY(np.array([s]))[0][0]) - .003), up, np.array([up[1], -up[0]]), tall, wide))
+        lean = np.radians(26 + 5 * np.sin(k * 2.3))
+        root = c + n * (float(BODY(np.array([s]))[0][0]) / .94 - .004)
+        dots = []
+        for w in (0, .36, .72, 1.0):                                                      # si piega sempre di più verso la coda
+            b = lean + w * .55
+            dots.append(root + (n * np.cos(b) - t * np.sin(b)) * tall * w)
+        out.append((np.array(dots), t, wide / 2 * np.array([1.0, .62, .32, .0])))
     return out
 
 
-CREST = _blades()
+CREST = _thorns()
 
 
-def crest_at(p):
-    """La lama più vicina: distanza dal suo contorno (sotto zero = dentro) e quanto si è in alto (0–1)."""
-    best, high = np.full(len(p), 9.0, F), np.zeros(len(p), F)
-    for root, up, side, tall, wide in CREST:
-        q = p[:, 1:] - root.astype(F)
-        w, u = q @ up.astype(F) / tall, q @ side.astype(F)
-        d = np.maximum(np.abs(u) - np.interp(w, *LEAF).astype(F) * wide * .62, (np.abs(w - .35) - .65) * tall)
-        high, best = np.where(d < best, w, high), np.minimum(best, d)
-    return best, high
-
-
-def blades():
-    """Le lame fatte a mano (28 triangoli l'una): così sottili la riduzione le perdeva. Le due facce non hanno punti in comune, per la luce."""
+def spines():
+    """Le spine fatte a mano (20 triangoli l'una): lama davanti, dorso largo dietro."""
     v, t = [], []
-    steps = (-.22, .20, .52, .80)
-    for root, up, side, tall, wide in CREST:
-        for face in (1, -1):
-            b = len(v)
-            for w in steps:
-                half = np.interp(w, *LEAF) * wide * .62
-                for u, x in ((-half, .0007), (0, .0046), (half, .0007)):
-                    v.append((face * x, *(root + up * w * tall + side * u)))
-            v.append((0, *(root + up * tall)))
-            quads = [(b + 3 * i + k, b + 3 * i + k + 1, b + 3 * i + k + 4, b + 3 * i + k + 3) for i in range(len(steps) - 1) for k in (0, 1)]
-            tris = [q for a, c, d, e in quads for q in ((a, c, d), (a, d, e))] + [(b + 9 + k, b + 10 + k, b + 12) for k in (0, 1)]
-            t += [q if face > 0 else q[::-1] for q in tris]
-    v, t = np.array(v, F), np.array(t, np.int32)
-    out = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])[:, 0] * v[t].mean(1)[:, 0] < 0                                      # tutte rivolte in fuori
+    for dots, way, half in CREST:
+        b = len(v)
+        for c, h in zip(dots[:3], half):
+            v += [(0, *(c + way * h)), (h * .52, *(c - way * h * .25)), (0, *(c - way * h)), (-h * .52, *(c - way * h * .25))]
+        v.append((0, *dots[3]))
+        for i in range(2):
+            for k in range(4):
+                a, c, d, e = b + 4 * i + k, b + 4 * i + (k + 1) % 4, b + 4 * i + 4 + (k + 1) % 4, b + 4 * i + 4 + k
+                t += [(a, c, d), (a, d, e)]
+        t += [(b + 8 + k, b + 8 + (k + 1) % 4, b + 12) for k in range(4)]
+    return outward(np.array(v, F), np.array(t, np.int32), [np.concatenate([np.zeros((4, 1)), d], 1) for d, _, _ in CREST])
+
+
+def outward(v, t, axes):
+    """Le facce tutte rivolte in fuori, dalla linea di mezzo più vicina."""
+    a = np.concatenate([x[:-1] + (x[1:] - x[:-1]) * k for x in axes for k in (0, .5, 1)])
+    mid = v[t].mean(1)
+    near = a[cKDTree(a).query(mid)[1]]
+    out = (np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]) * (mid - near)).sum(1) < 0
     t[out] = t[out][:, ::-1]
     return v, t
 
 
+def crest_at(p):
+    """La spina più vicina: distanza e quanto si è in alto (0–1)."""
+    best, high = np.full(len(p), 9.0, F), np.zeros(len(p), F)
+    q = p * V(1.7, 1, 1)
+    for dots, _, half in CREST:
+        for i in range(3):
+            a, b = (0, *dots[i]), (0, *dots[i + 1])
+            d = limb(q, a, b, max(half[i], .0005) * .92, max(half[i + 1], .0005) * .92)
+            ab = V(*b) - V(*a)
+            w = (i + np.clip((q - V(*a)) @ ab / (ab @ ab), 0, 1)) / 3
+            high, best = np.where(d < best, w, high), np.minimum(best, d)
+    return best, high
+
+
 def crest(p):
-    d, _ = crest_at(p)
-    thick = .0010 + .0034 * smooth(.0, -.0085, d)
-    if D:
-        thick = thick + .0009 * smooth(.0, -.0006, d) * smooth(-.0030, -.0022, d) - .0007 * smooth(-.0034, -.0042, d)
-    return np.maximum(d, np.abs(p[:, 0]) - thick) * .8
+    d, w = crest_at(p)
+    return (d - D * .0006 * (noise(p, .0035, 3) - .5)) * .6
 
 
 # --- la testa ----------------------------------------------------------------------------------------------------------------------------------
-# Di profilo, stesa dritta: `s` va dalla nuca al naso, `h` è sopra la linea delle fauci, `x` di lato.
+# Di profilo, stesa dritta: `s` va dalla nuca al naso, `h` è sopra la linea delle fauci, `x` di lato. Un cuneo: largo agli zigomi, stretto al muso.
 
-DOWN = np.radians(17)
-NAPE = V(0, -.012, 1.722)
+DOWN = np.radians(20)
+NAPE = V(0, -.010, 1.736)
 FORWARD, OVER = V(0, -np.cos(DOWN), -np.sin(DOWN)), V(0, -np.sin(DOWN), np.cos(DOWN))
 #                     s,     sopra,  sotto, mezza larghezza
-UPPER = np.array([(-.030, .0190, -.0210, .0200), (.000, .0250, -.0200, .0235), (.022, .0285, -.0150, .0255), (.040, .0245, -.0085, .0232), (.056, .0150, -.0060, .0178), (.080, .0100, -.0050, .0146),
-                  (.104, .0118, -.0052, .0150), (.122, .0112, -.0062, .0140), (.134, .0050, -.0070, .0100), (.140, .0000, -.0060, .0060)])
-HINGE, GAPE = (.012, -.0150), np.radians(30)
-LOWER = np.array([(-.012, .0060, -.0120, .0170), (.015, .0040, -.0120, .0190), (.045, .0022, -.0100, .0160), (.075, .0022, -.0085, .0128), (.094, .0040, -.0080, .0108), (.106, .0040, -.0050, .0060)])
-EYE_AT = (.0350, .0100)
+UPPER = np.array([(-.040, .0210, -.0280, .0215), (-.006, .0300, -.0290, .0290), (.024, .0325, -.0230, .0325), (.046, .0265, -.0130, .0295), (.064, .0190, -.0085, .0240), (.090, .0148, -.0070, .0204),
+                  (.120, .0126, -.0070, .0174), (.144, .0110, -.0080, .0148), (.160, .0068, -.0112, .0110), (.170, .0000, -.0128, .0054)])
+HINGE, GAPE = (.006, -.0210), np.radians(25)
+LOWER = np.array([(-.018, .0080, -.0170, .0220), (.014, .0045, -.0180, .0258), (.048, .0010, -.0135, .0200), (.082, .0008, -.0110, .0156), (.108, .0035, -.0115, .0140), (.124, .0075, -.0080, .0085)])
+EYE_AT = (.0470, .0095)
 
 
 def skull(p):
@@ -286,52 +295,33 @@ def on_jaw(x, s, h):
     return on_skull(x, HINGE[0] + s * c + h * n, HINGE[1] - s * n + h * c)
 
 
-def slab(x, s, h, table, power=2.6):
-    """Un muso fatto di sezioni: sopra, sotto e largo lungo `s`."""
+def slab(x, s, h, table, power=2.3, roof=.45):
+    """Un muso fatto di sezioni: sopra, sotto e largo lungo `s`; in cima si stringe di `roof`."""
     top, low, wide = (np.interp(s, table[:, 0], table[:, k]).astype(F) for k in (1, 2, 3))
     tall, mid = (top - low) / 2, (top + low) / 2
     t = (h - mid) / tall
-    wide = wide * (1 - .28 * np.clip(t, 0, 1.2) ** 2)
+    wide = wide * (1 - roof * np.clip(t + .25, 0, 1.3) ** 1.6 / 1.43)
     f = ((x / wide) ** power + np.abs(t) ** power) ** (1 / power)
     return np.maximum((f - 1) * np.minimum(wide, tall) * .8, np.maximum(table[0, 0] - s, s - table[-1, 0]))
 
 
 def almond(s, h):
-    """L'occhio, cattivo: scende verso il naso. Sotto 1 = dentro."""
-    u = (s - EYE_AT[0]) / .0092
-    v = (h - EYE_AT[1] + .42 * (s - EYE_AT[0])) / .0050
+    """L'occhio, piccolo e infossato: scende verso il naso. Sotto 1 = dentro."""
+    u = (s - EYE_AT[0]) / .0086
+    v = (h - EYE_AT[1] + .45 * (s - EYE_AT[0])) / .0046
     return np.abs(v) + np.minimum(u * u, 4)
 
 
-def _fangs(low):
-    """Le zanne di una metà: quattro grandi davanti e i denti dietro. Radice, punta, grossezza."""
-    on = on_jaw if low else on_skull
-    way = 1 if low else -1
-    rows = ((.088, .0092, .0185, .0032), (.070, .0110, .0105, .0026), (.054, .0126, .0095, .0025)) if low else ((.124, .0102, .0205, .0034), (.106, .0120, .0110, .0027), (.090, .0118, .0120, .0027), (.074, .0126, .0105, .0026))
-    base = -.001 if low else -.0025
-    return [(on(x, s, base), on(x * .96, s - .0035, base + way * long), big) for s, x, long, big in rows]
+def path(q, dots, on, k=.003):
+    d = np.full(len(q), 9.0, F)
+    for (*a, ra), (*b, rb) in zip(dots, dots[1:]):
+        d = join(d, limb(q, on(*a), on(*b), ra, rb), k)
+    return d
 
 
-FANGS = _fangs(False) + _fangs(True)
-
-
-def spikes(sides=4):
-    """Le zanne fatte a mano: una punta a quattro facce l'una."""
-    v, t = [], []
-    for mirror in (1, -1):
-        for a, b, big in FANGS:
-            a, b = np.array(a, float), np.array(b, float)
-            way = (b - a) / np.linalg.norm(b - a)
-            u = np.cross(way, (1, 0, 0))
-            u /= np.linalg.norm(u)
-            w = np.cross(way, u)
-            k = len(v)
-            for i in range(sides):
-                c = i * 2 * np.pi / sides
-                v.append((a + (u * np.cos(c) + w * np.sin(c)) * big * 1.15) * (mirror, 1, 1))
-            v.append(b * (mirror, 1, 1))
-            t += [(k + i, k + (i + 1) % sides, k + sides)[::mirror] for i in range(sides)]
-    return np.array(v, F), np.array(t, np.int32)
+BROW = [(.0110, .0720, .0125, .0044), (.0215, .0520, .0200, .0062), (.0275, .0290, .0255, .0066), (.0320, .0060, .0350, .0010)]        # l'arcata, che finisce in una punta
+CHEEK = [(.0195, .0700, -.0020, .0050), (.0290, .0420, -.0030, .0078), (.0330, .0140, -.0080, .0092), (.0345, -.0140, -.0100, .0070)]
+RIDGE = ((.018, .0300, .0110), (.040, .0265, .0100), (.060, .0195, .0095), (.080, .0160, .0080), (.099, .0135, .0066))                  # le punte in fila sul naso: dove, quota, altezza
 
 
 def head(p):
@@ -339,108 +329,184 @@ def head(p):
     x, s, h = skull(p)
     js, jh = jaw(s, h)
     d = slab(x, s, h, UPPER)
-    d = join(d, limb(q, on_skull(.0170, .0120, .0190), on_skull(.0168, .0500, .0135), .0072, .0042), .005)                               # l'arcata, che ombreggia l'occhio
-    d = join(d, limb(q, on_skull(.0090, .1060, .0090), on_skull(.0092, .1220, .0095), .0062, .0066), .004)                               # le narici, gonfie
-    d = join(d, limb(p, on_skull(0, .1200, .0100), on_skull(0, .1330, .0230), .0062, .0040), .005)                                       # il ricciolo sul naso, da prua
-    d = join(d, limb(p, on_skull(0, .1330, .0230), on_skull(0, .1260, .0345), .0040, .0010), .002)
-    d = join(d, limb(q, on_skull(.0205, .0060, -.0120), on_skull(.0290, -.0230, -.0080), .0105, .0030), .006)                            # la guancia, che finisce a punta
-    low = slab(x, js, jh, LOWER)
-    low = join(low, limb(p, on_jaw(0, .090, -.0050), on_jaw(0, .078, -.0300), .0056, .0008), .004)                                       # la barba, tre punte
-    low = join(low, limb(q, on_jaw(.0090, .050, -.0060), on_jaw(.0110, .030, -.0270), .0052, .0008), .004)
-    d = join(d, low, .003)
+    d = join(d, path(q, CHEEK, on_skull), .007)
+    d = -join(-d, egg(q, on_skull(.0315, *EYE_AT), (.0085, .0125, .0085)), .004)                                                      # l'orbita
+    d = join(d, egg(q, on_skull(.0225, *EYE_AT), (.0050, .0078, .0060)), .002)
+    d = join(d, path(q, BROW, on_skull), .004)
+    d = join(d, limb(q, on_skull(.0088, .1120, .0095), on_skull(.0094, .1440, .0092), .0046, .0056), .005)                             # le narici, gonfie
+    d = join(d, limb(q, on_skull(.0145, .1400, -.0060), on_skull(.0135, .1500, -.0080), .0050, .0050), .005)                           # il labbro sopra le zanne
+    for at, high, tall in RIDGE:
+        d = join(d, limb(p, on_skull(0, at, high - .003), on_skull(0, at - tall * .9, high + tall * .8), tall * .52, .0008), .004)
+    low = slab(x, js, jh, LOWER, 2.4, -.12)
+    low = join(low, egg(q, on_jaw(.0185, .0060, -.0040), (.0120, .0260, .0170)), .008)                                                 # il muscolo della mascella
+    for at, big in ((.108, .0060), (.084, .0048), (.058, .0044)):                                                                      # le punte sotto il mento
+        low = join(low, limb(p, on_jaw(0, at, -.0070), on_jaw(0, at - .020, -.0125 - big * 2.6), big, .0008), .004)
+    d = join(d, low, .005)
     if D:
-        side = smooth(.009, .013, x)
+        side = smooth(.009, .014, x)
         eye = almond(s, h)
-        d = d + side * (.0024 * smooth(1.5, 1.05, eye) - .0030 * np.sqrt(np.clip(1 - eye, 0, 1)))
-        d = d + .0034 * smooth(1.0, .4, np.hypot((s - .1190) / .0046, (h - .0100) / .0030)) * smooth(.005, .009, x)                       # il buco del naso
-        high, core, _ = scales(s * -1 + .4, np.arctan2(p[:, 0], h), 11, .0150)
-        back = smooth(.030, .008, s) * (js < .016)
-        d = d - back * (.0030 * high - .0012)
-        d = d + .0011 * smooth(.0011, .0004, np.abs(lip(s, h, js, jh))) * side
-        d = d + .0012 * smooth(.0012, .0004, np.abs((s * 1.0 + h * .5) % .0125 - .00625)) * smooth(.052, .060, s) * smooth(.112, .104, s) * smooth(.0040, .0075, h)      # le rughe del muso
-        d = d + .0005 * (grain(p) - .5)
-    return d * .72
+        d = d + side * (.0014 * smooth(1.55, 1.10, eye) - .0016 * np.sqrt(np.clip(1 - eye, 0, 1)))
+        d = d + .0040 * smooth(1.0, .3, np.hypot((s - .1500 + .3 * (h - .0095)) / .0048, (h - .0100) / .0024)) * smooth(.006, .010, x)     # il buco del naso
+        edge, who, lips = hided(p, x, s, h, js, jh)
+        d = d - .0017 * smooth(.02, .30, edge) * (.6 + .8 * who) + .0010
+        d = d - .0012 * lips
+        d = d + .0008 * smooth(.0010, .0003, np.abs(lip(s, h, js, jh))) * side
+        d = d + .0005 * (noise(p, .0030, 4) - .5)
+    return d * .66
+
+
+def hided(p, x, s, h, js, jh):
+    """Le placche della testa, irregolari: larghe sulla fronte e piccole sulle guance. Distanza dalla fessura, un numero per placca (0–1), le squame in fila sulle labbra (0–1)."""
+    q = p + (np.stack([noise(p, .012, 3), noise(p, .012, 5), noise(p, .012, 8)], 1) - .5) * .005
+    big = smooth(.006, .020, h) * smooth(.090, .060, s) * smooth(.022, .014, x)
+    a1, a2 = cells(q * V(1, .78, 1), .0070, 4)
+    b1, b2 = cells(q * V(1, .70, 1), .0125, 7)
+    edge = (a2 - a1) * (1 - big) + (b2 - b1) * big
+    who = noise(p, .0065, 11)
+    up = smooth(.0062, .0046, np.abs(h + .0025)) * (s > .055) * (s < .162) * (jh > .0)
+    low = smooth(.0050, .0036, np.abs(jh + .0035)) * (js > .030) * (js < .118)
+    beads = np.sqrt(np.abs(np.sin(np.where(up > low, s, js) * np.pi / .0088)))
+    return edge, who, np.maximum(up, low) * beads
 
 
 def lip(s, h, js, jh):
-    """Il labbro: una riga incisa lungo le fauci."""
-    up = np.where((s > .030) & (s < .132), h + .0006, 9.0)
-    low = np.where((js > .020) & (js < .098), jh + .0030, 9.0)
+    """L'orlo delle labbra: una riga incisa lungo le fauci."""
+    up = np.where((s > .030) & (s < .164), h + .0072, 9.0)
+    low = np.where((js > .020) & (js < .120), jh - .0002, 9.0)
     return np.where(np.abs(up) < np.abs(low), up, low)
+
+
+def _fangs():
+    """Le zanne di una metà, tutte diverse e piegate indietro. Radice, mezzo, punta, grossezza."""
+    out = []
+    for low, on, table, rows in ((False, on_skull, UPPER, ((.160, .0100, .0026), (.146, .0230, .0040), (.130, .0095, .0026), (.115, .0135, .0030), (.100, .0085, .0025), (.086, .0110, .0027), (.072, .0070, .0023))),
+                                 (True, on_jaw, LOWER, ((.116, .0205, .0037), (.101, .0085, .0025), (.087, .0120, .0028), (.073, .0075, .0024), (.060, .0085, .0024)))):
+        way = 1 if low else -1
+        for s, tall, big in rows:
+            x = float(np.interp(s, table[:, 0], table[:, 3])) * (.80 if low else .84) - .0012
+            base = float(np.interp(s, table[:, 0], table[:, 1 if low else 2])) - way * .0022
+            out.append((on(x, s, base), on(x * 1.02, s - tall * .06, base + way * tall * .55), on(x * .96, s - tall * .32, base + way * tall), big))
+    return out
+
+
+FANGS = _fangs()
+
+
+def spikes(sides=4):
+    """Le zanne fatte a mano: una punta a quattro facce, piegata se è grande."""
+    v, t, axes = [], [], []
+    for mirror in (1, -1):
+        for a, m, b, big in FANGS:
+            a, m, b = (np.array(k, float) * (mirror, 1, 1) for k in (a, m, b))
+            way = (b - a) / np.linalg.norm(b - a)
+            u = np.cross(way, (1, 0, 0))
+            u /= np.linalg.norm(u)
+            w = np.cross(way, u)
+            rings = ((a, 1.15), (m, .72)) if big > .0028 else ((a, 1.15),)
+            for i, (c, k) in enumerate(rings):
+                v += [c + (u * np.cos(j * 2 * np.pi / sides) + w * np.sin(j * 2 * np.pi / sides)) * big * k for j in range(sides)]
+            v.append(b)
+            end = len(v) - 1
+            first = end - sides * len(rings)
+            for j in range(sides):
+                n = (j + 1) % sides
+                if len(rings) > 1:
+                    t += [(first + j, first + n, first + sides + n), (first + j, first + sides + n, first + sides + j)]
+                t.append((end - sides + j, end - sides + n, end))
+            axes.append(np.stack([a, m, b]))
+    return outward(np.array(v, F), np.array(t, np.int32), axes)
 
 
 def teeth(p):
     q = np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], 1)
     d = np.full(len(q), 9.0, F)
-    for a, b, big in FANGS:
-        d = np.minimum(d, limb(q, a, b, big, .0005))
+    for a, m, b, big in FANGS:
+        d = np.minimum(d, join(limb(q, a, m, big, big * .66), limb(q, m, b, big * .66, .0004), .001))
     return d
 
 
 def tongue(p):
-    """La lingua: una lingua di fuoco che esce dalla gola."""
-    dots = [(on_skull(0, .010, -.0150), .0085), (on_skull(0, .045, -.0270), .0080), (on_skull(0, .078, -.0350), .0068), (on_skull(0, .106, -.0330), .0052), (on_skull(0, .130, -.0210), .0024)]
-    q = p * V(.80, 1, 1)
-    d = np.full(len(p), 9.0, F)
-    for (a, ra), (b, rb) in zip(dots, dots[1:]):
-        d = join(d, limb(q, a, b, ra, rb), .003)
+    """La lingua, bassa nella mandibola, con la punta che si alza."""
+    dots = [(0, .000, .0080, .0095), (0, .035, .0085, .0088), (0, .068, .0070, .0072), (0, .094, .0100, .0052), (0, .113, .0175, .0014)]
+    q = p.copy()
+    q[:, 0] *= .95
+    d = path(q, dots, on_jaw)
+    if D:
+        d = d + .0010 * smooth(.0012, .0003, np.abs(p[:, 0]))
     return d
 
 
-HORN = [(.0150, -.004, 1.7430, .0098), (.0320, .022, 1.7600, .0094), (.0560, .052, 1.7720, .0082), (.0790, .086, 1.7840, .0066), (.0900, .124, 1.8040, .0046), (.0860, .158, 1.8350, .0010)]
-SPUR = [(.0200, -.006, 1.7180, .0072), (.0400, .014, 1.7170, .0060), (.0600, .038, 1.7250, .0038), (.0700, .062, 1.7420, .0008)]
-POINTS = (("TipL", HORN[-1][:3]), ("TipR", (-HORN[-1][0], *HORN[-1][1:3])))                                                              # dove arde quando parte il colpo forte (Staff)
-RINGS = ((1, .10), (2, .55))                                       # gli anelli di bronzo sul corno: tratto, dove
+#            di lato, lungo il cranio, sopra, grossezza
+HORN = [(.0180, .0020, .0240, .0125), (.0270, -.0260, .0370, .0122), (.0380, -.0580, .0470, .0104), (.0480, -.0920, .0500, .0082), (.0530, -.1240, .0540, .0058), (.0510, -.1500, .0680, .0032), (.0460, -.1640, .0850, .0006)]
+SIDE = [(.0270, .0000, .0080, .0088), (.0400, -.0280, .0130, .0076), (.0520, -.0580, .0130, .0052), (.0580, -.0840, .0200, .0006)]
+SPURS = ([(.0300, -.0060, -.0090, .0076), (.0420, -.0300, -.0090, .0052), (.0480, -.0530, -.0030, .0006)], [(.0260, -.0060, -.0240, .0066), (.0350, -.0280, -.0290, .0042), (.0390, -.0480, -.0270, .0006)],
+         [(.0100, -.0140, .0290, .0066), (.0125, -.0380, .0450, .0044), (.0120, -.0560, .0620, .0006)])
+_TIP = on_skull(*HORN[-1][:3])
+POINTS = (("TipL", tuple(float(i) for i in _TIP)), ("TipR", (-float(_TIP[0]), float(_TIP[1]), float(_TIP[2]))))                          # dove arde quando parte il colpo forte (Staff)
+
+
+def horn_at(p):
+    """Distanza dal corno più vicino e quanto si è verso la punta (0–1)."""
+    q = np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], 1)
+    best, high = np.full(len(p), 9.0, F), np.zeros(len(p), F)
+    for dots in (HORN, SIDE, *SPURS):
+        d = path(q, dots, on_skull, .004)
+        a, b = on_skull(*dots[0][:3]), on_skull(*dots[-1][:3])
+        w = np.clip((q - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+        high, best = np.where(d < best, w, high), np.minimum(best, d)
+    return best, high
 
 
 def horns(p):
-    q = np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], 1)
-    d = np.full(len(p), 9.0, F)
-    for line_ in (HORN, SPUR):
-        for a, b in zip(line_, line_[1:]):
-            d = join(d, limb(q, a[:3], b[:3], a[3], b[3]), .003)
+    d, w = horn_at(p)
     if D:
-        rib = np.sin(np.linalg.norm(q - V(*HORN[0][:3]), axis=1) * 1050)
-        d = d - .0007 * rib - .0008 * (noise(p * V(1, .5, 1), .006, 4) - .5)
+        ring = np.abs(np.sin(w * 46 * (1 - .35 * w) + 2 * noise(p, .010, 6)))
+        d = d - .0012 * (ring ** .6 - .5) * smooth(1.0, .55, w) - .0009 * (noise(p * V(1, .4, 1), .004, 4) - .5)
+    return d * .85
+
+
+# --- la zampa che artiglia la brace ---------------------------------------------------------------------------------------------------------------
+
+TOES = [np.radians(a) for a in (38, 142, -38, -142)]
+#      quota, lontananza dall'asse, grossezza: le nocche sporgono
+TOE = [(1.524, .008, .0092), (1.531, .028, .0074), (1.543, .0440, .0086), (1.566, .0545, .0064), (1.590, .0550, .0072), (1.600, .0535, .0058)]
+NAIL = [(1.598, .0540, .0058), (1.616, .0500, .0046), (1.632, .0400, .0026), (1.640, .0290, .0005)]
+
+
+def toe(p, dots, k=.003):
+    d = np.full(len(p), 9.0, F)
+    for a in TOES:
+        at = [(np.sin(a) * r, COAL[1] - np.cos(a) * r, z) for z, r, _ in dots]
+        for i in range(len(dots) - 1):
+            d = join(d, limb(p, at[i], at[i + 1], dots[i][2], dots[i + 1][2]), k)
     return d
 
-
-def horn_rings(p):
-    q = np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], 1)
-    d = np.full(len(p), 9.0, F)
-    for i, t in RINGS:
-        a, b = np.array(HORN[i]), np.array(HORN[i + 1])
-        c = a + (b - a) * t
-        way = (b - a)[:3] / np.linalg.norm((b - a)[:3])
-        h = (q - V(*c[:3])) @ V(*way)
-        far = np.linalg.norm(q - V(*c[:3]) - h[:, None] * V(*way), axis=1)
-        prof = c[3] + .0014 + .0018 * np.sqrt(np.maximum(1 - (h / .0052) ** 2, 0)) - D * .0010 * smooth(.0010, .0004, np.abs(h))
-        d = np.minimum(d, np.maximum(far - prof, np.abs(h) - .0052))
-    return d * .9
-
-
-# --- quello che tiene la brace ------------------------------------------------------------------------------------------------------------------
 
 def leg(p):
-    """La zampa del drago, a scaglie: esce dal petto e finisce nel polsino di bronzo."""
-    d = join(limb(p, (0, .012, 1.402), (0, -.010, 1.452), .0140, .0100), limb(p, (0, -.010, 1.452), (0, -.005, 1.512), .0100, .0090), .012)
+    """La zampa del drago: esce dal petto, il polso, le dita con le nocche."""
+    d = join(limb(p, (0, .016, 1.402), (0, -.012, 1.446), .0165, .0128), limb(p, (0, -.012, 1.446), (0, -.005, 1.500), .0128, .0092), .008)
+    d = join(d, egg(p, (0, -.004, 1.522), (.0165, .0165, .0120)), .007)
+    d = join(d, toe(p, TOE), .004)
     if D:
-        high, core, _ = scales(p[:, 2], np.arctan2(p[:, 0], -(p[:, 1] + .010)), 6, .0130)
-        d = d - .0030 * high + .0012
-    return d * .8
+        edge = np.subtract(*cells(p * V(1, 1, .8), .0068, 9)[::-1])
+        d = d - .0015 * smooth(.02, .30, edge) + .0008
+        wrinkle = np.abs((np.linalg.norm(p - V(*COAL), axis=1) - .046) % .0050 - .0025)
+        d = d + .0005 * smooth(.0010, .0003, wrinkle) * (p[:, 2] > 1.530)
+    return d * .75
 
 
-def claw(p):
-    """Il polsino di bronzo e i quattro artigli che reggono la brace."""
-    d = join(limb(p, (0, -.0065, 1.498), (0, -.0050, 1.520), .0118, .0135), egg(p, (0, -.004, 1.531), (.0235, .0235, .0085)), .004)
-    for k in range(4):
-        b = np.pi / 4 + k * np.pi / 2
-        dots = [(np.sin(b) * r, COAL[1] - np.cos(b) * r, z) for z, r in ((1.531, .018), (1.545, .0395), (1.572, .0500), (1.603, .0468), (1.632, .0315))]
-        for i, (m, n) in enumerate(zip(dots, dots[1:])):
-            d = join(d, limb(p, m, n, .0064 - .0012 * i, .0052 - .0012 * i + (.0010 if i < 2 else 0)), .002)                               # le nocche
+def nails(p):
+    return toe(p, NAIL, .002) - D * .0005 * (noise(p * V(1, 1, .4), .003, 4) - .5)
+
+
+def shackle(p):
+    """Il bracciale di bronzo al polso."""
+    q = p - V(0, -.0068, 1.4790)
+    r, z = np.hypot(q[:, 0], q[:, 1]), np.abs(q[:, 2])
+    prof = .0128 + .0022 * np.sqrt(np.maximum(1 - (z / .0068) ** 2, 0))
     if D:
-        d = d + .0010 * smooth(.0011, .0004, np.minimum(np.abs(p[:, 2] - 1.500), np.abs(p[:, 2] - 1.512))) - .0004 * noise(p, .004, 3)
-    return d
+        prof = prof - .0011 * smooth(.0011, .0004, np.abs(z - .0036))
+    return np.maximum(r - prof, z - .0068) * .9
 
 
 def ember(p):
@@ -553,107 +619,119 @@ def nearness(p):
     return smooth(.150, .050, np.linalg.norm(p - V(*COAL), axis=1))
 
 
-def scaly(p, high, core, who, close):
-    """Scaglie di carbone, ognuna un po' diversa, orlo consumato, e la brace che passa sotto."""
+def hide_of(p, tone, high):
+    """Pelle di drago: carbone caldo, ogni placca un po' diversa, cenere dove sporge."""
     n = len(p)
-    tone = .5 + .5 * np.sin(who * 12.9)
-    c = mix(flat(rgb(112, 90, 74), n), flat(rgb(70, 55, 46), n), tone) * (.70 + .45 * high)[:, None] * (.84 + .3 * noise(p, .003, 6))[:, None]
-    c = mix(c, flat(rgb(156, 136, 118), n), smooth(.70, .93, core) * smooth(1.01, .96, core) * (high > .1) * .50)
-    gap = np.maximum(smooth(.90, 1.02, core), smooth(.16, .02, high))
-    heat = gap * (.16 + .84 * close) * (.35 + .65 * smooth(.35, .62, fbm(p, .032, 8)))
-    return mix(c, flat(FIRE * .7, n), np.clip(heat * 1.6, 0, 1)), heat
+    c = mix(flat(rgb(104, 82, 66), n), flat(rgb(62, 49, 42), n), tone)
+    c = mix(c, flat(rgb(112, 58, 38), n), smooth(.52, .74, fbm(p, .045, 9)) * .45)                                                       # chiazze di ruggine
+    c = c * (.62 + .50 * high)[:, None] * (.84 + .3 * noise(p, .0028, 6))[:, None]
+    return mix(c, flat(rgb(170, 152, 132), n), smooth(.60, .82, noise(p, .010, 12)) * high * .30)
 
 
 def neck_paint(p, edge, deep, up):
     n = len(p)
     s, out, x = neck_at(p)
+    x, out = x * 1.10, out * .94
     a = np.arctan2(x, -out)
-    c, heat = scaly(p, *scales(s, a), nearness(p) * .8 + .1)
-    low, plate = belly(a), (s / .0125) % 1.0
-    under = mix(flat(rgb(122, 74, 44), n), flat(rgb(78, 46, 32), n), noise(p, .008, 4)) * (.60 + .55 * plate)[:, None]
+    high, core, who = scales(s, a)
+    close, alive = nearness(p), smooth(.42, .66, fbm(p, .036, 8))
+    c = hide_of(p, .5 + .5 * np.sin(who * 12.9), high)
+    c = mix(c, flat(rgb(168, 146, 122), n), smooth(.72, .93, core) * smooth(1.01, .96, core) * (high > .1) * .38)
+    heat = np.maximum(smooth(.92, 1.02, core), smooth(.12, .02, high)) * alive * (.10 + .75 * close)
+    low, plate = belly(a), plates(s, a)
+    under = mix(flat(rgb(132, 96, 68), n), flat(rgb(88, 58, 42), n), noise(p, .008, 4)) * (1.10 - .60 * plate)[:, None]
     c = mix(c, under, low)
-    heat = heat * (1 - low) + low * smooth(.20, .02, np.minimum(plate, 1 - plate)) * (.25 + .60 * nearness(p))
-    c, rough, metal, _ = finish(c, edge * .5, deep * (1 - .7 * np.clip(heat * 2, 0, 1)), rgb(170, 146, 122), .60, .45)
-    return c, rough, metal, np.clip(heat, 0, 1)
+    heat = heat * (1 - low) + low * smooth(.88, .98, plate) * (.12 + .60 * close) * (.25 + .75 * alive)
+    c, rough, metal, _ = finish(c, edge * .5, deep * (1 - .7 * np.clip(heat * 2, 0, 1)), rgb(180, 156, 130), .60, .42)
+    return mix(c, flat(FIRE * .8, n), np.clip(heat, 0, 1)), rough, metal, np.clip(heat, 0, 1)
 
 
 def leg_paint(p, edge, deep, up):
-    c, heat = scaly(p, *scales(p[:, 2], np.arctan2(p[:, 0], -(p[:, 1] + .010)), 6, .0130), nearness(p) * .8)
-    c, rough, metal, _ = finish(c, edge * .6, deep * .8, rgb(170, 146, 122), .60, .45)
-    return c, rough, metal, heat
+    n = len(p)
+    gap = np.subtract(*cells(p * V(1, 1, .8), .0068, 9)[::-1])
+    c = hide_of(p, noise(p, .008, 11), smooth(.02, .30, gap))
+    heat = smooth(.10, .02, gap) * nearness(p) * smooth(.45, .65, fbm(p, .020, 8)) * .55
+    c, rough, metal, _ = finish(c, edge * .6, deep * .8, rgb(180, 156, 130), .60, .45)
+    return mix(c, flat(FIRE * .8, n), heat), rough, metal, heat
 
 
 def head_paint(p, edge, deep, up):
     n = len(p)
     x, s, h = skull(p)
     js, jh = jaw(s, h)
-    side = smooth(.009, .013, x)
-    c, crack = charred(p, .0150, 3)
-    c = c * 1.25
-    high, core, who = scales(s * -1 + .4, np.arctan2(p[:, 0], h), 11, .0150)
-    back = smooth(.030, .008, s) * (js < .016)
-    k, k_heat = scaly(p, high, core, who, np.full(n, .35, F))
-    c = mix(c, k, back)
-    heat = k_heat * back + crack * (1 - back) * smooth(.50, .72, fbm(p, .030, 5)) * .42
-    c, rough, metal, _ = finish(c, edge * .95, deep * .85, rgb(176, 150, 124), .56, .62)
+    side = smooth(.009, .014, x)
+    gap, who, lips = hided(p, x, s, h, js, jh)
+    c = hide_of(p, who, smooth(.02, .30, gap)) * 1.10
+    c = mix(c, flat(rgb(150, 122, 94), n), lips * .45)
+    alive = smooth(.46, .68, fbm(p, .034, 5))
+    heat = smooth(.09, .02, gap) * alive * (.25 + .45 * smooth(.070, .0, s)) * smooth(.030, .010, h)                                    # la brace nelle fessure, verso la gola
+    c, rough, metal, _ = finish(c, edge * .85, deep * .95, rgb(192, 168, 140), .58, .58)
     mouth = mouth_in(s, h, js, jh, x)
-    c = mix(c, flat(rgb(92, 26, 14), n), mouth)
-    heat = np.maximum(heat * (1 - mouth), mouth * (.30 + .50 * smooth(.070, .010, s)))
-    on = smooth(.0016, .0009, np.abs(lip(s, h, js, jh) - .0002)) * side                                                                  # il labbro di bronzo
+    throat = smooth(.075, .015, s)
+    c = mix(c, mix(flat(rgb(112, 46, 34), n), flat(FIRE, n), throat) * (.75 + .4 * np.abs(np.sin(s * 520)))[:, None], mouth)
+    heat = np.maximum(heat * (1 - mouth), mouth * (.06 + .85 * throat ** 1.5))
+    nose = smooth(1.0, .3, np.hypot((s - .1500 + .3 * (h - .0095)) / .0048, (h - .0100) / .0024)) * smooth(.006, .010, x)
+    c, heat = mix(c, flat(rgb(24, 14, 11), n), nose * .9), np.maximum(heat, nose * .28)
     eye = almond(s, h)
-    brow = smooth(.0026, .0018, np.abs(h - EYE_AT[1] - .0086 + .30 * (s - EYE_AT[0]))) * smooth(.008, .014, s) * smooth(.056, .050, s) * smooth(.006, .010, x)       # e l'arcata
-    on = np.maximum(on, brow)
-    b, b_rough, b_metal, _ = S.bright(p, edge * .6, deep * .4, up)
-    c, rough, metal = mix(c, b, on), rough + (b_rough - rough) * on, metal + (b_metal - metal) * on
-    lid = smooth(2.2, 1.5, eye) * side
-    c = mix(c, flat(rgb(22, 15, 13), n), lid * .95)
+    lid = smooth(2.6, 1.4, eye) * side
+    c = mix(c, flat(rgb(20, 14, 12), n), lid * .92)
     ball = smooth(1.05, .85, eye) * side
-    slit = smooth(.0014, .0006, np.abs(s - EYE_AT[0]))
-    c = mix(c, mix(flat(rgb(255, 176, 70), n), flat(rgb(120, 28, 8), n), slit), ball)
-    return c, rough, metal, np.clip(np.maximum(heat * (1 - lid) * (1 - on), ball * (.92 - .75 * slit)), 0, 1)
+    slit = smooth(.0011, .0005, np.abs(s - EYE_AT[0]))
+    iris = mix(flat(rgb(250, 132, 30), n), flat(rgb(190, 50, 12), n), smooth(.2, .8, eye))
+    c = mix(c, mix(iris, flat(rgb(18, 8, 6), n), slit), ball)
+    return c, rough - .35 * ball, metal, np.clip(np.maximum(heat * (1 - lid), ball * (.80 - .30 * smooth(.2, .9, eye)) * (1 - slit)), 0, 1)
 
 
 def mouth_in(s, h, js, jh, x):
     """Dentro le fauci (0–1): il palato, il fondo e la mandibola di sopra."""
-    roof = smooth(-.0034, -.0046, h) * (s > .026) * (jh > .004)
-    floor = smooth(.0010, .0022, jh) * (js > .010) * (h < -.004)
-    return np.maximum(roof, floor) * smooth(.0165, .0125, x)
+    roof = smooth(-.0050, -.0064, h) * (s > .020) * (jh > .003)
+    floor = smooth(-.0004, .0010, jh) * (js > .004) * (h < -.004)
+    return np.maximum(roof, floor) * smooth(.0190, .0150, x - .12 * np.clip(.06 - s, 0, 1))
 
 
 def tooth(p, edge, deep, up):
+    """Avorio vecchio: scuro alla radice."""
     n = len(p)
-    return finish(mix(flat(rgb(226, 206, 168), n), flat(rgb(180, 148, 104), n), noise(p, .008, 3)), edge * .4, deep * .5, rgb(242, 228, 196), .42)
+    q = np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], 1)
+    w = np.min([np.linalg.norm(q - b, axis=1) / np.linalg.norm(b - a) for a, _, b, _ in FANGS], axis=0)
+    c = mix(flat(rgb(214, 192, 150), n), flat(rgb(112, 76, 48), n), smooth(.35, 1.0, w))
+    return finish(c * (.86 + .25 * noise(p * V(1, 1, .3), .002, 3))[:, None], edge * .3, deep * .4, rgb(232, 216, 180), .40)
 
 
 def flaming(p, edge, deep, up):
-    """Fuoco pieno: la lingua."""
+    """La lingua: carne scura, che arde verso la gola."""
     n = len(p)
-    tip = smooth(.030, .130, skull(p)[1])
-    return mix(flat(rgb(236, 120, 36), n), flat(rgb(255, 196, 96), n), tip), np.full(n, .8, F), np.zeros(n, F), .60 + .38 * tip
+    _, s, h = skull(p)
+    back = smooth(.085, .015, jaw(s, h)[0])
+    return mix(flat(rgb(136, 48, 36), n), flat(rgb(236, 120, 36), n), back) * (.8 + .3 * noise(p, .003, 5))[:, None], np.full(n, .45, F), np.zeros(n, F), .08 + .70 * back
+
+
+def bone(p, w, edge, deep):
+    """Corno: bruno e rigato alla radice, più chiaro a metà, annerito in punta."""
+    n = len(p)
+    c = mix(flat(rgb(92, 70, 54), n), flat(rgb(168, 140, 108), n), smooth(.05, .55, w))
+    c = mix(c, flat(rgb(54, 41, 35), n), smooth(.62, .95, w))
+    c = c * (.74 + .45 * fbm(p * V(1, .4, 1), .007, 6))[:, None]
+    return finish(c, edge * .7, deep, rgb(206, 182, 148), .50, .5)
 
 
 def horn_paint(p, edge, deep, up):
-    n = len(p)
-    q = np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], 1)
-    tip = np.minimum(np.linalg.norm(q - V(*HORN[-1][:3]), axis=1) / .085, np.linalg.norm(q - V(*SPUR[-1][:3]), axis=1) / .050)
-    c = mix(flat(rgb(64, 52, 46), n), flat(rgb(104, 84, 68), n), smooth(.4, .7, fbm(p * V(1, .5, 1), .012, 6)))
-    c = mix(c, flat(rgb(206, 96, 34), n), smooth(.55, .05, tip) * .8)
-    c, rough, metal, _ = finish(c, edge * .8, deep, rgb(178, 150, 120), .48, .5)
-    return c, rough, metal, smooth(.60, .0, tip) * .62
+    _, w = horn_at(p)
+    c, rough, metal, _ = bone(p, w, edge, deep)
+    heat = smooth(.12, .03, cracks(p, .0110, 3)) * smooth(.30, .02, w) * smooth(.45, .65, fbm(p, .025, 2)) * .45
+    return mix(c, flat(FIRE, len(p)), heat), rough, metal, heat
 
 
-def blade_paint(p, edge, deep, up):
-    """Le lame della cresta come quelle della corona: orlo di bronzo, ferro nero, e dentro la brace che scalda dal piede."""
-    n = len(p)
-    d, w = crest_at(p)
-    c = mix(flat(rgb(84, 74, 68), n), flat(rgb(54, 47, 44), n), noise(p, .006, 3))
-    core = smooth(-.0036, -.0050, d)
-    vein = smooth(.16, .03, cracks(p, .0100, 7))
-    heat = core * np.clip(1.05 - 1.15 * w, 0, 1) * (.35 + .65 * vein)
-    c = mix(c, flat(FIRE, n), np.clip(heat * 1.4, 0, 1))
-    b, b_rough, b_metal, _ = S.bright(p, edge * .35, deep * .4, up)
-    on = smooth(-.0034, -.0024, d)
-    return mix(c, b, on), .52 + (b_rough - .52) * on, .30 + (b_metal - .30) * on, heat * (1 - on) * .85
+def nail_paint(p, edge, deep, up):
+    return bone(p, smooth(1.596, 1.642, p[:, 2]), edge, deep)
+
+
+def thorn_paint(p, edge, deep, up):
+    """Le spine: osso annerito, con la brace che scalda il piede."""
+    _, w = crest_at(p)
+    c, rough, metal, _ = bone(p, .15 + .85 * w, edge * .6, deep * .6)
+    heat = smooth(.46, .04, w) * (.30 + .70 * smooth(.20, .03, cracks(p, .0085, 7))) * .75
+    return mix(c, flat(FIRE, len(p)), np.clip(heat * 1.2, 0, 1)), rough, metal, heat
 
 
 def garnet(p, edge, deep, up):
@@ -689,7 +767,7 @@ def coal_paint(p, edge, deep, up):
 
 def lights(name, q, n):
     """La luce della brace su quello che le sta attorno."""
-    if name not in ("neck_up", "head", "claw", "horns", "leg"):
+    if name not in ("neck_up", "head", "horns", "leg"):
         return np.zeros(len(q), F)
     way = V(*COAL) - q
     far = np.linalg.norm(way, axis=1)
@@ -703,27 +781,27 @@ PARTS = {
     "grip": ([(grip, "hide")], (-.028, -.028, .954), (.028, .028, 1.236), .0032, 64, "staff"),
     "collars": ([(S.collars, "bright")], (-.030, -.030, .944), (.030, .030, 1.246), .0024, 100, "staff"),
     "sleeve": ([(sleeve, "runed")], (-.030, -.030, 1.250), (.030, .030, 1.320), .0020, 100, "staff"),
-    "neck_up": ([(neck, "neck")], (-.036, -.036, 1.306), (.036, .140, 1.760), .0026, 360, "staff"),
-    "crest": ([(crest, "blade")], None, None, 0, 0, "staff"),
-    "head": ([(head, "head")], (-.036, -.170, 1.560), (.036, .030, 1.780), .0016, 780, "staff"),
+    "neck_up": ([(neck, "neck")], (-.036, -.036, 1.306), (.036, .144, 1.776), .0026, 440, "staff"),
+    "crest": ([(crest, "thorn")], None, None, 0, 0, "staff"),
+    "head": ([(head, "head")], (-.046, -.186, 1.540), (.046, .042, 1.800), .0015, 1250, "staff"),
     "teeth": ([(teeth, "tooth")], None, None, 0, 0, "staff"),
-    "tongue": ([(tongue, "flaming")], (-.020, -.160, 1.620), (.020, -.004, 1.740), .0013, 60, "staff"),
-    "horns": ([(horns, "horn"), (horn_rings, "bright")], (-.100, -.024, 1.700), (.100, .164, 1.842), .0020, 330, "staff"),
-    "leg": ([(leg, "leg")], (-.022, -.034, 1.380), (.022, .032, 1.526), .0020, 70, "staff"),
-    "claw": ([(claw, "bright")], (-.060, -.062, 1.480), (.060, .054, 1.642), .0019, 270, "staff"),
+    "tongue": ([(tongue, "flaming")], (-.020, -.160, 1.600), (.020, .000, 1.740), .0015, 60, "staff"),
+    "horns": ([(horns, "horn")], (-.070, -.024, 1.690), (.070, .176, 1.890), .0018, 620, "staff"),
+    "leg": ([(leg, "leg"), (nails, "nail")], (-.066, -.072, 1.380), (.066, .064, 1.648), .0016, 560, "staff"),
+    "shackle": ([(shackle, "bright")], (-.018, -.026, 1.468), (.018, .012, 1.490), .0012, 60, "staff"),
     "coal": ([(ember, "coal")], (-.050, -.050, 1.532), (.050, .042, 1.652), .0036, 88, "staff"),
     "stole": ([(stole, "stole")], (-.064, -.054, 1.100), (.030, .030, 1.356), .0016, 130, "staff"),
     "charms": ([(drops, "gem"), (chains, "bright")], (-.025, -.040, 1.176), (.050, .026, 1.352), .0014, 260, "staff"),
 }
-PAINT = {"ash": ash, "bright": S.bright, "runed": runed, "hide": hide, "neck": neck_paint, "blade": blade_paint, "head": head_paint, "tooth": tooth, "flaming": flaming, "leg": leg_paint, "horn": horn_paint, "coal": coal_paint, "stole": stole_paint, "gem": garnet}
+PAINT = {"ash": ash, "bright": S.bright, "runed": runed, "hide": hide, "neck": neck_paint, "thorn": thorn_paint, "nail": nail_paint, "head": head_paint, "tooth": tooth, "flaming": flaming, "leg": leg_paint, "horn": horn_paint, "coal": coal_paint, "stole": stole_paint, "gem": garnet}
 MADE = dict(zip(("foot", "shin", "thigh", None, "neck"), stick(lambda z: float(R(np.array([z]))[0][0]), (.088, .360, .645, .956, 1.234, 1.345))))
-MADE.update(crest=blades(), teeth=spikes())
+MADE.update(crest=spines(), teeth=spikes())
 UNSEEN = {"grip": lambda m, n: (np.abs(n[:, 2]) > .8) & ((m[:, 2] < .966) | (m[:, 2] > 1.224))}                                   # i tagli, coperti dagli anelli
 WHOLE = {"grip": lambda p: turning(p)[1] - .0210}
 ATLASES = {"staff": 1.0}
-DENSITY = {"foot": .90, "coal": 1.3, "head": 1.45, "teeth": .9, "horns": .85, "neck_up": 1.15, "crest": 1.15, "sleeve": 1.2}
-SHEETS = ("stole", "crest", "teeth")
-MIRRORED, FINE, THIN = (), tuple(PARTS), ("stole", "charms", "collars", "sleeve", "claw", "ferrule", "horns", "head", "teeth", "crest")
+DENSITY = {"foot": .90, "coal": 1.3, "head": 1.45, "teeth": .9, "horns": .85, "neck_up": 1.10, "crest": .85, "leg": .95, "sleeve": 1.2}
+SHEETS = ("stole",)
+MIRRORED, FINE, THIN = (), tuple(PARTS), ("stole", "charms", "collars", "sleeve", "shackle", "leg", "ferrule", "horns", "head", "teeth", "crest")
 NEAR = {"ferrule": ["ferrule", "foot"], "foot": ["foot", "ferrule"], "shin": ["shin"], "thigh": ["thigh", "collars"], "grip": ["grip", "collars"], "collars": ["grip", "collars"], "sleeve": ["sleeve", "stole"],
-        "neck": ["neck", "stole", "sleeve"], "neck_up": ["neck_up", "crest", "head", "claw"], "crest": ["crest", "neck_up"], "head": ["head", "horns", "neck_up"], "teeth": ["teeth"], "tongue": ["tongue"], "leg": ["leg", "neck_up", "claw"], "horns": ["horns", "head"],
-        "claw": ["claw", "coal", "neck_up"], "coal": ["claw"], "stole": ["stole", "neck"], "charms": ["charms", "neck"]}
+        "neck": ["neck", "stole", "sleeve"], "neck_up": ["neck_up", "crest", "head", "leg"], "crest": ["crest", "neck_up"], "head": ["head", "horns", "neck_up"], "teeth": ["teeth"], "tongue": ["tongue"], "leg": ["leg", "neck_up", "coal"], "shackle": ["shackle", "leg"], "horns": ["horns", "head"],
+        "coal": ["leg"], "stole": ["stole", "neck"], "charms": ["charms", "neck"]}
