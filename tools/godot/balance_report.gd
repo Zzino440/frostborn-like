@@ -68,6 +68,7 @@ const MILESTONES := [
 	["Spada del corvo", {&"weapon_sword_raven": 1}, 36.0, 56.0],
 	["Arco del corvo", {&"weapon_bow_raven": 1}, 38.0, 60.0],
 	["Bastone del cervo", {&"weapon_staff_stag": 1}, 38.0, 60.0],
+	["Bastone del drago", {&"weapon_staff_cinder": 1}, 90.0, 140.0],
 	["Attrezzo rinforzato", {&"tool_pickaxe_hard": 1}, 25.0, 40.0],
 ]
 
@@ -79,10 +80,10 @@ const TIERS := [
 	[["hunter"], [&"weapon_spear_bone", &"weapon_bow_base", &"weapon_staff_base"], 20, 1, 7],
 	[["studded", "bulwark", "seer"], [&"weapon_sword_steel", &"weapon_seax_iron", &"weapon_axe_war", &"weapon_bow_horn", &"weapon_staff_seer"], 40, 7, 12],
 	[["explorer", "raven", "stag"], [&"weapon_sword_raven", &"weapon_bow_raven", &"weapon_staff_stag"], 60, 12, 18],
-	[["wolf", "jarl", "cinder"], [], 80, 18, 25],
+	[["wolf", "jarl", "cinder"], [&"weapon_staff_cinder"], 80, 18, 25],
 ]
 const GROWING := 25          ## livelli che devono aprire qualcosa (Progress.GROWING)
-const OPEN_HOLES := [24]     ## livelli vuoti apposta da quando sono via guardiano e custode: si toglie quando arrivano le armi nuove (TODO.md → «Scala di progressione da rifare»)
+const OPEN_HOLES := []       ## livelli vuoti apposta: nessuno dal 2026-12-30, il 24 apre il bastone del drago
 ## Danno al secondo di un'arma tenendo premuto, per grado (docs/balance.md → «Armi»): dalla lancia di legno, +30% a ogni grado,
 ## con qualunque arma. Chi è lento colpisce più forte, chi è largo ne prende di più: a parità di grado nessuna arma è uno sbaglio.
 ## Armi che si trovano soltanto (lo scrigno di un re) → il loro grado, da 0.

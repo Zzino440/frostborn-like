@@ -1,4 +1,4 @@
-"""Bastone del mago: da `tools/sculpt/build.py staff_base|staff_seer|staff_stag <cartella> 512` al .glb da gioco.
+"""Bastone del mago: da `tools/sculpt/build.py staff_base|staff_seer|staff_stag|staff_cinder <cartella> 512` al .glb da gioco.
 
   blender --background --factory-startup --python tools/blender/make_staff.py -- <out.glb> staff_base|staff_seer <cartella> [--icon]
 

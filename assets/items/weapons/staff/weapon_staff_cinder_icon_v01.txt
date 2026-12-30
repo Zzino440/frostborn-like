@@ -1,0 +1,4 @@
+weapon_staff cinder, icona v01 (approvata dall'utente il 2026-12-30)
+origine: weapon_staff_cinder_model_v01, dalla scultura
+script: tools/blender/make_staff.py --icon, poi render_icon.py --turn 60 (di profilo, sennò le fauci non si leggono), set fisso
+risultato: 256x256 PNG RGBA

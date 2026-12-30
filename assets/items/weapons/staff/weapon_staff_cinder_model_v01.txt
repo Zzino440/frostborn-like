@@ -1,0 +1,6 @@
+weapon_staff cinder v01: bastone epico, «Bastone del drago» (approvato dall'utente il 2026-12-30)
+origine: nessun concept, forma scolpita da script senza crediti; il primo drago è stato scartato («sembra un giocattolo»): questo ha cranio, corna, spine e zampa da animale
+script: tools/sculpt/build.py staff_cinder <cartella> 1024, poi tools/blender/make_staff.py -- <out.glb> staff_cinder <cartella>
+risultato: 4.289 tris, 4 texture 1024 (colore, ORM, normale, emissione), alto 1,87 m
+presa: osso B-handProp.R, Grip; Ember = la brace, da dove parte il fuoco; TipL e TipR = punte delle corna, coi fuochi del colpo forte
+terzo colpo: weapon_staff_cinder_spirit.glb (tools/sculpt/fire_drake.py, drago ad ali aperte di 1.400 tris, battito nel colore dei vertici) e weapon_staff_cinder_mark.png (tools/sculpt/drake_mark.py, segno a terra 128 px)

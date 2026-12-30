@@ -19,7 +19,7 @@ const GEAR := [                        ## armi e attrezzi di ogni grado (0 = i p
 	["weapons/weapon_spear_bone", "weapons/weapon_bow_base", "weapons/weapon_staff_base"],
 	["weapons/weapon_sword_steel", "weapons/weapon_seax_iron", "weapons/weapon_axe_war", "weapons/weapon_bow_horn", "weapons/weapon_staff_seer", "tools/tool_axe_iron", "tools/tool_pickaxe_iron"],
 	["weapons/weapon_sword_raven", "weapons/weapon_bow_raven", "weapons/weapon_staff_stag", "tools/tool_axe_hard", "tools/tool_pickaxe_hard"],
-	[],                                ## le armi del grado 4 sono da rifare (TODO.md → «Scala di progressione da rifare»)
+	["weapons/weapon_staff_cinder"],   ## le altre armi del grado 4 sono da rifare (TODO.md → «Scala di progressione da rifare»)
 ]
 const TIER_LEVEL := [1, 2, 8, 13, 19]  ## da questo livello di Fama il grado è a portata…
 const TIER_KINGS := [0, 0, 0, 1, 2]    ## …e dopo tanti re: come le terre che ne danno i materiali

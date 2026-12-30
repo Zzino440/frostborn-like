@@ -6,7 +6,7 @@ extends SceneTree
 ## Deve dare `STAFF ok`.
 
 const SAVE := "user://test_staff/character.json"
-const STAVES := ["weapon_staff_base", "weapon_staff_seer", "weapon_staff_stag"]
+const STAVES := ["weapon_staff_base", "weapon_staff_seer", "weapon_staff_stag", "weapon_staff_cinder"]
 const PLACE := Vector3(-6, 0, -14)
 
 var _fails := 0
@@ -89,7 +89,7 @@ func _shots(id: String) -> void:
 		foe.free()
 
 
-## Il terzo colpo del bastone del cervo: la bestia corre fino a chi prende, resta il segno, poi non c'è più niente. Gli altri bastoni no.
+## Il terzo colpo dei bastoni del cervo e del drago: la bestia va fino a chi prende, resta il segno, poi non c'è più niente. Gli altri bastoni no.
 func _beast() -> void:
 	await _frames(240)                     # l'ultimo segno di _shots
 	for id: String in STAVES:
@@ -107,7 +107,7 @@ func _beast() -> void:
 			if strong and not _player._aim:      # partito
 				_player.attacking = false
 		var its: bool = _player.held.staff.stag != null
-		_check((run > 4.0 and marks == 1) if its else (run == 0.0 and marks == 0), "%s: %s" % [id, "il cervo corre %.1f m, segni a terra %d" % [run, marks] if its else "fuoco semplice"])
+		_check((run > 4.0 and marks == 1) if its else (run == 0.0 and marks == 0), "%s: %s" % [id, "la bestia va per %.1f m, segni a terra %d" % [run, marks] if its else "fuoco semplice"])
 		await _frames(260)
 		_check(_kin("FireStag").is_empty() and _kin("HornMark").is_empty(), "poi non resta niente")
 		wolf.free()

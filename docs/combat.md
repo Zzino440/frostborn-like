@@ -303,8 +303,9 @@ Prima suonava solo il lamento di chi prendeva il colpo, più un tonfo sul terzo.
   - Mentre si carica, due fuochi si accendono in punta ai palchi (punti `Tip*` del modello). Poi un **cervo di fuoco** salta fuori dalla brace, galoppa fino a chi prende, lo attraversa e si sfalda (`FireStag`); a terra restano i **palchi bruciati**, roventi un attimo e scuri finché svaniscono (`HornMark`, 3,4 s).
   - A colpire è sempre il dardo: il cervo gli corre sotto. Un altro bastone può avere la sua bestia dai dati (`StaffData.stag` e `mark`); senza, resta la palla di fuoco.
   - Peso: 1.000 triangoli, un disegno per il cervo e uno per il segno, niente luci né ossa (il galoppo lo fa lo shader). Forma e segno: `tools/sculpt/fire_stag.py`, `horn_mark.py`.
+- **Bastone del drago, il terzo colpo** (2026-12-30, l'epico): stessa regola, cambia solo come si vede. I due fuochi si accendono in punta alle corna, poi dalla brace esce un **drago di fuoco ad ali aperte** che vola alla quota del dardo battendo le ali (`StaffData.flies`: la bestia vola invece di galoppare), e a terra resta un **drago acciambellato** bruciato. 1.400 triangoli; `tools/sculpt/fire_drake.py`, `drake_mark.py`.
 - **Un colpo non si perde più quando il gioco va a scatti** (2026-12-29): se il suono del lancio era già finito, il dardo non partiva.
-- **Non ancora**: un'impresa sua, viandanti col bastone, epico.
+- **Non ancora**: un'impresa sua, viandanti col bastone.
 - Prova: `run_tests.sh staff` → `STAFF ok`.
 
 ## I colpi dei nemici
