@@ -25,6 +25,10 @@ const PACE := 1.9                      ## m/s di chi scende e risale
 const COLD := Color(0.2, 0.55, 1.0)    ## il fuoco dei morti (docs/world.md → «Il fuoco»)
 const CATCH := 1.6                     ## secondi perché prenda quando ci si avvicina, o muoia
 const LIGHT := 0.9
+## I gruppi che qualcuno scorre mentre si gioca, o di cui prende il primo: chi dorme non ci sta. Prima, sotto, si passavano ancora in
+## rassegna i nemici e i segnalini di sopra, e il cielo era quello della terra: addosso al PG continuava a nevicare.
+const CROWDS: Array[StringName] = [Targeting.GROUP, Targeting.STRANGERS, &"enemies", LootContainer.GROUP, MapMarker.GROUP, BitingCold.FIRES,
+		&"ambience", AmbiencePlayer.GROUP]
 
 @export var hill := Vector4(4.2, 2.0, 4.0, -2.9)       ## il rialzo dietro la porta: metri di lato, altezza, metri in fondo, z del centro (GROUNDS)
 @export_range(0, 4) var hill_ground := 0               ## texture del suolo sul rialzo (0 erba, 2 sottobosco, 3 ghiaia, 4 roccia)
@@ -37,6 +41,8 @@ var _land: GameMap
 var _props: ZoneProps
 var _below := Node.new()               ## sotto la mappa ma fuori dai suoi Node3D: mostrarla o nasconderla non tocca la cripta
 var _slept: Array[Array] = []          ## quello che si è fermato della terra: nodo, process_mode, visibile
+var _away: Array = []                  ## (nodo, gruppo) della terra tolti dal gioco mentre si è sotto
+var _crypt_away: Array = []            ## …e della cripta mentre si è sopra
 var _dark := ColorRect.new()
 var _moving := false
 var _near := false                     ## il PG se n'è accorto: i fuochi ardono
@@ -221,6 +227,7 @@ func go_down(player: Node3D) -> void:
 		crypt.process_mode = Node.PROCESS_MODE_INHERIT
 		crypt.show()
 		crypt.add_to_group(&"game_map")
+		BarrowRoom.bring_back(_crypt_away)
 	_arrive(player, crypt)
 	if screen:
 		await screen.cover(crypt, player)
@@ -240,6 +247,7 @@ func come_up() -> void:
 	crypt.remove_from_group(&"game_map")
 	crypt.hide()
 	crypt.process_mode = Node.PROCESS_MODE_DISABLED
+	_crypt_away = _clear_out(crypt)
 	_wake_up()
 	if _props.place:
 		Seasons.show_snow(Seasons.snow_at(_props.place))
@@ -289,6 +297,11 @@ func _put_to_sleep() -> void:
 		node.process_mode = Node.PROCESS_MODE_DISABLED
 		if node is Node3D:
 			node.hide()
+		for loose: Node3D in node.find_children("*", "Node3D", true, false):      # chi sta sotto un nodo semplice (il vento, le scie delle armi) non si nasconde con lui
+			if loose.visible and not loose.get_parent() is Node3D:
+				_slept.append([loose, loose.process_mode, true])
+				loose.hide()
+	_away = _clear_out(_land)
 	_land.remove_from_group(&"game_map")   # avvisi a terra, nemici e anelli chiedono la mappa a questo gruppo
 
 
@@ -299,10 +312,23 @@ func _wake_up() -> void:
 			if entry[0] is Node3D:
 				entry[0].visible = entry[2]
 	_slept.clear()
+	BarrowRoom.bring_back(_away)
 	for node in _land.get_children():
 		if node is MusicPlayer:
 			node.set_silenced(false)
 	_land.add_to_group(&"game_map")
+
+
+## Toglie dai gruppi del gioco quello che sta sotto `root`; la cripta e quello che ci sta attorno, sotto la terra, restano. Ritorna che cosa,
+## per `BarrowRoom.bring_back`.
+func _clear_out(root: Node) -> Array:
+	var out := []
+	for group in CROWDS:
+		for node in get_tree().get_nodes_in_group(group):
+			if root.is_ancestor_of(node) and (root == crypt or not _below.is_ancestor_of(node)):
+				node.remove_from_group(group)
+				out.append([node, group])
+	return out
 
 
 # --- il buio ---------------------------------------------------------------------------------------------------------------------
