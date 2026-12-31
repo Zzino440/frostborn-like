@@ -395,7 +395,7 @@ Obiettivo per fotogramma, senza HUD: ≤ 110 draw call e ≤ 260.000 primitive n
   | Sala di mezzo, appena scesi (2026-12-28) | — | 56–70 / 167–195 mila |
   | Sala di mezzo, tutte le ali aperte e nessuno ancora caduto (giocando non succede) | — | 59–99 / 217–321 mila |
 
-  La pietra di una stanza è cucita a riquadri (`BarrowRoom._patch`, 12 m da nord a sud, nella sala di mezzo anche 20 da ovest a est): il motore salta quelli fuori dall'inquadratura. In una mesh sola la sala arrivava a 460 mila.
+  La pietra di una stanza è cucita a riquadri (`BarrowRoom._put`, 12 m da nord a sud, nella sala di mezzo anche 20 da ovest a est): il motore salta quelli fuori dall'inquadratura. In una mesh sola la sala arrivava a 460 mila.
 
   Montare un tumulo costa 37–55 ms in più (`BarrowRift.dig`), sotto la schermata di caricamento. Da misurare sul telefono: la nebbia della spaccatura la fa lo shader, su tutto quello che non è stanza.
   Ingressi delle cripte, visti da fuori: Bosco di pini da 117 / 176 a 98 / 155 mila, Pietraia da 82 / 161 a 93 / 187, Bosco cupo da 135 / 188 a 137 / 185, Gola da 124 / 217 a 98 / 222, Foresta morta da 114 / 191 a 91–105 / 157–170, Picchi da 136 / 220 a 97 / 201; di notte coi fuochi accesi il peggiore è il Bosco cupo, 162 / 221.

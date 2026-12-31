@@ -203,7 +203,7 @@ static func _dress(model: Node3D, ash: Color, spark: Color, ground: float) -> Ar
 		if not mesh.is_visible_in_tree() or mesh.mesh == null:
 			continue
 		_swap(mesh)
-		mesh.material_overlay = null       # anche l'ombra a terra (Enemy.always): resterebbe intera sotto un corpo che si disfa
+		mesh.material_overlay = null       # anche l'ombra a terra (Enemy.shade): resterebbe intera sotto un corpo che si disfa
 		mesh.set_instance_shader_parameter(&"ground", ground)
 		mesh.set_instance_shader_parameter(&"ash", Vector3(ash.r, ash.g, ash.b))
 		mesh.set_instance_shader_parameter(&"spark", Vector3(spark.r, spark.g, spark.b) * spark.a)

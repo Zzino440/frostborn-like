@@ -11,6 +11,7 @@ signal plan_changed                    ## una stanza nuova vista: la minimappa l
 const ENTRANCE := preload("res://game/world/barrow/rooms/room_entrance.tscn")
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const GATE_ICON := preload("res://assets/ui/icons/ui_gate.tres")
+const PLASH := preload("res://game/world/barrow/sounds/puddle_step_sound.tres")
 const BANDAGE := preload("res://data/items/consumables/con_bandage_base.tres")
 const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
 const Keeper := preload("res://game/systems/audio/sound_keeper.gd")
@@ -124,12 +125,34 @@ func _prepare() -> void:
 func enter(player: Node3D) -> void:
 	super(player)
 	_player = player
+	var feet := player.get_node_or_null(^"Footsteps") as Footsteps
+	if feet and not feet.trod.is_connected(_tread):
+		feet.trod.connect(_tread)
 	if depths:
 		depths.bind(player)
 	elif not trials.is_empty():
 		var rules := trials.map(func(id: StringName) -> String: return BarrowTrials.ALL[id][1])
 		GameEvents.announced.emit(place.title, " · ".join(rules))
 	_ready_for(player)
+
+
+## Un passo alza un filo di polvere, che si vede dove c'è luce; in una pozza schizza e allarga un anello.
+func _tread(sole: Vector3, yaw: float, force: float) -> void:
+	var room := rooms[here]
+	var at := room.to_local(sole)
+	var back := Vector3(-sin(yaw), 0.0, -cos(yaw)) * force
+	for pool in room.waters:
+		if Vector2(at.x - pool.x, at.z - pool.y).length() < pool.z:
+			_light.ripple(sole)
+			Flurry.puff(sole + Vector3.UP * 0.03, roundi(8.0 * force), {color = Color(Flurry.WATER, 0.8), ahead = back * -0.3, speed = 0.8, lift = 1.5, size = 0.12, life = 0.4,
+					fall = 9.0, drag = 0.2, spread = 0.09, bits = 1.0})
+			_player.sound_at(PLASH, sole, -9.0)
+			return
+	var lit := clampf(_light.bakes[room].lit(sole), 0.0, 1.0)
+	if lit > 0.12:
+		var glow := Flurry.STONE * BarrowKit.torch * 1.6
+		Flurry.puff(sole + Vector3.UP * 0.06, roundi(3.0 * force), {color = Color(glow, 0.4 * lit), ahead = back * 0.3, speed = 0.22, lift = 0.3,
+				size = 0.27, life = 0.8, fall = 0.25, drag = 1.6, spread = 0.07, bits = 0.0})
 
 
 ## Chi sta scendendo (BarrowDepths).
@@ -245,13 +268,11 @@ func enter_from_edge(player: Node3D) -> void:
 func _enter_tree() -> void:
 	super()
 	Settings.set_underground(true)
-	BarrowLight.cast(1)
 
 
 func _exit_tree() -> void:
 	super()
 	Settings.set_underground(false)
-	BarrowLight.cast(-1)
 	if is_instance_valid(_player):
 		_player.fasting = false
 
@@ -670,8 +691,10 @@ func show_ahead() -> void:
 	add_child(above)
 	above.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(ground.get_center().x, 50.0, ground.get_center().y))
 	above.make_current()
+	_light.give_shadows(true)
 	for n in 3:
 		await get_tree().process_frame
+	_light.give_shadows(false)
 	camera.make_current()
 	above.queue_free()
 	set_process(true)

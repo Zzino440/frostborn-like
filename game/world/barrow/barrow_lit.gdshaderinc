@@ -52,6 +52,9 @@ uniform mediump float glitter = 0.0;
 uniform mediump float gloss = 0.03;                    // quanto riflette anche asciutto: ferro vecchio, non lucidato
 #endif
 uniform float damp = 0.4;
+#ifdef POOL
+uniform vec3 ripple = vec3(0.0, 0.0, 1.0);             // l'anello di un passo nell'acqua: dove (XZ) e a che punto è, 1 = finito (BarrowLight.ripple)
+#endif
 
 uniform vec3 torch_color : source_color = vec3(1.0, 0.56, 0.24);
 uniform vec3 king_color : source_color = vec3(1.0, 0.56, 0.24);      // il fuoco della sala del re
@@ -409,8 +412,8 @@ void fragment() {
 	color = mix(color, cover_color * (0.6 + stone.a * 0.8), coat);
 	// umido: macchie grandi, più scure e più lisce; il pavimento smette di essere la stessa lastra ripetuta
 	mediump float wet = clamp(v_skin.z - stone.a * 1.9, 0.0, 1.0) * v_much.y;
-	bump *= 0.9 - wet * 0.65;
-	mediump float shiny = wet * 0.22 + coat * glitter * 0.5;
+	bump *= 0.9 - wet * 0.4;
+	mediump float shiny = wet * (0.25 - 0.25 * stone.a) + coat * glitter * 0.5;       // brilla l'acqua negli avvallamenti: su tutta la chiazza era una patina di polvere
 #ifdef POOL
 	// riempie prima le conche della terra: il bordo è suo, non della mesh
 	mediump float brim = v_deep * (1.65 - stone.a * 1.3);
@@ -424,6 +427,10 @@ void fragment() {
 		bump *= 1.0 - still * 0.85;
 	} else {                                                                         // acqua nera: increspata appena, il riflesso si spezza e si muove; liscia era una macchia piatta
 		mediump vec2 wave = texture(mist_tex, v_uv.zw * vec2(1.0, 1.83) + TIME * vec2(0.012, -0.009), 2.5).rg + texture(mist_tex, v_uv.wz * 2.67 - TIME * vec2(0.014, 0.017), 2.5).gr - 0.95;
+		vec2 off = v_uv.zw / ground_tile - ripple.xy;
+		float far = length(off) + 0.001;
+		float ring = far - ripple.z * 0.75;
+		wave += off * (sin(ring * 42.0) * exp(-abs(ring) * 9.0) * (1.0 - ripple.z) * 5.0 / far);
 		bump = mix(bump, wave * 0.3, still);
 		color *= 1.0 - still * 0.75;
 	}
@@ -445,7 +452,7 @@ void fragment() {
 	shine = mix(shine, shine * shine * shine, still);
 	light += ambient_color * (still * 0.35);                              // lontano dai fuochi un velo, o sembra una buca
 #endif
-	mediump vec3 shown = color * (1.0 - wet * 0.35) * light + back * (shine * shiny);
+	mediump vec3 shown = color * (1.0 - wet * 0.42) * light + back * (shine * shiny);
 #ifdef GROUND
 	if (glitter > 0.0) {                                                  // brina: puntini che si accendono e si spengono camminando
 		vec2 cell = fract(floor(on * 90.0) * vec2(0.1031, 0.1369));

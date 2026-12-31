@@ -134,6 +134,7 @@ var _unlit: Array[Node3D] = []         ## chi non legge la luce della stanza: co
 var _parts: Dictionary[Vector3i, Array] = {}       ## quello che si cuce (`_put`), a riquadri; z = di che cosa è (`Made`) → [quanto sta a sud, mesh, posto]
 var _drawn := SurfaceTool.new()        ## facce scritte a mano: orme, pareti del canale…
 var _wet := SurfaceTool.new()          ## …pozze e ghiaccio
+var waters: Array[Vector3] = []        ## l'acqua in cui si mettono i piedi: dove (x, z) e fin dove
 var _bands: Array[Transform3D] = []    ## fasce scolpite
 var _holds: Array[float] = []          ## e quando se ne vanno col loro muro (`hold`)
 var _roads: AStarGrid2D                ## le caselle dove si cammina, se c'è un canale di mezzo (`way`)
@@ -997,6 +998,8 @@ func add_puddle(where: Vector3, size := 1.0, deep := 1.0) -> void:
 	chance.seed = hash([where.snappedf(0.1), cells.size()])
 	var phase := chance.randf() * TAU
 	var wide := Vector2(chance.randf_range(0.85, 1.25), chance.randf_range(0.7, 1.0)) * size
+	if deep > 0.5 and BarrowKit.look.glitter == 0.0:       # gelata no
+		waters.append(Vector3(where.x, where.z, minf(wide.x, wide.y) * 0.85))
 	const SIDES := 20
 	const RINGS: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.72, 0.42), Vector2(0.36, 0.85), Vector2(0.0, 1.0)]       # raggio, quanto è fonda
 	_wet.set_normal(Vector3.UP)
