@@ -303,7 +303,7 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
   - **Neve sul fusto**: attaccata a chiazze dal lato da cui soffia il vento, più in ombra di quella a terra, così il tronco resta leggibile anche col suolo tutto bianco.
   - **Abeti dei Picchi**: hanno la loro neve anche quando attorno non ce n'è (`crust`); quella che cade si aggiunge.
   - **PG coperto dalla chioma**: resta solo la sagoma azzurra, la chioma non si dirada (scelta dell'utente). Un albero nuovo copre circa lo stesso suolo del vecchio, o meno (abeti 9–10 m² dalla camera di gioco, il pino 9,7; quercia 14, la vecchia 22,5).
-  - **Strumenti**: aghi e foglie da script, perché nel gioco sono ritagli piatti che portano punto per punto vento, neve e piega; un modello pieno andrebbe rifatto per il telefono. Come si fanno: [tools/trees/README.md](../tools/trees/README.md).
+  - **Strumenti**: aghi e foglie da script, perché nel gioco sono ritagli piatti che portano punto per punto vento, neve e piega; un modello pieno andrebbe rifatto per il telefono. Come si fanno: skill `asset-tree` e [tools/trees/README.md](../tools/trees/README.md).
 
 ## Da decidere
 
@@ -318,4 +318,4 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
 3. ~~Cambio di mappa: base → mappa del mondo → zona → ritorno, con il PG che mantiene il suo stato.~~ (2026-12-14, vedi Decisioni). Musica tra le mappe: sfuma passando dal plastico (2026-12-17, vedi *Audio*), senza autoload.
 4. ~~Prima zona generata da seed (un tipo solo), che si rigenera a ogni ingresso.~~ (bosco di pini: solo il contenuto è a caso, il terreno è fisso). Restano: terreno generato, felci, mostri.
 5. Mappa del mondo 3D: ~~sistema col plastico segnaposto~~; restano concept e modello del plastico, modellini dei luoghi. Anteprime delle sei terre nella modale: fatte il 2026-12-22 dal gioco (`tools/godot/place_previews.gd`, da rilanciare se una terra cambia aspetto), rifatte il 2026-12-23 coi luoghi memorabili.
-6. Alberi nuovi: fatti in tutte le terre; restano l'ok dell'utente e la misura sul telefono.
+6. Alberi nuovi: fatti in tutte le terre e approvati sulle foto; restano la prova con F5 e la misura sul telefono.

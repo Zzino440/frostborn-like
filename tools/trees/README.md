@@ -20,9 +20,9 @@ Serve Python con `numpy` e `pillow`. `S` = cartella di lavoro fuori dal progetto
 
 Gli script stanno in `tools/trees/`; molti rifanno una parte sola (`--shapes` = solo le forme, `--only=…`: testata di ognuno). `into_game.py` copia forme e texture in `assets/environment/trees/<cartella>/`, importa in un progetto a parte (va bene anche con l'editor aperto) e scrive materiali e scene di `game/world/tree_<cartella>/`: deve dire `IMPORT ok`. **I numeri di una specie stanno in fondo al suo script, in `GAME`**: si cambiano là e si rilancia, mai a mano nelle scene, che si riscrivono.
 
-Pezzi comuni: `kit.py` (maglia, tronco, rami, fronde, luce, `.glb`) · `trunk.py` (piede e radici, corteccia e muschio) · `cut.py` (taglio, cima del ceppo, fondo del tronco) · `snag.py` (legno nudo, corteccia che si stacca, rotture, mensole) · `logs.py` (pelle di un fusto steso, zolla con le radici: `Log.plate`).
+Pezzi comuni: `kit.py` (maglia, tronco, rami, fronde, luce, `.glb`) · `trunk.py` (piede e radici, corteccia e muschio) · `cut.py` (taglio, cima del ceppo, fondo del tronco) · `snag.py` (legno nudo, corteccia che si stacca, rotture, mensole) · `logs.py` (pelle di un fusto steso, zolla con le radici: `Log.plate`). **Toccato uno di questi**: `python tools/trees/check_same.py S` rifà le specie approvate e le confronta con quelle del gioco (`SAME ok`, ~7 minuti; una sola: `… S birch`).
 
-**Foto e filmati**: `bash tools/trees/shots/shots.sh <cosa> S` con `row` (accanto all'albero di confronto), `close`, `low` (tronchi a terra), `notch`, `map` (la terra vera), `wind`, `chop`, `cost`, `cover`; opzioni nella testata. Fotogrammi in fila: `shots/strip.py`.
+**Foto e filmati**: `bash tools/trees/shots/shots.sh <cosa> S` con `row` (accanto all'albero di confronto), `close`, `low` (tronchi a terra), `notch`, `map` (la terra vera), `wind`, `chop`, `cost`, `cover`; opzioni nella testata. Fotogrammi in fila: `shots/strip.py`; fogli di foto col titolo per l'utente: `shots/sheet.py`.
 
 Nel gioco: `tree_fronds.gdshader`, `tree_wood.gdshader` e la parte comune `tree_sway.gdshaderinc` in `game/world/ambience/` · `tree_node.gd` (forma, tacca, ceppo) e `felling.gd` (caduta) in `game/systems/harvest/` · `fallen_log.gd` (tronchi a terra), `ground.gd` (`settle`, `rest`: come si poggia una cosa) e `crown_litter.gd` (tappeto sotto la chioma) in `game/world/terrain/` · `GroundMaps` (il suolo che il piede legge).
 
@@ -46,16 +46,8 @@ Nel gioco: `tree_fronds.gdshader`, `tree_wood.gdshader` e la parte comune `tree_
 - **Un pixel vale circa un centimetro** (8,8 mm a 1080p, 15 sul telefono): aghi e foglie vanno a mazzetti, i rami sotto i 2 cm sfarfallano.
 - Colori: tinta degli aghi `1.13, 1.08, 0.97`; legno fresco `bd8c55`, `9c6a3a`, `633d22`.
 
-## Una specie nuova
-1. **Foto di alberi veri** accanto, poi lo script: si parte dal più vicino (`fir.py` a palchi, `pine.py` a nuvole, `birch.py` a rametti che pendono, `oak.py` a chioma larga). Ogni fronda parte dal legno, a meno di 6 mm (`ATTACCO ok`).
-2. **`GAME`** in fondo allo script, poi `into_game.py`.
-3. **Chioma e neve**: il nome della scena in `SnowLay.LEAFY`; che cosa vola quando cade (`sheds`, `Litter.Kind`): foglie della stessa tinta della chioma.
-4. **Dove cresce**: `tree_kinds` e pesi nella scena della terra, tronchi a terra in `decor`. Il ceppo di rovine e bauli segue da solo: è quello del primo di `tree_kinds`.
-5. **Prove**: `run_tests.sh test_trees test_ground atmosphere living_world`. `test_trees` trova da sola ogni specie con `tree_node.gd` (`TREES ok`), `test_ground` scene, ceppi e tronchi.
-6. **Foto** in gioco (`map --place=… --only=tree_<specie>`), asciutto e con la neve a 0,4 e 0,7, poi bufera; caduta da almeno due lati (`chop --from=90`, `--from=270`); suolo coperto (`cover`) e costo.
-7. **Mappa del mondo**: `TREES` in `tools/godot/bake_world_map.gd` e `CELLS` in `tools/world_map_ground.py`, nello stesso ordine; poi `tools/world_map_bake.sh`.
-
-**Suolo coperto** dalla camera di gioco (`cover`): abeti 9–10 m², querce 14 (la vecchia 22,5). Una specie nuova resta lì attorno.
+## Una specie nuova, o rifatta
+Passi, limiti, che cosa guardare nelle foto e come si collega al gioco: skill `asset-tree` ([.claude/skills/asset-tree/SKILL.md](../../.claude/skills/asset-tree/SKILL.md)). Ogni fronda parte dal legno, a meno di 6 mm (`ATTACCO ok`).
 
 ## Problemi noti
 - **Niente alpha-to-coverage sugli aghi**: porta le fronde nel passaggio dei trasparenti e la sagoma azzurra del PG sparisce dietro la chioma. Solo ritaglio (`ALPHA_SCISSOR_THRESHOLD`).

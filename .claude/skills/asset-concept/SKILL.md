@@ -1,6 +1,6 @@
 ---
 name: asset-concept
-description: Genera da zero i concept di un nuovo asset del gioco (strumento, arma, albero, roccia, minerale…) con ComfyUI/FLUX.2 Klein nello stile del progetto, e li mette in art/_inbox per la scelta. Usala quando l'utente dice "fammi un'accetta", "crea il concept di…", "genera una spada", "nuovo asset …", "proviamo a fare un albero", "concept dell'outfit", "concept della tunica", "concept del capo", "disegna i vestiti del PG", anche senza nominare la skill. Per modificare un'immagine che esiste già usa asset-edit.
+description: Genera da zero i concept di un nuovo asset del gioco (strumento, arma, roccia, minerale…) con ComfyUI/FLUX.2 Klein nello stile del progetto, e li mette in art/_inbox per la scelta. Usala quando l'utente dice "fammi un'accetta", "crea il concept di…", "genera una spada", "nuovo asset …", "concept dell'outfit", "concept della tunica", "concept del capo", "disegna i vestiti del PG", anche senza nominare la skill. Per modificare un'immagine che esiste già usa asset-edit; per gli alberi, che si fanno senza concept, asset-tree.
 ---
 
 # asset-concept
@@ -15,7 +15,7 @@ Categoria → prefisso file e cartella (vedi `art/README.md`):
 |---|---|
 | `tool` | `items/tools` |
 | `weapon` | `items/weapons` |
-| `tree` | `environment/trees` |
+| `tree` | `environment/trees` (dal 2026-12-30 da script senza concept: skill `asset-tree`) |
 | `plant` | `environment/plants` |
 | `rock` | `environment/rocks` |
 | `ore` | `environment/ores` |
