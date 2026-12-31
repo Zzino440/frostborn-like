@@ -205,6 +205,7 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 	Telegraph.line(holder, at, Vector3.RIGHT, 2.0, 0.8, 1.0)
 	Telegraph.cone(holder, at, Vector3.LEFT, 2.0, 70.0, 1.0)
 	GroundCrack.split(holder, at, Vector3.BACK, 1.0)
+	FireBlast.spawn(holder, at + Vector3.UP, at.y)
 	for glow in [false, true]:
 		Burst.spawn(holder, at, {count = 2, glow = glow})
 	Flurry.puff(at, 2)

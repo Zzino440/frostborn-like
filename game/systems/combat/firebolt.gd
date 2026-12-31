@@ -101,21 +101,9 @@ func _hush() -> void:
 			close.tween_callback(sound.queue_free)
 
 
-## Una fiammata, faville e un lampo; al colpo forte ci aggiunge il fuoco a terra il Player.
+## Lo scoppio (FireBlast): quello forte è lo stesso, più grande.
 func _pop(at: Vector3) -> void:
-	var map := get_parent()
-	var big := BIG if golden else 1.0
-	Burst.spawn(map, at, {count = 22 if golden else 12, color = Color(1.0, 0.72, 0.3), end = Color(0.9, 0.2, 0.05, 0.01), size = 0.13 * big,
-			speed = 5.5 * big, seconds = 0.45, fall = -5.0, radius = 0.1, lift = 0.6, spread = 170.0, drag = 4.0, glow = true})
-	Burst.spawn(map, at, {count = 6, color = Color(1.0, 0.42, 0.12, 0.8), end = Color(0.35, 0.1, 0.04, 0.01), size = 0.85 * big,
-			speed = 1.2, seconds = 0.32, fall = 1.5, radius = 0.12 * big, glow = true})
-	var light := OmniLight3D.new()
-	light.light_color = Staff.WARM
-	light.light_energy = 2.4 * big
-	light.omni_range = 3.5 * big
-	light.shadow_enabled = false
-	map.add_child(light)
-	light.global_position = at + Vector3.UP * 0.3
-	var fade := light.create_tween()
-	fade.tween_property(light, ^"light_energy", 0.0, 0.3).set_ease(Tween.EASE_IN)
-	fade.tween_callback(light.queue_free)
+	var map := get_tree().get_first_node_in_group(&"game_map")
+	var terrain: Terrain3D = map.terrain if map else null          # nei tumuli non c'è: la pietra è piana, sotto i piedi di chi tira
+	var ground := Ground.height(terrain.data, at) if terrain else _shooter.global_position.y
+	FireBlast.spawn(get_parent(), at, ground, golden, Ground.normal(terrain.data, at) if terrain else Vector3.UP)

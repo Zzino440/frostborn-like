@@ -84,6 +84,7 @@ L'utente ha fatto togliere guardiano e custode delle rune (armi e outfit, metodo
   7. [x] **Bastone raro «del cervo»** (`weapon_staff_stag`, 2026-12-29): forma, icona e terzo colpo approvati, nel gioco (incudine, livello 15, bauli, saga; `STAFF ok`, `BALANCE ok`). Restano: prova con F5, ascolto e misura sul telefono (2.825 triangoli, cervo di fuoco 1.000).
   8. [ ] **Epico «della brace»** (id `cinder`, 2026-12-29): forma, colore, movimento e nome approvati, nel gioco (`WEAR ok`, `CHECK ok`, `BALANCE ok`). Icone v01 approvate. Restano: prova con F5 anche di notte, misura sul telefono (veste 8.232 triangoli, cappuccio 3.954, texture di emissione).
   9. [x] **Bastone epico, «Bastone del drago»** (`weapon_staff_cinder`, 2026-12-30): forma (rifatta: il primo drago «sembra un giocattolo»), icona, nome e terzo colpo approvati, nel gioco (pietra delle rune, livello 24, bauli; `STAFF ok`, `BALANCE ok`). Restano: prova con F5, ascolto e misura sul telefono (4.289 triangoli, drago di fuoco 1.400).
+  10. [ ] **Scoppio del bastone rifatto** (`FireBlast`, 2026-12-31): aspetto approvato sul filmato. Restano: prova con F5, anche nella nebbia, nei tumuli e insieme al cervo e al drago di fuoco (mai visti insieme), e misura sul telefono.
 
 Trovato nel giro completo delle prove, c'era già prima di togliere il guardiano: `test_gather_walk` fallisce sempre sull'anello di `pickup_fiber` (0,90 m di raggio); `test_wanderers` (circa una volta su otto) e `test_enemy_detour` falliscono ogni tanto a caso.
 
@@ -293,10 +294,12 @@ Regola in `CLAUDE.md` → "Addon Godot: segnalali sempre".
   Perché: genera alberi interi ed esporta `.glb`, con un componente per Godot (provato dall'autore in Forward+, non sul renderer Mobile).
   Come aiuta: no per l'abete (dalla nostra camera foglie ingrandite, chioma chiusa che copre il tronco, neve e tagli a colpi non visti); forse per lo scheletro dei rami di betulle, querce e alberi morti, da provare quando ci si arriva.
   Costo: niente nel gioco, si usa solo il file esportato; profilo Mobile da 4.500 a 8.700 triangoli; licenza MIT da allegare. Alternativa: la crescita da script di `tools/trees/fir.py`.
-- [ ] **Effekseer** (github.com/effekseer/EffekseerForGodot4) — *chiesto dall'utente il 2026-12-30, guardato sorgente e manuale, non installato né misurato; parere di Claude: per ora no*.
-  Perché: effetti particellari più curati, a strati, con un editor visivo.
-  Come aiuta: utile se gli effetti li disegna l'utente a mano o si parte da effetti pronti; non dà strati che Godot non abbia già.
-  Costo: GDExtension MIT con Android arm64, da Godot 4.6 in su; simula sulla CPU e disegna con mesh e shader di Godot (niente guadagno atteso, da misurare sul telefono); un secondo sistema accanto a `Fire`, `Burst` e agli shader nostri. Alternativa: ricetta a strati in Godot, primo candidato lo scoppio del Bastone di brace (`firebolt.gd`).
+- [x] **Effekseer** (github.com/effekseer/EffekseerForGodot4, 1.80.5.1) — *scartato (scelta dell'utente dopo la prova del 2026-12-30, in una copia separata): gli effetti li fa Claude da codice, l'editor visivo non serve*.
+  Perché: effetti particellari fatti meglio, a partire dallo scoppio del Bastone di brace.
+  Come aiuta: un editor visivo per comporre effetti a strati (fotogrammi, scie, forze) senza scrivere shader. Avrebbe senso se gli effetti li disegnasse una persona a mano, o per usare effetti già pronti.
+  Esito: compilato dai sorgenti ufficiali, funziona col renderer Mobile (Vulkan software, senza scheda video). Lo stesso scoppio con le stesse texture viene simile, non migliore: 3 draw call al massimo contro 1 di `FireBlast`; l'effetto demo `ef_fire01` ne fa 6. Lavora in gamma: colori e forza vanno ritarati rispetto ai nostri shader.
+  Costo: circa 6 MB di libreria ARM64 (stima da una compilazione per Linux; il file Android ufficiale non è stato pesato), licenza MIT, un secondo sistema di effetti accanto ai nostri, simulazione sulla CPU. Tempi sul telefono e nebbia non verificati.
+  Alternativa: `FireBlast` (`game/systems/combat/fire_blast.gd`), tutti gli strati in uno shader e una draw call.
 
 ## Prove e test
 
