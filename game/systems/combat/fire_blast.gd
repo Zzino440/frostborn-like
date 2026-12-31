@@ -14,6 +14,7 @@ const LASTS := 1.25                    ## secondi: l'ultima brace
 const BURNS := 0.48                    ## quanto dura la fiammata
 const FLASH := 0.08
 const WAVE := 1.45                     ## metri: fin dove si scotta chi sta accanto (StaffData.singe); col colpo forte fin dove prende lo scoppio (blast)
+const DUST := 1.0                      ## quanta polvere in più nell'onda del colpo forte: è lei a dire fin dove prende
 const LIGHT := 2.4
 const LIGHT_REACH := 3.5
 const LIGHT_FADES := 0.34
@@ -77,7 +78,7 @@ func _fill(high: float, big: float, normal: Vector3) -> void:
 	var more := sqrt(big)
 	if high < HIGH:
 		var side := normal.cross(Vector3.BACK).normalized()
-		_put(Kind.WAVE, Vector3(0.0, 0.05 - high, 0.0), Vector2.ONE * WAVE * 2.0 * big, Vector3.ZERO, high, 0.0, 0.42, Basis(side, side.cross(normal), normal))
+		_put(Kind.WAVE, Vector3(0.0, 0.05 - high, 0.0), Vector2.ONE * WAVE * 2.0 * big, Vector3.RIGHT * DUST * (big - 1.0), high, 0.0, 0.42 * big, Basis(side, side.cross(normal), normal))
 	for i in 3:
 		_put(Kind.SMOKE, _around(0.22 * big), Vector2.ONE * randf_range(0.8, 1.1) * big, Vector3(randf_range(-0.25, 0.25), randf_range(0.5, 0.95), randf_range(-0.25, 0.25)) * big, high, 0.08 + 0.05 * i, randf_range(0.9, 1.1))
 	var heart := Vector3.UP * maxf(0.4 * big - high, 0.0)              # preso a terra: la fiammata sta sopra
