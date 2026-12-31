@@ -18,6 +18,7 @@ var _hot: Array[int] = []
 var _light := -1                       ## indice del punto luce nella stanza
 var _time := 0.0
 var _burnt := false
+var _singed: Array[Node3D] = []        ## i nemici che questa vampata ha già preso
 var _roar := AudioStreamPlayer3D.new()
 
 
@@ -53,17 +54,29 @@ func _physics_process(delta: float) -> void:
 	room.powers[_light] = burn * 3.2 + heat * 0.5
 	if burn > 0.4 and not _burnt:
 		_burnt = true
+		_singed.clear()
 		var nearest := -INF
 		for vent in vents:
 			nearest = maxf(nearest, hush(vent))
 		if nearest > -INF:
 			_roar.volume_db = nearest - 4.0
 			_roar.play()
-		strike(_inside, global_position)
+		if player and _inside(player):
+			hurt(player, global_position)
 	elif burn > 0.4 and player and _inside(player) and fmod(t, 0.6) < delta:
 		hurt(player, global_position)   # chi ci resta dentro continua a bruciare
 	elif burn == 0.0 and _burnt:
 		_burnt = false
+	if burn > 0.4:
+		_singe()
+
+
+## Un nemico brucia una volta per vampata, anche se ci entra quando è già accesa: chi insegue il PG non aspetta che si spenga.
+func _singe() -> void:
+	for enemy: Node3D in get_tree().get_nodes_in_group(Targeting.GROUP):
+		if not enemy in _singed and _inside(enemy):
+			_singed.append(enemy)
+			hurt(enemy, global_position)
 
 
 func _inside(body: Node3D) -> bool:
