@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://game/world/zones/finds/find_fire.gd" id="e1"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_campfire_lit.tscn" id="e2"]
-[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_log.tscn" id="e3"]
+[ext_resource type="PackedScene" path="res://game/world/tree_fir/tree_fir_log.tscn" id="e3"]
 [ext_resource type="PackedScene" path="res://assets/environment/rocks/limestone/rock_limestone_base_model_v03.glb" id="e4"]
 [ext_resource type="Script" path="res://game/systems/interact/interactable.gd" id="e5"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/campfire.svg" id="e6"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_fire.tres" id="e6"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="e7"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_fire.tres" id="e8"]
 

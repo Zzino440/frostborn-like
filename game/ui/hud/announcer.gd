@@ -18,15 +18,19 @@ var _queue: Array[Array] = []           ## [titolo, testo, caselle]
 var _showing := false
 
 
-@onready var _above: Array[Control] = [get_node_or_null(^"../ItemToasts"), get_node_or_null(^"../Play/BossBar"),
-		get_node_or_null(^"../Play/RaidBar"), get_node_or_null(^"../Play/Homecoming")]
+@onready var _toasts: ItemToasts = get_node_or_null(^"../ItemToasts")
+@onready var _above: Array[Control] = [get_node_or_null(^"../Play/BossBar"), get_node_or_null(^"../Play/RaidBar"),
+		get_node_or_null(^"../Play/Homecoming")]
 
 
 func _ready() -> void:
 	GameEvents.announced.connect(_add.bind([]))
 	GameEvents.announced_with.connect(_add)
-	if _above[0]:
-		_above[0].resized.connect(_make_room)
+	if _toasts:
+		_toasts.stacked.connect(_make_room)
+	for other in _above:   # una barra che arriva a scritta già fuori la sposta
+		if other:
+			other.visibility_changed.connect(_make_room)
 
 
 func _add(title: String, text: String, icons: Array) -> void:
@@ -43,7 +47,8 @@ func is_busy() -> bool:
 
 func _make_room() -> void:
 	position.y = _above.reduce(func(top: float, other: Control) -> float:
-		return maxf(top, other.position.y + other.size.y + GAP) if other and other.visible else top, TOP)
+		return maxf(top, other.position.y + other.size.y + GAP) if other and other.visible else top,
+			maxf(TOP, _toasts.bottom() + GAP) if _toasts else TOP)
 
 
 func _next() -> void:

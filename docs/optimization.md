@@ -187,7 +187,7 @@ Deciso con l'utente (skill `miglioramento-ux-ui`, prototipo di confronto): pochi
   - **Qualità** Bassa / Media / Alta (predefinita Alta). Alta = come oggi (AgX con regolazioni, ombre del sole, 3D a 1440 px). Media = resa colore Filmic, esposizione × `Ambience.FAST_EXPOSURE` per restare vicina ad AgX (misura: −2,7 ms senza regolazioni); **dal 2026-12-21 Media tiene le regolazioni colore** (scelta dell'utente: la luce unica «coperto diffuso» ha bisogno della saturazione bassa anche sul telefono; costo stimato ~1–2 ms dalla tabella sopra, da rimisurare sul telefono). Bassa = come Media, senza ombre del sole (−3,5 ms) e 3D a 1200 px. Le applica `Ambience.apply` (si riapplica a ogni `Settings.changed`).
   - **Risoluzione 3D** 50–100 % a passi del 5 %: spostarla rende la qualità «Personalizzata» (nessun pulsante acceso); scegliere una qualità la riporta al suo valore.
   - **Limite FPS** 30 / 60 (predefinito 30: con Alta il telefono di prova sta fra 40 e 48 e il vsync lo farebbe saltare fra 40 e 60; fermo a 30 è più regolare e scalda meno). `Engine.max_fps`; cambia subito, a gioco aperto.
-  - **Antialiasing** sì/no (predefinito sì, chiesto dall'utente per lo sfarfallio dei rami): MSAA 2× sul 3D. Da misurare sul telefono; sugli aghi in alpha scissor l'MSAA da solo non basta, serve l'alpha-to-coverage nei materiali (prossimo passo).
+  - **Antialiasing** sì/no (predefinito sì, chiesto dall'utente per lo sfarfallio dei rami): MSAA 2× sul 3D, che smussa i contorni pieni, e **sul PC anche FXAA** (2026-12-30), che smussa aghi, foglie ed erba: sono ritagli di texture e l'MSAA lì non arriva. La stessa voce li accende e li spegne insieme. Servono tutti e due: distanza da un'immagine perfetta (16 foto a risoluzione doppia, quattro abeti a 1920×1057) 9,4 senza niente, 8,8 col solo MSAA 2×, 8,4 con MSAA 4×, 7,6 col solo FXAA, **6,9 insieme** (SMAA al posto di FXAA: uguale, costa di più); in millisecondi di GPU sul PC 0,07 l'MSAA, 0,04 l'FXAA, 0,12 insieme. Sul telefono resta il solo MSAA, che lì è gratis: FXAA lavora a schermo pieno, dove non c'è margine, e prima si misura (passo «FXAA acceso» di `PerfProbe`). I rametti più sottili di un pixel li allarga lo shader del legno. **Alpha-to-coverage provato e scartato**: porta le fronde nel passaggio dei trasparenti e la sagoma azzurra del PG sparisce dietro la chioma.
   - **Mostra FPS** (predefinito sì nelle build di debug, no in quelle di rilascio, dove si vede solo la riga degli FPS; F3 lo cambia).
 - **Menu Cheat → Grafica** (solo debug, non salvato): tempi del fotogramma e della GPU in diretta e un interruttore per ombre del sole, ombre di nuvole, resa colore, regolazioni colore, nebbia e normal map del terreno (chiavi `Ambience.debug_off`). Serve per provare sul telefono senza riesportare.
 - Valutato e lasciato fuori: **risoluzione di tutto lo schermo** (interfaccia compresa: < 1 ms di guadagno, scritte sfocate); **preset di debug nel pannello del giocatore** (sostituiti dagli interruttori nel Cheat); ombre su meno fasce (nessun guadagno misurato).
@@ -198,7 +198,7 @@ Deciso con l'utente (skill `miglioramento-ux-ui`, prototipo di confronto): pochi
 - **Correzione**: schermata di caricamento `game/ui/loading/loading_screen.tscn` (`LoadingScreen.cover`, chiamata da `main.gd` all'avvio e a ogni ingresso in una mappa, con `PlayerCamera.snap` prima). Sotto la copertura colpisce copie temporanee di ogni albero e roccia della mappa davanti al PG, una con un colpo normale e una col colpo finale (particelle, caduta, ceppo, rottura), col bus SFX muto e il PG fermo; finisce quando per 1 s non si prepara più nessuna pipeline (massimo 4 s), poi resta finché il gioco non gira fluido (15 fotogrammi di fila sotto i 40 ms, massimo 8 s): sul telefono, dopo l'ultima pipeline richiesta, la GPU restava ~3 s a 45–55 ms mentre Godot le preparava in sottofondo (log del 2026-12-14; dopo, nessun picco in partita). Le copie sono `duplicate` **senza segnali**: con i segnali il colpo finale segnava come tagliato l'albero vero nel salvataggio.
 - **Avvio più corto e una barra sola** (2026-12-22, segnalato dall'utente dal telefono): i vestiti si provano addosso a giri, uno per parte del corpo alla volta (`CharacterModel.warm_wear`: 20 capi in quattro giri invece che uno per uno; **tutti, sempre**: serve a non far scattare il primo cambio di vestito, e ogni giro resta visibile finché il riquadro dello Zaino si è ridisegnato due volte); durante il caricamento non c'è il limite di FPS (`Settings.set_hurry`: si contano fotogrammi, e a 30 al secondo si aspettava per niente); dal tocco sul titolo si vede subito la schermata di caricamento, e la sua barra continua nel gioco (`LoadingScreen.carried`) invece di ripartire da zero. Senza grafica, dalla scena pronta al gioco: da 4,1 a 0,4 s. Da misurare sul telefono.
 - **Verifica**: nelle build di debug ogni fotogramma oltre 50 ms finisce nel log (`PICCO … ms: pipeline preparate al volo +N, script, fisica, GPU`, da `debug_overlay.gd`; sul telefono `adb logcat -d | grep PICCO`). Sul PC, dopo il riscaldamento, raccolta di albero e roccia senza pipeline nuove; copertura ~2 s all'avvio su PC.
-- **Primo scontro** (2026-12-22, `LoadingScreen._warm_fight`): insieme ad alberi e rocce si disegnano avvisi a terra (cerchio, linea, cono), sbuffi normali e luminosi, numeri del danno, giro di lama, runa d'oro dei colpi forti e anello di chi è stordito (dal 2026-12-23), armi che il PG ha con sé, gli effetti di colpo dei nemici della mappa (nei tumuli anche di quelli che arrivano dopo: `GameMap.foes_to_come`) e come si vedono colpiti e abbattuti. Una volta per sessione, tranne quello che riguarda i nemici. I pannelli (`HUD.warm_up`) si scaldano prima: aperti spengono il 3D, e gli effetti sotto non si disegnerebbero. Costa 3–5 ms di CPU, poi 1–2; quanto aggiungano le pipeline sulla GPU **è da misurare sul telefono**: partono con le altre, quindi l'attesa fissa (1 s senza pipeline nuove, massimo 4 s) non cambia.
+- **Primo scontro** (2026-12-22, `LoadingScreen._warm_fight`): insieme ad alberi e rocce si disegnano avvisi a terra (cerchio, linea, cono), sbuffi normali e luminosi, lo scoppio del bastone (`FireBlast`, dal 2026-12-31), numeri del danno, giro di lama, runa d'oro dei colpi forti e anello di chi è stordito (dal 2026-12-23), armi che il PG ha con sé, gli effetti di colpo dei nemici della mappa (nei tumuli anche di quelli che arrivano dopo: `GameMap.foes_to_come`) e come si vedono colpiti e abbattuti. Una volta per sessione, tranne quello che riguarda i nemici. I pannelli (`HUD.warm_up`) si scaldano prima: aperti spengono il 3D, e gli effetti sotto non si disegnerebbero. Costa 3–5 ms di CPU, poi 1–2; quanto aggiungano le pipeline sulla GPU **è da misurare sul telefono**: partono con le altre, quindi l'attesa fissa (1 s senza pipeline nuove, massimo 4 s) non cambia.
 - **Quello che c'è più avanti** (2026-12-24, `GameMap.show_ahead`): nei tumuli e nelle cripte, sotto la schermata, una camera dall'alto prende per tre fotogrammi tutta la discesa: stanze, sala del re, metallo. Coi colpi dei nemici che arrivano dopo ci pensa il primo scontro, come prima. Pipeline preparate mentre si gioca (contate sul disegno, girando tutto il tumulo): Fabbro da 15 a 1, Cacciatore da 9 a 1.
 - **Primo colpo e prima morte** (2026-12-25, `Passing.warm`): lampo, corpo che si sgretola e mucchietto si preparavano **sul nemico vero**, che sotto la schermata la camera non vede (chiuso in una stanza, o lontano): la grafica arrivava lo stesso al primo colpo. Ora sono due copie del modello, una per modo, davanti alla camera e via con le altre. Pipeline preparate al volo colpendo e abbattendo un nemico per tipo, contate sul PC: tumulo del Fabbro da 7 a 0, bosco di pini da 14 a 1, bosco cupo da 18 a 6. **Regola**: quello che si riscalda deve stare davanti alla camera; su una cosa nascosta o fuori vista non serve a niente.
 - **Anche nelle terre** (2026-12-25, `GameMap.show_ahead`): sotto la schermata un oggetto per ogni aspetto (stessi materiali, stesso formato: 40–80 per terra) si disegna per tre fotogrammi come se fosse già in vista (`extra_cull_margin` al massimo). Serve per quello che sta lontano dall'ingresso: luoghi unici, bauli, fuochi, stendardi, ossa. Pipeline preparate sul disegno girando tutta la mappa, sul PC: bosco cupo da 5–7 a 0, pini da 6 a 0, rupi del ferro da 4 a 0, le altre tre da 1–6 a 0. Il caricamento dura uguale (tre giri alternati prima e dopo: 3,0–3,4 s, bosco cupo 4,8 e 5,0 s).
@@ -266,10 +266,42 @@ Sonda: `bash tools/godot/probe_android.sh vk` (base) o `… vk place_pine_forest
 - Le voci che contano: **terreno**, **interfaccia di gioco** (la minimappa ritaglia in tondo con `clip_children`: passata in più fuori schermo), **ombre del sole**, e i **pannelli aperti**: coprono quasi tutto lo schermo ma sotto si disegnano ancora mondo 3D e HUD, più l'anteprima del PG (SubViewport a risoluzione nativa, MSAA 4×).
 
 ## Pannelli aperti e interfaccia (2026-12-17)
-- **Pannelli a tutto schermo** (Zaino, Crafting, Impostazioni, Bottino; `hud.gd` → `_update_freeze`): all'apertura una foto dell'ultimo fotogramma va dietro il pannello e il 3D del viewport principale si spegne (`disable_3d`) finché uno resta aperto; il gioco continua. Telefono, qualità Media: Zaino GPU 22,6 → 9,6 ms, Crafting 23,2 → 14,0, Impostazioni 21,7 → 13,7; tutti a 60 FPS (prima 34–36). A vista uguale.
+- **Pannelli a tutto schermo** (Zaino, Crafting, Impostazioni, Bottino; `hud.gd` → `_update_freeze`): all'apertura una foto dell'ultimo fotogramma va dietro il pannello e il 3D del viewport principale si spegne (`disable_3d`) finché uno resta aperto; il gioco continua. Dal 2026-12-30 la foto è piccola e sfocata e l'HUD sotto non si disegna (→ «HUD Intaglio»). Telefono, qualità Media: Zaino GPU 22,6 → 9,6 ms, Crafting 23,2 → 14,0, Impostazioni 21,7 → 13,7; tutti a 60 FPS (prima 34–36). A vista uguale.
 - **Minimappa**: il ritaglio tondo era `clip_children` (passata in più fuori schermo); ora `minimap_mask.gdshader` sul contenuto (centro e raggio in pixel dello schermo). UI nascosta: −2,5 → −1,5 ms. Il disegno coi segni di tutto ciò che si usa (2026-12-24, ~90 segni) costa 0,05–0,13 ms su PC, 15 volte al secondo; le icone uguali si disegnano di fila. Da rimisurare sul telefono.
 - **Anteprima del PG nello Zaino**: il SubViewport si ridisegna al massimo 30 volte al secondo (`PREVIEW_HZ`), non a ogni fotogramma.
 - Dopo questi passi, base a qualità Media: **54 FPS, GPU 16,8 ms** (Alta 50, Bassa 60). Per i 60 fissi serve GPU ≲ 15 ms: voci rimaste terreno 2,4 ms, ombre del sole 2,2, PG 1,7, interfaccia 1,5.
+
+## HUD Intaglio (2026-12-30, su PC, **da misurare sul telefono**)
+
+Aspetto nuovo di HUD e pannelli (`art/style-guide.md` → «Interfaccia»), con la regola dell'utente: non deve pesare di più. Pesa meno.
+
+Chiamate di disegno della UI, 1608×720 (`tools/godot/ui_look.gd --what=cost,panels`; pannelli con zaino pieno, `--items --fx --wear=raven`; rimisurate il 2026-12-31):
+
+| | Prima | Ora |
+|---|---|---|
+| HUD nella base | 141 | **34** (GPU 0,013 → 0,008 ms) |
+| HUD nello scontro, cinque effetti, un nemico, due raccolte | – | 37 (0,008 ms) |
+| Zaino | 225 | 124 |
+| Crafting | 307 | 163 |
+| Impostazioni | 215 | 70 |
+| Eroe | 278 | 117 |
+| Saga | 197 | 54 |
+| Cheat | 253 | 87 |
+| Costruzione | 37 | 36 |
+
+**Perché prima erano tante.** Godot disegna in un colpo le cose di fila che usano la stessa texture e lo stesso materiale. La HUD vecchia cambiava di continuo: ogni icona il suo SVG, ogni riquadro uno `StyleBoxFlat`, un `draw_arc` per anello, il contorno del testo con una texture sua, un materiale per il filo di luce.
+
+**Cosa la tiene leggera** (vale per ogni pezzo nuovo):
+- **Un atlante solo** per icone, segni della mappa e pezzi dell'HUD (`ui_icons_atlas.png`, `tools/ui/bake_ui_atlas.gd`), con un punto bianco dentro: anche archi, barre e losanghe pescano da lì.
+- **`Ink`**: ogni pezzo raccoglie i suoi tratti e li disegna in un colpo; costa una chiamata, più una per il testo.
+- **Testo**: ombra fatta con le stesse lettere (`Ink.write`), non col contorno di Godot, che usa un'altra texture.
+- **Mai a ogni fotogramma se non cambia niente**: un pezzo si ridisegna quando cambia il suo valore; minimappa 15 volte al secondo.
+- **Pannelli**: cornici da un disegno solo (`ui_kit.svg`, `StyleBoxTexture`); dietro, una foto di 200×90 pixel sfocata **una volta** all'apertura (`frozen_world.gdshader`) e ingrandita, non una sfocatura a ogni fotogramma; l'HUD coperto non si disegna.
+- **Terreno della minimappa** scurito e smorzato nello shader che c'era già (`minimap_ground.gdshader`): nessuna passata in più.
+
+**Personaggio dietro gli ostacoli** (velo e contorno al posto della sagoma piena): 0,508–0,519 ms di GPU contro 0,500–0,512 senza niente, a 2412×1080 sul PC. La passata in più è solo il contorno; niente copia della profondità, come prima.
+
+**Resta**: misura sul telefono (prima l'interfaccia valeva 1,5–2,5 ms di GPU, quasi tutti per rileggere e riscrivere lo schermo: lì il guadagno atteso è sulla CPU).
 
 ## Sagoma del PG senza copia della profondità (2026-12-17)
 - `xray_silhouette.gdshader` leggeva la profondità della scena (`hint_depth_texture`): nel renderer Mobile vuol dire copiare il depth buffer a ogni fotogramma. Ora test di profondità invertito (`depth_test_inverted`) con i vertici avvicinati alla camera di `min_gap` lungo il raggio di vista: stessa forma sullo schermo, piedi nel terreno ancora esclusi. Telefono, Media: GPU 16,1 → 15,2 ms (uguale a sagoma spenta). Confronto a vista sul PC (PG dietro un pino) e dal telefono: uguale.
@@ -426,7 +458,7 @@ Tutto il nuovo acceso / tutto spento, stessa scena, qualità Media, 1608×720, m
 | Picchi, nevicata | 0,255 / 0,238 | +7% |
 | Picchi, bufera (ombre spente) | 0,206 / 0,177 | +16% |
 
-- **Dove va**: manto a terra 6–7% (quasi tutto l'erba comune; erica, fiori, sassi e rametti niente), lame di luce 2%, banchi di nebbia 2–3% (la quota del suolo si legge nei vertici, mai la profondità; la mappa delle altezze costa 5,5 ms di letture al caricamento), terreno 0–3% (una lettura in più per le impronte, solo con la neve). Rupi nuove appena meno care delle vecchie, luoghi 0–4% quando sono inquadrati. Circa 45 draw call in più.
+- **Dove va**: manto a terra 6–7% (quasi tutto l'erba comune; erica, fiori, sassi e rametti niente), lame di luce 2%, banchi di nebbia 2–3% (la quota del suolo si legge nei vertici, mai la profondità; la mappa delle altezze costa 5,5 ms di letture al caricamento; diradarli attorno ai tronchi è una lettura in più per pixel di nebbia: +0,003 ms sul PC, dentro lo scarto, e 1,4 ms al caricamento), terreno 0–3% (una lettura in più per le impronte, solo con la neve). Rupi nuove appena meno care delle vecchie, luoghi 0–4% quando sono inquadrati. Circa 45 draw call in più.
 - **Che cosa ha fatto guadagnare**: metà dei fili d'erba, più larghi (a vista uguale). Provati e inutili: luce per vertice sull'erba, erba senza ombre ricevute.
 - **Qualità Bassa**: metà erba, niente lame di luce né banchi di nebbia. Il totale è meno della metà di Media (Bosco di pini 0,131 ms).
 - **Se il telefono non regge**, in quest'ordine: `GroundCover` a metà anche a Media (`_thin`), `shafts = 0` nelle zone boscose, `mist = 0`.
@@ -454,7 +486,7 @@ Esploratore, signore dei lupi e veterano avevano 45 texture intere nella memoria
 - **Texture del terreno a 512** invece di 1024 (meno banda; con la camera a 14 m si vede poco).
 - **ASTC invece di ETC2**: oggi l'APK ha solo texture ETC2.
 - **Vestiti caricati solo quando servono**: le texture dei sette outfit occupano circa 92 MB (PC, 2026-12-25) anche se se ne porta uno. Da pesare contro lo scatto al primo capo indossato.
-- Esposizione di Media e Bassa (`FAST_EXPOSURE`) ritarata a vista sul telefono; costo dell'antialiasing e alpha-to-coverage sugli aghi.
+- Esposizione di Media e Bassa (`FAST_EXPOSURE`) ritarata a vista sul telefono; costo dell'antialiasing.
 
 ## Piano
 
@@ -494,6 +526,38 @@ Bosco di pini, 3216×1440, tre punti, due giri, tempi di GPU: coperto 0,79–0,8
 - Pozze e riflessi: nello shader del terreno, dalle mappe che legge già; con `rain_amount` a 0 si saltano.
 - Lampo: cambia solo luce ambiente, nebbia e tinta dell'aria; niente luce nuova né ombre.
 - Se sul telefono pesa: prima le pozze (sono a tutto schermo), poi il numero di gocce (`Rain.DROPS`).
+
+## Alberi nuovi (2026-12-30, su PC, **da misurare sul telefono**)
+
+L'abete (`tools/trees/README.md`) contro il pino che ha sostituito: 40 alberi in campo, 3216×1440, MSAA 2×, RTX 5070, millisecondi di GPU (`bash tools/trees/shots/shots.sh cost <cartella>`), media di due giri all'asciutto e tre con la neve. Fra un giro e l'altro lo stesso albero varia fino a 0,08: si confrontano solo numeri dello stesso giro.
+
+| | Pino | Abete a | Abete b | Abete c | Scena senza alberi |
+|---|---|---|---|---|---|
+| Triangoli | 977 | 4.204 | 4.451 | 3.307 | — |
+| Asciutto | 1,48 | 1,45 | 1,40 | 1,38 | 0,55 |
+| Neve 0,7 | 1,67 | 1,66 | 1,60 | 1,59 | 0,58 |
+| Tremolio, aria calma | 5,6 | 3,3 | 3,0 | 4,2 | |
+| Tremolio, raffica | 8,0 | 4,6 | 3,8 | 6,1 | |
+
+**Le altre specie** (stessa prova, asciutto; ogni riga ha il suo giro, quindi si legge contro l'abete di quel giro, tolta la scena vuota):
+
+| Specie | Triangoli | Costo rispetto all'abete |
+|---|---|---|
+| Vecchio abete coi licheni | 3.776–4.788 | 1,03–1,13 |
+| Betulla viva · secca · spezzata | 3.255–4.289 · 1.840–2.227 · 740–1.086 | 0,82–1,11 · 0,18–0,20 · 0,08–0,11 |
+| Pino silvestre · piegato vivo · piegato secco | 3.856–3.928 · 3.188–3.360 · 1.701–1.910 | 0,59–0,67 · 0,53–0,57 · 0,20 |
+| Abete incrostato di neve, vivo · spezzato | 2.240–3.316 · 860–1.076 | 0,52–0,79 · 0,13 |
+| Quercia viva · spoglia | 5.488 · 4.460 | 1,36 · 0,52 |
+| Abete secco · spezzato | 2.565–2.665 · 867–1.328 | 0,24 · 0,14 |
+| Tronchi a terra · sradicati | 758–1.039 · 3.416–3.657 | 0,10 · 0,28 |
+| Carbonizzati | 1.506–1.772 | 0,72–0,75 del vecchio pino di cenere (scena compresa) |
+
+- **Dove si risparmia e dove no**: senza chioma un albero costa pochissimo, qualunque sia la forma; la quercia è la più cara, ma ce n'è una sola per visita nel Bosco cupo. Il vecchio pino caduto (luogo memorabile) è passato da 2.518 a 9.204 triangoli e costa 0,01 ms in più sul PC (quattro insieme 0,10 ms, erano 0,06): ce n'è uno per mappa, da guardare sul telefono.
+- **Quattro volte i triangoli, stesso costo**: all'asciutto dal 3 all'11% in meno (tolta la scena), con la neve pari entro lo scarto fra i giri. La spiegazione più probabile (non misurata da sola) è che pesino i pixel ritagliati e sovrapposti, non la geometria, e le fronde sono ritagliate strette sulla sagoma degli aghi.
+- **La neve non si calcola nel passaggio delle ombre** (`IN_SHADOW_PASS`): circa 0,05 ms in meno su 40 abeti, vicino allo scarto fra i giri. Se sul telefono pesa ancora, si toglie per prima la luce sul fianco dei cuscini (`up_light`, una lettura in meno).
+- **Neve a cuscini sulle foglie di tutte le altre piante** (`wind_sway_cutout.gdshader`): nel Bosco cupo, scena intera, da 0,77 a 0,79 e da 0,82 a 0,84 ms con la neve; all'asciutto niente. I conti che cambiano piano stanno nei vertici: tutti nei pixel costavano 0,09.
+- **Tremolio** = quanto cambia un pixel da un fotogramma all'altro oltre al movimento: meno 23–52%.
+- **Punto stretto da misurare**: Bosco cupo, asciutto e con la neve.
 
 ## Caricare le mappe ai passaggi
 

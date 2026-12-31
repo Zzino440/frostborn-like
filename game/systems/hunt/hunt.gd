@@ -8,7 +8,7 @@ extends Node3D
 enum Phase { QUIET, SCENT, HERE }      ## pace; l'hanno fiutato; sono qui
 
 const GROUP := &"hunt"
-const ICON := preload("res://assets/third_party/game_icons/wolf_howl.svg")
+const ICON := preload("res://assets/ui/icons/ui_wolf.tres")
 const HOWL := preload("res://game/world/enemies/sounds/wolf_howl.tres")
 const DRUMS := preload("res://game/systems/audio/king_music.tscn")
 const EYE := preload("res://game/systems/hunt/hunter_eye.tres")

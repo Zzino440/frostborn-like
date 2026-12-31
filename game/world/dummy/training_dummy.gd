@@ -60,7 +60,7 @@ func _play_hit() -> void:
 	p.notification(NOTIFICATION_INTERNAL_PHYSICS_PROCESS)   # subito, insieme agli altri suoni del colpo (Player._play_at)
 
 
-## Oscillazione smorzata attorno alla base, come i pini (ResourceNode._sway_from).
+## Oscillazione smorzata attorno alla base.
 func _sway(from: Vector3) -> void:
 	var axis := _away_axis(from)
 	if axis == Vector3.ZERO:

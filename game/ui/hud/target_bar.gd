@@ -1,40 +1,30 @@
 class_name TargetBar
-extends VBoxContainer
-## Barra della vita del bersaglio agganciato, sopra la sua testa: nome a sinistra, «vita / massimo» a destra,
-## sotto la barra rossa del PG (variante `HealthBar`), più piccola. Una sola per tutto il gioco: segue
+extends Control
+## Barra della vita del bersaglio agganciato, sopra la sua testa: nome a sinistra, «vita / massimo» a destra, sotto la linea inclinata
+## della vita del PG (Vitals), più piccola, con la parte appena persa che si svuota in ritardo. Una sola per tutto il gioco: segue
 ## il bersaglio del Player (`enemy_target_changed`) e si aggiorna con `Health.health_changed`.
 
+const FONT := preload("res://assets/fonts/barlow/BarlowCondensed-Medium.ttf")
 const FONT_SIZE := 19
-const WIDTH := 150.0                   ## al minimo: con un nome lungo («Guardiano caduto») la barra si allarga
-const NAMED := Color("8fd6f2")         ## un draugr che si ricorda come si chiama (Fifty): il colore di Ásta
-const TWEEN_TIME := 0.25               ## la barra scende e si riempie (manichino che si rialza) senza scatti
+const WIDTH := 144.0                   ## al minimo: con un nome lungo («Guardiano caduto») la linea si allarga
+const HEIGHT := 31.0
+const LINE := 6.0
+const SLANT := 3.0
+const NAMED := Ink.ICE                 ## un draugr che si ricorda come si chiama (Fifty): il colore di Ásta
+const TWEEN_TIME := 0.12               ## la linea scende…
+const LOST_WAIT := 0.25                ## …e dopo un attimo la segue quello che si è perso
 
 var _target: Health
-var _name := Label.new()
-var _value := Label.new()
-var _bar := ProgressBar.new()
+var _name := ""
+var _tint := Color.WHITE
+var _shown := 1.0
+var _ghost := 1.0
 var _tween: Tween
+var _ink := Ink.new()
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override(&"separation", 3)
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for label in [_name, _value]:
-		label.theme_type_variation = &"NameLabel"
-		label.add_theme_font_size_override(&"font_size", FONT_SIZE)
-		label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.8))
-		row.add_child(label)
-	row.add_theme_constant_override(&"separation", 10)
-	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bar.theme_type_variation = &"HealthBar"
-	_bar.custom_minimum_size = Vector2(WIDTH, 9)
-	_bar.show_percentage = false
-	_bar.step = 0.0
-	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(row)
-	add_child(_bar)
 	hide()
 
 
@@ -46,28 +36,52 @@ func show_target(health: Health) -> void:
 		hide()
 		return
 	health.health_changed.connect(_on_health_changed)
-	_name.text = health.display_name
-	_name.self_modulate = NAMED if Saga.fifty.has_name(health.get_parent()) else Color.WHITE
-	_name.custom_minimum_size.x = _name.get_theme_font(&"font").get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x   # un nome lungo allarga la barra, non si taglia
+	_name = health.display_name
+	_tint = NAMED if Saga.fifty.has_name(health.get_parent()) else Ink.TEXT
 	if _tween:
 		_tween.kill()
-	_bar.max_value = health.max_health
-	_bar.value = health.health
-	_show_value(health.health, health.max_health)
+	_shown = health.health / health.max_health
+	_ghost = _shown
+	_measure()
 	_process(0.0)
 
 
 func _on_health_changed(health: float, max_health: float) -> void:
-	_bar.max_value = max_health
-	_show_value(health, max_health)
+	var now := health / max_health
+	_ghost = maxf(_ghost, now) if now < _shown else now
 	if _tween:
 		_tween.kill()
-	_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(_bar, "value", health, TWEEN_TIME)
+	_tween = create_tween()
+	_tween.tween_method(func(value: float) -> void:
+		_shown = value
+		queue_redraw(), _shown, now, TWEEN_TIME)
+	_tween.tween_interval(LOST_WAIT)
+	_tween.tween_method(func(value: float) -> void:
+		_ghost = value
+		queue_redraw(), _ghost, now, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	_measure()
 
 
-func _show_value(health: float, max_health: float) -> void:
-	_value.text = "%d / %d" % [ceili(health), ceili(max_health)]
+func _numbers() -> String:
+	return "%d / %d" % [ceili(_target.health), ceili(_target.max_health)]
+
+
+func _measure() -> void:
+	size = Vector2(maxf(_wide(_name) + _wide(_numbers()) + 14.0, WIDTH), HEIGHT)
+	queue_redraw()
+
+
+static func _wide(text: String) -> float:
+	return FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE).x
+
+
+func _draw() -> void:
+	if not is_instance_valid(_target):
+		return
+	_ink.life(Rect2(0.0, HEIGHT - LINE, size.x - SLANT, LINE), SLANT, _shown, _ghost)
+	_ink.draw(self)
+	Ink.write(self, FONT, Vector2(0.0, 18.0), _name, FONT_SIZE, _tint)
+	Ink.write(self, FONT, Vector2(0.0, 18.0), _numbers(), FONT_SIZE, Ink.DIM, HORIZONTAL_ALIGNMENT_RIGHT, size.x)
 
 
 ## Segue la testa del bersaglio sullo schermo; sparisce se è dietro la camera.
@@ -80,5 +94,4 @@ func _process(_delta: float) -> void:
 	var head := (_target.get_parent() as Node3D).global_position + Vector3.UP * _target.bar_height
 	visible = camera != null and not camera.is_position_behind(head) and not _target.has_meta(&"boss_bar")   # un re ha la sua barra in alto
 	if visible:
-		size = get_combined_minimum_size()
 		position = (camera.unproject_position(head) - Vector2(size.x * 0.5, size.y)).round()

@@ -46,7 +46,7 @@ func _refresh() -> void:
 	var room := Supplies.room(_player)
 	%Room.visible = room.y > 0
 	%Room.text = "%d / %d posti" % [room.x, room.y]
-	%Room.add_theme_color_override(&"font_color", Color("e0705a") if room.x == room.y else Color("c9d2d8"))
+	%Room.add_theme_color_override(&"font_color", Ink.SHORT if room.x == room.y else Ink.DIM)
 	_show_items(here)
 	_show_work()
 	%Empty.visible = here.is_empty()

@@ -565,6 +565,7 @@ func _socket(socket: Transform3D, grip: Node3D) -> Transform3D:
 ## accendono il cespuglio in cui ha infilato la mano e quello che ha appena preso.
 func set_outline_gap(metres := OUTLINE_GAP) -> void:
 	XRAY.set_shader_parameter(&"min_gap", metres)
+	XRAY.next_pass.set_shader_parameter(&"min_gap", metres)
 
 
 ## Copia con lo stencil di ogni materiale, una sola e tenuta viva: una copia nuova a ogni cambio arma faceva
@@ -573,7 +574,7 @@ static var _stencil_copies := {}
 static var _black: Texture2D               ## un punto nero, per `_spare_light_parts`
 
 
-## Sagoma visibile quando il personaggio è coperto (xray_silhouette.gdshader).
+## Velo e contorno che si vedono quando il personaggio è coperto (xray_silhouette.gdshader, xray_outline.gdshader).
 ## I pixel dove il personaggio si vede scrivono 1 nello stencil: lì la sagoma non si disegna, così non copre sé stesso.
 func _add_xray(root: Node) -> void:
 	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):

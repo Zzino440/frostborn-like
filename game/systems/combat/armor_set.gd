@@ -15,11 +15,15 @@ const STEP_TIME := 3.0
 const SIGHT := &"seer_sight"           ## come WALL: finché si vede, deve ancora tornare
 const SIGHT_TIME := 12.0
 const SIGHT_SLOW := Vector2(0.6, 0.35)     ## x = secondi veri in cui rallenta, y = velocità del gioco: il lampo dura 1 s invece di 0,6
-const WALL_ICON := preload("res://assets/third_party/game_icons/shield_reflect.svg")
-const STEP_ICON := preload("res://assets/third_party/game_icons/wolf_head.svg")
-const SIGHT_ICON := preload("res://assets/ui/icons/ui_foresight_base_icon_v01.svg")
+const WALL_ICON := preload("res://assets/ui/icons/ui_shield.tres")
+const STEP_ICON := preload("res://assets/ui/icons/ui_paws.tres")
+const SIGHT_ICON := preload("res://assets/ui/icons/ui_foresight.tres")
 const WALL_SOUND := preload("res://assets/third_party/freesound/fight/shield_block_02.ogg")
 const SIGHT_SOUND := preload("res://assets/third_party/freesound/galdr/song_ready.ogg")
+const WAITS := {                       ## quelle che si ricaricano: effetto, icona, secondi, cosa fa in poche parole (ArmorKind.SKILLS lo dice per intero)
+	ItemData.Armor.WARRIOR: [WALL, WALL_ICON, WALL_TIME, "dimezza un colpo e scopre chi l'ha dato"],
+	ItemData.Armor.SEER: [SIGHT, SIGHT_ICON, SIGHT_TIME, "rallenta il tempo quando un colpo ti prende"],
+}
 const IRON := Color("d5dde3")
 const AMBER := Color("f0b660")
 
@@ -43,13 +47,34 @@ func _physics_process(_delta: float) -> void:
 
 
 func _foresee() -> void:
-	_player.stats.add_buff(SIGHT, ArmorKind.SKILLS[ItemData.Armor.SEER][0], SIGHT_ICON, [] as Array[StatModifier], SIGHT_TIME)
+	_recharge(ItemData.Armor.SEER)
 	var at := _player.global_position + Vector3.UP
 	Burst.spawn(_player.get_parent(), at + Vector3.UP * 0.7, {count = 10, color = Color(1.0, 0.74, 0.36, 0.9), size = 0.07, speed = 1.6, seconds = 0.5,
 			fall = 0.6, radius = 0.35, glow = true})
 	_player.sound_at(SIGHT_SOUND, at)
 	DamageNumber.word(_player.get_parent(), at + Vector3.UP * 1.3, "Visto!", AMBER)
 	Melee.hitstop(get_tree(), SIGHT_SLOW.x, SIGHT_SLOW.y)
+
+
+## Usata: deve tornare. Finché l'effetto c'è, `has_buff` dice che non è pronta.
+func _recharge(kind: ItemData.Armor) -> void:
+	_player.stats.add_buff(WAITS[kind][0], ArmorKind.SKILLS[kind][0], WAITS[kind][1], [] as Array[StatModifier], WAITS[kind][2], "",
+			WAITS[kind][3], PlayerStats.Kind.WAIT)
+
+
+## Muro di ferro e Vede prima quando proteggono: stanno accese fra gli effetti (BuffStrip); mentre si ricaricano ci pensa `_recharge`.
+func ready_skills() -> Array[PlayerStats.Buff]:
+	var out: Array[PlayerStats.Buff] = []
+	for kind: ItemData.Armor in WAITS:
+		if _has(kind, ArmorKind.FULL) and not _player.stats.has_buff(WAITS[kind][0]):
+			var buff := PlayerStats.Buff.new()
+			buff.id = WAITS[kind][0]
+			buff.title = ArmorKind.SKILLS[kind][0]
+			buff.icon = WAITS[kind][1]
+			buff.text = WAITS[kind][3]
+			buff.kind = PlayerStats.Kind.READY
+			out.append(buff)
+	return out
 
 
 ## Fonte di PlayerStats: quello che danno tre capi dello stesso tipo.
@@ -68,7 +93,7 @@ func can_parry() -> bool:
 
 ## Para il colpo: quanto ne passa. Chi l'ha dato fa un passo indietro e resta scoperto un attimo; un re no.
 func parry(amount: float) -> float:
-	_player.stats.add_buff(WALL, ArmorKind.SKILLS[ItemData.Armor.WARRIOR][0], WALL_ICON, [] as Array[StatModifier], WALL_TIME)
+	_recharge(ItemData.Armor.WARRIOR)
 	var at := _player.global_position + Vector3.UP
 	Burst.spawn(_player.get_parent(), at, {count = 14, color = Color(1.0, 0.86, 0.6, 0.95), size = 0.12, speed = 4.5, seconds = 0.4,
 			fall = -6.0, radius = 0.4, glow = true})

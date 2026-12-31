@@ -12,7 +12,7 @@ const FAR := Vector3(0.0, 0.0, 400.0)  ## dove si costruisce
 const FADE := 0.4
 const NOTICED := 9.0                   ## metri a cui ci si accorge della scala, e i fuochi prendono
 const SHIELD := 3.0                    ## secondi senza danni dopo essere scesi o risaliti
-const ICON := preload("res://assets/third_party/game_icons/stairs_goal.svg")
+const ICON := preload("res://assets/ui/icons/ui_stairs.tres")
 ## La terra sotto la scala, metro per metro verso nord, nelle tre colonne di vertici in mezzo (PIT in tools/blender/barrow_kit/mouths.py).
 const PIT := {1: -0.9, 0: -1.35, -1: -1.65, -2: -2.3}
 const FLAT := Vector2(4.0, 8.0)        ## metri dall'imbocco: fin dove il suolo è in piano, e dove torna quello di prima

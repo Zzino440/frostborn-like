@@ -2,31 +2,16 @@
 
 [ext_resource type="Script" path="res://game/ui/saga/feats_page.gd" id="feats_page"]
 [ext_resource type="Script" path="res://game/ui/saga/saga_panel.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close.tres" id="2"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_stone.svg" id="rune"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_runestone.tres" id="rune"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/page_turn.tres" id="open"]
 [ext_resource type="AudioStream" path="res://game/ui/saga/story_ember.tres" id="ember"]
 [ext_resource type="PackedScene" path="res://game/ui/saga/story_slab.tscn" id="slab"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/page_turn.tres" id="close"]
-
-[sub_resource type="Gradient" id="veil_gradient"]
-colors = PackedColorArray(0.04, 0.055, 0.067, 0.3, 0.016, 0.024, 0.031, 0.55)
-
-[sub_resource type="GradientTexture2D" id="veil"]
-gradient = SubResource("veil_gradient")
-width = 128
-height = 72
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 1)
-
-[sub_resource type="StyleBoxFlat" id="dot"]
-bg_color = Color(0.561, 0.839, 0.949, 1)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
+[ext_resource type="Texture2D" path="res://game/ui/theme/screen_veil.tres" id="veil"]
+[ext_resource type="Script" path="res://game/ui/theme/close_button.gd" id="close_button"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/kit_gem.tres" id="gem"]
 
 [node name="SagaPanel" type="Control" groups=["screen_panel"]]
 visible = false
@@ -47,7 +32,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-texture = SubResource("veil")
+texture = ExtResource("veil")
 expand_mode = 1
 
 [node name="Panel" type="PanelContainer" parent="."]
@@ -94,21 +79,22 @@ focus_mode = 0
 theme_type_variation = &"IconButton"
 text = "Richieste"
 
-[node name="RequestsDot" type="Panel" parent="Panel/Content/Header/RequestsTab"]
+[node name="RequestsDot" type="TextureRect" parent="Panel/Content/Header/RequestsTab"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(14, 14)
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -20.0
-offset_top = 6.0
-offset_right = -6.0
-offset_bottom = 20.0
+offset_left = -29.0
+offset_top = -1.0
+offset_right = -1.0
+offset_bottom = 27.0
 grow_horizontal = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("dot")
+texture = ExtResource("gem")
+expand_mode = 1
 
 [node name="FeatsTab" type="Button" parent="Panel/Content/Header"]
 unique_name_in_owner = true
@@ -165,7 +151,7 @@ theme_override_constants/separation = 26
 
 [node name="Mark" type="TextureRect" parent="Panel/Content/Story/Page/Top"]
 unique_name_in_owner = true
-modulate = Color(0.788, 0.671, 0.455, 1)
+modulate = Color(0.925, 0.894, 0.824, 1)
 texture_filter = 4
 custom_minimum_size = Vector2(146, 146)
 layout_mode = 2
@@ -196,6 +182,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+scroll_hint_mode = 1
 
 [node name="Steps" type="VBoxContainer" parent="Panel/Content/Story/Page/Scroll"]
 unique_name_in_owner = true
@@ -241,6 +228,7 @@ theme_override_constants/separation = 24
 custom_minimum_size = Vector2(390, 0)
 layout_mode = 2
 horizontal_scroll_mode = 0
+scroll_hint_mode = 1
 
 [node name="StoneList" type="VBoxContainer" parent="Panel/Content/Stones/Scroll"]
 unique_name_in_owner = true
@@ -302,11 +290,16 @@ visible = false
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+scroll_hint_mode = 1
 
-[node name="LogList" type="VBoxContainer" parent="Panel/Content/Log"]
-unique_name_in_owner = true
+[node name="LogPad" type="MarginContainer" parent="Panel/Content/Log"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/margin_right = 16
+
+[node name="LogList" type="VBoxContainer" parent="Panel/Content/Log/LogPad"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="Records" type="MarginContainer" parent="Panel/Content"]
@@ -350,6 +343,7 @@ text = "Chiudi"
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
+script = ExtResource("close_button")
 
 [node name="OpenSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

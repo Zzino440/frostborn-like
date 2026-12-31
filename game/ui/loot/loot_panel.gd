@@ -187,7 +187,7 @@ func _set_selecting(on: bool) -> void:
 		_bag[i].drag_index = -1 if on else BAG + i
 	for i in _slots.size():
 		_slots[i].drag_index = -1 if on else i
-	%LootGrid.modulate = Color(0.45, 0.45, 0.45) if on else Color.WHITE
+	%LootGrid.modulate.a = 0.45 if on else 1.0
 	_refresh()
 
 

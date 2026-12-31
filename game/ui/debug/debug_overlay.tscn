@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/ui/debug/debug_overlay.gd" id="1"]
+[ext_resource type="Theme" path="res://game/ui/theme/ui_theme.tres" id="2"]
 
 [node name="DebugOverlay" type="CanvasLayer"]
 layer = 100
@@ -15,9 +16,10 @@ offset_top = -48.0
 offset_right = 450.0
 offset_bottom = -6.0
 grow_vertical = 0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme = ExtResource("2")
+theme_override_colors/font_color = Color(0.812, 0.847, 0.871, 1)
+theme_override_colors/font_outline_color = Color(0.027, 0.047, 0.067, 0.8)
 theme_override_constants/outline_size = 4
-theme_override_constants/line_spacing = -2
-theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 18
 text = "..."

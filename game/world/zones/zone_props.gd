@@ -2,19 +2,19 @@ class_name ZoneProps
 extends Node3D
 ## Contenuto di una zona (nodo `Props` della sua scena): alberi, rocce e raccoglibili rimessi a caso a ogni ingresso,
 ## con un seed nuovo (docs/world.md → «Zone che si azzerano»). Stesse regole della bozza della base
-## (tools/godot/bake_base_draft.gd): Poisson con distanza minima, gruppetti dal rumore, pini 60/20/20, metà delle rocce
+## (tools/godot/bake_base_draft.gd): Poisson con distanza minima, gruppetti dal rumore, metà delle rocce
 ## ai piedi di un albero, niente sul punto di partenza. Gruppi `Trees`, `Rocks`, `Pickups` come nella base (GameMap).
 ## Quali minerali ci sono lo dice la zona (`ore_rocks`, `ore_min`/`ore_max` giacimenti a visita): bosco di pini solo calcare,
 ## Pietraia anche ferro, 1–2 giacimenti (docs/gameplay.md → «Stazioni e metallo», docs/world.md → «Pietraia, cosa la distingue»).
 ## Facoltativi: massi e speroni non scavabili (`boulder`, messi per primi, gli altri li evitano) e nemici (`enemy`, sotto
 ## `Enemies`, lontani dall'arrivo e tra loro; tornano a ogni ingresso come il resto).
 ## Rovine (`ruins`, gruppo `Ruins`, dopo i massi): 1–2 diverse a visita, raccolte in un insediamento abbandonato, a volte
-## col baule di risorse lavorate; sotto e attorno terra e ombra dipinte sul terreno, felci, pini, ceppi, macerie e più
+## col baule di risorse lavorate; sotto e attorno terra e ombra dipinte sul terreno, felci, alberi, ceppi, macerie e più
 ## raccoglibili (docs/world.md → «Mappe più vive», contenuto per zona in docs/balance.md → «Bottino delle rovine»).
 ## Funghi (`SHADE`, tra gli `extra_pickups`): solo ai piedi degli alberi, dal lato della camera; chi li cerca guarda lì.
 ## Oggetti bassi (scenario, gruppo `Decor`, dopo alberi e rocce): tronchi, cespugli… sparsi, metà ai piedi di un
-## pino; assi e ossa (`ruin_decor`) attorno alle rovine. Il loro cerchio (`metadata/radius`) lo evitano raccoglibili e nemici.
-## Terre arancioni e rosse (docs/world.md → «Le quattro terre nuove»): alberi propri (`tree_kinds`) e contati (`rare_trees`),
+## albero; assi e ossa (`ruin_decor`) attorno alle rovine. Il loro cerchio (`metadata/radius`) lo evitano raccoglibili e nemici.
+## Ogni terra ha i suoi alberi (`tree_kinds`, docs/world.md → «Alberi: una famiglia per terra»), alcune anche contati (`rare_trees`),
 ## giacimenti contati per minerale (`ore_counts`), rupi su cui non si mette niente (`top`), roccia tinta (`rock_tint`).
 ## Bauli (ChestLoot, docs/balance.md → «Bottino delle rovine»): a ogni visita `simple_chests` semplici (il primo in una
 ## rovina), con `guarded_chance` uno sorvegliato (le guardie sono tra i nemici di oggi) e con `good_chance` uno buono, in
@@ -25,11 +25,6 @@ extends Node3D
 ## Nemici in branchi (`enemy_pack`, lo decide Seasons): quanti sono non cambia, cambia dove stanno. Uno su tre da solo, gli orsi
 ## sempre; gli altri insieme fra simili, bestie con bestie e gente con gente (docs/gameplay.md → «Nemici in gruppetti»).
 
-const TREES := [
-	preload("res://game/world/tree_pine/tree_pine.tscn"),
-	preload("res://game/world/tree_pine/tree_pine_dead.tscn"),
-	preload("res://game/world/tree_pine/tree_pine_broken.tscn"),
-]
 const ROCK := preload("res://game/world/rock/rock.tscn")
 const NEAR := 15.0                     ## metri dall'arrivo (`extra_near`)
 const PICKUP_BRANCH := preload("res://game/world/pickup/pickup_branch.tscn")
@@ -47,8 +42,9 @@ const GUARD := &"chest_guard"   ## segno di un nemico che sta a guardia di un ba
 const WAY_WIDTH := 0.7    ## raggio sgombro davanti a un baule
 const LEARNING := 2       ## prime visite al Bosco di pini: niente baule sorvegliato, due semplici
 const RUBBLE := preload("res://assets/environment/rocks/limestone/rock_limestone_base_model_v03.glb")
-const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
-const LOW_SCENES := ["res://game/world/ruins/ruin_bones.tscn", "res://game/world/ruins/ruin_planks.tscn", "res://game/world/tree_pine/tree_pine_log.tscn"]   ## dentro un luogo si adagiano (_lay_low)
+const STUMP := preload("res://game/world/tree_fir/tree_fir_stump.tscn")   ## dentro un luogo: segna dove sta il ceppo di questa terra…
+const LOG := preload("res://game/world/tree_fir/tree_fir_log.tscn")   ## …e il tronco a terra
+const LOW_SCENES := ["res://game/world/ruins/ruin_bones.tscn", "res://game/world/ruins/ruin_planks.tscn"]   ## dentro un luogo si adagiano, coi tronchi (_lay_low)
 const LEVEL_MAX := 1.3    ## dislivello che si spiana sotto un luogo unico (m); di più = parete o conca, altro posto
 const LEVEL_FADE := 4.0   ## m di pendio attorno al ripiano
 const VIEW_FRONT := Vector2(2.8, 9.0)  ## metri di lato, e davanti, da tenere liberi a un luogo che guarda la camera
@@ -61,10 +57,9 @@ const PACK_GAP := 12.0                 ## metri da tutti gli altri nemici: più 
 @export var half := 20.0              ## fin dove si mettono le cose (m dal centro): l'inizio della nebbia
 @export var tree_min_dist := 5.5
 @export var tree_tries := 2000
-@export var tree_max := 0             ## pini al massimo (0 = senza limite): zone allargate a 72 m con gli stessi pini di prima
-@export_range(0.0, 1.0) var green_share := 0.6   ## quota di pini verdi (il resto metà secchi, metà spezzati; Pietraia: pochi verdi)
-@export_range(0.0, 1.0) var tree_chance := 1.0   ## quanti dei posti buoni diventano davvero un albero (Pietraia: pochi pini)
-@export var tree_kinds: Array[PackedScene] = []   ## alberi di questa terra al posto dei pini; vuoto = pini verdi, secchi e spezzati con `green_share`
+@export var tree_max := 0             ## alberi al massimo (0 = senza limite)
+@export_range(0.0, 1.0) var tree_chance := 1.0   ## quanti dei posti buoni diventano davvero un albero (Pietraia: pochi)
+@export var tree_kinds: Array[PackedScene] = []   ## alberi di questa terra: vivi, secchi, spezzati; il ceppo del primo sta anche nei luoghi
 @export var tree_odds := PackedFloat32Array()     ## peso di ognuno, stesso ordine
 @export var rare_trees: Array[PackedScene] = []   ## alberi contati (legno duro): messi per primi, così a ogni visita ci sono
 @export var rare_tree_counts: Array[Vector2i] = []   ## quanti di ognuno a visita, da–a
@@ -108,7 +103,7 @@ const PACK_GAP := 12.0                 ## metri da tutti gli altri nemici: più 
 @export_range(0.0, 1.0) var ruin_shade := 0.45   ## ombra di contatto ai piedi dei muri (color map)
 @export var ruin_fern_id := 1         ## felce nell'instancer di Terrain3D (game/world/terrain/terrain_assets.tres)
 @export var ruin_ferns := Vector2i(0, 0)      ## felci per rovina, da–a
-@export var ruin_trees := Vector2i(0, 0)      ## pini a ridosso di ogni rovina
+@export var ruin_trees := Vector2i(0, 0)      ## alberi a ridosso di ogni rovina
 @export var ruin_stumps := Vector2i(0, 0)     ## ceppi attorno
 @export var ruin_rubble := Vector2i(0, 0)     ## sassi caduti dai muri (modello del calcare in piccolo, senza collisione)
 @export_range(0.0, 1.0) var ruin_pickup_share := 0.0   ## quota dei raccoglibili messi attorno alle rovine
@@ -122,7 +117,7 @@ const PACK_GAP := 12.0                 ## metri da tutti gli altri nemici: più 
 @export var fern_tint := Color.WHITE     ## tinta delle felci in questa terra (bianco = quelle di sempre)
 @export var ground_tint := Color.WHITE   ## tinta del suolo di tutta la zona, moltiplicata nel color map
 @export_range(0.0, 1.0) var ground_patches := 0.0   ## quanto scuriscono le macchie larghe (0 = niente)
-@export_range(0.0, 1.0) var ground_pools := 0.0     ## quanto è scura l'ombra sotto pini, rocce e oggetti bassi (0 = niente)
+@export_range(0.0, 1.0) var ground_pools := 0.0     ## quanto è scura l'ombra sotto alberi, rocce e oggetti bassi (0 = niente)
 @export var campfire: PackedScene    ## fuocherello spento con braci e fumo (ruin_campfire.tscn); null = nessuno
 @export_range(0.0, 1.0) var campfire_chance := 0.25   ## rovine con il fuocherello davanti
 @export var crow: PackedScene         ## corvo (game/world/crow/crow.tscn); null = nessuno
@@ -370,17 +365,32 @@ func _place_chests(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vecto
 
 
 ## Ossa, tronchi e funghi che fanno già parte di un luogo: inclinati e affondati come il terreno sotto (la scena li ha in
-## piano). Un ceppo resta dritto e affonda soltanto; i funghi passano dal lato che la camera vede (+Z).
+## piano). Un ceppo resta dritto e affonda soltanto. Ceppi e tronchi diventano quelli di questa terra; i funghi passano dal lato che la
+## camera vede (+Z).
 func _lay_low(site: Node3D, data: Terrain3DData) -> void:
 	for node: Node3D in site.get_children().filter(func(n: Node) -> bool: return n.scene_file_path == STUMP.resource_path):
-		var p := node.global_position
-		node.global_position.y = Ground.height(data, p) - Ground.overhang(data, p, Vector3.UP, Ground.base_radius(node))
-	for node: Node3D in site.get_children().filter(func(n: Node) -> bool: return n.scene_file_path in LOW_SCENES or n.scene_file_path in SHADE):
+		var stump: Node3D = _stump_kind().instantiate()
+		stump.transform = node.transform
+		site.add_child(stump)
+		node.free()
+		var p := stump.global_position
+		stump.global_position.y = Ground.height(data, p) - Ground.overhang(data, p, Vector3.UP, Ground.base_radius(stump))
+	var logs := []
+	for node: Node3D in site.get_children().filter(func(n: Node) -> bool: return n.scene_file_path == LOG.resource_path):
+		var trunk: Node3D = _log_kind().instantiate()
+		trunk.transform = node.transform
+		site.add_child(trunk)
+		node.free()
+		logs.append(trunk)
+	for node: Node3D in site.get_children().filter(func(n: Node) -> bool: return n in logs or n.scene_file_path in LOW_SCENES or n.scene_file_path in SHADE):
 		if node.scene_file_path in SHADE and site.global_basis.z.z < 0.0:
 			node.position.z *= -1.0
 		var p := node.global_position
 		var over := p.y - site.global_position.y
 		if over > 0.1:                           # appoggiato su altro, non a terra
+			continue
+		if &"under" in node:
+			node.global_transform = Ground.rest(data, p, node.global_rotation.y, node.global_basis.get_scale().x, node.under)[0]
 			continue
 		var tilt := Ground.lie(data, p, node.global_rotation.y).scaled(node.global_basis.get_scale())
 		node.global_basis = tilt
@@ -453,7 +463,7 @@ func _dress_ruins(rng: RandomNumberGenerator, terrain: Terrain3D) -> void:
 				var sink := Ground.overhang(data, p, Vector3.UP, 0.3)   # raggio del ceppo
 				if _blocked(p, 0.5) or not _clear_of_chest(ruin, p) or sink > Ground.MAX_SINK_UPRIGHT:
 					continue
-				var stump: Node3D = STUMP.instantiate()
+				var stump: Node3D = _stump_kind().instantiate()
 				ruin.add_child(stump)
 				stump.global_position = Vector3(p.x, Ground.height(data, p) - sink, p.z)
 				stump.rotation.y = rng.randf() * TAU
@@ -495,7 +505,7 @@ func _add_ferns(terrain: Terrain3D, ferns: Array[Transform3D]) -> void:
 	terrain.instancer.add_transforms(ruin_fern_id, ferns, tints, true)
 
 
-## Felci a gruppetti in tutta la zona (instancer di Terrain3D, come nella base): metà al bordo della chioma dei pini (sotto,
+## Felci a gruppetti in tutta la zona (instancer di Terrain3D, come nella base): metà al bordo della chioma degli alberi (sotto,
 ## dall'alto, non si vedono), le altre quasi ovunque tranne dove il rumore dei boschetti è più basso; mai su tronchi, rocce, oggetti bassi, rovine o il punto di partenza.
 func _place_ferns(rng: RandomNumberGenerator, terrain: Terrain3D, spawn: Vector3, trees: Array[Vector3], rocks_at: Array[Vector3]) -> void:
 	if fern_groups.y <= 0:
@@ -520,7 +530,7 @@ func _place_ferns(rng: RandomNumberGenerator, terrain: Terrain3D, spawn: Vector3
 
 
 ## Suolo più cupo nel color map (una volta al caricamento, costo zero in gioco): tinta di tutta la zona, macchie
-## larghe più scure dal rumore e pozze d'ombra sotto pini, rocce e oggetti bassi (niente SSAO col renderer Mobile).
+## larghe più scure dal rumore e pozze d'ombra sotto alberi, rocce e oggetti bassi (niente SSAO col renderer Mobile).
 func _shade_ground(data: Terrain3DData, trees: Array[Vector3], rocks_at: Array[Vector3]) -> void:
 	if ground_patches <= 0.0 and ground_pools <= 0.0 and ground_tint == Color.WHITE:
 		return
@@ -754,11 +764,25 @@ func _crow_perches(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vecto
 	return far
 
 
-## L'albero che capita: uno di `tree_kinds` secondo i pesi, o i pini di sempre con `green_share`.
+## Il ceppo dell'albero più comune di questa terra.
+func _stump_kind() -> PackedScene:
+	var tree: ResourceNode = tree_kinds[0].instantiate()
+	var kind := tree.stump
+	tree.free()
+	return kind
+
+
+## Il tronco a terra di questa terra: quello che ha già sparso fra gli oggetti bassi.
+func _log_kind() -> PackedScene:
+	for low in decor:
+		if low.resource_path.ends_with("_log.tscn"):
+			return low
+	return LOG
+
+
+## L'albero che capita: uno di `tree_kinds` secondo i pesi.
 func _pick_tree(rng: RandomNumberGenerator) -> PackedScene:
 	var r := rng.randf()
-	if tree_kinds.is_empty():
-		return TREES[0 if r < green_share else (1 if r < (1.0 + green_share) * 0.5 else 2)]
 	var total := 0.0
 	for w in tree_odds:
 		total += w
@@ -848,7 +872,7 @@ func _place_rocks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 	return at
 
 
-## Oggetti bassi sparsi: metà ai piedi di un pino, lontani da tronchi, rocce, massi e rovine e tra loro; leggermente
+## Oggetti bassi sparsi: metà ai piedi di un albero, lontani da tronchi, rocce, massi e rovine e tra loro; leggermente
 ## affondati (sui pendii non restano sospesi).
 func _place_decor(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3, trees: Array[Vector3], rocks_at: Array[Vector3]) -> void:
 	if decor.is_empty():
@@ -866,12 +890,10 @@ func _place_decor(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 				if absf(p.x) > half or absf(p.z) > half or _flat(p - spawn) < spawn_clear + r or _near(p, trees, 0.5 + r) \
 						or _near(p, rocks_at, 1.0 + r) or _blocked(p, r):
 					continue
-				var tilt := Ground.lie(data, p, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.85, 1.15))
-				var sink := Ground.overhang_box(data, p, tilt, node)
-				if sink > Ground.MAX_SINK:
+				if not Ground.settle(node, data, p, rng.randf() * TAU, rng.randf_range(0.85, 1.15), true):
 					continue
-				node.basis = tilt
-				node.position = Vector3(p.x, Ground.height(data, p) - 0.05 - sink, p.z)
+				if not &"under" in node:
+					node.position.y -= 0.05
 				group.add_child(node)
 				_boulders.append(p)
 				_boulder_r.append(r)

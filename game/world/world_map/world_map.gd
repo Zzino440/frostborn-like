@@ -25,7 +25,7 @@ const LAND_SECONDS := 2.0       ## quanto resta la riga di una terra nuova: la d
 const DASH_EVERY := 1.6         ## m tra una freccia e l'altra del sentiero
 const SECONDS_PER_METER := 0.3  ## durata del viaggio, tra 3 e 8 s
 const SIGNS := 5                ## render_priority di anello e frecce: dopo boschi e nebbia del plastico (0–4)
-const ROUTE_COLOR := Color(0.95, 0.93, 0.89)
+const ROUTE_COLOR := Color("f3f5f6")
 const TRAILS: JSON = preload("res://assets/ui/world_map/ui_world_map_trails_v01.res")   ## i sentieri dipinti: id del luogo → da dove ci si arriva, punti (x, z)
 const DIVE := 1.3               ## secondi per scendere nella porta di un tumulo
 const PORCH := 15.0             ## m da cui riparte la vista quando se ne esce
@@ -50,6 +50,7 @@ var _token := Node3D.new()       ## punto a terra dove sta il medaglione «Tu» 
 var _route := Node3D.new()
 var _wanted: Array[ItemData] = []   ## i materiali che mancano a quello che si è segnato
 var _asked := {}                 ## id del luogo → richieste dei corvi che si fanno lì
+var _ink := Ink.new()
 var _badges := {}                ## WorldPlace → PlaceBadge (segnalini nella UI, sopra i luoghi)
 
 @onready var _camera: WorldMapCamera = $Camera
@@ -240,7 +241,7 @@ func _tell(place: PlaceData, text: String) -> void:
 	line.theme_type_variation = &"PlaqueLabel"
 	line.text = "%s · %s" % [place.title, text]
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.add_theme_color_override(&"font_color", PlaceBadge.ICE)
+	line.add_theme_color_override(&"font_color", Ink.ICE)
 	$UI/Root.add_child(line)
 	line.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	line.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -431,6 +432,7 @@ func _open_modal() -> void:
 		%Difficulty.text = "%s · Forza consigliata %d · la tua %d" % [place.summary(), place.power, power]
 		%Difficulty.add_theme_color_override(&"font_color", PlaceData.power_color(power, place.power))
 	%Notches.visible = Notches.shown(place)
+	%Preview.get_parent().visible = %Preview.visible or %Notches.visible   # vuota lascerebbe un rientro
 	%NotchTitle.text = "%s %d/%d" % [Notches.RANKS[Saga.notches.rank(place)], Saga.notches.count(place), Saga.notches.all().size()]
 	_show_notches(%NotchGrid, place, 48)
 	_show_resources(%Resources, place, 56)
@@ -492,26 +494,21 @@ func _show_notches(row: Container, place: PlaceData, side: int) -> void:
 		c.queue_free()
 	for notch in Saga.notches.all() if Notches.has_notches(place) else ([] as Array[NotchData]):
 		var done := Saga.notches.has(place, notch.id)
-		var mark := Panel.new()
+		var mark := Control.new()
 		mark.custom_minimum_size = Vector2(side, side)
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(PlaceBadge.BRONZE, 0.3) if done else Color(0, 0, 0, 0.25)
-		style.set_border_width_all(2)
-		style.border_color = PlaceBadge.BRONZE if done else Color(1, 1, 1, 0.14)
-		style.set_corner_radius_all(side)
-		mark.add_theme_stylebox_override(&"panel", style)
-		var icon := TextureRect.new()
-		icon.texture = notch.icon
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon.modulate = PlaceBadge.CREAM if done else Color(1, 1, 1, 0.34)
-		icon.position = Vector2.ONE * side * 0.2
-		icon.size = Vector2.ONE * side * 0.6
-		mark.add_child(icon)
+		mark.draw.connect(_draw_notch.bind(mark, notch.icon, done))
 		row.add_child(mark)
 		_read_on_hold(mark, func() -> void:
 			ItemSlot.sheet().show_text(Saga.notches.title(place, notch), "Tacca fatta" if done else "Tacca da fare", Saga.notches.text(place, notch), mark))
+
+
+func _draw_notch(mark: Control, icon: Texture2D, done: bool) -> void:
+	var center := mark.size * 0.5
+	var radius := center.x - 1.0
+	_ink.arc(center, radius * 0.5, radius, 0.0, 1.0, Color(Ink.ICE, 0.22) if done else Color(Ink.NIGHT, 0.4))
+	_ink.arc(center, radius - 1.0, 2.0, 0.0, 1.0, Ink.ICE if done else Color(1.0, 1.0, 1.0, 0.2))
+	_ink.picture(icon, Rect2(center, Vector2.ZERO).grow(radius * 0.64), Color.WHITE if done else Color(1.0, 1.0, 1.0, 0.4))
+	_ink.draw(mark)
 
 
 ## Il presagio che c'è adesso su quella terra.
@@ -563,14 +560,8 @@ func _show_oaths(box: Container, place: PlaceData) -> void:
 func _wanted_ring() -> Panel:
 	var ring := Panel.new()
 	ring.name = "Wanted"
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(PlaceBadge.ICE, 0.12)
-	style.set_border_width_all(2)
-	style.border_color = PlaceBadge.ICE
-	style.set_corner_radius_all(8)
-	style.set_expand_margin_all(3)
-	ring.add_theme_stylebox_override(&"panel", style)
-	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ring.theme_type_variation = &"SlotDropTarget"
+	ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, -3)
 	ring.show_behind_parent = true
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return ring

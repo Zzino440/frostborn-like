@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/ambience/tree_wood.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/trees/scots/tree_bent_log_wood_v01.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/environment/trees/scots/tree_scots_cut_v01.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/dirt/ground_dirt_base_albedo_height_v01.png" id="4"]
+
+[resource]
+resource_name = "legno"
+shader = ExtResource("1")
+shader_parameter/albedo_tex = ExtResource("2")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/height = 5
+shader_parameter/bend = 0
+shader_parameter/cut_tex = ExtResource("3")
+shader_parameter/floor_tex = ExtResource("4")
+shader_parameter/floor_mean = Vector3(0.121, 0.085, 0.052)

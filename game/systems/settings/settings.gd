@@ -3,7 +3,7 @@ extends Node
 ## Volume per bus da 0 a 1: 1 = il livello del mix scritto in default_bus_layout.tres, non 0 dB
 ## (la musica al 100% resta di sottofondo). 0 o «muto» = bus spento; il muto tiene il volume per quando si riaccende.
 ## Grafica (docs/optimization.md): qualità Bassa/Media/Alta, risoluzione 3D (scelta a mano = «Personalizzata»),
-## limite FPS (nei tumuli 60, se non lo si spegne), antialiasing (MSAA 2× sul 3D), mostra FPS. Quello che la qualità accende o spegne nella scena lo applica Ambience.
+## limite FPS (nei tumuli 60, se non lo si spegne), antialiasing (MSAA 2× sul 3D, sul PC anche FXAA), mostra FPS. Quello che la qualità accende o spegne nella scena lo applica Ambience.
 ## Gioco: vibrazione del telefono (la applica Haptics) e scossoni della camera (li legge chi muove la camera).
 
 signal changed
@@ -175,6 +175,8 @@ func _apply(bus: StringName) -> void:
 func _apply_graphics() -> void:
 	get_tree().root.scaling_3d_scale = get_render_scale()
 	get_tree().root.msaa_3d = Viewport.MSAA_2X if get_antialias() else Viewport.MSAA_DISABLED
+	# aghi, foglie ed erba sono ritagli di texture: l'MSAA non li smussa. Sul telefono FXAA lavora a schermo pieno: spento finché non si misura
+	get_tree().root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if get_antialias() and not OS.has_feature("mobile") else Viewport.SCREEN_SPACE_AA_DISABLED
 	_apply_cap()
 	changed.emit()
 

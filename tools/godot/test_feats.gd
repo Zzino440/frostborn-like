@@ -45,7 +45,7 @@ func _run() -> void:
 		await process_frame
 	await _frames(10)
 	_events.notice.connect(func(_icon: Texture2D, title: String, text: String) -> void: _notices.append("%s|%s" % [title, text]))
-	_events.announced.connect(func(title: String, text: String) -> void: _titles.append("%s|%s" % [title, text]))
+	_events.announced_with.connect(func(title: String, text: String, _icons: Array) -> void: _titles.append("%s|%s" % [title, text]))
 	_data()
 	await _ladder()
 	await _near()
@@ -285,9 +285,9 @@ func _shouts() -> Array:
 	return free
 
 
-## Sessanta pini intatti, un gesto a ognuno: ogni quanti il gesto li butta giù interi, con quanta legna e quanta usura.
+## Sessanta alberi intatti, un gesto a ognuno: ogni quanti il gesto li butta giù interi, con quanta legna e quanta usura.
 func _fell(out: Dictionary) -> void:
-	var scene: PackedScene = load("res://game/world/tree_pine/tree_pine.tscn")
+	var scene: PackedScene = load("res://game/world/tree_fir/tree_fir.tscn")
 	var axe: Resource = load("res://data/items/tools/tool_axe_base.tres")
 	_player._to_full.clear()
 	out.gaps = []

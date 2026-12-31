@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/world/crypt/crypt_entrance.gd" id="1"]
 [ext_resource type="Script" path="res://game/systems/interact/interactable.gd" id="2"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/stairs_goal.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_stairs.tres" id="3"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="4"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_crypt.tres" id="5"]
 

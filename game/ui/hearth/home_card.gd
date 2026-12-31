@@ -3,11 +3,9 @@ extends PanelContainer
 ## Un posto attorno al fuoco nella linguetta «La casa» (HearthPanel): chi ci vive, col ritratto e quello che fa per te; oppure
 ## la sagoma di chi può ancora arrivare e cosa deve succedere prima.
 
-const AMBER := Color("e3a24a")
-const DIM := Color("8a949a")
 const SHADE := Color(0.075, 0.095, 0.115)    ## il ritratto scurito: si riconosce solo la figura
-const KING_ICON := preload("res://assets/third_party/game_icons/viking_head.svg")
-const FIRE_ICON := preload("res://assets/third_party/game_icons/campfire.svg")
+const KING_ICON := preload("res://assets/ui/icons/ui_king.tres")
+const FIRE_ICON := preload("res://assets/ui/icons/ui_fire.tres")
 
 
 func _init(person: PersonData) -> void:
@@ -25,8 +23,8 @@ func _init(person: PersonData) -> void:
 	portrait.modulate = Color.WHITE if lives else SHADE
 	stage.add_child(portrait)
 	column.add_child(_label(Folk.name_of(person) if lives else ("Senza nome" if person.king != &"" or person.unnamed != "" else "Di passaggio"), &"TitleLabel",
-			Color.TRANSPARENT if lives else DIM))
-	column.add_child(_label(person.role if not lives or Folk.knows_name(person) else "non ricorda il nome", &"DimLabel", AMBER if lives else DIM))
+			Color.TRANSPARENT if lives else Ink.FAINT))
+	column.add_child(_label(person.role if not lives or Folk.knows_name(person) else "non ricorda il nome", &"DimLabel", Color.TRANSPARENT if lives else Ink.FAINT))
 	var words := VBoxContainer.new()
 	words.custom_minimum_size.y = 132.0       # le figure restano grandi uguali
 	words.add_theme_constant_override(&"separation", 6)
@@ -40,9 +38,9 @@ func _init(person: PersonData) -> void:
 	icon.custom_minimum_size = Vector2(36.0, 36.0)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.modulate = AMBER
+	icon.modulate = Ink.ICE
 	words.add_child(icon)
-	words.add_child(_label(person.waits, &"Label", AMBER))
+	words.add_child(_label(person.waits, &"Label"))
 
 
 func _label(text: String, variation: StringName, color := Color.TRANSPARENT) -> Label:

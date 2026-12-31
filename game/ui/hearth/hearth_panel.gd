@@ -7,13 +7,10 @@ extends ScreenPanel
 ## Linguetta «La casa»: chi vive attorno al fuoco e chi può ancora arrivare (Folk, docs/folk.md). Linguetta «Giuramenti», dal
 ## gradino che li apre: OathsTab.
 
-const KING_ICON := preload("res://assets/third_party/game_icons/viking_head.svg")
-const REST_ICON := preload("res://assets/third_party/game_icons/campfire.svg")
-const COMFORT_ICON := preload("res://assets/third_party/game_icons/wood_cabin.svg")
-const ICE := Color("8fd6f2")
-const AMBER := Color("e3a24a")
-const GREEN := Color("9cc27a")
-const DIM := Color("8a949a")
+const KING_ICON := preload("res://assets/ui/icons/ui_king.tres")
+const REST_ICON := preload("res://assets/ui/icons/ui_fire.tres")
+const COMFORT_ICON := preload("res://assets/ui/icons/ui_house.tres")
+const PIN_ICON := preload("res://assets/ui/icons/ui_pin.tres")
 const MODEL := preload("res://game/ui/hearth/hearth_model.tscn")
 const FAR := Color(1.0, 1.0, 1.0, 0.4)      ## icone di quello che aprono i gradini lontani
 
@@ -43,9 +40,9 @@ func _refresh() -> void:
 	for child in %Body.get_children():
 		%Body.remove_child(child)
 		child.queue_free()
-	%Fire.button_pressed = _tab == &"fire"
-	%Home.button_pressed = _tab == &"home"
-	%Oaths.button_pressed = _tab == &"oaths"
+	var tabs := {fire = %Fire, home = %Home, oaths = %Oaths}
+	for tab: StringName in tabs:
+		tabs[tab].theme_type_variation = &"SlotSelected" if tab == _tab else &"IconButton"
 	%Oaths.visible = Hearth.oaths.most() > 0
 	if _tab == &"oaths":
 		%Title.text = "Giuramenti · una regola più dura, più Fama"
@@ -114,7 +111,7 @@ func _path(shown: HearthLevelData) -> Control:
 		line.add_theme_constant_override(&"separation", 14)
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(line)
-		var number := _label(str(entry.level), &"TitleLabel", AMBER if done else (ICE if next else DIM))
+		var number := _label(str(entry.level), &"TitleLabel", Ink.EMBER if done else (Ink.ICE if next else Ink.FAINT))
 		number.custom_minimum_size.x = 30
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		line.add_child(number)
@@ -124,9 +121,9 @@ func _path(shown: HearthLevelData) -> Control:
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.add_child(words)
-		words.add_child(_label(entry.title, &"Label", Color.WHITE if done or next else DIM))
+		words.add_child(_label(entry.title, &"Label", Color.WHITE if done or next else Ink.FAINT))
 		words.add_child(_label("Acceso" if done else ("Il prossimo" if next else _wants(entry)), &"DimLabel",
-				AMBER if done else (ICE if next else DIM)))
+				Ink.EMBER if done else (Ink.ICE if next else Ink.FAINT)))
 		var gifts := GridContainer.new()
 		gifts.columns = 2 if entry.icons.size() < 5 else 3
 		gifts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -181,7 +178,7 @@ func _step(step: HearthLevelData) -> Control:
 		opens.add_child(_open(step.icons[i], step.opens[i], Color.WHITE))
 	if step.level > 1:                                # al primo il riposo è già una delle cose che apre
 		for gain in step.rest:
-			opens.add_child(_open(REST_ICON, "Da riposato: %s" % StatModifier.describe(gain.stat, gain.value), AMBER))
+			opens.add_child(_open(REST_ICON, "Da riposato: %s" % StatModifier.describe(gain.stat, gain.value), Ink.EMBER))
 	if step.level <= Hearth.level:
 		return panel
 	box.add_child(_label("Cosa serve", &"SectionLabel"))
@@ -196,8 +193,8 @@ func _step(step: HearthLevelData) -> Control:
 		var fell := Progress.has_beaten(step.king)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", 12)
-		row.add_child(_icon(KING_ICON, 40, GREEN if fell else AMBER))
-		row.add_child(_label(("%s è caduto" if fell else "Prima deve cadere %s") % _king(step), &"Label", GREEN if fell else AMBER))
+		row.add_child(_icon(KING_ICON, 40, Ink.ICE if fell else Ink.SHORT))
+		row.add_child(_label(("%s è caduto" if fell else "Prima deve cadere %s") % _king(step), &"Label", Ink.ICE if fell else Ink.SHORT))
 		box.add_child(row)
 	whole.add_child(_buttons(step))
 	return panel
@@ -222,7 +219,7 @@ func _fire(step: HearthLevelData) -> Control:
 	column.add_child(_model)
 	_model.show_level.call_deferred(step.level)       # appena nato non ha ancora il suo focolare
 	var when := _label("Adesso" if step.level == Hearth.level else ("Com'era" if step.level < Hearth.level else "Come sarà"),
-			&"DimLabel", AMBER if step.level == Hearth.level else Color.TRANSPARENT)
+			&"DimLabel", Ink.EMBER if step.level == Hearth.level else Color.TRANSPARENT)
 	when.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(when)
 	return column
@@ -279,6 +276,7 @@ func _buttons(step: HearthLevelData) -> Control:
 	pin.custom_minimum_size = Vector2(140, 68)
 	var pinned := Saga.pinned == step
 	pin.text = "Segnato" if pinned else "Segna"
+	pin.icon = ItemSlot.TICK_ON if pinned else PIN_ICON
 	pin.tooltip_text = "Tienilo sotto gli occhi mentre giochi"
 	pin.pressed.connect(func() -> void: Saga.pin(null if Saga.pinned == step else step))
 	row.add_child(pin)
@@ -311,7 +309,7 @@ func _rest() -> Control:
 		box.add_child(_wrapped("Stare accanto al fuoco ti prepara al viaggio."))
 	var gain := HBoxContainer.new()
 	gain.add_theme_constant_override(&"separation", 12)
-	gain.add_child(_icon(REST_ICON, 40, AMBER))
+	gain.add_child(_icon(REST_ICON, 40, Ink.EMBER))
 	var words := _wrapped("%s\nper %d minuti" % ["\n".join(lines), Hearth.rest_minutes()], &"Label")
 	gain.add_child(words)
 	box.add_child(gain)

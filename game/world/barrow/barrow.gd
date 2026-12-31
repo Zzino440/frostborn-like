@@ -10,7 +10,7 @@ signal plan_changed                    ## una stanza nuova vista: la minimappa l
 
 const ENTRANCE := preload("res://game/world/barrow/rooms/room_entrance.tscn")
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
-const GATE_ICON := preload("res://assets/third_party/game_icons/dungeon_gate.svg")
+const GATE_ICON := preload("res://assets/ui/icons/ui_gate.tres")
 const BANDAGE := preload("res://data/items/consumables/con_bandage_base.tres")
 const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
 const Keeper := preload("res://game/systems/audio/sound_keeper.gd")

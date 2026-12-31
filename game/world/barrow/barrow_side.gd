@@ -13,8 +13,8 @@ const WORN := 0.25                     ## quante volte il segno è illeggibile
 const HEAL := 0.3                      ## quota della vita massima ridata dalla mano sulla lastra, una volta sola
 const GRACE := 0.9                     ## secondi fra la porta aperta e il primo che si muove
 const HAND := preload("res://assets/environment/barrow/barrow_door_sign_hand_v01.png")
-const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")
-const SCROLL := preload("res://assets/third_party/game_icons/scroll_unfurled.svg")
+const HAND_ICON := preload("res://assets/ui/icons/ui_take.tres")
+const SCROLL := preload("res://assets/ui/icons/ui_saga.tres")
 ## Quello che ha inciso chi è rimasto chiuso qui: come combatte chi sta in fondo (docs/dungeon.md → «I re»).
 const CLUES: Dictionary[StringName, String] = {
 	&"place_barrow_hunter": "«Quando punta i piedi corre dritto. Fatti da parte, non indietro.»",

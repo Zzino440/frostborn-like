@@ -1,19 +1,24 @@
 class_name ItemToasts
-extends VBoxContainer
-## Notifiche «oggetto ricevuto» in alto al centro dell'HUD, sopra i pannelli (docs/ui.md → "Notifica di creazione"):
-## icona dell'oggetto, scritta piccola («Creato», «Raccolto»), nome e quantità in ambra (variante Toast del tema).
-## Compare (dissolvenza e un piccolo ingrandimento), resta HOLD s, svanisce; al massimo MAX insieme, l'oggetto più vecchio
-## se ne va subito. Stesso oggetto e stessa scritta mentre è a schermo = si somma lì («+2» → «+4»), sobbalza e
-## riparte il tempo: tenendo premuto Raccogli resta una notifica sola. Non prende i tocchi.
-## Un avviso da leggere («Zaino pieno», «Sigillo 2/3») resta il tempo di leggerlo (`reading`) e non lo caccia nessuno: se i posti
-## sono tutti di avvisi così, il prossimo aspetta. Resta anche nel Diario della Saga (MessageLog).
+extends Control
+## Gli avvisi dell'HUD (docs/ui.md → «Avvisi»). Due posti, e un avviso resta sempre dov'è nato:
+## - quello che si prende compare sopra la testa del PG, trasparente: icona, nome e «+N»; il più nuovo in basso, i vecchi salgono;
+## - quello che va letto («Zaino pieno», «Sigillo 2/3», una stazione che ha finito) sta in alto al centro: scritta piccola e testo.
+## Con un pannello a tutto schermo aperto quelli dell'HUD aspettano sotto e poi riprendono; i nuovi escono in una scheda in basso a
+## destra, dove il pannello non ha titolo né linguette (`stand_aside`).
+## Compare, resta HOLD s, svanisce; al massimo MAX insieme, l'oggetto più vecchio se ne va subito. Stesso oggetto e stessa scritta
+## mentre è a schermo = si somma lì («+2» → «+4»), sobbalza e riparte il tempo: tenendo premuto Raccogli resta un avviso solo.
+## Un avviso da leggere resta il tempo di leggerlo (`reading`) e non lo caccia nessuno: se i posti sono tutti di avvisi così, il
+## prossimo aspetta. Resta anche nel Diario della Saga (MessageLog). Non prende i tocchi.
 ## Presi insieme quattro oggetti diversi o più (`collect`: un «Prendi tutto»), i comuni stanno in un avviso solo, una fila di
 ## caselle, così se ne vedono sempre tre avvisi e nessun oggetto si perde. Un pezzo raro da indossare, da impugnare o da
-## appendere (ItemData.is_treasure) ha il nome del suo colore, un riflesso che passa, resta PRIZE_HOLD s e non lo caccia nessuno: trovato
-## o creato, non ripreso da un baule di casa o dal proprio sacco (`mark_found`).
-## Con un pannello a tutto schermo aperto la colonna passa in basso a destra (`stand_aside`).
+## appendere (ItemData.is_treasure) è più grande, col nome del suo colore e un filo di luce che si apre sotto, resta PRIZE_HOLD s e non
+## lo caccia nessuno: trovato o creato, non ripreso da un baule di casa o dal proprio sacco (`mark_found`).
 ## La chiama chi sa cosa è successo (Crafting a creazione finita, Player.gathered), non ogni aggiunta allo zaino:
 ## anche togliersi un vestito aggiunge allo zaino.
+
+signal stacked         ## la colonna in alto è più alta o più bassa: chi sta sotto fa posto (`bottom`)
+
+enum Place { HAND, NEWS, PANEL }   ## sopra la testa, in alto al centro, sul pannello aperto
 
 const MAX := 3
 const HOLD := 2.6      ## secondi a schermo, dopo la comparsa
@@ -23,41 +28,164 @@ const WAITING := 6     ## avvisi in attesa al massimo…
 const STALE := 10.0    ## …e secondi dopo i quali uno non si mostra più (è nel Diario)
 const MANY := 4        ## tipi insieme da cui i comuni si raggruppano
 const ROW := 6         ## caselle della fila; oltre, «+N»
-const SWEEP := 0.7     ## durata del riflesso
 const SHOW := 0.2
 const FADE := 0.35
-const TOP := 20.0      ## dal bordo in alto
-const HALF := 240.0    ## metà larghezza della colonna
+const NEW := 250       ## ms: nato adesso, nessuno l'ha ancora visto
+const TOP := 16.0      ## dal bordo in alto
+const GAP := 4.0
+const HEAD := 2.15     ## metri dai piedi del PG a cui sta l'avviso più nuovo
+const LIFT := 14.0     ## …e punti più su
+const OLDER := 0.8     ## i più vecchi, più tenui
 const ASIDE := Vector2(118, 112)   ## dagli angoli in basso a destra, con un pannello aperto: fuori dalla striscia «Chiudi», sopra i pulsanti
+const GLIDE := 16.0    ## quanto in fretta scorrono al posto nuovo
 
 
-class Toast extends PanelContainer:
+class Toast extends Control:
+	const BOLD := preload("res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf")
+	const PLAIN := preload("res://assets/fonts/barlow/BarlowCondensed-Medium.ttf")
+	const GLOW := preload("res://assets/ui/kit/kit_glow.tres")
+	const CAPTION := 18
+	const TITLE: Array[int] = [21, 24, 22]          ## per posto
+	const PRIZE_TITLE := 26
+	const ICON: Array[float] = [30.0, 42.0, 42.0]
+	const PRIZE_ICON := 48.0
+	const SLOT := 44.0
+	const MOST := 540.0                             ## poi il testo va a capo…
+	const SIDE := 464.0                             ## …prima, su uno schermo stretto: in alto ai lati ci sono i numeri della vita e la Saga
+	const PAD: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO, Vector2(14, 9)]
+
 	var item: ItemData
 	var icon: Texture2D   ## avvisi senza oggetto
 	var caption := ""
+	var title := ""
 	var quantity := 0
 	var plus := false
 	var text := ""        ## avvisi senza oggetto (show_message)
 	var row: Dictionary[ItemData, int] = {}   ## la fila di caselle di un «Prendi tutto»
-	var slot: ItemSlot
-	var amount: Label
+	var place := Place.HAND
 	var tween: Tween
 	var hold := HOLD
 	var prize := false   ## pezzo raro: resta di più e non si toglie per far posto
 	var words := false   ## avviso da leggere: non si toglie per far posto
 	var since := 0       ## ms da quando aspetta
+	var born := 0        ## ms da quando è a schermo
+	var lift := -1.0     ## quanto sta lontano dal primo posto; -1 = appena arrivato
+	var thread := 0.0:   ## il filo di luce sotto un pezzo raro, da 0 a 1
+		set(value):
+			thread = value
+			queue_redraw()
+	var _lines := TextParagraph.new()
+	var _slots: Array[ItemSlot] = []
+	var _ink := Ink.new()
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func amount() -> String:
+		return "" if quantity == 0 else ("+%d" if plus else "×%d") % quantity   # 0 = avviso
+
+	func face() -> Texture2D:
+		return item.icon if item else icon
+
+	func _small() -> String:
+		return caption if place != Place.HAND and caption != title else ""
+
+	func _title_size() -> int:
+		return PRIZE_TITLE if prize else TITLE[place]
+
+	func _icon_side() -> float:
+		return 0.0 if not face() else PRIZE_ICON if prize else ICON[place]
+
+	## Misure per il posto in cui sta: si rifà quando cambia la quantità o il posto.
+	func measure() -> void:
+		_lines.clear()
+		_lines.width = -1.0
+		_lines.add_string(title, BOLD, _title_size())
+		var most := MOST if place != Place.NEWS else minf(MOST, get_parent_control().size.x - SIDE * 2.0 - _icon_side() - 10.0)
+		if _lines.get_size().x > most:
+			_lines.width = most
+		var wide := _lines.get_size().x + (8.0 + BOLD.get_string_size(amount(), HORIZONTAL_ALIGNMENT_LEFT, -1.0, _title_size()).x if quantity else 0.0)
+		var high := _lines.get_size().y
+		if row:
+			wide += row.size() * (SLOT + 6.0) - 6.0
+			high = SLOT
+		if _small():
+			wide = maxf(wide, PLAIN.get_string_size(_small(), HORIZONTAL_ALIGNMENT_LEFT, -1.0, CAPTION).x)
+			high += CAPTION * 1.15 + (4.0 if row else 0.0)
+		size = Vector2(wide + (_icon_side() + 10.0 if face() else 0.0), maxf(high, _icon_side())) + PAD[place] * 2.0
+		pivot_offset = size * 0.5
+		var from := PAD[place] + Vector2(0.0, size.y - PAD[place].y * 2.0 - SLOT)
+		for i in _slots.size():
+			_slots[i].position = from + Vector2(i * (SLOT + 6.0), 0.0)
+		queue_redraw()
+
+	## Dentro l'albero: i colori della rarità vengono dal tema.
+	func fill() -> void:
+		for thing in row:
+			var slot := ItemSlot.new()
+			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			slot.size = Vector2(SLOT, SLOT)
+			add_child(slot)
+			slot.show_item(thing, row[thing], false)
+			_slots.append(slot)
+		measure()
+
+	func _draw() -> void:
+		if place == Place.PANEL:
+			draw_style_box(get_theme_stylebox(&"panel", &"DetailPanel"), Rect2(Vector2.ZERO, size))
+		else:
+			_ink.picture(GLOW, Rect2(Vector2.ZERO, size).grow_individual(54.0, 18.0, 54.0, 18.0), Color(Ink.NIGHT, 0.66))
+		var at := PAD[place]
+		var tint: Color = Ink.TEXT
+		if prize:
+			tint = get_theme_color(ItemSlot.RARITY_KEYS[item.rarity] + "_line", &"Rarity").lightened(0.5)
+		var side := _icon_side()
+		var picture := Rect2(at.x, (size.y - side) * 0.5, side, side)
+		if face() and Ink.has(face()):
+			_ink.picture(face(), picture)
+		if thread > 0.0:
+			var middle := size.x * 0.5
+			var half := (size.x * 0.5 + 20.0) * minf(thread, 1.0)
+			_ink.bar(Rect2(middle - half, size.y + 3.0, half, 2.0), 0.0, Color(tint, 0.0), tint)
+			_ink.bar(Rect2(middle, size.y + 3.0, half, 2.0), 0.0, tint, Color(tint, 0.0))
+			_ink.gem(Vector2(middle, size.y + 4.0), 4.5, tint)
+		_ink.draw(self)
+		if face() and not Ink.has(face()):
+			draw_texture_rect(face(), picture, false)
+		if face():
+			at.x += side + 10.0
+		if _small():
+			Ink.write(self, PLAIN, at + Vector2(0.0, CAPTION), _small(), CAPTION, Ink.DIM)
+		var last := Vector2(at.x, size.y - PAD[place].y - _lines.get_size().y)
+		if not _small() and not row:
+			last.y = (size.y - _lines.get_size().y) * 0.5
+		if row:
+			last = Vector2(PAD[place].x + row.size() * (SLOT + 6.0) - 6.0, size.y - PAD[place].y - SLOT * 0.5 - _title_size() * 0.6)
+		else:
+			Ink.lay(self, _lines, last, tint)
+		if quantity:
+			var base := last + Vector2(_lines.get_size().x + 8.0 if not row else 8.0, _title_size())
+			Ink.write(self, BOLD, base, amount(), _title_size(), Ink.ICE)
 
 
-static var _beam: GradientTexture2D        ## il riflesso, uno per tutti
-
+var _player: Node3D
 var _arriving: Dictionary[ItemData, int] = {}   ## presi in questo fotogramma
 var _found: Dictionary[ItemData, bool] = {}     ## di quelli, bottino e prodotti: non roba già sua
 var _waiting: Array[Toast] = []                 ## non ancora a schermo: i posti sono di avvisi da leggere
 var _aside := false
+var _bottom := TOP
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _ready() -> void:
+	set_process(false)
+
+
+func bind(player: Node3D) -> void:
+	_player = player
 
 
 func _notification(what: int) -> void:
@@ -66,23 +194,34 @@ func _notification(what: int) -> void:
 			toast.free()
 
 
-## Con un pannello a tutto schermo gli avvisi stanno in basso a destra, sopra il suo pulsante principale: in alto coprirebbero il
-## titolo e le linguette. Lì la colonna cresce verso l'alto e l'ultimo arrivato è il più vicino al dito.
+## Dove finisce la colonna in alto: quello che ci sta sotto parte da qui.
+func bottom() -> float:
+	return _bottom
+
+
+## Un pannello a tutto schermo si apre o si chiude. Un avviso non cambia posto sotto gli occhi: quelli dell'HUD si fermano sotto il
+## pannello e riprendono da dov'erano quando si chiude, quelli nati sul pannello svaniscono lì. Solo quello nato in
+## questo istante (il «Prendi tutto» che chiude il Bottino) va subito dall'altra parte: non si è ancora visto.
 func stand_aside(on: bool) -> void:
 	_aside = on
-	grow_horizontal = GROW_DIRECTION_BEGIN if on else GROW_DIRECTION_BOTH
-	grow_vertical = GROW_DIRECTION_BEGIN if on else GROW_DIRECTION_END
-	set_anchors_preset(PRESET_BOTTOM_RIGHT if on else PRESET_CENTER_TOP)
-	offset_right = -ASIDE.x if on else HALF
-	offset_left = offset_right - HALF * 2.0
-	offset_bottom = -ASIDE.y if on else TOP
-	offset_top = offset_bottom
 	for toast: Toast in get_children():
-		toast.size_flags_horizontal = _side()
+		if (toast.place == Place.PANEL) == on:
+			toast.visible = true
+			toast.process_mode = Node.PROCESS_MODE_INHERIT
+		elif Time.get_ticks_msec() - toast.born < NEW:
+			toast.place = _place_of(toast)
+			toast.lift = -1.0
+			toast.measure()
+		elif on:
+			toast.visible = false
+			toast.process_mode = Node.PROCESS_MODE_DISABLED   # col nodo si ferma anche il suo tempo
+		else:
+			_fade(toast)
+	_arrange(1.0)
 
 
-func _side() -> SizeFlags:
-	return SIZE_SHRINK_END if _aside else SIZE_SHRINK_CENTER
+func _place_of(toast: Toast) -> Place:
+	return Place.PANEL if _aside else Place.NEWS if toast.words else Place.HAND
 
 
 ## Secondi per leggere `text` mentre si gioca: accorgersene, poi una quindicina di lettere al secondo.
@@ -113,7 +252,7 @@ func _show_arrived() -> void:
 	if items.size() >= MANY:
 		items.sort_custom(func(a: ItemData, b: ItemData) -> bool:
 			return [a.is_treasure(), a.rarity, here[a], a.id] > [b.is_treasure(), b.rarity, here[b], b.id])
-		var held := get_children().filter(func(child: Node) -> bool: return (child as Toast).prize and not (child as Toast).item in items).size()
+		var held := _shown().filter(func(toast: Toast) -> bool: return toast.prize and not toast.item in items).size()
 		var alone := items.slice(0, maxi(MAX - 1 - held, 0)).filter(func(item: ItemData) -> bool: return item.rarity != ItemData.Rarity.COMMON)
 		_show_row(items.slice(alone.size()), here)
 		items = alone
@@ -122,7 +261,7 @@ func _show_arrived() -> void:
 
 
 func _show_row(items: Array, quantities: Dictionary[ItemData, int]) -> void:
-	var toast := _make(null, "Raccolto", " ")
+	var toast := _make(null, "Raccolto")
 	toast.text = "row"
 	toast.hold = PRIZE_HOLD
 	for item: ItemData in items.slice(0, ROW):
@@ -134,8 +273,8 @@ func _show_row(items: Array, quantities: Dictionary[ItemData, int]) -> void:
 
 ## Una stazione ha finito: «Pronto · Fucina» e quanto c'è da ritirare. Se è già a schermo si aggiorna lì;
 ## `fresh` falso = lo si è appena detto: se non è più a schermo si tace.
-func show_ready(title: String, item: ItemData, quantity: int, fresh := true) -> void:
-	var caption := "Pronto · " + title
+func show_ready(station: String, item: ItemData, quantity: int, fresh := true) -> void:
+	var caption := "Pronto · " + station
 	var old := _same(item, caption)
 	if old:
 		old.quantity = quantity
@@ -186,20 +325,25 @@ func show_message(icon: Texture2D, caption: String, text: String) -> void:
 	if old:
 		_play(old)
 		return
-	var toast := _make(null, caption, text) if text else _make(null, "", caption)
+	var toast := _make(null, caption, text if text else caption)
 	toast.icon = icon
-	toast.caption = caption
 	toast.text = text
 	_to_read(toast, caption + text)
 	_put(toast)
 
 
-## Lo stesso avviso, a schermo o in attesa.
+## Lo stesso avviso, a schermo o in attesa. Uno fermo sotto un pannello non conta: lì non si legge.
 func _same(item: ItemData, caption: String, text := "") -> Toast:
-	for toast: Toast in get_children() + _waiting:
+	for toast: Toast in _shown() + _waiting:
 		if toast.item == item and toast.caption == caption and toast.text == text and not toast.is_queued_for_deletion():
 			return toast
 	return null
+
+
+func _shown() -> Array[Toast]:
+	var out: Array[Toast] = []
+	out.assign(get_children().filter(func(toast: Toast) -> bool: return toast.visible))
+	return out
 
 
 func _to_read(toast: Toast, text: String) -> void:
@@ -209,8 +353,9 @@ func _to_read(toast: Toast, text: String) -> void:
 
 ## A schermo. Se i posti sono presi va via l'oggetto più vecchio; se sono tutti di avvisi da leggere o di pezzi rari, aspetta.
 func _put(toast: Toast) -> void:
-	if get_child_count() >= MAX:
-		var others := get_children().filter(func(child: Node) -> bool: return not (child as Toast).prize and not (child as Toast).words)
+	var here := _shown()
+	if here.size() >= MAX:
+		var others := here.filter(func(other: Toast) -> bool: return not other.prize and not other.words)
 		if others.is_empty():
 			toast.since = Time.get_ticks_msec()
 			_waiting.append(toast)
@@ -219,40 +364,23 @@ func _put(toast: Toast) -> void:
 			return
 		remove_child(others[0])
 		others[0].queue_free()
-	toast.size_flags_horizontal = _side()
+	toast.place = _place_of(toast)
+	toast.born = Time.get_ticks_msec()
 	add_child(toast)
-	if toast.prize:
-		_shine(toast)
-	if toast.row:
-		_fill_row(toast)
-	else:
-		toast.slot.show_item(toast.item, 1, false)   # dentro l'albero: i colori della rarità vengono dal tema
-	if not toast.item:
-		toast.slot.icon = toast.icon                 # dopo show_item, che la azzera
-		toast.slot.visible = toast.icon != null
-		if not toast.icon and not toast.row:
-			(toast.get_child(0) as BoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+	toast.fill()
 	toast.modulate.a = 0.0
+	if toast.prize:
+		toast.create_tween().tween_property(toast, ^"thread", 1.0, 0.7).set_delay(SHOW).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_play(toast)
-
-
-func _fill_row(toast: Toast) -> void:
-	var row := toast.amount.get_parent()
-	row.get_child(0).hide()
-	(row as BoxContainer).add_theme_constant_override(&"separation", 6)
-	(row.get_parent() as BoxContainer).add_theme_constant_override(&"separation", 3)
-	for item in toast.row:
-		var slot := _slot()
-		row.add_child(slot)
-		slot.show_item(item, toast.row[item], false)
-	row.move_child(toast.amount, -1)
+	set_process(true)
+	_arrange(0.0)
 
 
 ## Letto: si libera un posto per chi aspetta.
 func _leave(toast: Toast) -> void:
 	remove_child(toast)
 	toast.queue_free()
-	while not _waiting.is_empty() and get_child_count() < MAX:
+	while not _waiting.is_empty() and _shown().size() < MAX:
 		var next: Toast = _waiting.pop_front()
 		if next.words and Time.get_ticks_msec() - next.since > STALE * 1000.0:
 			next.free()
@@ -260,50 +388,17 @@ func _leave(toast: Toast) -> void:
 			_put(next)
 
 
-## Pezzo raro: il nome del suo colore e un riflesso che passa una volta.
-func _shine(toast: Toast) -> void:
-	var key: StringName = ItemSlot.RARITY_KEYS[toast.item.rarity] + "_line"
-	(toast.amount.get_parent().get_child(0) as Label).add_theme_color_override(&"font_color", get_theme_color(key, &"Rarity").lightened(0.25))
-	var clip := Control.new()
-	clip.clip_contents = true
-	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toast.add_child(clip)
-	var beam := TextureRect.new()
-	beam.texture = _beam_texture()
-	beam.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	beam.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	beam.size = Vector2(90, 90)
-	beam.position.x = -90.0
-	clip.add_child(beam)
-	var tween := toast.create_tween()
-	tween.tween_interval(SHOW)
-	tween.tween_method(func(t: float) -> void: beam.position = Vector2(lerpf(-90.0, clip.size.x, t), (clip.size.y - 90.0) * 0.5), 0.0, 1.0, SWEEP) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_callback(clip.queue_free)
-
-
-static func _beam_texture() -> Texture2D:
-	if not _beam:
-		_beam = GradientTexture2D.new()
-		_beam.gradient = Gradient.new()
-		_beam.gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
-		_beam.gradient.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.34), Color(1, 1, 1, 0)])
-		_beam.width = 64
-		_beam.height = 64
-		_beam.fill_from = Vector2(0.2, 0.35)   # un po' di traverso, come la luce su una lama
-		_beam.fill_to = Vector2(0.8, 0.65)
-	return _beam
-
-
-## (Ri)parte: scrive la quantità, compare (o sobbalza se c'era già), resta `hold` s e svanisce. Se aspetta, continua ad aspettare.
+## (Ri)parte: compare (o sobbalza se c'era già), resta `hold` s e svanisce. Se aspetta, continua ad aspettare; ma con un pannello
+## appena aperto i posti sono liberi, e allora esce.
 func _play(toast: Toast) -> void:
 	if toast in _waiting:
+		if _shown().size() < MAX:
+			_waiting.erase(toast)
+			_put(toast)
 		return
-	toast.amount.text = "" if toast.quantity == 0 else ("+%d" if toast.plus else "×%d") % toast.quantity   # 0 = avviso
-	if toast.tween:
-		toast.tween.kill()
+	toast.measure()
 	toast.scale = Vector2(0.9, 0.9) if toast.modulate.a < 0.5 else Vector2(1.08, 1.08)
-	toast.tween = toast.create_tween()
+	_restart(toast)
 	toast.tween.tween_property(toast, ^"modulate:a", 1.0, SHOW)
 	toast.tween.parallel().tween_property(toast, ^"scale", Vector2.ONE, SHOW).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	toast.tween.tween_interval(toast.hold)
@@ -311,47 +406,65 @@ func _play(toast: Toast) -> void:
 	toast.tween.tween_callback(_leave.bind(toast))
 
 
+func _fade(toast: Toast) -> void:
+	_restart(toast)
+	toast.tween.tween_property(toast, ^"modulate:a", 0.0, 0.15)
+	toast.tween.tween_callback(_leave.bind(toast))
+
+
+func _restart(toast: Toast) -> void:
+	if toast.tween:
+		toast.tween.kill()
+	toast.tween = toast.create_tween()
+
+
 func _make(item: ItemData, caption: String, title := "") -> Toast:
 	var toast := Toast.new()
 	toast.item = item
 	toast.caption = caption
-	toast.theme_type_variation = &"Toast"
-	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toast.custom_minimum_size.x = 200      # pila ordinata anche con nomi corti
-	toast.resized.connect(func(): toast.pivot_offset = toast.size / 2)
-	var row := _box(HBoxContainer.new(), 10)
-	toast.add_child(row)
-	var slot := _slot()
-	row.add_child(slot)
-	toast.slot = slot
-	var text := _box(VBoxContainer.new(), -2)
-	text.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(text)
-	if caption:
-		text.add_child(_label(caption, &"DimLabel"))
-	var line := _box(HBoxContainer.new(), 6)
-	text.add_child(line)
-	line.add_child(_label(title if title else item.display_name, &"NameLabel"))
-	toast.amount = _label("", &"AccentLabel")
-	line.add_child(toast.amount)
+	toast.title = title if title else item.display_name if item else ""
 	return toast
 
 
-func _slot() -> ItemSlot:
-	var slot := ItemSlot.new()
-	slot.custom_minimum_size = Vector2(44, 44)
-	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return slot
+func _process(delta: float) -> void:
+	_arrange(1.0 - exp(-GLIDE * delta))
 
 
-func _box(box: BoxContainer, separation: int) -> BoxContainer:
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override(&"separation", separation)
-	return box
+## Ognuno al suo posto; chi c'era già ci scorre (`share` = quanto della strada fa adesso).
+func _arrange(share: float) -> void:
+	var toasts := _shown()
+	set_process(get_child_count() > 0)
+	var news := 0.0
+	for toast in toasts:                           # in alto: il più vecchio in cima
+		if toast.place == Place.NEWS:
+			_glide(toast, news, share)
+			toast.position = Vector2((size.x - toast.size.x) * 0.5, TOP + toast.lift)
+			news += toast.size.y + GAP
+	toasts.reverse()
+	var head := _over_head()
+	var up := 0.0
+	var aside := 0.0
+	for toast in toasts:                           # sulla testa e sul pannello: il più nuovo in basso
+		if toast.place == Place.HAND:
+			_glide(toast, up, share)
+			toast.position = head - Vector2(toast.size.x * 0.5, toast.size.y + toast.lift)
+			toast.self_modulate.a = 1.0 if up == 0.0 else OLDER
+			up += toast.size.y + GAP + (10.0 if toast.prize else 0.0)
+		elif toast.place == Place.PANEL:
+			_glide(toast, aside, share)
+			toast.position = size - ASIDE - toast.size - Vector2(0.0, toast.lift)
+			aside += toast.size.y + GAP * 2.0
+	if TOP + news != _bottom:
+		_bottom = TOP + news
+		stacked.emit()
 
 
-func _label(text: String, variation: StringName) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.theme_type_variation = variation
-	return label
+static func _glide(toast: Toast, to: float, share: float) -> void:
+	toast.lift = to if toast.lift < 0.0 else lerpf(toast.lift, to, share)
+
+
+func _over_head() -> Vector2:
+	var camera := get_viewport().get_camera_3d()
+	if not camera or not is_instance_valid(_player):
+		return Vector2(size.x * 0.5, size.y * 0.42)
+	return (camera.unproject_position(_player.global_position + Vector3.UP * HEAD) - Vector2(0.0, LIFT)).round()

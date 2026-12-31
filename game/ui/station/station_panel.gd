@@ -263,7 +263,7 @@ func _refresh() -> void:
 	var out: Inventory.Slot = station.output.inventory.slots[0]
 	_show_slot(_output, out, OUTPUT, (recipe if recipe else first).result if first else null)
 	var working := station.is_working()
-	%Arrow.modulate = Color("#e3a24a") if working else Color("#3a454c")
+	%Arrow.modulate = Ink.ICE if working else Color(1.0, 1.0, 1.0, 0.28)
 	%Progress.value = station.progress()
 	%Take.disabled = station.output.is_empty()
 	%Status.text = _status(recipe)

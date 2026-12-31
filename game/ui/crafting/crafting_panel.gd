@@ -29,17 +29,14 @@ const CRAFT_TEXT := {
 	Crafting.Check.MISSING: "Mancano materiali",
 	Crafting.Check.FULL: "Zaino pieno",
 }
-const LOCK := preload("res://assets/ui/icons/ui_lock_base_icon_v01.svg")
+const LOCK := preload("res://assets/ui/icons/ui_lock.tres")
 const PART := &"recipes"                 ## parte del salvataggio: le ricette già guardate
 const COLUMNS := 4
 const TILE := Vector2(132, 132)
-const INGREDIENT := Vector2(84, 84)
-const BRIGHT := Color("#ffffff")
-const PLAIN := Color("#c3cdd2")
-const DIM := Color("#8d999f")
-const NAME_SHADE := Color("#1b232a")
+const PIN := preload("res://assets/ui/icons/ui_pin.tres")
+const INGREDIENT := 84.0                 ## lato di un ingrediente; da CROWD in su si stringono, la fila non esce dalla scheda
+const CROWD := 6
 const CLOSED := Color(0.72, 0.76, 0.8, 0.5)   ## tessera di una ricetta ancora chiusa
-const MISSING := Color("#e0705a")
 const MOST := 10                         ## pezzi di fila al massimo
 const STOP_AFTER := 0.4                  ## s: prima, il tocco sulla barra è il doppio tocco su Crea e non ferma niente
 const NOTES := 2                         ## righe «dove si trova» al massimo
@@ -53,11 +50,11 @@ var _shown: Array[RecipeData] = []       ## ricette visibili, sezione per sezion
 var _category := -1                      ## linguetta scelta (RecipeData.Category); -1 = tutte
 var _tabs: Dictionary[int, Button] = {}  ## categoria → linguetta
 var _player: Node
-static var _shade: GradientTexture2D     ## la sfumatura dietro i nomi, una per tutte le tessere
 var _tiles: Array[ItemSlot] = []
 var _names: Array[Label] = []
 var _badges: Array[Label] = []
 var _locks: Array[TextureRect] = []
+var _marks: Array[Panel] = []            ## il segno «scelta», sopra il nome
 var _built := {}                         ## stazione → c'è nella base (riletto a ogni apertura)
 var _drawn := ""                         ## linguetta e ricette chiuse quando si è fatta la griglia: uguale = non si rifà
 var _seen := {}                          ## ricette già guardate (nome del file): le altre aperte da un livello sono «Nuova»
@@ -87,12 +84,13 @@ func _ready() -> void:
 	%More.pressed.connect(_change_amount.bind(1))
 	%TrailBack.pressed.connect(_on_trail_back)
 	_progress.gui_input.connect(_on_bar_input)
+	%Ingredients.resized.connect(_fit_ingredients)
 	visibility_changed.connect(_on_visibility_changed, CONNECT_DEFERRED)
 	set_process(false)
 	for category in [-1] + RecipeData.Category.values():
 		var tab := RoomyButton.new()
 		tab.text = "Tutto" if category < 0 else RecipeData.CATEGORY_NAMES[category]
-		tab.custom_minimum_size = Vector2(76, 52)
+		tab.custom_minimum_size = Vector2(76 if tab.text.length() < 10 else 102, 52)   # «Cibo e cure», scelta, toccava il bordo
 		tab.focus_mode = Control.FOCUS_NONE
 		tab.pressed.connect(_on_tab.bind(category))
 		%Tabs.add_child(tab)
@@ -249,6 +247,7 @@ func _build_grid() -> void:
 	_names.clear()
 	_badges.clear()
 	_locks.clear()
+	_marks.clear()
 	for category in _tabs:
 		_tabs[category].theme_type_variation = &"SlotSelected" if category == _category else &"IconButton"
 	for category in RecipeData.Category.values():
@@ -264,7 +263,6 @@ func _add_section(category: int, here: Array[RecipeData]) -> void:
 	if _category < 0:   # con una linguetta sola il nome è già lì
 		var title := Label.new()
 		title.text = RecipeData.CATEGORY_NAMES[category]
-		title.uppercase = true
 		title.theme_type_variation = &"SectionLabel"
 		%Sections.add_child(title)
 	var grid := GridContainer.new()
@@ -287,10 +285,9 @@ func _tile(recipe: RecipeData) -> Control:
 	slot.mouse_filter = Control.MOUSE_FILTER_PASS   # il dito che trascina fa scorrere l'elenco
 	slot.pressed.connect(_select.bind(_shown.size()))
 	cell.add_child(slot)
-	var shade := TextureRect.new()   # dietro il nome: sopra un'icona piena di dettagli non si leggerebbe
-	shade.texture = _name_shade()
-	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2)
+	var shade := Panel.new()   # dietro il nome: sopra un'icona piena di dettagli non si leggerebbe
+	shade.theme_type_variation = &"NameShade"
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.anchor_top = 0.42
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cell.add_child(shade)
@@ -305,9 +302,14 @@ func _tile(recipe: RecipeData) -> Control:
 	label.max_lines_visible = 2
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_constant_override(&"outline_size", 6)
-	label.add_theme_color_override(&"font_outline_color", Color(0.06, 0.08, 0.1, 0.85))
+	label.add_theme_color_override(&"font_outline_color", Color(Ink.NIGHT, 0.85))
 	label.add_theme_constant_override(&"line_spacing", -4)
 	cell.add_child(label)
+	var mark := Panel.new()
+	mark.theme_type_variation = &"ChosenMark"
+	mark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.add_child(mark)
 	var lock := TextureRect.new()
 	lock.texture = LOCK
 	lock.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -327,19 +329,8 @@ func _tile(recipe: RecipeData) -> Control:
 	_names.append(label)
 	_badges.append(badge)
 	_locks.append(lock)
+	_marks.append(mark)
 	return cell
-
-
-static func _name_shade() -> Texture2D:
-	if not _shade:
-		_shade = GradientTexture2D.new()
-		_shade.gradient = Gradient.new()
-		_shade.gradient.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
-		_shade.gradient.colors = PackedColorArray([Color(NAME_SHADE, 0.0), Color(NAME_SHADE, 0.62), Color(NAME_SHADE, 0.82)])
-		_shade.width = 4
-		_shade.height = 64
-		_shade.fill_to = Vector2(0, 1)
-	return _shade
 
 
 func _select(index: int) -> void:
@@ -496,7 +487,7 @@ func _show_pin() -> void:
 	if is_visible_in_tree() and _selected < _shown.size():
 		var on := Saga.pinned == _shown[_selected]
 		%Pin.text = "Segnata" if on else "Segna"
-		%Pin.icon = ItemSlot.TICK_ON if on else null
+		%Pin.icon = ItemSlot.TICK_ON if on else PIN
 
 
 ## Differito: Hud._toggle nasconde e riapre nello stesso frame, conta solo lo stato finale.
@@ -547,9 +538,11 @@ func _refresh() -> void:
 	%Place.visible = recipe.result.is_furniture() and get_tree().has_group(&"base_plot") and Supplies.count(recipe.result, _player) > 0
 	%Pin.visible = not %Place.visible   # tutti e due, con − e +, non ci stanno
 	for child in %Ingredients.get_children():
+		%Ingredients.remove_child(child)
 		child.queue_free()
 	for item in recipe.ingredients:
 		_add_ingredient(recipe, item, int(stored.get(item, 0)))
+	_fit_ingredients()
 	_show_pin()
 
 
@@ -572,8 +565,9 @@ func _show_tile(i: int, stored: Dictionary[ItemData, int]) -> void:
 	_tiles[i].modulate = Color.WHITE if closed == "" or i == _selected else CLOSED
 	_tiles[i].show_better(closed == "" and ItemTooltip.is_better(recipe.result))
 	_tiles[i].show_tick(1 if closed == "" and _has_all(recipe, stored) else -1)
-	_names[i].add_theme_color_override(&"font_color", BRIGHT if i == _selected else (PLAIN if closed == "" else DIM))
+	_names[i].add_theme_color_override(&"font_color", Ink.TEXT if i == _selected else (Ink.DIM if closed == "" else Ink.FAINT))
 	_locks[i].visible = closed != ""
+	_marks[i].visible = i == _selected
 	var badge := _badges[i]
 	if closed != "":
 		badge.text = _short_need(recipe)
@@ -622,22 +616,19 @@ func _add_ingredient(recipe: RecipeData, item: ItemData, in_chests: int) -> void
 	box.add_theme_constant_override(&"separation", 2)
 	%Ingredients.add_child(box)
 	var slot := ItemSlot.new()
-	slot.custom_minimum_size = INGREDIENT
 	slot.pressed.connect(_ask.bind(item))
 	box.add_child(slot)
 	slot.show_item(item, 1, item == _asked)
 	var label := Label.new()
 	label.text = "%d/%d" % [have, need]
-	label.theme_type_variation = &"NameLabel"
-	if have < need:
-		label.add_theme_color_override(&"font_color", MISSING)
+	label.theme_type_variation = &"NameLabel" if have >= need else &"MissingLabel"
 	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	label.offset_right = -6
 	label.offset_bottom = -2
 	label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	label.add_theme_constant_override(&"outline_size", 6)
-	label.add_theme_color_override(&"font_outline_color", Color(0.06, 0.08, 0.1, 0.9))
+	label.add_theme_color_override(&"font_outline_color", Color(Ink.NIGHT, 0.9))
 	slot.add_child(label)
 	var where := Label.new()
 	where.theme_type_variation = &"DimLabel"
@@ -647,6 +638,18 @@ func _add_ingredient(recipe: RecipeData, item: ItemData, in_chests: int) -> void
 	elif in_chests > 0:
 		where.text = "bauli %d" % in_chests
 	box.add_child(where)
+
+
+## Gli ingredienti stanno in una fila sola, larga al massimo quanto la scheda: in tanti si stringono (in sei o sette, sugli schermi
+## 16:9, spingevano tutto fuori dallo schermo).
+func _fit_ingredients() -> void:
+	var boxes: Array = %Ingredients.get_children()
+	var gap := 10 if boxes.size() < CROWD else 4
+	var side := minf(INGREDIENT, floorf((%Ingredients.size.x - gap * (boxes.size() - 1)) / maxi(boxes.size(), 1)))
+	%Ingredients.add_theme_constant_override(&"h_separation", gap)
+	for box in boxes:
+		box.get_child(0).custom_minimum_size = Vector2(side, side)
+		box.get_child(0).get_child(-1).add_theme_font_size_override(&"font_size", 24 if side > 78.0 else 20)
 
 
 ## Ingrediente toccato: si va alla sua ricetta se si fa a mano, altrimenti la riga in basso dice dove si trova.

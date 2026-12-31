@@ -27,6 +27,9 @@ varying float depth_in;              // luce che arriva a questo punto della chi
 
 instance uniform float wind_weight = 1.0;   // 1 = normale, meno = più rigida, 0 = ferma (albero a terra, ceppo)
 instance uniform float snow_shed = 0.0;     // neve già caduta dai rami, 0..1 (SnowShed)
+#ifdef LEAF_SNOW
+varying vec2 snow_lay;               // foglie sotto la neve: quanta se ne posa qui, quanto si spolvera il resto
+#endif
 
 void vertex() {
 	foot_h = (VERTEX.y - base_y) * length(MODEL_MATRIX[1].xyz);
@@ -63,5 +66,12 @@ void vertex() {
 	}
 	VERTEX += offset * wind_weight;
 	snow_up = normalize(MODEL_NORMAL_MATRIX * NORMAL).y;
+#ifdef LEAF_SNOW
+	float load = snow_amount * (1.0 - snow_shed) * mix(0.6, 1.0, smoothstep(0.45, 0.95, depth_in));     // i rami coperti da altri ne prendono meno
+	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float uneven = 0.08 * sin(dot(at.xz, vec2(5.1, 3.7)) + at.y * 2.3);                                // nessun ramo uguale all'altro
+	snow_lay = vec2(mix(-1.44, -0.94, smoothstep(0.02, 0.12, load)) + 0.44 * load - 0.3 * (1.0 - snow_up) + uneven + (height > 1.5 ? 0.05 : 0.0),
+			0.3 * smoothstep(0.0, 0.4, load) * clamp(snow_up * 1.5, 0.0, 1.0));
+#endif
 }
 

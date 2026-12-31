@@ -44,7 +44,12 @@
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_berry_bush.tscn" id="pickup_berry"]
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_mushroom.tscn" id="pickup_mushroom"]
 
-[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_log.tscn" id="decor_log"]
+[ext_resource type="PackedScene" path="res://game/world/tree_fir/tree_fir.tscn" id="tree_fir"]
+[ext_resource type="PackedScene" path="res://game/world/tree_fir/tree_fir_dead.tscn" id="tree_dead"]
+[ext_resource type="PackedScene" path="res://game/world/tree_fir/tree_fir_broken.tscn" id="tree_broken"]
+[ext_resource type="PackedScene" path="res://game/world/tree_scots/tree_scots.tscn" id="tree_scots"]
+[ext_resource type="PackedScene" path="res://game/world/tree_fir/tree_fir_log.tscn" id="decor_log"]
+[ext_resource type="PackedScene" path="res://game/world/tree_fir/tree_fir_fallen.tscn" id="decor_fallen"]
 [ext_resource type="PackedScene" path="res://game/world/plants/plant_bush.tscn" id="decor_bush"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_planks.tscn" id="decor_planks"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_bones.tscn" id="decor_bones"]
@@ -90,6 +95,8 @@ birds = Array[AudioStream]([ExtResource("amb_bird_01"), ExtResource("amb_bird_02
 script = ExtResource("5")
 half = 32.0
 tree_max = 36
+tree_kinds = Array[PackedScene]([ExtResource("tree_fir"), ExtResource("tree_scots"), ExtResource("tree_dead"), ExtResource("tree_broken")])
+tree_odds = PackedFloat32Array(0.36, 0.24, 0.2, 0.2)
 rocks = 6
 pickups = 15
 extra_pickups = Array[PackedScene]([ExtResource("pickup_fiber"), ExtResource("pickup_berry"), ExtResource("pickup_mushroom")])
@@ -126,8 +133,8 @@ ground_pools = 0.3
 campfire = ExtResource("campfire")
 crow = ExtResource("crow")
 crows = Vector2i(0, 2)
-decor = Array[PackedScene]([ExtResource("decor_log"), ExtResource("decor_bush")])
-decor_counts = Array[Vector2i]([Vector2i(8, 12), Vector2i(35, 45)])
+decor = Array[PackedScene]([ExtResource("decor_fallen"), ExtResource("decor_log"), ExtResource("decor_bush")])
+decor_counts = Array[Vector2i]([Vector2i(1, 2), Vector2i(7, 10), Vector2i(35, 45)])
 
 [node name="MapEdge" parent="." instance=ExtResource("4")]
 fog_start = 32.0

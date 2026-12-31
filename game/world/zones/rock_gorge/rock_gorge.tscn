@@ -16,7 +16,10 @@
 [ext_resource type="PackedScene" path="res://game/world/enemies/bear.tscn" id="e32"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/wolf_black.tscn" id="e33"]
 [ext_resource type="PackedScene" path="res://game/world/crow/crow.tscn" id="e34"]
-[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_log.tscn" id="e35"]
+[ext_resource type="PackedScene" path="res://game/world/tree_scots/tree_bent.tscn" id="e22"]
+[ext_resource type="PackedScene" path="res://game/world/tree_scots/tree_bent_dead.tscn" id="e23"]
+[ext_resource type="PackedScene" path="res://game/world/tree_scots/tree_bent_broken.tscn" id="e24"]
+[ext_resource type="PackedScene" path="res://game/world/tree_scots/tree_bent_log.tscn" id="e35"]
 [ext_resource type="PackedScene" path="res://game/world/plants/plant_bush.tscn" id="e36"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_bones.tscn" id="e37"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_hut.tscn" id="e38"]
@@ -65,7 +68,7 @@ fog_max = 0.5
 
 [node name="Wind" parent="Ambience" index="2"]
 airborne = ExtResource("air")
-direction_deg = 95.0
+direction_deg = 5.0
 base_strength = 0.35
 drift = 0.18
 dust = Color(0.6, 0.5, 0.4, 0.3)
@@ -86,7 +89,8 @@ half = 32.0
 top = 1.1
 tree_max = 12
 tree_min_dist = 7.0
-green_share = 0.45
+tree_kinds = Array[PackedScene]([ExtResource("e22"), ExtResource("e23"), ExtResource("e24")])
+tree_odds = PackedFloat32Array(0.5, 0.18, 0.32)
 tree_chance = 0.7
 rocks = 19
 rock_tint = Color(1.0, 0.84, 0.7, 1)

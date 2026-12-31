@@ -14,11 +14,11 @@ func _init() -> void:
 	no_depth_test = true
 	fixed_size = true
 	pixel_size = 0.0011
-	font = preload("res://assets/fonts/barlow/Barlow-Bold.ttf")
-	font_size = 24
+	font = preload("res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf")
+	font_size = 27
 	outline_size = 8
-	modulate = Color(0.97, 0.94, 0.86)
-	outline_modulate = Color(0.06, 0.05, 0.05, 0.9)
+	modulate = Ink.TEXT
+	outline_modulate = Color(Ink.NIGHT, 0.9)
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	width = 330.0
 	vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM

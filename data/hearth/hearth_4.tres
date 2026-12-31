@@ -7,9 +7,9 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="c1"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="c2"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/loom/build_loom_base_icon_v01.png" id="i0"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/knapsack.svg" id="i1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_bag.tres" id="i1"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="i2"]
-[ext_resource type="Texture2D" path="res://assets/environment/buildings/homestead/build_chopping_block_icon_v01.png" id="h0"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/homestead/build_chopping_block_icon_v02.png" id="h0"]
 
 [resource]
 script = ExtResource("1")

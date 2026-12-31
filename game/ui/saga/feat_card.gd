@@ -14,6 +14,7 @@ class Studs extends Control:
 	const GAP := 24.0
 	const FALL := 0.12
 	var shown := 0
+	var _ink := Ink.new()
 	var _high := 0.0:                  ## quella che cade: 1 = in alto, 0 = piantata
 		set(value):
 			_high = value
@@ -35,12 +36,13 @@ class Studs extends Control:
 			var falling := i == shown and _high > 0.0
 			if i < shown or falling:
 				var radius := RADIUS * (1.0 + 2.2 * _high) if falling else RADIUS
-				draw_circle(center, radius, Color(METALS[i], 1.0 - 0.8 * _high) if falling else METALS[i], true, -1.0, true)
-				draw_circle(center - Vector2.ONE * radius * 0.3, radius * 0.3, Color(1.0, 1.0, 1.0, 0.55), true, -1.0, true)
+				_ink.arc(center, radius * 0.5, radius, 0.0, 1.0, Color(METALS[i], 1.0 - 0.8 * _high) if falling else METALS[i])
+				_ink.arc(center - Vector2.ONE * radius * 0.3, radius * 0.15, radius * 0.3, 0.0, 1.0, Color(1.0, 1.0, 1.0, 0.55))
 			else:
-				draw_circle(center, RADIUS - 1.0, Color(METALS[i], 0.5), false, 2.0, true)
+				_ink.arc(center, RADIUS - 1.0, 2.0, 0.0, 1.0, Color(METALS[i], 0.5))
 			if i == shown - 1 and _ring < 1.0:
-				draw_circle(center, RADIUS + 22.0 * _ring, Color(METALS[i], 0.9 * (1.0 - _ring)), false, 3.0, true)
+				_ink.arc(center, RADIUS + 22.0 * _ring, 3.0, 0.0, 1.0, Color(METALS[i], 0.9 * (1.0 - _ring)))
+		_ink.draw(self)
 
 	func strike() -> void:
 		var tween := create_tween()

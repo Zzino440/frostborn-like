@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/systems/crafting/crafting_place.gd" id="script"]
 [ext_resource type="PackedScene" path="res://assets/environment/buildings/furniture/build_anvil_model_v02.glb" id="anvil"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/anvil_impact.svg" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_anvil.tres" id="icon"]
 
 [sub_resource type="BoxShape3D" id="reach"]
 size = Vector3(1.0, 0.9, 0.75)

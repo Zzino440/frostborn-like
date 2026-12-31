@@ -24,7 +24,7 @@ func _ready() -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.custom_minimum_size = Vector2(150, 64)
 		button.text = BarrowTrials.ALL[id][0]
-		button.icon = preload("res://assets/third_party/game_icons/campfire.svg")
+		button.icon = preload("res://assets/ui/icons/ui_fire.tres")
 		button.expand_icon = true
 		button.add_theme_constant_override(&"icon_max_width", 30)
 		button.toggled.connect(func(on: bool) -> void:
@@ -59,7 +59,7 @@ func show_place(place: PlaceData, enter: Button) -> void:
 	enter.text = "Entra" if open else "Apri ed entra" if can else "Porta chiusa"
 	enter.disabled = not can
 	_seals.text = ("Il re è caduto · " if beaten else "") + state(place)
-	_seals.add_theme_color_override(&"font_color", PlaceData.power_color(1, 1) if can else Color("f1ede4"))
+	_seals.add_theme_color_override(&"font_color", Ink.ICE if can else Ink.TEXT)
 	_note.text = "La porta resta aperta finché il re è in piedi. Chi chiude il gioco là sotto si ritrova qui davanti, con lo zaino com'era." if can \
 			else " ".join(SealBearer.needs(place))
 	_trials.visible = beaten and can

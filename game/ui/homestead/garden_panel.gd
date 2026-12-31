@@ -3,7 +3,7 @@ extends ScreenPanel
 ## solco lo sceglie e sotto si legge cosa ci si può mettere; «Raccogli» prende tutto, «Semina i solchi vuoti» usa i semi che ci
 ## sono. Niente da annaffiare, niente che marcisce.
 
-const EMPTY_ICON := preload("res://assets/third_party/game_icons/herbs_bundle.svg")
+const EMPTY_ICON := preload("res://assets/ui/icons/ui_herbs.tres")
 
 const CALM := "Si semina una volta e ricresce da sola. Un pezzo ogni ora, e uno in più a ogni tuo viaggio. Non marcisce."
 const FIND_SEEDS := "I semi si trovano raccogliendo cespugli di bacche e ciuffi di fibre."
@@ -90,10 +90,10 @@ func _plot(i: int) -> Control:
 			Color.WHITE if plant else Color(1.0, 1.0, 1.0, 0.28))
 	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(picture)
-	var title := HomeParts.label(plant.display_name if plant else "Vuoto", &"NameLabel", Color.TRANSPARENT if plant else HomeParts.DIM)
+	var title := HomeParts.label(plant.display_name if plant else "Vuoto", &"NameLabel", Color.TRANSPARENT if plant else Ink.FAINT)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	var many := HomeParts.label("%d / %d" % [_garden.output.inventory.slots[i].quantity, Garden.EACH] if plant else " ", &"TitleLabel", HomeParts.AMBER)
+	var many := HomeParts.label("%d / %d" % [_garden.output.inventory.slots[i].quantity, Garden.EACH] if plant else " ", &"TitleLabel", Ink.ICE)
 	many.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(many)
 	var bar := HomeParts.bar(0.0, 1.0)

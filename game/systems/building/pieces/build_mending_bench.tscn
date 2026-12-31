@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/systems/crafting/mending_bench.gd" id="script"]
 [ext_resource type="PackedScene" path="res://assets/environment/buildings/mending_bench/build_mending_bench_model_v01.glb" id="model"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/sword_smithing.svg" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_mend.tres" id="icon"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/mending/grindstone_turn.ogg" id="sound"]
 
 [sub_resource type="BoxShape3D" id="reach"]

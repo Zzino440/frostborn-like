@@ -6,11 +6,10 @@ extends ScreenPanel
 ## (Fifty); i conti della partita; il diario, gli ultimi messaggi da rileggere (MessageLog). Solo il passo di adesso è svelato: quelli dopo si contano e basta.
 ## Da fuori: `Hud.open_panel(&"SagaPanel").show_tab(&"requests")`.
 
-const CHECK := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
-const FAME_ICON := preload("res://assets/third_party/game_icons/trophy.svg")
-const PARCHMENT := Color("ece4d2")
-const ICE := Color("8fd6f2")
-const BRONZE := Color("c9ab74")
+const CHECK := preload("res://assets/ui/icons/ui_check.tres")
+const FAME_ICON := preload("res://assets/ui/icons/ui_trophy.tres")
+const TALK_ICON := preload("res://assets/ui/icons/ui_talk.tres")
+const PARCHMENT := Color("ece4d2")              ## solo i versi
 const VERSE := 1.5                              ## secondi per accendere un verso nuovo
 const EMBER_GAP := 210                          ## millisecondi fra uno scoppiettio e l'altro
 const NAMES_SIZE := 27                          ## i nomi dei cinquanta sulla lastra, che ci stiano tutti
@@ -116,7 +115,7 @@ func _refresh_story() -> void:
 	var closed_steps := _steps_of(shown).filter(func(o: ObjectiveData) -> bool: return o.id in Saga.done)
 	hidden = _steps_of(shown).size() - closed_steps.size() - (1 if step and step.chapter == shown else 0)
 	if hidden > 0:
-		%Steps.add_child(_label("Poi, in questo atto: ancora %d" % hidden if hidden > 1 else "Poi, in questo atto: ancora uno", 19, Color(PARCHMENT, 0.5)))
+		%Steps.add_child(_label("Poi, in questo atto: ancora %d" % hidden if hidden > 1 else "Poi, in questo atto: ancora uno", 19, Ink.FAINT))
 	closed_steps.reverse()
 	for objective: ObjectiveData in closed_steps:
 		%Steps.add_child(_done_row(objective))
@@ -131,14 +130,14 @@ func _chapter_row(data: ChapterData, count: String, picked: bool) -> Control:
 	var mark := _icon(data.mark, 52)
 	mark.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mark.modulate = BRONZE if picked else Color(PARCHMENT, 0.7)
+	mark.modulate = Color.WHITE if picked else Color(1.0, 1.0, 1.0, 0.6)
 	row.add_child(mark)
 	var names := VBoxContainer.new()
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
 	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	names.add_theme_constant_override(&"separation", -4)
-	names.add_child(_label(data.title, 22, PARCHMENT))
-	names.add_child(_label(count, 19, Color(PARCHMENT, 0.65)))
+	names.add_child(_label(data.title, 22, Ink.TEXT))
+	names.add_child(_label(count, 19, Ink.DIM))
 	row.add_child(names)
 	return row
 
@@ -202,16 +201,16 @@ func _current_row(objective: ObjectiveData) -> Control:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.add_theme_constant_override(&"separation", 0)
 	head.add_child(words)
-	words.add_child(_label(objective.title, 26, ICE))
-	var how := _label(objective.text, 20, PARCHMENT)
+	words.add_child(_label(objective.title, 26, Ink.ICE))
+	var how := _label(objective.text, 20, Ink.TEXT)
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(how)
 	var wall: String = Saga.blocked(objective)
 	if wall:
-		var warn := _label(wall, 20, BRONZE)
+		var warn := _label(wall, 20, Ink.SHORT)
 		words.add_child(warn)
 	if objective.quantity > 1:
-		head.add_child(_label("%d/%d" % [Saga.count(objective), objective.quantity], 30, ICE))
+		head.add_child(_label("%d/%d" % [Saga.count(objective), objective.quantity], 30, Ink.ICE))
 		box.add_child(_bar(Saga.count(objective), objective.quantity))
 	box.add_child(_reward_row(objective))
 	return panel
@@ -221,9 +220,9 @@ func _done_row(objective: ObjectiveData) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 12)
 	var tick := _icon(CHECK, 24)
-	tick.modulate = ICE
+	tick.modulate = Ink.ICE
 	row.add_child(tick)
-	row.add_child(_label(objective.title, 21, Color(PARCHMENT, 0.75)))
+	row.add_child(_label(objective.title, 21, Ink.DIM))
 	return row
 
 
@@ -251,16 +250,16 @@ func _request_card(request: ObjectiveData) -> Control:
 	box.add_theme_constant_override(&"separation", 10)
 	panel.add_child(box)
 	box.add_child(_icon(Saga.icon_of(request), 128))
-	var title := _label(request.title, 26, ICE)
+	var title := _label(request.title, 26, Ink.ICE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(title)
-	var how := _label(request.text, 22, PARCHMENT)
+	var how := _label(request.text, 22, Ink.TEXT)
 	how.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	how.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(how)
-	var count := _label("%d/%d" % [ravens.count(request), request.quantity], 30, PARCHMENT)
+	var count := _label("%d/%d" % [ravens.count(request), request.quantity], 30, Ink.TEXT)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(count)
 	box.add_child(_bar(ravens.count(request), request.quantity))
@@ -291,7 +290,7 @@ func _empty_card() -> Control:
 	box.add_theme_constant_override(&"separation", 12)
 	panel.add_child(box)
 	box.add_child(_icon(Ravens.ICON, 64))
-	var words := _label("Un altro corvo arriva dopo la prossima uscita", 20, PARCHMENT)
+	var words := _label("Un altro corvo arriva dopo la prossima uscita", 20, Ink.DIM)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(words)
@@ -382,10 +381,10 @@ func _refresh_records() -> void:
 		box.alignment = BoxContainer.ALIGNMENT_CENTER
 		box.add_theme_constant_override(&"separation", -4)
 		panel.add_child(box)
-		var number := _label(str(row[1]), 42, ICE)
+		var number := _label(str(row[1]), 42, Ink.TEXT)
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(number)
-		var what := _label(row[0], 20, PARCHMENT)
+		var what := _label(row[0], 20, Ink.DIM)
 		what.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(what)
 		%RecordGrid.add_child(panel)
@@ -403,23 +402,23 @@ func _places_seen() -> String:
 func _refresh_log() -> void:
 	_clear(%LogList)
 	if MessageLog.lines.is_empty():
-		%LogList.add_child(_label("Qui si rilegge quello che è successo da quando giochi", 22, PARCHMENT))
+		%LogList.add_child(_label("Qui si rilegge quello che è successo da quando giochi", 22, Ink.DIM))
 	for line in MessageLog.lines:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", 16)
-		var icon := _icon(line.icon, 40)
+		var icon := _icon(line.icon if line.icon else TALK_ICON, 40)
 		row.add_child(icon)
 		var words := VBoxContainer.new()
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		words.add_theme_constant_override(&"separation", -2)
-		words.add_child(_label(line.title, 22, ICE))
+		words.add_child(_label(line.title, 22, Ink.TEXT))
 		if line.text:
-			var text := _label(line.text, 20, PARCHMENT)
+			var text := _label(line.text, 20, Ink.DIM)
 			text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			words.add_child(text)
 		row.add_child(words)
 		var ago := (Time.get_ticks_msec() - int(line.at)) / 60000
-		row.add_child(_label("adesso" if ago < 1 else "%d min fa" % ago if ago < 60 else "%d h fa" % (ago / 60), 20, BRONZE))
+		row.add_child(_label("adesso" if ago < 1 else "%d min fa" % ago if ago < 60 else "%d h fa" % (ago / 60), 20, Ink.FAINT))
 		%LogList.add_child(row)
 
 
@@ -429,12 +428,12 @@ func _reward_row(objective: ObjectiveData) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 8)
 	var fame := _icon(FAME_ICON, 26)
-	fame.modulate = BRONZE
+	fame.modulate = Ink.ICE
 	row.add_child(fame)
-	row.add_child(_label("%d Fama" % objective.fame, 20, BRONZE))
+	row.add_child(_label("%d Fama" % objective.fame, 20, Ink.ICE))
 	for item: ItemData in objective.rewards:
 		row.add_child(_icon(item.icon, 40))
-		row.add_child(_label("%s ×%d" % [item.display_name, objective.rewards[item]], 20, PARCHMENT))
+		row.add_child(_label("%s ×%d" % [item.display_name, objective.rewards[item]], 20, Ink.TEXT))
 	return row
 
 

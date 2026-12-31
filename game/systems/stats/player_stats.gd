@@ -7,6 +7,8 @@ extends Node
 signal changed
 signal buffs_changed   ## un effetto a tempo è partito, si è rinnovato o è finito (icone dell'HUD)
 
+enum Kind { GOOD, BAD, WAIT, READY }   ## a favore, contro, abilità che si ricarica, abilità pronta (come li mostra BuffStrip)
+
 ## Un effetto a tempo (cibo, unguento, galdr, «Riposato»): lo stesso `id` si rinnova, non si somma.
 class Buff extends RefCounted:
 	var id: StringName
@@ -16,8 +18,15 @@ class Buff extends RefCounted:
 	var time_left := 0.0
 	var duration := 0.0
 	var badge := ""                   ## numero sull'icona, se cresce («+12%»)
+	var text := ""                    ## cosa fa, quando i modificatori non lo dicono (o non dicono tutto)
+	var kind := Kind.GOOD
+
+	## Cosa fa, a parole: per chi tocca la sua icona.
+	func words() -> String:
+		return text if text else ", ".join(modifiers.map(func(m: StatModifier) -> String: return StatModifier.describe(m.stat, m.value)))
 
 const LASTING := 60.0   ## secondi: gli effetti che durano almeno così restano nel salvataggio
+const REDRAWN := {"res://assets/third_party/game_icons/campfire.svg": "res://assets/ui/icons/ui_fire.tres"}   ## «Riposato» nei salvataggi fino al 30/12/2026
 
 var _sources: Dictionary[StringName, Callable] = {}   ## id → func(stat: StatModifier.Stat) -> float
 var _buffs: Dictionary[StringName, Buff] = {}
@@ -57,7 +66,8 @@ func factor(stat: StatModifier.Stat) -> float:
 	return maxf(1.0 + value(stat), 0.1)
 
 
-func add_buff(id: StringName, title: String, icon: Texture2D, modifiers: Array[StatModifier], seconds: float, badge := "") -> void:
+func add_buff(id: StringName, title: String, icon: Texture2D, modifiers: Array[StatModifier], seconds: float, badge := "", text := "",
+		kind := Kind.GOOD) -> void:
 	var buff := Buff.new()
 	buff.id = id
 	buff.title = title
@@ -66,6 +76,8 @@ func add_buff(id: StringName, title: String, icon: Texture2D, modifiers: Array[S
 	buff.time_left = seconds
 	buff.duration = seconds
 	buff.badge = badge
+	buff.text = text
+	buff.kind = kind
 	_buffs[id] = buff
 	buffs_changed.emit()
 	changed.emit()
@@ -102,13 +114,15 @@ func state() -> Dictionary:
 func restore(saved: Dictionary) -> void:
 	clear_buffs()
 	for entry: Variant in saved.get("buffs", []):
-		if not entry is Dictionary or not ResourceLoader.exists(str(entry.get("icon", ""))):
+		var icon := str(entry.get("icon", "")) if entry is Dictionary else ""
+		icon = REDRAWN.get(icon, icon)
+		if not ResourceLoader.exists(icon):
 			continue
 		var gives: Array[StatModifier] = []
 		for pair: Variant in entry.get("gives", []):
 			if pair is Array and pair.size() == 2:
 				gives.append(StatModifier.make(int(pair[0]) as StatModifier.Stat, float(pair[1])))
-		add_buff(StringName(str(entry.get("id", ""))), str(entry.get("title", "")), load(str(entry.icon)), gives, float(entry.get("left", 0.0)))
+		add_buff(StringName(str(entry.get("id", ""))), str(entry.get("title", "")), load(icon), gives, float(entry.get("left", 0.0)))
 		_buffs[StringName(str(entry.get("id", "")))].duration = maxf(float(entry.get("of", 0.0)), 1.0)
 
 

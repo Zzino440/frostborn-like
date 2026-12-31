@@ -21,7 +21,7 @@ const SIZE := 2.8                      ## diametro del chiarore (m)
 const LIFT := 0.06
 const FADE := 1.2
 const MAP_ICON := preload("res://data/map_icons/map_icon_seal.tres")
-const NOTICE_ICON := preload("res://assets/ui/map/map_seal.svg")
+const NOTICE_ICON := preload("res://assets/ui/icons/ui_seal.tres")
 const SHADER := preload("res://game/world/enemies/seal_glow.gdshader")
 
 static var _registered := false

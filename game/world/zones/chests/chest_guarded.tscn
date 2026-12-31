@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_banner.tscn" id="banner"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_bones.tscn" id="bones"]
-[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_log.tscn" id="log"]
+[ext_resource type="PackedScene" path="res://game/world/tree_fir/tree_fir_log.tscn" id="log"]
 
 [node name="ChestGuarded" type="Node3D"]
 metadata/radius = 2.4

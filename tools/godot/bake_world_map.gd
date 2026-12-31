@@ -2,7 +2,7 @@ extends SceneTree
 ## La parte in Godot della cottura del plastico (docs/world.md → «Mappa del mondo» → *Plastico*); il resto lo fa
 ## tools/world_map_ground.py, e tools/world_map_bake.sh li mette in fila. Vuole la finestra (godot_bg.sh): in headless non si disegna.
 ##   -- <cartella di lavoro> places  i modellini dei luoghi in triangoli, per le loro ombre (models.f32)
-##   -- <cartella di lavoro> shoot   gli stessi, e pini, alberi secchi e massi veri ripresi dall'angolo fisso della camera, con tre
+##   -- <cartella di lavoro> shoot   gli stessi, e gli alberi veri di ogni terra e i massi ripresi dall'angolo fisso della camera, con tre
 ##                                   livelli di neve (cells/)
 ##   -- <cartella di lavoro> build   suolo, quote, boschi, nebbia e neve delle cime → assets/ui/world_map/*.res
 
@@ -15,9 +15,14 @@ const FOOT := 0.16                        ## il piede sta a questa parte dell'al
 const TREE_SPAN := 7.7                    ## m d'altezza in una cella (sul piano dell'immagine), a grandezza vera
 const ROCK_SPAN := 3.4
 const SNOWS := [0.0, 0.74, 1.0]
-const PINE := "res://assets/environment/trees/pine/tree_pine_base_model_v02.glb"
-const DEAD := "res://assets/environment/trees/pine/tree_pine_dead_model_v01.glb"
-const BROKEN := "res://assets/environment/trees/pine/tree_pine_broken_model_v01.glb"
+const TREE_SNOWS := [0.0, 0.42, 0.8]
+const TREES := [                          ## modello, giro in gradi, largo, alto (slanciati: visti dall'alto parrebbero tozzi): nell'ordine di CELLS in tools/world_map_ground.py
+	["fir/tree_fir_a", 11, 0.8, 1.28], ["fir/tree_fir_b", 131, 0.8, 1.34], ["fir/tree_fir_c", 251, 0.8, 1.24], ["fir/tree_fir_a", 191, 0.72, 1.12], ["fir/tree_fir_b", 311, 0.72, 1.2],
+	["scots/tree_scots_a", 20, 0.86, 1.05], ["scots/tree_scots_b", 140, 0.86, 1.02], ["scots/tree_scots_c", 260, 0.9, 1.15],
+	["fir/tree_fir_old_a", 40, 0.76, 1.12], ["fir/tree_fir_old_b", 160, 0.76, 1.12], ["fir/tree_fir_old_c", 280, 0.76, 1.12], ["oak/tree_oak_a", 0, 0.82, 0.98],
+	["birch/tree_birch_a", 0, 0.92, 1.12], ["birch/tree_birch_b", 0, 0.92, 1.12], ["scots/tree_bent_a", 0, 0.62, 0.86], ["scots/tree_bent_c", 0, 0.62, 0.86],
+	["char/tree_char_a", 0, 1.1, 1.3], ["char/tree_char_b", 0, 1.1, 1.3], ["char/tree_char_c", 0, 1.1, 1.3], ["char/tree_char_a", 180, 1.1, 1.2], ["char/tree_char_broken_a", 0, 1.1, 1.3],
+	["char/tree_char_broken_b", 0, 1.1, 1.3], ["fir/tree_fir_snow_a", 30, 1.0, 1.4], ["fir/tree_fir_snow_b", 150, 1.0, 1.4], ["fir/tree_fir_snow_c", 270, 1.0, 1.3], ["fir/tree_fir_dead_b", 0, 1.0, 1.25]]
 const ROCKS := ["res://assets/environment/rocks/limestone/rock_limestone_base_model_v02.glb", "res://assets/environment/rocks/limestone/rock_limestone_base_model_v03.glb"]
 
 var _work: String
@@ -108,16 +113,8 @@ func _shoot_places() -> void:
 
 func _shoot_trees() -> void:
 	var list := []                            # modello, giro in gradi, scala, m d'altezza della cella
-	for i in 9:
-		list.append([PINE, i * 40.0 + 11.0, [Vector3(0.80, 1.34, 0.80), Vector3(0.74, 1.42, 0.74), Vector3(0.92, 1.16, 0.92)][i % 3], TREE_SPAN])
-	for i in 5:
-		list.append([PINE, i * 72.0 + 30.0, [Vector3(0.66, 1.05, 0.66), Vector3(0.62, 1.2, 0.62)][i % 2], TREE_SPAN])
-	for i in 2:
-		list.append([BROKEN, i * 150.0 + 20.0, Vector3.ONE, TREE_SPAN])
-	for i in 7:
-		list.append([DEAD, i * 51.0 + 5.0, Vector3(1.0, 1.12, 1.0), TREE_SPAN])
-	for i in 3:
-		list.append([BROKEN, i * 110.0 + 70.0, Vector3.ONE, TREE_SPAN])
+	for tree: Array in TREES:
+		list.append(["res://assets/environment/trees/%s_model_v01.glb" % tree[0], float(tree[1]), Vector3(tree[2], tree[3], tree[2]), TREE_SPAN])
 	for i in 6:
 		list.append([ROCKS[i % 2], i * 67.0, Vector3(1.0, [1.0, 1.25, 0.85][i % 3], 1.0), ROCK_SPAN])
 
@@ -157,6 +154,7 @@ func _shoot_trees() -> void:
 	DirAccess.make_dir_recursive_absolute(_work + "/cells")
 	var dresser: Node = load("res://game/world/world_map/world_map.gd").new()
 	for snow in SNOWS.size():
+		RenderingServer.global_shader_parameter_set(&"snow_amount", TREE_SNOWS[snow])      # gli alberi tengono i loro materiali
 		for i in list.size():
 			var node: Node3D = load(list[i][0]).instantiate()
 			view.add_child(node)
@@ -164,9 +162,12 @@ func _shoot_trees() -> void:
 			node.scale = list[i][2]
 			cam.size = list[i][3]
 			cam.position = Vector3(0, sin(pitch), cos(pitch)) * 25.0 + Vector3(0, cos(pitch), -sin(pitch)) * (0.5 - FOOT) * cam.size
-			dresser._pastelize(node, SNOWS[snow])
+			if i >= TREES.size():
+				dresser._pastelize(node, SNOWS[snow])
 			for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 				part.set_instance_shader_parameter(&"wind_weight", 0.0)
+				if i < TREES.size():
+					part.mesh = _bare_foot(part.mesh)
 				part.lod_bias = 16.0
 			for f in 4:
 				await process_frame
@@ -178,6 +179,23 @@ func _shoot_trees() -> void:
 			await process_frame
 	dresser.free()
 	print("CELLE ", list.size() * SNOWS.size())
+
+
+## Senza le radici e il suolo attorno: nel gioco seguono il terreno, qui sarebbero una stella ai piedi dell'albero.
+func _bare_foot(mesh: Mesh) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for i in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(i)
+		var hug: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+		var order := PackedInt32Array()
+		for k in range(0, arrays[Mesh.ARRAY_INDEX].size(), 3):
+			var corner: PackedInt32Array = arrays[Mesh.ARRAY_INDEX].slice(k, k + 3)
+			if minf(minf(hug[corner[0]].y, hug[corner[1]].y), hug[corner[2]].y) < 0.8:
+				order.append_array(corner)
+		arrays[Mesh.ARRAY_INDEX] = order
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out.surface_set_material(i, mesh.surface_get_material(i))
+	return out
 
 
 # ------------------------------------------------------------------ pezzi del plastico
@@ -214,7 +232,7 @@ func _build_heights() -> void:
 
 
 ## Ogni albero è un rettangolo in piedi, alto quel che serve perché la camera lo veda come nella ripresa. Il colore dell'istanza è la
-## luce che gli arriva; nei dati: cella, caso (0..1), quanto si stringe in cima (i pini: meno pixel vuoti da mischiare).
+## luce che gli arriva; nei dati: cella, caso (0..1), quanto si stringe in cima (abeti: meno pixel vuoti da mischiare).
 func _build_trees() -> void:
 	var tall := 1.0 / cos(deg_to_rad(PITCH))
 	var wide := 0.5 * CELL.x / CELL.y
@@ -225,23 +243,24 @@ func _build_trees() -> void:
 	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)])
 	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 1, 3, 2])
 	card.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var f := _floats("items.f32")              # tipo, x, y, z, scala, caso, sole, occlusione, neve, quota della nebbia
+	var f := _floats("items.f32")              # tipo, x, y, z, scala, caso, cella, sole, occlusione, neve, quota della nebbia
 	var out := MultiMesh.new()
 	out.transform_format = MultiMesh.TRANSFORM_3D
 	out.use_colors = true
 	out.use_custom_data = true
 	out.mesh = card
-	out.instance_count = f.size() / 10
+	out.instance_count = f.size() / 11
 	for i in out.instance_count:
-		var k := i * 10
+		var k := i * 11
 		var kind := int(f[k])
 		var luck := f[k + 5]
-		var cell: int = [int(luck * 14), 16 + int(luck * 10), 26 + int(luck * 6)][kind]
-		cell += 64 if f[k + 8] > 0.75 else 32 if f[k + 8] > 0.3 else 0
+		var cell := int(f[k + 6])
+		var slim: bool = cell < TREES.size() and "tree_fir_" in TREES[cell][0]
+		cell += 64 if f[k + 9] > 0.75 else 32 if f[k + 9] > 0.3 else 0
 		out.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * f[k + 4] * [TREE_SPAN, TREE_SPAN, ROCK_SPAN][kind]), Vector3(f[k + 1], f[k + 2], f[k + 3])))
-		var light := (0.42 + 0.58 * f[k + 6]) * (0.62 + 0.38 * f[k + 7]) * lerpf(0.86, 1.1, fmod(luck * 7.3, 1.0))
-		out.set_instance_color(i, Color(light * lerpf(1.0, 1.08, fmod(luck * 3.7, 1.0)), light, light * lerpf(1.0, 1.06, 1.0 - f[k + 6])))
-		out.set_instance_custom_data(i, Color(cell, fmod(luck * 11.7, 1.0), 0.42 if kind == 0 else 1.0, 0))
+		var light := (0.42 + 0.58 * f[k + 7]) * (0.62 + 0.38 * f[k + 8]) * lerpf(0.86, 1.1, fmod(luck * 7.3, 1.0))
+		out.set_instance_color(i, Color(light * lerpf(1.0, 1.08, fmod(luck * 3.7, 1.0)), light, light * lerpf(1.0, 1.06, 1.0 - f[k + 7])))
+		out.set_instance_custom_data(i, Color(cell, fmod(luck * 11.7, 1.0), 0.42 if slim else 1.0, 0))
 	_save(out, "trees")
 
 

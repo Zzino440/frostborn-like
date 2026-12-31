@@ -7,7 +7,7 @@
 [ext_resource type="Resource" path="res://data/places/place_base.tres" id="5"]
 [ext_resource type="Resource" path="res://data/places/place_pine_forest.tres" id="6"]
 [ext_resource type="Theme" path="res://game/ui/theme/ui_theme.tres" id="9"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="10"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close.tres" id="10"]
 [ext_resource type="Resource" path="res://data/places/place_stone_field.tres" id="13"]
 [ext_resource type="Resource" path="res://data/places/place_dark_wood.tres" id="14"]
 [ext_resource type="Resource" path="res://data/places/place_rock_gorge.tres" id="15"]
@@ -16,8 +16,8 @@
 [ext_resource type="ArrayMesh" path="res://assets/environment/rocks/ore/rock_ore_vein_base_model_v02.obj" id="18"]
 [ext_resource type="Material" path="res://assets/environment/rocks/ore/rock_ore_iron_material.tres" id="19"]
 [ext_resource type="Material" path="res://game/world/world_map/diorama_terrain.tres" id="20"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_helmet_base_icon_v01.svg" id="21"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_back_base_icon_v01.svg" id="back_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_hero.tres" id="21"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_back.tres" id="back_icon"]
 [ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="music_player"]
 [ext_resource type="Script" path="res://game/world/ambience/wind.gd" id="wind"]
 [ext_resource type="PackedScene" path="res://game/world/ambience/wind_particles.tscn" id="wind_particles"]
@@ -39,7 +39,7 @@
 [ext_resource type="Script" path="res://game/world/fire/fire.gd" id="fire"]
 [ext_resource type="Material" path="res://assets/environment/buildings/wall/build_wood_log.tres" id="log_mat"]
 [ext_resource type="Material" path="res://assets/environment/buildings/wall/build_wattle_straw.tres" id="straw_mat"]
-[ext_resource type="PackedScene" path="res://assets/environment/landmarks/old_pine/landmark_old_pine_model_v01.glb" id="old_pine"]
+[ext_resource type="PackedScene" path="res://assets/environment/landmarks/old_pine/landmark_old_pine_model_v02.glb" id="old_pine"]
 [ext_resource type="PackedScene" path="res://assets/environment/landmarks/colossus/landmark_colossus_model_v01.glb" id="colossus"]
 [ext_resource type="PackedScene" path="res://assets/environment/landmarks/giant_bones/landmark_giant_bones_model_v01.glb" id="giant_bones"]
 [ext_resource type="PackedScene" path="res://assets/environment/landmarks/longship/landmark_longship_model_v01.glb" id="longship"]
@@ -227,7 +227,7 @@ place = ExtResource("6")
 label_height = 2.8
 
 [node name="Landmark" parent="Places/PineForest" instance=ExtResource("old_pine")]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, -0, 0, 0.5, -0.2, 0, 0.1)
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, -0, 0, 0.5, -0.2, -0.08, 0.1)
 
 [node name="StoneField" type="Node3D" parent="Places"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.2, -6)
@@ -450,7 +450,6 @@ theme_type_variation = &"PlaqueLabel"
 text = "Mappa del mondo"
 horizontal_alignment = 1
 vertical_alignment = 1
-uppercase = true
 
 [node name="Back" type="Button" parent="UI/Root"]
 unique_name_in_owner = true
@@ -465,8 +464,8 @@ offset_right = 174.0
 offset_bottom = -24.0
 grow_vertical = 0
 focus_mode = 0
-theme_type_variation = &"SecondaryButton"
-text = "TORNA"
+theme_type_variation = &"WorldButton"
+text = "Torna"
 icon = ExtResource("back_icon")
 script = ExtResource("roomy")
 
@@ -554,7 +553,6 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"NameLabel"
 theme_override_font_sizes/font_size = 24
-uppercase = true
 
 [node name="SelInfo" type="Label" parent="UI/Root/Selection/Pad/Row/Text"]
 unique_name_in_owner = true
@@ -613,20 +611,20 @@ grow_vertical = 2
 color = Color(0.016, 0.024, 0.031, 0.55)
 
 [node name="Panel" type="PanelContainer" parent="UI/Root/Modal"]
-custom_minimum_size = Vector2(740, 0)
+custom_minimum_size = Vector2(760, 0)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -370.0
+offset_left = -380.0
 offset_top = -180.0
-offset_right = 370.0
+offset_right = 380.0
 offset_bottom = 180.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"GlassPanel"
+theme_type_variation = &"DialogPanel"
 
 [node name="Content" type="VBoxContainer" parent="UI/Root/Modal/Panel"]
 layout_mode = 2
@@ -635,21 +633,13 @@ theme_override_constants/separation = 14
 [node name="Header" type="HBoxContainer" parent="UI/Root/Modal/Panel/Content"]
 layout_mode = 2
 
-[node name="Pad" type="Control" parent="UI/Root/Modal/Panel/Content/Header"]
-custom_minimum_size = Vector2(60, 0)
-layout_mode = 2
-mouse_filter = 2
-
 [node name="ModalTitle" type="Label" parent="UI/Root/Modal/Panel/Content/Header"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 40)
 layout_mode = 2
-size_flags_horizontal = 6
+size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_type_variation = &"PlaqueLabel"
-horizontal_alignment = 1
-vertical_alignment = 1
-uppercase = true
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 28
 
 [node name="CloseBox" type="MarginContainer" parent="UI/Root/Modal/Panel/Content/Header"]
 layout_mode = 2
@@ -661,7 +651,7 @@ custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 tooltip_text = "Chiudi"
 focus_mode = 0
-theme_type_variation = &"CloseButton"
+theme_type_variation = &"IconButton"
 icon = ExtResource("10")
 icon_alignment = 1
 expand_icon = true
@@ -671,7 +661,6 @@ script = ExtResource("roomy")
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"NameLabel"
-horizontal_alignment = 1
 
 [node name="Body" type="HBoxContainer" parent="UI/Root/Modal/Panel/Content"]
 layout_mode = 2
@@ -699,7 +688,6 @@ theme_override_constants/separation = 6
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
-uppercase = true
 
 [node name="NotchGrid" type="GridContainer" parent="UI/Root/Modal/Panel/Content/Body/Left/Notches"]
 unique_name_in_owner = true
@@ -723,7 +711,6 @@ autowrap_mode = 3
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "Cosa trovi"
-uppercase = true
 
 [node name="Resources" type="HFlowContainer" parent="UI/Root/Modal/Panel/Content/Body/Info"]
 unique_name_in_owner = true
@@ -772,7 +759,6 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "Prove"
-uppercase = true
 
 [node name="Braziers" type="GridContainer" parent="UI/Root/Modal/Panel/Content/Body/Info/BarrowCard/Trials"]
 unique_name_in_owner = true

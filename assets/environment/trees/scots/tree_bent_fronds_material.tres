@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/ambience/tree_fronds.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/trees/scots/tree_scots_fronds_v01.png" id="2"]
+
+[resource]
+resource_name = "fronde"
+shader = ExtResource("1")
+shader_parameter/albedo_tex = ExtResource("2")
+shader_parameter/albedo = Color(1.06, 1.05, 0.98, 1)
+shader_parameter/height = 3.8
+shader_parameter/bend = 0.022
+shader_parameter/dust_at = 0.17

@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/harvest/hit_fx.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="chip_mat"]
+transparency = 1
+depth_draw_mode = 2
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.9
+
+[sub_resource type="PrismMesh" id="chip_mesh"]
+material = SubResource("chip_mat")
+left_to_right = 0.2
+size = Vector3(0.045, 0.085, 0.014)
+
+[sub_resource type="Gradient" id="chip_colors"]
+offsets = PackedFloat32Array(0, 0.22, 0.3, 1)
+colors = PackedColorArray(0.2, 0.145, 0.11, 1, 0.26, 0.18, 0.13, 1, 0.55, 0.37, 0.21, 1, 0.7, 0.5, 0.3, 1)
+
+[sub_resource type="Curve" id="chip_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.75, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="needle_mat"]
+transparency = 1
+depth_draw_mode = 2
+cull_mode = 2
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="needle_mesh"]
+material = SubResource("needle_mat")
+size = Vector3(0.008, 0.06, 0.003)
+
+[sub_resource type="Gradient" id="needle_colors"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.28, 0.33, 0.17, 1, 0.4, 0.4, 0.22, 1, 0.5, 0.42, 0.26, 1)
+
+[node name="HitFxFir" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Chips" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 16
+lifetime = 0.85
+one_shot = true
+explosiveness = 1.0
+randomness = 0.5
+local_coords = false
+mesh = SubResource("chip_mesh")
+emission_shape = 1
+emission_sphere_radius = 0.05
+direction = Vector3(0, 0.9, -1)
+spread = 38.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 1.6
+initial_velocity_max = 3.4
+angular_velocity_min = -720.0
+angular_velocity_max = 720.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.35
+scale_amount_max = 1.25
+scale_amount_curve = SubResource("chip_scale")
+color_initial_ramp = SubResource("chip_colors")
+
+[node name="Needles" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.15)
+emitting = false
+amount = 14
+lifetime = 1.7
+one_shot = true
+explosiveness = 0.55
+randomness = 0.6
+local_coords = false
+mesh = SubResource("needle_mesh")
+emission_shape = 3
+emission_box_extents = Vector3(1.3, 0.8, 1.3)
+direction = Vector3(0, -1, 0)
+spread = 30.0
+gravity = Vector3(0, -2.4, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.6
+damping_min = 0.8
+damping_max = 1.4
+angular_velocity_min = -360.0
+angular_velocity_max = 360.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.7
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("chip_scale")
+color_initial_ramp = SubResource("needle_colors")

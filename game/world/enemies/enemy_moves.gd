@@ -8,7 +8,7 @@ extends RefCounted
 signal phase_changed(phase: int)
 
 const ARROW := preload("res://game/systems/combat/projectile.gd")
-const CHILL_ICON := preload("res://assets/third_party/game_icons/snowflake_1.svg")
+const CHILL_ICON := preload("res://assets/ui/icons/ui_slow.tres")
 const AIM_WIDTH := 0.22                ## metri: linea di mira di chi tira
 const DASH_BODY := 0.45                ## quanto sporge il corpo di chi carica oltre la mezza striscia, davanti a sé (m)
 const DASH_STUCK := 0.25               ## sotto questa quota della velocità la carica è finita contro qualcosa
@@ -516,7 +516,7 @@ static func chill(prey: Node3D, amount: float, seconds: float) -> void:
 	var slower := StatModifier.new()
 	slower.stat = StatModifier.Stat.MOVE_SPEED
 	slower.value = -amount
-	stats.add_buff(&"chilled", "Rallentato", CHILL_ICON, [slower], seconds)
+	stats.add_buff(&"chilled", "Rallentato", CHILL_ICON, [slower], seconds, "", "", PlayerStats.Kind.BAD)
 
 
 func _on_arrow(on_prey: bool, move: EnemyMoveData) -> void:
