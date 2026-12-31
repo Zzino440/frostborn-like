@@ -156,18 +156,32 @@ def bone():
 
 
 def fur():
-    warp = (noise(3, 3, 2) - 0.5) * 0.25
-    strands = np.zeros((N, N))
-    for f in (60, 90):
-        base = rng.random((14, f))
-        y, x = V * 14, (U + warp) * f
-        yi, xi = np.floor(y).astype(int), np.floor(x).astype(int)
-        y2 = y + base[yi % 14, xi % f]
-        fall = 1 - (y2 % 1.0)
-        strands = np.maximum(strands, fall * (0.5 + 0.5 * base[np.floor(y2).astype(int) % 14, (xi * 7) % f]))
-    t = strands * 0.7 + noise(4, 3, 3) * 0.3
-    spine = np.exp(-((U - 0.5) / 0.16) ** 2)
-    color = ramp(t, (44, 38, 34), (98, 86, 74), (158, 144, 124)) * (1 - 0.18 * spine)[..., None]
+    """Pelo a ciocche sottili: dalla schiena (U = 0,5) scende verso i fianchi e la coda, le punte chiare sopra le radici scure di quelle dopo."""
+    noise(3, 3, 2), rng.random((14, 60)), rng.random((14, 90))       # i numeri a caso di prima: così gli altri riquadri restano uguali
+    patch = noise(4, 3, 3)
+    own = np.random.default_rng(41)
+    big = N * 3
+    t = np.full((big, big), 0.12)
+    roots = own.random((7600, 2)) * (1.0, 1.1) - (0.0, 0.08)
+    for x, y in roots[np.argsort(-roots[:, 1])]:                     # dal fondo in su: ognuna copre la radice di quella sotto
+        side = np.clip((x - 0.5) / 0.22, -1, 1)
+        way = side * 0.62 + own.normal(0, 0.2) + 0.35 * (patch[int(np.clip(y, 0, 0.99) * N), int(x * N)] - 0.5)
+        long, wide, bright = own.uniform(24, 50), own.uniform(2.6, 5.2), own.uniform(0.62, 1.12)
+        x0, x1 = int(max(x * big - 40, 0)), int(min(x * big + 40, big))
+        y0, y1 = int(max(y * big - 8, 0)), int(min(y * big + 56, big))
+        if x1 <= x0 or y1 <= y0:
+            continue
+        gy, gx = np.mgrid[y0:y1, x0:x1]
+        dx, dy = gx - x * big, gy - y * big
+        along = (dx * math.sin(way) + dy * math.cos(way)) / long
+        across = dx * math.cos(way) - dy * math.sin(way) + own.uniform(-7, 7) * along * along
+        half = wide * np.clip(1 - along, 0, 1) ** 0.6
+        inside = (along > 0) & (along < 1) & (np.abs(across) < half)
+        lit = (0.1 + 0.85 * np.clip(along, 0, 1) ** 1.3) * bright * (1 - 0.35 * np.abs(across) / (half + 0.01))
+        t[y0:y1, x0:x1] = np.where(inside, lit, t[y0:y1, x0:x1])
+    t = np.clip(t, 0, 1).reshape(N, 3, N, 3).mean((1, 3)) * 0.8 + patch * 0.2
+    spine = np.exp(-((U - 0.5) / 0.12) ** 2)
+    color = ramp(t, (50, 43, 37), (122, 107, 91), (206, 187, 158)) * (1 - 0.3 * spine)[..., None]
     return color, t
 
 
@@ -285,6 +299,6 @@ for i, (rgb, h) in enumerate(ORDER):
     color[y:y + N, x:x + N, :3] = np.clip(rgb, 0, 255)
     color[y:y + N, x:x + N, 3] = np.clip(h * 255, 1, 255)
     normal[y:y + N, x:x + N] = np.stack([(dx / length + 1) * 127.5, (dy / length + 1) * 127.5, (1 / length + 1) * 127.5], -1)
-Image.fromarray(color, "RGBA").save(f"{out}/barrow_props_base_albedo_height_v03.png")
+Image.fromarray(color, "RGBA").save(f"{out}/barrow_props_base_albedo_height_v04.png")
 # le normali a metà misura: i fusi sono piani come quelli delle terre, e la memoria va alla terra del pavimento
-Image.fromarray(normal, "RGB").resize((N * 2, N * 2), Image.BOX).save(f"{out}/barrow_props_base_normal_v03.png")
+Image.fromarray(normal, "RGB").resize((N * 2, N * 2), Image.BOX).save(f"{out}/barrow_props_base_normal_v04.png")

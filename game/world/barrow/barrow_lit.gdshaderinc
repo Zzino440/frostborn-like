@@ -402,8 +402,12 @@ void fragment() {
 	bump = mix(bump, texture(ground_normal, v_uv.zw).xy * 1.3 - 0.65, soil);
 #endif
 #else
-	color = mix(color, texture(ground_tex, uv * ground_tile).rgb * earth_color, soil);
+	mediump vec4 earth = texture(ground_tex, uv * ground_tile);
+	color = mix(color, earth.rgb * earth_color, soil);
 #endif
+	mediump float grain = earth.a * 1.9 - 0.05 + stone.a * 0.25;          // il muschio ha la grana della terra: con la sola altezza della pietra era una mano di vernice
+#else
+	mediump float grain = 0.6 + stone.a * 0.8;
 #endif
 	// polvere, muschio, fuliggine, brina: nelle crepe e nei giunti prima che sulle facce, e sopra le cose più che di fianco
 	mediump float coat = v_skin.y - stone.a * 2.5;
@@ -411,7 +415,7 @@ void fragment() {
 	coat -= lamp.a * 1.5;
 #endif
 	coat = clamp(coat, 0.0, 1.0) * v_much.x * (1.0 - soil * 0.5);
-	color = mix(color, cover_color * (0.6 + stone.a * 0.8), coat);
+	color = mix(color, cover_color * grain, coat);
 	// umido: macchie grandi, più scure e più lisce; il pavimento smette di essere la stessa lastra ripetuta
 	mediump float wet = clamp(v_skin.z - stone.a * 1.9, 0.0, 1.0) * v_much.y;
 	bump *= 0.9 - wet * 0.4;

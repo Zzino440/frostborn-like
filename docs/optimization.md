@@ -419,14 +419,33 @@ Obiettivo per fotogramma, senza HUD: ≤ 110 draw call e ≤ 260.000 primitive n
 | Pietra, ferro | 18–19 | 3,5 |
 | Arredi, torce, baule | 14–19 | 2,8–3,5 |
 | Pozza, ghiaccio (piccole, poche per stanza) | circa 20 | 5,4 |
-| Nebbia sopra una porta chiusa | 18–19 | 1,1 |
 | Spaccatura | 11,0 | 9,0 (4,7 dove non ci sono lumini né fondo) |
 | Cerchio del re e segni scolpiti | 9–10 (luci vere) | circa 2 |
 
 Stima della pietra: da circa 7,7 a 1–1,5 ms, quindi un fotogramma da 10–12 ms contro i 13,3–13,8 di fuori. La mappa delle luci costa solo mentre un fuoco cambia. Conferma: le tre serie qui sotto.
 
 - **Sul filo principale**: i materiali si scrivono solo se cambia qualcosa, la mappa si ricuce su un altro filo (otto bracieri che prendono mentre il re si alza), il vento sotto terra sta fermo (`Wind.hold_still`).
+- **Chi cammina** è illuminato da tre luci vere, che la pietra non legge, e stende a terra la sua figura: costa i triangoli del corpo una volta in più, e solo a chi ha un fuoco vicino (`BarrowLight.DIM`). Il PG sono 17 mila triangoli disegnati cinque volte (corpo, neve e fango addosso, sagoma dietro i muri, bordo, ombra): circa 75 mila in ogni stanza. Una guardia 16 mila, un draugr 7 mila, il doppio con l'ombra.
+- **Sotto una cripta la terra di sopra è spenta**: Bosco di pini da 161 draw call e 187 mila primitive a 23 e 74 mila, Picchi da 126 e 160 mila a 24 e 72 mila; i nodi che lavorano a ogni fotogramma da 53 a 2.
 - **Regola**: chi aggiunge un effetto alla pietra lo pesa prima; sopra i 4 cicli o i 32 registri si cerca un'altra strada (vertice, mappa, texture).
+
+**Quanto pesa ogni stanza** (1447×648, le proporzioni del telefono, senza interfaccia, PG e nemici dentro; il peggiore di tre punti; più combinazioni di tumulo e seme):
+
+| Stanza | Draw call | Primitive (migliaia) |
+|---|---|---|
+| Sala di mezzo | 46–54 | 173–224 |
+| Imboscata, sala delle guardie | 50–82 | 213–266 |
+| Enigma, offerte, giare | 50–73 | 147–218 |
+| Catacomba, galleria | 37–58 | 181–213 |
+| Fonderia | 56 | 211–234 |
+| Corridoi (fuoco, trappole, asce) | 34–46 | 157–171 |
+| Sala dei pilastri: Cacciatore, Fabbro | 46–67 | 189–283 |
+| **Sala dei pilastri: Gelido, Senza Nome** | 62–91 | 237–**339** |
+| Sale dei re, accese | 29–40 | 150–169 |
+| Cripte: ingresso, stanze, tombe | 24–48 | 120–182 |
+
+- **La più pesante** è la sala dei pilastri degli ultimi due tumuli: da lì si vede davvero anche la sala di mezzo (75–79 mila primitive), e in mezzo ci sono due guardie e un arciere. Lasciata così: i vertici costano poco (stima 0,2 ms per 75 mila) e tagliare toglierebbe la vista. È la **prima da misurare** (`"barrow frost"`); se pesa, si comincia dalle rocce giganti della spaccatura del Gelido (48 mila, `BarrowRift._giants`), non dalle stanze.
+- **Tetto da tenere** per una stanza nuova: 110 draw call e 260 mila primitive senza interfaccia.
 
 ## Nemici: meno lavoro per il processore (2026-12-31, su PC, **da misurare sul telefono**)
 
@@ -444,6 +463,7 @@ Tre serie, sempre con le stesse stanze (seme 8), da un personaggio nuovo che non
 |---|---|
 | `"barrow smith nameless"` | quanto dura il caricamento e quanto sta ferma la barra; poi, stanza per stanza, costo vero e foto dal telefono |
 | `"barrow_off smith foundry hall catacomb pillar_hall"` | in quelle stanze, una cosa spenta alla volta: qualità, risoluzione, pietra (texture e `discard`), mappa delle luci ridisegnata sempre, aria, metallo, PG e nemici, luci, colori, interfaccia |
+| `"barrow frost"` | la stanza più pesante di tutte (la sala dei pilastri del Gelido) insieme alle altre del suo tumulo |
 | `"barrow_play smith"` | la discesa come la si gioca, al limite di 60 FPS: cammino, porte che si aprono, segno del re, scontri, re che si alza. Con `FRESCO=1` si vedono gli scatti della prima volta |
 
 - Dopo la prima serie `PRONTO=1` davanti salta l'export (l'APK è lo stesso); lo script scrive la temperatura della batteria all'inizio e alla fine.

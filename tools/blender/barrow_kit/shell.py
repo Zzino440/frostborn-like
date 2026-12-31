@@ -394,6 +394,7 @@ def rest():
                 w = 1.2 - x
             tread(p, x + 0.008, x + w - 0.008, y0, y1 + rng.uniform(-0.045, 0.035), z + rng.uniform(-0.022, 0.01), 0.8 + 0.2 * (1 - i / 9))
             x += w
+    p.grid([[Vector((x, -0.03 + t * 0.72, 2.39 - t * 0.48)) for x in (-1.2, 1.2)] for t in range(6)], plain(0.25, 0.4))       # fra una lastra e l'altra c'è terra scura, non il vuoto di sotto
     p.done(sharp=0.7)
 
 

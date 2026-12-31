@@ -1597,6 +1597,7 @@ func add_pillar(where: Vector3) -> void:
 ## Scala d'ingresso: dal pianerottolo (2,4 m più in alto, con la luce di fuori) giù fino alla prima casella.
 func _stairs() -> void:
 	add_piece("stairs", Vector3(0.0, 0.0, 4.75))
+	_ground(at(SOUTH), SOUTH, 0)           # la terra passa sotto il primo gradino: finiva prima, e nella fessura si vedeva il fondo della spaccatura
 	for side in [-1.0, 1.0]:
 		for i in 3:
 			for level in 2:

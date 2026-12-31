@@ -363,7 +363,7 @@ def smith():
         d = Vector((math.cos(a), math.sin(a), 0))
         p.tube([d * 0.4, d * 0.3 + UP * 0.3, d * 0.27 + UP * 0.5], 0.024, 4, plain(1.0, 0.7), mat="iron")
     p.lathe([(0.001, 0.2), (0.17, 0.24), (0.28, 0.42), (0.3, 0.6), (0.34, 0.66), (0.3, 0.68), (0.26, 0.6)], 10, lambda c, n: (1.0, 0.4, 0.45 if c.z < 0.3 else 0.0), mat="iron", wobble=0.02)
-    p.lathe([(0.27, 0.6), (0.001, 0.61)], 10, plain(1.0, 1.0, 1.0), mat="slag")
+    p.disc([(0.275, 0.598), (0.225, 0.606), (0.14, 0.61), (0.05, 0.612)], 11, skin, "slag", wobble=0.0)
     for i in range(6):
         a = i * 1.1
         p.rock((math.cos(a) * 0.17, math.sin(a) * 0.17, 0.05), (0.18, 0.15, 0.13), cuts=0, rough=0.2, rot=a, mat="slag", earth=0.8 if i % 2 else 0.3, keep=SEEN + (BACK,), flat=True)
@@ -388,6 +388,12 @@ def smith():
     for i, (x, y, z, t) in enumerate(((-0.2, 0, 0.05, 0), (0.0, 0, 0.05, 0), (0.2, 0, 0.05, 0), (0, -0.12, 0.15, 1), (0, 0.1, 0.15, 1), (0.03, 0, 0.25, 0), (0.5, -0.24, 0.05, 0.5))):
         p.block((0, 0, 0), (0.17, 0.46, 0.1), matrix=place((x, y, z), rz=t * QUARTER + rng.uniform(-0.05, 0.05)), bevel=0.018, jitter=0.004, taper=(0.75, 0.9), mat="bronze" if i in (3, 5) else "iron", tint=0.9)
     p.done()
+
+
+def skin(c, n):
+    """Metallo fuso che si raffredda: all'orlo una crosta scura, in mezzo si rompe a chiazze (tutto acceso, da lontano era un disco piatto)."""
+    hot = min(max((0.29 - math.hypot(c.x, c.y)) / 0.09, 0.1), 1.0)
+    return 1.0, 0.5, hot * min(max(0.62 + 0.75 * lump(c, 5.0, 11.0), 0.2), 1.0)
 
 
 # --- il Gelido ------------------------------------------------------------------------------------------------------------------
