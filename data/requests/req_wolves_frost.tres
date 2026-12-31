@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
 [ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="r0"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/wolf_head.svg" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_wolf.tres" id="icon"]
 
 [resource]
 script = ExtResource("1")

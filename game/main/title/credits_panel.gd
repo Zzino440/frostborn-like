@@ -6,7 +6,6 @@ func _ready() -> void:
 	%Close.pressed.connect(hide)
 	for section: Array in CreditsData.SECTIONS:
 		var title := _line(section[0], &"SectionLabel")
-		title.uppercase = true
 		title.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		title.custom_minimum_size.y = 40
 		for row: String in section[1]:

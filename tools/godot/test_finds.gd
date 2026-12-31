@@ -65,12 +65,15 @@ func _cold(main: Node, player: CharacterBody3D) -> void:
 	_check(health.frost == 0.0, "con lo scudo d'ingresso il freddo non morde")
 	await _seconds(11.0)
 	_check(health.frost > 0.012 and health.frost < 0.025, "allo scoperto il gelo sale piano: %.4f in 10 s" % health.frost)
+	var drawn := [0]
+	main.find_child("Vitals", true, false).draw.connect(func() -> void: drawn[0] += 1)
 	health.frost = 0.3
 	_check(is_equal_approx(health.health, health.max_health * 0.7), "il gelo toglie la vita che ci sta sopra: %.1f" % health.health)
 	health.heal(1000.0)
 	_check(is_equal_approx(health.health, health.max_health * 0.7), "curarsi non passa il gelo")
-	var bar: Control = main.find_child("Frost", true, false)
-	_check(bar != null and bar.visible, "il ghiaccio si vede sulla barra della vita")
+	await process_frame
+	await process_frame
+	_check(drawn[0] > 0, "la linea della vita si ridisegna col ghiaccio")
 	var modifier: Script = load("res://game/items/stat_modifier.gd")
 	var warm: Array[StatModifier] = [modifier.make(WARMTH, 25.0)]
 	player.stats.add_buff(&"test_warm", "Prova", null, warm, 600.0)
@@ -102,7 +105,7 @@ func _cold(main: Node, player: CharacterBody3D) -> void:
 	await _seconds(2.0)
 	_check(health.frost < before - 0.05, "accanto al fuoco il gelo si scioglie: %.3f → %.3f" % [before, health.frost])
 	await _seconds(6.0)
-	_check(health.frost == 0.0 and not bar.visible, "e poi sparisce")
+	_check(health.frost == 0.0, "e poi sparisce")
 	_check(player.stats.has_buff(&"rested"), "fermi accanto al fuoco ci si riposa")
 	player.stats.remove_buff(&"test_warm")
 	health.frost = 0.2

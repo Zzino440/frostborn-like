@@ -15,7 +15,7 @@ const FRONT: Array[float] = [0.175, 0.225, 0.275]
 const SIGN_SIZE: Array[float] = [0.4, 0.38, 0.33]
 const TURN_TIME := 0.75
 const JUDDER := 0.022                  ## di quanto si muove un anello bloccato (rad)
-const DOOR_ICON := preload("res://assets/third_party/game_icons/dungeon_gate.svg")
+const DOOR_ICON := preload("res://assets/ui/icons/ui_gate.tres")
 const VIEW := preload("res://game/ui/barrow/ring_door_view.tscn")
 
 var answer: Array[int] = [0, 1, 2]     ## segno in alto per anello, da fuori a dentro

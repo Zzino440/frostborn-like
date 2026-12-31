@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://assets/environment/trees/pine/tree_pine_stump_model_v01.glb" id="stump"]
 [ext_resource type="Script" path="res://game/systems/building/pieces/build_seat.gd" id="seat"]
 [ext_resource type="Script" path="res://game/systems/interact/interactable.gd" id="interact"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_sit.svg" id="sit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_sit.tres" id="sit"]
 
 [sub_resource type="BoxShape3D" id="reach"]
 size = Vector3(0.6, 0.42, 0.6)

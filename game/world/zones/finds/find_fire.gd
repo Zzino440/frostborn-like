@@ -4,7 +4,7 @@ extends StaticBody3D
 ## del focolare di casa. In una terra che è sua (Notches) il PG lo trova già acceso (`lit`, find_fire_lit.tscn).
 
 const WOOD := preload("res://data/items/resources/res_wood_base.tres")
-const ICON := preload("res://assets/third_party/game_icons/campfire.svg")
+const ICON := preload("res://assets/ui/icons/ui_fire.tres")
 const COST := 2
 const NEAR := 3.0                      ## metri dal fuoco
 const SIT := 3.0                       ## secondi fermi accanto prima di sentirsi riposati
@@ -69,4 +69,3 @@ func _process(delta: float) -> void:
 		if buff.id == RESTED and buff.time_left > MINUTES * 60.0:
 			return
 	_player.stats.add_buff(RESTED, "Riposato", ICON, [StatModifier.make(StatModifier.Stat.HEALING, HEALING)] as Array[StatModifier], MINUTES * 60.0)
-	GameEvents.notice.emit(ICON, "Riposato", "%s per %d minuti" % [StatModifier.describe(StatModifier.Stat.HEALING, HEALING), MINUTES])

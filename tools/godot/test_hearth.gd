@@ -226,6 +226,8 @@ func _run() -> void:
 		_check(kept.has(&"rested") and kept.has(&"food") and not kept.has(&"galdr"), "riletto: ancora riposato e sazio, il canto è finito (%s)" % [kept.keys()])
 		_check(kept.has(&"food") and kept[&"food"].icon == stew.icon and kept[&"food"].time_left < stew.buff_time - 29.0
 				and _player.health.max_health >= 120.0, "lo stufato riparte da dov'era: %d s, vita massima %d" % [kept[&"food"].time_left if kept.has(&"food") else 0, _player.health.max_health])
+		_player.stats.restore({"buffs": [{"id": "rested", "title": "Riposato", "icon": "res://assets/third_party/game_icons/campfire.svg", "left": 60.0, "of": 600.0, "gives": []}]})
+		_check(_player.stats.has_buff(&"rested"), "«Riposato» torna anche da un salvataggio con l'icona di prima")
 	_check(_plot.decor.size() == 4 + 3 and int(_plot.decor[Vector3i(2, 1, SPOT_DECOR)].get_meta(&"turn")) == 1, "arredi riletti col loro verso, con i tre manichini di partenza")
 	_check(_main.map.get_node_or_null("Enemies/Wolf1") != null or _main.map.get_node_or_null("Enemies/Wolf2") != null, "con un'arma i lupi ci sono da subito")
 

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/ui/storehouse/storehouse_panel.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close.tres" id="2"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="open"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="close"]
@@ -10,17 +10,8 @@
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_cloth_place.tres" id="snd_cloth_place"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_metal_place.tres" id="snd_metal_place"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_reject.tres" id="snd_reject"]
-
-[sub_resource type="Gradient" id="veil_gradient"]
-colors = PackedColorArray(0.04, 0.055, 0.067, 0.3, 0.016, 0.024, 0.031, 0.55)
-
-[sub_resource type="GradientTexture2D" id="veil"]
-gradient = SubResource("veil_gradient")
-width = 128
-height = 72
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 1)
+[ext_resource type="Texture2D" path="res://game/ui/theme/screen_veil.tres" id="veil"]
+[ext_resource type="Script" path="res://game/ui/theme/close_button.gd" id="close_button"]
 
 [node name="StorehousePanel" type="Control" groups=["screen_panel"]]
 visible = false
@@ -48,7 +39,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-texture = SubResource("veil")
+texture = ExtResource("veil")
 expand_mode = 1
 
 [node name="Panel" type="PanelContainer" parent="."]
@@ -261,6 +252,7 @@ text = "Chiudi"
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
+script = ExtResource("close_button")
 
 [node name="OpenSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

@@ -6,9 +6,7 @@ extends HBoxContainer
 
 signal swore                               ## giurato: il pannello si chiude e il fuoco divampa
 
-const AMBER := Color("e3a24a")
-const DIM := Color("8a949a")
-const SEAL_ICON := preload("res://assets/ui/map/map_seal.svg")
+const SEAL_ICON := preload("res://assets/ui/icons/ui_seal.tres")
 const FADED := Color(0.78, 0.83, 0.86, 0.75)   ## il segno di una scheda non scelta
 const NOT_YET := Color(1.0, 1.0, 1.0, 0.22)
 
@@ -63,7 +61,7 @@ func _card(oath: OathData) -> Button:
 	var title := _label(oath.title, &"TitleLabel")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
-	top.add_child(_label("+%d%%" % roundi(oath.fame * 100.0), &"NameLabel", AMBER))
+	top.add_child(_label("+%d%%" % roundi(oath.fame * 100.0), &"NameLabel", Ink.ICE))
 	var sign_of := _icon(oath.icon, 72, Color.WHITE)
 	sign_of.name = "Sign"
 	sign_of.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -88,7 +86,7 @@ func _refresh() -> void:
 	var sworn := not Hearth.oaths.sworn.is_empty()
 	for oath in _cards:
 		_cards[oath].set_pressed_no_signal(oath in _picked)
-		_cards[oath].find_child("Sign", true, false).modulate = AMBER if oath in _picked else FADED
+		_cards[oath].find_child("Sign", true, false).modulate = FADED if not oath in _picked else Ink.EMBER if sworn else Color.WHITE
 		_cards[oath].mouse_filter = Control.MOUSE_FILTER_IGNORE if sworn else Control.MOUSE_FILTER_STOP
 		_cards[oath].modulate.a = 0.45 if sworn and not oath in _picked else 1.0
 	for child in _pact.get_children():
@@ -98,7 +96,7 @@ func _refresh() -> void:
 	_pact.add_child(_wrapped("Vale nel prossimo viaggio nelle terre. Torna vivo con un sigillo e la parola è mantenuta. Se cadi, il di più è perso."))
 	_pact.add_child(_label("Fama presa nelle terre", &"SectionLabel"))
 	_pact.add_child(_label("+%d%%" % roundi(Oaths.worth(_picked) * 100.0) if _picked else "Scegline %s" % ("uno" if Hearth.oaths.most() == 1 else "fino a %d" % Hearth.oaths.most()),
-			&"TitleLabel", AMBER if _picked else DIM))
+			&"TitleLabel", Ink.ICE if _picked else Ink.FAINT))
 	if Hearth.oaths.most() >= Oaths.DOUBLE_SEAL:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", 10)
@@ -129,7 +127,7 @@ func _land(place: PlaceData) -> Control:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title)
 	for i in Hearth.oaths.most():
-		row.add_child(_icon(Oaths.ICON, 20, AMBER if i < int(Hearth.oaths.best.get(place.id, 0)) else NOT_YET))
+		row.add_child(_icon(Oaths.ICON, 20, Ink.EMBER if i < int(Hearth.oaths.best.get(place.id, 0)) else NOT_YET))
 	return row
 
 

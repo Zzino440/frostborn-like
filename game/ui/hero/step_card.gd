@@ -51,7 +51,7 @@ func show_step(step: WayStepData, way: WayData, carved: int, can_carve: bool) ->
 	var open := carved >= step.runes
 	var missing := step.runes - carved
 	_icon.texture = step.icon
-	_icon.modulate = RuneCell.ICE if open else Color(1.0, 1.0, 1.0, 0.55)
+	_icon.modulate = Ink.ICE if open else Color(1.0, 1.0, 1.0, 0.55)
 	_title.text = step.title
 	_state.theme_type_variation = &"AccentLabel" if open or (missing == 1 and can_carve) else &"DimLabel"
 	_state.text = "Aperto" if open else "Con la prossima runa" if missing == 1 else "Fra %d rune" % missing

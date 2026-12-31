@@ -6,10 +6,10 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="c0"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="c1"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="c2"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_stone.svg" id="i0"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_runestone.tres" id="i0"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="i1"]
 [ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_oath_base_icon_v01.svg" id="oath"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_oath.tres" id="oath"]
 
 [sub_resource type="Resource" id="rest0"]
 script = ExtResource("stat")

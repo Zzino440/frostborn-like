@@ -2,9 +2,6 @@ class_name ItemFacts
 ## I numeri di un pezzo in targhette («Forza 5 » 9»), per la scheda del Crafting e quella dello Zaino: azzurre quelle che
 ## migliorano rispetto al pezzo di adesso, rosse quelle che peggiorano.
 
-const BETTER := Color("#8fd6f2")
-const WORSE := Color("#e0705a")
-
 
 ## Riempie `box` coi numeri di `item`, confrontati con `old` (null = niente confronto). `bag_slots`: caselle dello
 ## zaino di adesso; `width` > 0: una riga sola, larga al massimo così.
@@ -51,7 +48,7 @@ static func _add(box: Control, label: String, value: float, before: float, unit 
 	var changed := before > 0.0 and not is_equal_approx(before, value)
 	var chip := _chip(box, "%s %s%s%s" % [label, "%s » " % _number(before) if changed else "", _number(value), unit])
 	if changed:
-		chip.add_theme_color_override(&"font_color", BETTER if value > before else WORSE)
+		chip.add_theme_color_override(&"font_color", Ink.ICE if value > before else Ink.SHORT)
 
 
 static func _chip(box: Control, text: String) -> Label:

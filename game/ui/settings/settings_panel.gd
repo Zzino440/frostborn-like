@@ -15,8 +15,8 @@ const ROWS := [
 	[&"Ambience", "Ambiente"],
 ]
 const TITLE := "res://game/main/title/title_screen.tscn"
-const SOUND_ON := preload("res://assets/ui/icons/ui_sound_on_base_icon_v01.svg")
-const SOUND_OFF := preload("res://assets/ui/icons/ui_sound_off_base_icon_v01.svg")
+const SOUND_ON := preload("res://assets/ui/icons/ui_sound_on.tres")
+const SOUND_OFF := preload("res://assets/ui/icons/ui_sound_off.tres")
 
 ## Aperta dalla schermata del titolo: «Torna al titolo» non serve e si chiude con «Fatto».
 var in_title := false:

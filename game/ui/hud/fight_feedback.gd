@@ -6,6 +6,7 @@ extends Control
 const LOW := 0.25
 const EDGE_PX := 150
 const RED := Color(0.72, 0.09, 0.06)
+const HIT := Color("f0573c")
 const ARROW_TIME := 1.1
 const ARROW_IN := 74.0                 ## distanza della freccia dal bordo dello schermo
 const ARROWS := 3                      ## al massimo insieme
@@ -14,6 +15,7 @@ var _player: Node3D
 var _border := NinePatchRect.new()
 var _pulse: Tween
 var _hits: Array[Dictionary] = []      ## {at: Vector3, left: float}
+var _ink := Ink.new()
 
 
 func _ready() -> void:
@@ -90,13 +92,8 @@ func _draw() -> void:
 		if way == Vector2.ZERO:
 			continue
 		var room := (size * 0.5 - Vector2.ONE * ARROW_IN) / way.abs().max(Vector2.ONE * 0.001)
-		var tip := middle + way * minf(room.x, room.y)
-		var side := way.orthogonal()
-		var alpha: float = clampf(hit.left / (ARROW_TIME * 0.6), 0.0, 1.0)
-		var points := PackedVector2Array([tip + way * 20.0, tip - way * 14.0 + side * 30.0, tip - way * 4.0, tip - way * 14.0 - side * 30.0])
-		draw_colored_polygon(points, Color(0.86, 0.2, 0.13, alpha * 0.92))
-		points.append(points[0])
-		draw_polyline(points, Color(0.1, 0.02, 0.02, alpha * 0.8), 2.0, true)
+		_ink.arrow(middle + way * minf(room.x, room.y), way, Color(HIT, clampf(hit.left / (ARROW_TIME * 0.6), 0.0, 1.0)))
+	_ink.draw(self)
 
 
 ## Cornice: piena sul bordo, sfuma verso l'interno (bianca, la tinta la dà il nodo).

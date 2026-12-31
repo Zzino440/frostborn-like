@@ -17,7 +17,7 @@ const PATIENCE := 45.0                 ## se dopo tanto la strada non è libera,
 const FINDS := 6
 const LINES := 3
 const SLOT := 56.0
-const FIRE := preload("res://assets/third_party/game_icons/campfire.svg")
+const FIRE := preload("res://assets/ui/icons/ui_fire.tres")
 const MEND_SOUND := preload("res://game/ui/crafting/craft_done.tres")
 
 var finds: Dictionary[ItemData, int] = {}
@@ -34,7 +34,7 @@ var _seals_had := 0
 var _asked := 0                        ## cambia a ogni luogo e a ogni morte: la scheda in attesa non serve più
 var _tween: Tween
 
-@onready var _toasts: Control = get_node_or_null(^"../../ItemToasts")
+@onready var _toasts: ItemToasts = get_node_or_null(^"../../ItemToasts")
 @onready var _announcer: Control = get_node_or_null(^"../../Announcer")
 
 
@@ -45,7 +45,7 @@ func _ready() -> void:
 		if click and click.pressed:
 			close())
 	if _toasts:
-		_toasts.resized.connect(_make_room)
+		_toasts.stacked.connect(_make_room)
 
 
 func bind(player: Node) -> void:
@@ -169,7 +169,7 @@ func _restart() -> void:
 
 
 func _make_room() -> void:
-	position.y = maxf(TOP, _toasts.position.y + _toasts.size.y + GAP) if _toasts else TOP
+	position.y = maxf(TOP, _toasts.bottom() + GAP) if _toasts else TOP
 
 
 # --- cosa dice ------------------------------------------------------------
@@ -192,6 +192,7 @@ func _fill(trip: bool) -> void:
 		for item in best_finds():
 			var slot := ItemSlot.new()
 			slot.custom_minimum_size = Vector2(SLOT, SLOT)
+			slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			%Finds.add_child(slot)
 			slot.show_item(item, finds[item], false)

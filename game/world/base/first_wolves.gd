@@ -4,7 +4,7 @@ extends Node
 ## Chi carica una partita e un'arma ce l'ha già li trova al loro posto, come sempre.
 
 const HOWL := preload("res://game/world/enemies/sounds/wolf_howl.tres")
-const ICON := preload("res://assets/third_party/game_icons/wolf_howl.svg")
+const ICON := preload("res://assets/ui/icons/ui_wolf.tres")
 const HOWL_AFTER := 5.0                ## dall'arma in mano all'ululato (s)
 const RUN_AFTER := 3.0                 ## dall'ululato alla corsa del primo
 const SECOND_AFTER := 45.0             ## l'altro arriva quando il primo cade, o dopo questi secondi

@@ -1,14 +1,12 @@
 class_name ItemTooltip
 extends PanelContainer
 ## Scheda dell'oggetto che appare tenendo premuta una casella (docs/ui.md → «Scheda dell'oggetto»):
-## nome nel colore della rarità, rarità e tipo, descrizione, numeri utili col confronto con quello che si ha addosso (verde =
+## nome nel colore della rarità, rarità e tipo, descrizione, numeri utili col confronto con quello che si ha addosso (azzurro =
 ## meglio, rosso = peggio), a cosa serve e dove si trova. Resta finché il dito è giù. `show_text`: la stessa per una cosa che non è
 ## un oggetto (le tacche di una terra).
 
 const RARITY_NAMES := { ItemData.Rarity.COMMON: "Comune", ItemData.Rarity.UNCOMMON: "Non comune", ItemData.Rarity.RARE: "Raro", ItemData.Rarity.EPIC: "Epico" }
 const KIND_NAMES := { ItemData.Kind.RESOURCE: "Materiale", ItemData.Kind.TOOL: "Attrezzo", ItemData.Kind.WEAPON: "Arma", ItemData.Kind.WEAR: "Da indossare" }
-const BETTER := Color("9cc27a")
-const WORSE := Color("e0705a")
 const WIDTH := 330.0
 const GAP := 10.0                       ## distanza dalla casella
 const HAND := 110.0                     ## e quando deve stare per forza a destra, accanto alla mano
@@ -131,7 +129,7 @@ func _fill_kind(item: ItemData) -> void:
 	_kind[2].text = words[1]
 	for i in 2:
 		if pieces >= [ArmorKind.SOME, ArmorKind.FULL][i]:
-			_kind[i + 1].add_theme_color_override(&"font_color", BETTER)
+			_kind[i + 1].add_theme_color_override(&"font_color", Ink.ICE)
 		else:
 			_kind[i + 1].remove_theme_color_override(&"font_color")
 
@@ -153,7 +151,7 @@ func _fill_stats(item: ItemData) -> void:
 		_cell(row[1] % _shown_number(row), &"NameLabel")
 		var change: float = row[0] - (others[title][0] if others.has(title) else 0.0) if other else 0.0
 		var diff := _cell("" if is_zero_approx(change) else ("+" if change > 0.0 else "") + row[1] % _shown_number([change, row[1]]), &"NameLabel")
-		diff.add_theme_color_override(&"font_color", BETTER if change > 0.0 else WORSE)
+		diff.add_theme_color_override(&"font_color", Ink.ICE if change > 0.0 else Ink.SHORT)
 	_stats.visible = not rows.is_empty()
 
 

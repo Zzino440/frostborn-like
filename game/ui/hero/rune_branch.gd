@@ -5,8 +5,10 @@ extends HBoxContainer
 
 const OFF := Color(1.0, 1.0, 1.0, 0.12)
 const RUN := 0.32                      ## secondi della corsa
+const GLOW := preload("res://assets/ui/kit/kit_glow.tres")
 
 var cells: Array[RuneCell] = []
+var _ink := Ink.new()
 var _run_to := -1                      ## cella che la luce sta raggiungendo (-1 = nessuna)
 var _run := 1.0:                       ## a che punto è, 0–1
 	set(value):
@@ -49,9 +51,11 @@ func _draw() -> void:
 		var from := Vector2(cells[i].get_rect().end.x, cells[i].get_rect().get_center().y)
 		var to := Vector2(cells[i + 1].position.x, from.y)
 		var share := 0.0 if not Progress.has(cells[i + 1].rune.id) else _run if i + 1 == _run_to else 1.0
-		draw_line(from, to, OFF, 3.0)
+		var tip := from.lerp(to, share)
+		_ink.line(from, to, 3.0, OFF)
 		if share > 0.0:
-			draw_line(from, from.lerp(to, share), Color(RuneCell.ICE, 0.8), 3.0)
+			_ink.line(from, tip, 3.0, Color(Ink.ICE, 0.8))
 		if share > 0.0 and share < 1.0:
-			draw_circle(from.lerp(to, share), 9.0, Color(RuneCell.ICE, 0.35), true, -1.0, true)
-			draw_circle(from.lerp(to, share), 4.0, Color.WHITE, true, -1.0, true)
+			_ink.picture(GLOW, Rect2(tip, Vector2.ZERO).grow(18.0), Ink.ICE)
+			_ink.gem(tip, 5.0, Color.WHITE)
+	_ink.draw(self)

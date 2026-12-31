@@ -4,13 +4,13 @@ extends Control
 ## Chi vuole lasciare la base nel mezzo risponde qui (AskDialog).
 
 const BossBar := preload("res://game/ui/hud/boss_bar.gd")
-const FLAME := preload("res://assets/third_party/game_icons/campfire.svg")
-const FILL := Color(0.93, 0.56, 0.2)
-const LOW := Color(0.86, 0.27, 0.16)
-const LIT := Color(1.0, 0.74, 0.36)
-const OUT := Color(0.3, 0.33, 0.36, 0.9)
+const FLAME := preload("res://assets/ui/icons/ui_fire.tres")
+const FIRE: Array[Color] = [Color("b5541f"), Color("ee8f33"), Color("ffc46a")]
+const LIT := Color("ffbd5c")
+const OUT := Color(0.45, 0.5, 0.54, 0.8)
+const PULSE := Color("ff6b3d")
 const LOST_WAIT := 0.35
-const FLAME_PX := 30.0
+const FLAME_PX := 28.0
 const ARROW_IN := 86.0                 ## distanza della freccia dal bordo dello schermo
 const LOOK := 0.2                      ## ogni quanto guarda se si vede qualcuno (s)
 
@@ -19,9 +19,9 @@ const LOOK := 0.2                      ## ogni quanto guarda se si vede qualcuno
 var _raid: Raid
 var _shown := 1.0
 var _ghost := 1.0
-var _name := Label.new()
-var _state := Label.new()
+var _state := ""
 var _tween: Tween
+var _ink := Ink.new()
 var _pointing: Array[Vector3] = []     ## dove puntano le frecce
 var _look_in := 0.0
 var _time := 0.0
@@ -29,15 +29,6 @@ var _time := 0.0
 
 func _ready() -> void:
 	add_to_group(&"raid_bar")
-	for label: Label in [_name, _state]:
-		label.add_theme_font_override(&"font", preload("res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf"))
-		label.add_theme_font_size_override(&"font_size", 26)
-		label.add_theme_color_override(&"font_outline_color", Color(0.04, 0.05, 0.07, 0.85))
-		label.add_theme_constant_override(&"outline_size", 7)
-		label.set_anchors_preset(Control.PRESET_TOP_WIDE)
-		add_child(label)
-	_name.text = "Il fuoco"
-	_state.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	ask.confirmed.connect(func() -> void:
 		if is_instance_valid(_raid):
 			_raid.call_off())
@@ -84,11 +75,11 @@ func _on_changed() -> void:
 func _say() -> void:
 	match _raid.phase:
 		Raid.Phase.READY:
-			_state.text = "Arrivano fra %d" % _raid.seconds_left()
+			_state = "Arrivano fra %d" % _raid.seconds_left()
 		Raid.Phase.PAUSE:
-			_state.text = "Ondata %d fra %d" % [_raid.wave + 1, _raid.seconds_left()]
+			_state = "Ondata %d fra %d" % [_raid.wave + 1, _raid.seconds_left()]
 		Raid.Phase.WAVE:
-			_state.text = "Ondata %d di %d · ne restano %d" % [_raid.wave, Raid.WAVES, _raid.enemies_left()]
+			_state = "Ondata %d di %d · ne restano %d" % [_raid.wave, Raid.WAVES, _raid.enemies_left()]
 
 
 func _on_fire_changed(left: float) -> void:
@@ -114,8 +105,11 @@ func _process(delta: float) -> void:
 	_look_in -= delta
 	if _look_in <= 0.0:
 		_look_in = LOOK
+		var before := _state
 		_say()
 		_aim()
+		if before != _state:
+			queue_redraw()
 	if not _pointing.is_empty():
 		queue_redraw()
 
@@ -151,35 +145,28 @@ func _seen(at: Vector3) -> bool:
 
 
 func _draw() -> void:
-	var bar := Rect2(0.0, size.y - BossBar.BAR_HEIGHT, size.x, BossBar.BAR_HEIGHT)
-	draw_rect(bar.grow(2.0), BossBar.BACK)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _ghost, bar.size.y)), BossBar.LOST)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _shown, bar.size.y)), FILL if _shown > Raid.FLAMES[1] else LOW)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _shown, bar.size.y * 0.36)), Color(1, 1, 1, 0.14))
-	draw_rect(bar.grow(2.0), BossBar.EDGE, false, 1.5)
+	var line := Rect2(0.0, size.y - BossBar.LINE - 4.0, size.x - BossBar.SLANT, BossBar.LINE)
+	BossBar.frame(_ink, size + Vector2(0.0, FLAME_PX))
+	_ink.life(line, BossBar.SLANT, _shown, _ghost, FIRE if _shown > Raid.FLAMES[1] else Ink.LIFE)
 	for i in Raid.FLAMES.size():             # ognuna sta sulla tacca sotto cui si spegne
-		var x: float = bar.position.x + bar.size.x * Raid.FLAMES[i]
+		var x: float = line.position.x + line.size.x * Raid.FLAMES[i]
 		if i > 0:
-			draw_line(Vector2(x, bar.position.y - 2.0), Vector2(x, bar.end.y + 2.0), BossBar.EDGE, 2.5)
-		draw_texture_rect(FLAME, Rect2(x + 6.0, bar.end.y + 5.0, FLAME_PX, FLAME_PX), false, LIT if _shown > Raid.FLAMES[i] else OUT)
-	_draw_arrows()
+			_ink.line(Vector2(x + BossBar.SLANT + 1.0, line.position.y - 3.0), Vector2(x - 1.0, line.end.y + 3.0), 2.5, Ink.TEXT)
+		_ink.picture(FLAME, Rect2(x + 6.0, line.end.y + 6.0, FLAME_PX, FLAME_PX), LIT if _shown > Raid.FLAMES[i] else OUT)
+	_ink_arrows()
+	_ink.draw(self)
+	Ink.write(self, BossBar.FONT, Vector2(0.0, 27.0), "Il fuoco", BossBar.FONT_SIZE)
+	Ink.write(self, BossBar.FONT, Vector2(0.0, 27.0), _state, BossBar.FONT_SIZE, Ink.DIM, HORIZONTAL_ALIGNMENT_RIGHT, size.x)
 
 
-func _draw_arrows() -> void:
+func _ink_arrows() -> void:
 	var camera := get_viewport().get_camera_3d()
 	var player := get_tree().get_first_node_in_group(&"player") as Node3D
 	if _pointing.is_empty() or not camera or not player:
 		return
-	var screen := get_viewport().get_visible_rect().size
-	var middle := screen * 0.5
-	var pulse := 0.75 + 0.25 * sin(_time * 5.0)
+	var middle := get_viewport().get_visible_rect().size * 0.5
 	for at in _pointing:
 		var to := at - player.global_position
 		var way := Vector2(to.dot(camera.global_basis.x), -to.dot(camera.global_basis.y)).normalized()   # come si vede dall'alto
 		var room := (middle - Vector2.ONE * ARROW_IN) / way.abs().max(Vector2.ONE * 0.001)
-		var tip := middle + way * minf(room.x, room.y) - global_position
-		var side := way.orthogonal()
-		var points := PackedVector2Array([tip + way * 26.0, tip - way * 16.0 + side * 30.0, tip - way * 5.0, tip - way * 16.0 - side * 30.0])
-		draw_colored_polygon(points, Color(0.93, 0.36, 0.2, 0.95 * pulse))
-		points.append(points[0])
-		draw_polyline(points, Color(0.1, 0.02, 0.02, 0.8 * pulse), 2.5, true)
+		_ink.arrow(middle + way * minf(room.x, room.y) - global_position, way, Color(PULSE, 0.75 + 0.25 * sin(_time * 5.0)))

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/systems/galdr/song_stone.gd" id="1"]
 [ext_resource type="Script" path="res://game/systems/interact/interactable.gd" id="2"]
 [ext_resource type="PackedScene" path="res://assets/environment/props/runestone/prop_runestone_base_model_v01.glb" id="3"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_stone.svg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_runestone.tres" id="4"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="5"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_song_stone.tres" id="6"]
 

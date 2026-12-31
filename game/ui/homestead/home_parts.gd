@@ -2,13 +2,10 @@ class_name HomeParts
 ## I mattoni delle schede di casa (FolkPanel, WoodcutterCard, GardenPanel): riquadri, celle, pulsanti e scritte del kit
 ## (art/style-guide.md → «Interfaccia»). Solo funzioni statiche.
 
-const AMBER := Color("e3a24a")
-const GREEN := Color("9cc27a")
-const DIM := Color("8a949a")
 const SLOT := 92.0
 const BUTTON := 68.0
-const TICK_ON := preload("res://assets/ui/icons/ui_tick_on_base_icon_v01.svg")
-const TICK_OFF := preload("res://assets/ui/icons/ui_tick_off_base_icon_v01.svg")
+const TICK_ON := preload("res://assets/ui/icons/ui_tick_on.tres")
+const TICK_OFF := preload("res://assets/ui/icons/ui_tick_off.tres")
 
 
 ## Riquadro con un titolo; restituisce la colonna, il riquadro è suo padre.
@@ -26,7 +23,7 @@ static func section(title: String, tall := true) -> VBoxContainer:
 
 
 ## Riquadro basso: icona, titolo e una frase, in fila.
-static func fact(picture: Texture2D, title: String, text: String, tint := AMBER) -> PanelContainer:
+static func fact(picture: Texture2D, title: String, text: String, tint := Color.WHITE) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = &"DetailPanel"
 	var row := HBoxContainer.new()

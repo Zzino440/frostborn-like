@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="FeatData" format=3]
 
 [ext_resource type="Script" path="res://game/systems/saga/feat_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/wolf_head.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_wolf.tres" id="2"]
 [ext_resource type="Resource" path="res://data/items/build/build_trophy_wolf.tres" id="3"]
 
 [resource]

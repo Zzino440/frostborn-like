@@ -10,6 +10,7 @@ const NUMBER := 19
 
 var way: WayData
 var _carved := 0
+var _ink := Ink.new()
 
 
 func _init(data: WayData) -> void:
@@ -43,23 +44,27 @@ func _draw() -> void:
 		var full := clampf(float(_carved - before) / (step.runes - before), 0.0, 1.0)
 		_notch(area, 1.0, OFF)
 		if full > 0.0:
-			_notch(area, full, RuneCell.ICE if full >= 1.0 else Color(RuneCell.ICE, 0.45))
+			_notch(area, full, Ink.ICE if full >= 1.0 else Color(Ink.ICE, 0.45))
 		var text := str(step.runes)
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER).x
 		draw_string(font, Vector2(center - width * 0.5, size.y - 9.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER,
-				RuneCell.ICE if full >= 1.0 else Color(1.0, 1.0, 1.0, 0.6))
+				Ink.ICE if full >= 1.0 else Color(1.0, 1.0, 1.0, 0.6))
 		before = step.runes
+	_ink.draw(self)
 
 
 ## Una tacca di coltello: appuntita sotto, piena dal basso fino a `share`.
 func _notch(area: Rect2, share: float, color: Color) -> void:
 	var top := area.end.y - area.size.y * share
 	var tip := area.end.y - area.size.x * 0.6
-	var points := PackedVector2Array([Vector2(area.position.x, minf(top, tip)), Vector2(area.end.x, minf(top, tip)), Vector2(area.end.x, tip),
-			Vector2(area.get_center().x, area.end.y), Vector2(area.position.x, tip)])
+	var points: Array[Vector2] = [Vector2(area.position.x, minf(top, tip)), Vector2(area.end.x, minf(top, tip)), Vector2(area.end.x, tip),
+			Vector2(area.get_center().x, area.end.y), Vector2(area.position.x, tip)]
 	if top > tip:                      # appena cominciata: solo la punta
 		var half := (area.end.y - top) / (area.end.y - tip) * area.size.x * 0.5
-		points = PackedVector2Array([Vector2(area.get_center().x - half, top), Vector2(area.get_center().x + half, top), Vector2(area.get_center().x, area.end.y)])
+		points = [Vector2(area.get_center().x - half, top), Vector2(area.get_center().x + half, top), Vector2(area.get_center().x, area.end.y)]
 	elif is_equal_approx(top, tip):
-		points = PackedVector2Array([points[0], points[1], points[3]])
-	draw_colored_polygon(points, color)
+		points = [points[0], points[1], points[3]]
+	var colors: Array[Color] = []
+	colors.resize(points.size())
+	colors.fill(color)
+	_ink.shape(points, colors)

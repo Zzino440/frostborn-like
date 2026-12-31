@@ -377,7 +377,7 @@ Cibo, unguento e bende si usano anche nello scontro, camminando piano: il pezzo 
 - **Una cura ogni 6 s nello scontro** (2026-12-27, `Player.CURE_EVERY`): finché qualcuno gli dà la caccia, dopo una cura la prossima aspetta; negli slot rapidi le cure si scuriscono coi secondi che mancano. Così conta **quale** cura si porta, non quante: prima se ne mettevano in fila quante se ne avevano. Fuori dagli scontri niente attesa; finito lo scontro sparisce.
 - **Ogni gradino rende molto di più**: unguento 12, bende 65, pozione di gelo 100 e subito → [balance.md](balance.md) → «Cure».
 - **In fila**: finché una cura è in corso non se ne usa un'altra se la vita in arrivo basta già a riempire la barra («Ti stai già curando»); se non basta, la seconda parte quando finisce la prima. Il tempo corre anche a vita piena: niente scorta da tenere pronta.
-- **Si vede**: sulla barra della vita un tratto verde dopo il rosso, fin dove arriverà (`game/ui/hud/mend_bar.gd`); un numero verde ogni secondo sopra il PG. Nelle schede: «Cura 25 in 4 s».
+- **Si vede**: sulla linea della vita un tratto verde dopo il rosso, fin dove arriverà (`game/ui/hud/vitals.gd`); un numero verde ogni secondo sopra il PG. Nelle schede: «Cura 25 in 4 s».
 - **Subito** restano le rune che rendono vita a colpo o uccisione, il salto di livello e il risveglio. `heal_time = 0` cura subito: la pozione di gelo, l'ultima (idea dell'utente: tenerlo per le cure migliori).
 - Morire la ferma; il salvataggio conta anche quella in arrivo.
 - Codice: `Health.mend(punti, secondi)`, segnale `mended`. Prove: `test_battle_runes.gd`, `test_cooking.gd`, `test_wolf.gd`.

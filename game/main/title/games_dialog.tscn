@@ -49,7 +49,6 @@ layout_mode = 2
 theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 26
 text = "Carica partita"
-uppercase = true
 
 [node name="Scroll" type="ScrollContainer" parent="Center/Box/Pad/Content"]
 unique_name_in_owner = true

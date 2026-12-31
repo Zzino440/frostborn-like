@@ -2,7 +2,10 @@ extends ScreenPanel
 ## Menu cheat, solo nelle build di debug (docs/ui.md → «Menu cheat»): F1 o il pulsante in alto dell'HUD.
 ## Sezioni a sinistra (`_sections`), la pagina scelta a destra, in alto la riga che dice com'è andata l'ultima azione.
 ## Un cheat nuovo è una riga `_action(griglia, "Titolo", func() -> String)`: rende cosa è successo, o perché non si può.
-## Non sta nel gruppo `screen_panel`: sotto, il mondo 3D continua, se no i tempi della Grafica non direbbero niente.
+## Non sta nel gruppo `screen_panel`: sotto la pagina Grafica il mondo 3D continua (`shows_world`), se no i suoi tempi non
+## direbbero niente; sotto le altre si ferma come in ogni pannello.
+
+signal section_shown
 
 const ITEMS_DIR := "res://data/items/"
 const ATMOSPHERES := [["overcast", "Coperto"], ["sunset", "Tramonto"], ["night", "Notte"], ["rain", "Pioggia"], ["storm", "Temporale"], ["snowfall", "Nevicata"], ["blizzard", "Bufera"]]
@@ -39,6 +42,7 @@ const KIT: Dictionary[ItemData, int] = {
 
 @onready var _sections: Array = [["Oggetti", _items_page], ["Progressi", _progress_page], ["Mondo", _world_page], ["Grafica", _graphics_page], ["Partita", _game_page]]
 
+var shows_world := false                ## la pagina aperta è la Grafica: l'HUD lascia acceso il 3D
 var _section := 0
 var _category := 0
 var _quantity := 1
@@ -53,8 +57,7 @@ func _ready() -> void:
 		return
 	%Ask.confirmed.connect(func() -> void: _tell(_asked.call()))
 	for i in _sections.size():
-		var tab := _button(_sections[i][0], &"ChoiceButton")
-		tab.toggle_mode = true
+		var tab := _button(_sections[i][0], &"IconButton")
 		tab.pressed.connect(_show_section.bind(i))
 		%Rail.add_child(tab)
 
@@ -69,15 +72,16 @@ func _show_section(index: int) -> void:
 	_times = null
 	_tell("")
 	for i in %Rail.get_child_count():
-		%Rail.get_child(i).set_pressed_no_signal(i == index)
+		%Rail.get_child(i).theme_type_variation = &"SlotSelected" if i == index else &"IconButton"
 	for child in %Page.get_children():
 		%Page.remove_child(child)
 		child.queue_free()
-	var narrow: bool = _sections[index][1] == _graphics_page
-	%Panel.anchor_right = NARROW if narrow else 1.0
-	%Panel.offset_right = 0.0 if narrow else -CLOSE_STRIP
-	%Dim.self_modulate.a = 0.0 if narrow else 1.0   # trasparente, ma i tocchi li ferma lo stesso
+	shows_world = _sections[index][1] == _graphics_page
+	%Panel.anchor_right = NARROW if shows_world else 1.0
+	%Panel.offset_right = 0.0 if shows_world else -CLOSE_STRIP
+	%Dim.anchor_right = NARROW if shows_world else 1.0   # il resto del mondo si vede; i tocchi li ferma il pannello
 	_sections[index][1].call()
+	section_shown.emit()
 
 
 func _process(_delta: float) -> void:

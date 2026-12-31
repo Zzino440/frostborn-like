@@ -23,18 +23,17 @@ signal craft_asked                    ## «Crea» fra gli arredi: apre il Crafti
 
 const OK_COLOR := Color(0.45, 0.9, 0.45, 0.45)
 const BAD_COLOR := Color(0.95, 0.32, 0.28, 0.45)
-const LOCK_COLOR := Color("e3a24a")   ## «Focolare 4» su un pezzo ancora chiuso
-const PICK_COLOR := Color(1.0, 0.72, 0.3, 0.5)
+const PICK_COLOR := Color(0.56, 0.84, 0.95, 0.5)
 const TAP_SLOP := 12.0        ## px: oltre, il tocco diventa un trascinamento
 const GRAB_RADIUS := 60.0     ## px dalla figura del fantasma: si trascina lui invece della vista
 const TOUCH_RADIUS := 26.0    ## px: un tocco così vicino è sul fantasma, e lo costruisce
 const GLIDE := 0.08           ## s: il fantasma scivola da un posto all'altro
 const WAVE := 0.07            ## s: fra un pezzo e l'altro, potenziandoli insieme
 const WOOD := preload("res://data/items/resources/res_wood_base.tres")
-const CLOSE_ICON := preload("res://assets/ui/icons/ui_close_base_icon_v01.svg")
-const CHECK_ICON := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
-const MOVE_ICON := preload("res://assets/ui/icons/ui_move_base_icon_v01.svg")
-const ROTATE_ICON := preload("res://assets/ui/icons/ui_rotate_base_icon_v01.svg")
+const CLOSE_ICON := preload("res://assets/ui/icons/ui_close.tres")
+const CHECK_ICON := preload("res://assets/ui/icons/ui_check.tres")
+const MOVE_ICON := preload("res://assets/ui/icons/ui_move.tres")
+const ROTATE_ICON := preload("res://assets/ui/icons/ui_rotate.tres")
 const PLACE_SOUNDS := {   ## toccano terra col pezzo (PieceFx.FALL)
 	BuildPieceData.Made.WOOD: preload("res://game/ui/sounds/build_place.tres"),
 	BuildPieceData.Made.STONE: preload("res://game/ui/sounds/build_place_stone.tres"),
@@ -48,8 +47,8 @@ const UPGRADE_SOUND := preload("res://game/ui/sounds/build_upgrade.tres")
 const REJECT_SOUND := preload("res://game/ui/sounds/inv_reject.tres")
 const VOLUME := -8.0          ## dB dei suoni di posa, smantella e potenzia
 const GRID_SHADER := preload("res://game/systems/building/plot_grid.gdshader")
-const STRUCTURES_ICON := preload("res://assets/ui/icons/ui_build_structures_base_icon_v01.svg")
-const FURNITURE_ICON := preload("res://assets/ui/icons/ui_build_furniture_base_icon_v01.svg")
+const STRUCTURES_ICON := preload("res://assets/ui/icons/ui_structures.tres")
+const FURNITURE_ICON := preload("res://assets/ui/icons/ui_furniture.tres")
 const TAB_TITLES := ["Strutture", "Arredi"]
 
 var _player: Node
@@ -158,7 +157,6 @@ func _build_ui() -> void:
 	_title = Label.new()
 	_title.theme_type_variation = &"NameLabel"
 	_title.add_theme_font_size_override(&"font_size", 26)
-	_title.add_theme_color_override(&"font_color", Color(0.949, 0.949, 0.933))
 	list.add_child(_title)
 	_scroll = ScrollContainer.new()   # più di cinque arredi non stanno in altezza
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -238,12 +236,14 @@ func _build_ui() -> void:
 	_why = Label.new()
 	_why.theme_type_variation = &"MissingLabel"
 	_why.add_theme_constant_override(&"outline_size", 5)
-	_why.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
+	_why.add_theme_color_override(&"font_outline_color", Color(Ink.NIGHT, 0.9))
 	_why.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_why)
 
 	_remove = HBoxContainer.new()
 	_remove.add_theme_constant_override(&"separation", 10)
+	_remove.draw.connect(func() -> void:   # un vassoio scuro sotto: sul pavimento chiaro i contorni da soli si perdono
+		_remove.draw_style_box(_remove.get_theme_stylebox(&"panel", &"Pill"), Rect2(Vector2.ZERO, _remove.size).grow(8)))
 	add_child(_remove)
 	var keep := _icon_button(CLOSE_ICON, "Annulla")
 	keep.theme_type_variation = &"CloseButton"
@@ -251,7 +251,7 @@ func _build_ui() -> void:
 	keep.pressed.connect(func() -> void: _set_target(null if _together.is_empty() else _target))
 	_remove.add_child(keep)
 	_move_button = RoomyButton.new()
-	_move_button.theme_type_variation = &"AccentButton"
+	_move_button.theme_type_variation = &"SecondaryButton"
 	_move_button.focus_mode = Control.FOCUS_NONE
 	_move_button.custom_minimum_size = Vector2(0, 48)
 	_move_button.text = "Sposta"
@@ -260,7 +260,7 @@ func _build_ui() -> void:
 	_move_button.pressed.connect(_on_move)
 	_remove.add_child(_move_button)
 	_remove_button = RoomyButton.new()
-	_remove_button.theme_type_variation = &"AccentButton"
+	_remove_button.theme_type_variation = &"SecondaryButton"
 	_remove_button.focus_mode = Control.FOCUS_NONE
 	_remove_button.custom_minimum_size = Vector2(0, 48)
 	_remove_button.icon = WOOD.icon
@@ -274,17 +274,26 @@ func _build_ui() -> void:
 	_upgrade_button.custom_minimum_size = Vector2(0, 48)
 	_upgrade_button.icon = WOOD.icon
 	_upgrade_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_keep_colours(_upgrade_button)
 	_upgrade_button.add_theme_constant_override(&"icon_max_width", 24)
 	_upgrade_button.pressed.connect(_on_upgrade)
 	_remove.add_child(_upgrade_button)
 	_all_button = RoomyButton.new()
-	_all_button.theme_type_variation = &"AccentButton"
+	_all_button.theme_type_variation = &"SecondaryButton"
 	_all_button.focus_mode = Control.FOCUS_NONE
 	_all_button.custom_minimum_size = Vector2(0, 48)
 	_all_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_keep_colours(_all_button)
 	_all_button.add_theme_constant_override(&"icon_max_width", 24)
 	_all_button.pressed.connect(_on_upgrade_all)
 	_remove.add_child(_all_button)
+
+
+## Il materiale sul pulsante chiaro coi suoi colori: il tema lì scurisce le icone a linea.
+func _keep_colours(button: Button) -> void:
+	for state: StringName in [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color"]:
+		button.add_theme_color_override(state, Color.WHITE)
+	button.add_theme_color_override(&"icon_disabled_color", Color(Color.WHITE, 0.45))
 
 
 ## Un pulsante per pezzo del recinto: il recinto arriva con la mappa, dopo l'HUD, e si cerca alla prima apertura.
@@ -305,27 +314,25 @@ func _make_slots() -> void:
 		slot.tooltip_text = piece.display_name
 		slot.pressed.connect(_pick.bind(i))
 		tile.add_child(slot)
+		var chip := PanelContainer.new()
+		chip.theme_type_variation = &"ChipPanel"
+		chip.position = Vector2(4, 4)
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var cost := HBoxContainer.new()
-		cost.add_theme_constant_override(&"separation", 2)
-		cost.position = Vector2(6, 4)
+		cost.add_theme_constant_override(&"separation", 3)
 		cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		chip.add_child(cost)
 		var amounts := {}
 		for item: ItemData in piece.cost:   # icona e quantità per materiale; senza icona ancora, il nome; arredi: solo ×N
 			if item.icon and not _is_furniture(piece):
 				cost.add_child(_icon(item.icon, 20))
 			var amount := Label.new()
 			amount.theme_type_variation = &"NameLabel"
-			amount.add_theme_constant_override(&"outline_size", 5)
-			amount.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
 			cost.add_child(amount)
 			amounts[item] = amount
-		slot.add_child(cost)
+		slot.add_child(chip)
 		var lock := Label.new()   # «Focolare 4» sopra l'icona spenta: il nome resta sotto, si sa cosa si aspetta
-		lock.theme_type_variation = &"NameLabel"
-		lock.add_theme_font_size_override(&"font_size", 19)
-		lock.add_theme_color_override(&"font_color", LOCK_COLOR)
-		lock.add_theme_constant_override(&"outline_size", 6)
-		lock.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
+		lock.theme_type_variation = &"LockBadge"
 		lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lock.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 4)
 		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -392,6 +399,7 @@ func _refresh() -> void:
 		_slots[i].disabled = not open
 		_slots[i].self_modulate.a = 1.0 if open else 0.45   # solo l'icona: la scritta resta piena
 		_locks[i].text = "" if open else Hearth.needs(piece)
+		_locks[i].visible = not open
 		shown += int(_tiles[i].visible)
 		_slots[i].theme_type_variation = &"SlotSelected" if on else &""
 		_names[i].theme_type_variation = &"NameLabel" if on else &"DimLabel"
@@ -424,6 +432,7 @@ func _show_all(alike: Array) -> void:
 	_all_button.visible = alike.size() > 1
 	_all_button.disabled = payable < 2
 	_all_button.icon = null
+	_all_button.theme_type_variation = &"SecondaryButton" if _together.is_empty() else &"AccentButton"
 	_all_button.text = "Tutti  ×%d" % alike.size() if payable < 2 or payable == alike.size() else "Tutti  %d su %d" % [payable, alike.size()]
 	if not _together.is_empty():
 		var cost := _cost_of(_together)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Riconoscimenti del gioco: legge gli autori dai LICENSE.txt di assets/third_party e scrive game/main/title/credits_data.gd.
 
-Si rilancia quando si aggiunge un'icona o un suono di altri:  python3 tools/build_credits.py
+Si rilancia quando si aggiunge un suono di altri:  python3 tools/build_credits.py
 I .txt non finiscono nell'APK: per questo i nomi stanno in uno script.
 """
 import re
@@ -18,17 +18,15 @@ def names(pattern, *files):
 
 
 THIRD = ROOT / "assets/third_party"
-icons = names(r'^- [^\n]*?" di ([^(\n]+?) \(https', THIRD / "game_icons/LICENSE.txt")
 # I suoni stanno in una cartella per argomento, ognuna col suo LICENSE.txt.
 sounds = names(r'" di ([\w.\- ]+?)(?=[,;:)\n]|$| \()', *sorted((THIRD / "freesound").rglob("LICENSE*.txt")))
 
 SECTIONS = [
-    ("Icone", ["Da game-icons.net, licenza CC BY 3.0 (creativecommons.org/licenses/by/3.0), ricolorate.", "Autori: %s." % icons]),
     ("Suoni", ["Registrazioni di Freesound.org offerte in CC0, ritagliate e montate per il gioco.", "Grazie a: %s." % sounds,
                "Effetti di Darkworld Audio (Survival Effects) e di Kenney (kenney.nl, CC0)."]),
     ("Modelli e animazioni", ["Natura di Quaternius (quaternius.com, CC0).",
                               "Movimenti del personaggio: pacchetti Human di Kevin Iglesias (keviniglesias.com), con licenza."]),
-    ("Caratteri", ["Barlow e Barlow Condensed di The Barlow Project Authors, licenza SIL Open Font 1.1."]),
+    ("Caratteri", ["Barlow Condensed di The Barlow Project Authors, licenza SIL Open Font 1.1."]),
     ("Motore", ["Godot Engine (godotengine.org), licenza MIT, di Juan Linietsky, Ariel Manzur e chi vi contribuisce.",
                 "Terrain3D di Cory Petkovsek, Roope Palmroos e contributori, licenza MIT."]),
 ]

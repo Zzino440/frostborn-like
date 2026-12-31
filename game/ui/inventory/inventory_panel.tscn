@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/ui/inventory/inventory_panel.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_trash_base_icon_v01.svg" id="icon_trash"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_chest_base_icon_v01.svg" id="icon_chest"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_select_base_icon_v01.svg" id="icon_select"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_trash.tres" id="icon_trash"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_chest.tres" id="icon_chest"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_select.tres" id="icon_select"]
 [ext_resource type="PackedScene" path="res://game/ui/inventory/destroy_dialog.tscn" id="destroy_dialog"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="snd_open"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="snd_close"]
@@ -17,26 +17,19 @@
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_metal_equip.tres" id="snd_metal_equip"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_reject.tres" id="snd_reject"]
 [ext_resource type="AudioStream" path="res://game/ui/crafting/craft_done.tres" id="snd_mend"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/anvil_impact.svg" id="icon_mend"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_mend.tres" id="icon_mend"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 [ext_resource type="Script" path="res://game/ui/theme/roomy_button.gd" id="roomy"]
+[ext_resource type="Texture2D" path="res://game/ui/theme/screen_veil.tres" id="veil"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/kit_glow.tres" id="glow"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_sort.tres" id="icon_sort"]
+[ext_resource type="Script" path="res://game/ui/theme/close_button.gd" id="close_button"]
 
 [sub_resource type="Environment" id="env"]
 ambient_light_source = 2
 ambient_light_color = Color(0.72, 0.76, 0.82, 1)
 ambient_light_energy = 0.8
 tonemap_mode = 2
-
-[sub_resource type="Gradient" id="veil_gradient"]
-colors = PackedColorArray(0.04, 0.055, 0.067, 0.55, 0.016, 0.024, 0.031, 0.9)
-
-[sub_resource type="GradientTexture2D" id="veil"]
-gradient = SubResource("veil_gradient")
-width = 128
-height = 72
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 1)
 
 [node name="InventoryPanel" type="Control"]
 layout_mode = 3
@@ -69,7 +62,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-texture = SubResource("veil")
+texture = ExtResource("veil")
 expand_mode = 1
 
 [node name="Panel" type="PanelContainer" parent="."]
@@ -184,8 +177,10 @@ custom_minimum_size = Vector2(110, 44)
 layout_mode = 2
 tooltip_text = "Unisce le pile e riordina lo zaino"
 focus_mode = 0
-theme_type_variation = &"ChoiceButton"
+theme_type_variation = &"SecondaryButton"
+theme_override_constants/icon_max_width = 22
 text = "Ordina"
+icon = ExtResource("icon_sort")
 script = ExtResource("roomy")
 
 [node name="Select" type="Button" parent="Panel/Content/Body/Left/Head"]
@@ -229,7 +224,7 @@ columns = 5
 
 [node name="Detail" type="PanelContainer" parent="Panel/Content/Body/Left"]
 layout_mode = 2
-theme_type_variation = &"DetailPanel"
+theme_type_variation = &"SheetPanel"
 
 [node name="Row" type="VBoxContainer" parent="Panel/Content/Body/Left/Detail"]
 unique_name_in_owner = true
@@ -371,9 +366,19 @@ size_flags_vertical = 4
 theme_override_constants/separation = 12
 
 [node name="Character" type="PanelContainer" parent="Panel/Content/Body/Right/Center"]
-custom_minimum_size = Vector2(330, 470)
+custom_minimum_size = Vector2(340, 470)
 layout_mode = 2
-theme_type_variation = &"DetailPanel"
+theme_type_variation = &"IconStage"
+
+[node name="Floor" type="TextureRect" parent="Panel/Content/Body/Right/Center/Character"]
+self_modulate = Color(0.027, 0.047, 0.067, 0.75)
+custom_minimum_size = Vector2(240, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+mouse_filter = 2
+texture = ExtResource("glow")
+expand_mode = 1
 
 [node name="Preview" type="TextureRect" parent="Panel/Content/Body/Right/Center/Character"]
 unique_name_in_owner = true
@@ -407,7 +412,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 unique_name_in_owner = true
 layout_mode = 2
 alignment = 1
-theme_override_constants/separation = 8
+theme_override_constants/separation = 30
 
 [node name="EquipRight" type="VBoxContainer" parent="Panel/Content/Body/Right"]
 unique_name_in_owner = true
@@ -443,6 +448,7 @@ text = "Chiudi"
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
+script = ExtResource("close_button")
 
 [node name="DestroyDialog" parent="." instance=ExtResource("destroy_dialog")]
 unique_name_in_owner = true

@@ -15,7 +15,8 @@ extends CanvasLayer
 ## Solo nelle build di debug: pulsante Cheat in alto e F1 (game/ui/cheat/).
 ## Minimappa in alto a destra (game/ui/minimap/), Impostazioni alla sua sinistra, Costruisci sotto.
 
-const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
+const HAND_ICON := preload("res://assets/ui/icons/ui_take.tres")  ## raccolta a mano (rami, sassi)
+const BLUR_SIZE := Vector2i(200, 90)       ## il mondo sfocato dietro i pannelli: piccolo, tanto è sfocato
 const READY_PAUSE := 10000                ## ms: una stazione che finisce di nuovo entro questi non dà un altro avviso
 const PANEL_KEYS := {KEY_K: &"HeroPanel", KEY_J: &"SagaPanel"}   ## M (Magazzino, solo da casa) la tiene storehouse_button.gd
 
@@ -25,7 +26,10 @@ var _warmed := false   ## warm_up già fatto in questa sessione
 var _worn_told := {}   ## oggetti per cui l'avviso «Quasi rotto» è già uscito
 var _ready_told := {}  ## stazione → quando (ms) si è detto che ha finito
 var _can_build := false   ## questa mappa ha il recinto: altrove il pulsante Costruisci non c'è
-var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_update_freeze)
+var _frozen: TextureRect   ## il mondo sfocato sotto i pannelli a tutto schermo (_update_freeze)
+var _blur: SubViewport     ## dove si sfoca, una volta a ogni apertura…
+var _photo: Texture2DRD    ## …la copia dell'ultimo fotogramma (_snapshot)
+var _covered := false      ## c'è un pannello a tutto schermo, Cheat compreso
 
 @onready var _attack: Button = %Attack
 @onready var _gather: Button = %Gather
@@ -42,6 +46,8 @@ var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_
 ## Finestre dentro un pannello: conferma di distruzione, elenco delle ricette.
 @onready var _dialogs: Array[Control] = [_inventory.get_node(^"%DestroyDialog"), _loot.get_node(^"%DestroyDialog"), _station.get_node(^"%RecipeList"), %QuickSlots.picker, %HeroPanel.get_node(^"%AskForget"), _cheat.get_node(^"%Ask"), $Root/AskLeaveFire]
 @onready var _quick: Array[ItemSlot] = %QuickSlots.slots
+## Comandi e indicatori, tutto quello che nella scena viene prima dei pannelli: con un pannello a tutto schermo non si disegna.
+@onready var _under: Array = [$Joystick] + $Root.get_children().slice(0, _inventory.get_index())
 
 
 func _ready() -> void:
@@ -61,8 +67,9 @@ func _ready() -> void:
 	%Saga.pressed.connect(open_panel.bind(&"SagaPanel"))
 	GameEvents.notice.connect(%ItemToasts.show_message)
 	GameEvents.station_ready.connect(_on_station_ready)
-	for panel in _screens:
+	for panel: Control in _screens + ([_cheat] as Array[Control]):
 		panel.visibility_changed.connect(_update_freeze, CONNECT_DEFERRED)
+	_cheat.section_shown.connect(_update_freeze, CONNECT_DEFERRED)
 
 
 func _notification(what: int) -> void:
@@ -129,9 +136,7 @@ func bind(player: Node) -> void:
 	player.target_changed.connect(_refresh.unbind(1))
 	player.inventory.changed.connect(_refresh)
 	player.held_changed.connect(_refresh.unbind(1))
-	player.health.health_changed.connect(_show_health)
 	player.enemy_target_changed.connect(%TargetBar.show_target)
-	_show_health(player.health.health, player.health.max_health)
 	for node in $Root.get_children() + $Root/Play.get_children():   # pannelli, minimappa e pezzi dell'HUD
 		if node.has_method(&"bind"):
 			node.bind(player)
@@ -171,12 +176,6 @@ func _on_map_enlarged(on: bool) -> void:
 	for button: Button in [%Settings, %Build, %Cheat]:
 		button.modulate.a = 0.0 if on else 1.0
 		button.mouse_filter = Control.MOUSE_FILTER_IGNORE if on else Control.MOUSE_FILTER_STOP
-
-
-func _show_health(health: float, max_health: float) -> void:
-	%HealthBar.max_value = max_health
-	%HealthBar.value = health
-	%HealthText.text = "%d / %d" % [ceili(health), ceili(max_health)]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -256,35 +255,57 @@ func _pick_target(screen_pos: Vector2) -> void:
 		_player.choose_container(loot)
 
 
-## Zaino, Crafting, Impostazioni e Bottino coprono lo schermo: mentre uno è aperto il mondo 3D non si disegna e dietro
-## resta la foto dell'ultimo fotogramma (stesso aspetto). Sul telefono il 3D sotto il pannello costava ~5 ms per niente
+## I pannelli a tutto schermo: mentre uno è aperto il mondo 3D non si disegna e dietro resta la foto sfocata dell'ultimo
+## fotogramma; la pagina Grafica del Cheat no, mostra e misura il mondo vivo. Sul telefono il 3D sotto il pannello costava ~5 ms per niente
 ## (docs/optimization.md → «Pannelli aperti»). Il gioco intanto continua.
 func _update_freeze() -> void:
 	if not is_inside_tree():   # segnale rimandato arrivato a scena chiusa («Torna al titolo»)
 		return
-	var open := _screens.any(func(p: Control) -> bool: return p.visible)
+	var open: bool = _screens.any(func(p: Control) -> bool: return p.visible) or (_cheat.visible and not _cheat.shows_world)
+	var covered: bool = open or _cheat.visible
 	var vp := get_viewport()
-	if open == vp.disable_3d:
-		return   # da un pannello all'altro: la foto resta quella di prima (l'ultimo fotogramma ha già il pannello)
-	if open:
+	if covered and not _covered:   # da un pannello all'altro la foto resta quella di prima: l'ultimo fotogramma ha già il pannello
 		if not _frozen:
-			_frozen = TextureRect.new()
-			_frozen.set_anchors_preset(Control.PRESET_FULL_RECT)
-			_frozen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			_frozen.stretch_mode = TextureRect.STRETCH_SCALE
-			_frozen.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			add_child(_frozen)
-			move_child(_frozen, 0)
+			_make_frozen()
 		_snapshot(vp.get_texture())
+	_covered = covered
+	for piece in _under:
+		piece.visibility_layer = 0 if covered else 1   # non si disegnano ma restano «visibili»: chi li guarda non cambia idea
+	%ItemToasts.stand_aside(covered)
+	$Root/Play/BuffStrip.process_mode = PROCESS_MODE_DISABLED if covered else PROCESS_MODE_INHERIT   # un effetto nuovo si presenta quando lo si vede
+	if open == vp.disable_3d:
+		return
 	if _frozen:   # chiusura senza un'apertura prima (3D spento da altri, es. le prove): non c'è foto da nascondere
 		_frozen.visible = open
 	vp.disable_3d = open
-	%ItemToasts.stand_aside(open)
 	%Announcer.visible = not open   # un annuncio già fuori si leggerebbe sopra il pannello: aspetta e riprende da dov'era
 	%Announcer.process_mode = PROCESS_MODE_DISABLED if open else PROCESS_MODE_INHERIT
 
 
-## Copia l'ultimo fotogramma in `_frozen` restando nella GPU. Con get_image() la GPU si fermava ad aspettare la CPU:
+## Il fondo dei pannelli: una texture di BLUR_SIZE pixel ingrandita a tutto schermo, dove l'ultimo fotogramma si sfoca una volta sola.
+func _make_frozen() -> void:
+	var sheet := ColorRect.new()
+	sheet.size = BLUR_SIZE
+	sheet.material = ShaderMaterial.new()
+	sheet.material.shader = preload("res://game/ui/hud/frozen_world.gdshader")
+	_blur = SubViewport.new()
+	_blur.size = BLUR_SIZE
+	_blur.disable_3d = true
+	_blur.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_blur.add_child(sheet)
+	add_child(_blur)
+	_frozen = TextureRect.new()
+	_frozen.texture = _blur.get_texture()
+	_frozen.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_frozen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frozen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_frozen.stretch_mode = TextureRect.STRETCH_SCALE
+	_frozen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_frozen)
+	move_child(_frozen, 0)
+
+
+## Copia l'ultimo fotogramma in `_photo` restando nella GPU, e la fa sfocare. Con get_image() la GPU si fermava ad aspettare la CPU:
 ## sul telefono 36 ms di scatto a ogni apertura (docs/optimization.md → «Scatti»).
 func _snapshot(src: Texture2D) -> void:
 	var rd := RenderingServer.get_rendering_device()
@@ -293,25 +314,24 @@ func _snapshot(src: Texture2D) -> void:
 	var src_rd := RenderingServer.texture_get_rd_texture(src.get_rid())
 	var fmt := rd.texture_get_format(src_rd)
 	var size := Vector2i(fmt.width, fmt.height)   # pixel veri: sul telefono non sono quelli di src.get_size()
-	var dst := _frozen.texture as Texture2DRD
-	if not dst or Vector2i(dst.get_size()) != size:   # prima volta o finestra cambiata: texture nuova, la vecchia si libera dopo
-		fmt.usage_bits = RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_CAN_COPY_TO_BIT \
-				| RenderingDevice.TEXTURE_USAGE_CAN_COPY_FROM_BIT   # copia anche in uscita: serve alle prove (get_image)
-		var old := dst
-		dst = Texture2DRD.new()
-		dst.texture_rd_rid = rd.texture_create(fmt, RDTextureView.new())
-		_frozen.texture = dst
+	if not _photo or Vector2i(_photo.get_size()) != size:   # prima volta o finestra cambiata: texture nuova, la vecchia si libera dopo
+		fmt.usage_bits = RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_CAN_COPY_TO_BIT
+		var old := _photo
+		_photo = Texture2DRD.new()
+		_photo.texture_rd_rid = rd.texture_create(fmt, RDTextureView.new())
+		_blur.get_child(0).material.set_shader_parameter(&"frame", _photo)
 		if old:
 			rd.free_rid(old.texture_rd_rid)
-	rd.texture_copy(src_rd, dst.texture_rd_rid, Vector3.ZERO, Vector3.ZERO, Vector3(size.x, size.y, 1), 0, 0, 0, 0)
+	rd.texture_copy(src_rd, _photo.texture_rd_rid, Vector3.ZERO, Vector3.ZERO, Vector3(size.x, size.y, 1), 0, 0, 0, 0)
+	_blur.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _exit_tree() -> void:
 	get_viewport().disable_3d = false   # si torna al titolo con le Impostazioni aperte: il 3D non resta spento
-	var dst := _frozen.texture as Texture2DRD if _frozen else null
-	if dst:
-		_frozen.texture = null
-		RenderingServer.get_rendering_device().free_rid(dst.texture_rd_rid)
+	if _photo:
+		_blur.get_child(0).material.set_shader_parameter(&"frame", null)
+		RenderingServer.get_rendering_device().free_rid(_photo.texture_rd_rid)
+		_photo = null
 
 
 ## Una volta per sessione, sotto la prima schermata di caricamento: apre un attimo i pannelli a tutto schermo e prova
@@ -405,7 +425,7 @@ func _place(item: ItemData) -> void:
 ## Costruzione aperta o chiusa: via i comandi di gioco, PG fermo.
 func _on_build_toggled() -> void:
 	var on := _build.visible
-	for node: CanvasItem in [$Joystick, $Root/Vitals, %Backpack, %Build, %Crafting, %Settings, %Attack, %QuickSlots, %Minimap, $Root/Play]:
+	for node: CanvasItem in [$Joystick, $Root/Shade, $Root/Vitals, %Backpack, %Build, %Crafting, %Settings, %Attack, %QuickSlots, %Minimap, $Root/Play]:
 		node.visible = not on
 	%Build.visible = not on and _can_build
 	%Cheat.visible = not on and OS.is_debug_build()

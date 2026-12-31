@@ -11,7 +11,7 @@ const REST_RADIUS := 4.0
 const REST_AFTER := 3.0
 const TICK := 0.5                          ## ogni quanto guarda se il PG è lì accanto (s)
 const SWELL_TIME := 2.4                    ## quanto dura la fiammata quando sale di gradino
-const FIRE := preload("res://assets/third_party/game_icons/campfire.svg")
+const FIRE := preload("res://assets/ui/icons/ui_fire.tres")
 const EMBERS_SHADER := preload("res://game/systems/crafting/forge_embers.gdshader")
 ## Per gradino, da spento all'ultimo: grandezza delle fiamme, forza e raggio della luce, volume del crepitio.
 const FLAME: PackedFloat32Array = [0.0, 0.6, 0.88, 1.15, 1.35, 1.42, 1.5, 1.65]

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/systems/folk/person_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/world/folk/people/folk_bersi.tscn" id="2"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/battle_axe.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_axe.tres" id="3"]
 [ext_resource type="Texture2D" path="res://assets/ui/portraits/folk_bersi_portrait_v01.png" id="4"]
 
 [resource]

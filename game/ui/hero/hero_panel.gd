@@ -21,7 +21,7 @@ func _ready() -> void:
 		_dots[button] = AttentionDot.new(8.0)
 		button.add_child(_dots[button])
 	for title: String in ["Vita", "Difesa", "Riduzione", "Danno"]:
-		_stats[title] = _pill(title)
+		_stats[title] = _stat(title)
 	%Runes.rune_carved.connect(%Preview.glow)
 	%Gifts.choose_pressed.connect(func() -> void: owner.open_panel(&"GiftPanel"))
 	_show_tab(_runes_button)
@@ -116,19 +116,16 @@ func _damage() -> String:
 	return str(roundi(weapon.attack.damage * _player.stats.factor(StatModifier.Stat.WEAPON_DAMAGE)))
 
 
-func _pill(title: String) -> Label:
-	var pill := PanelContainer.new()
-	pill.theme_type_variation = &"Pill"
-	pill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+func _stat(title: String) -> Label:
 	var row := HBoxContainer.new()
-	pill.add_child(row)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var name_label := Label.new()
 	name_label.text = title
 	name_label.theme_type_variation = &"DimLabel"
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
 	var value := Label.new()
-	value.theme_type_variation = &"NameLabel"
+	value.theme_type_variation = &"StatLabel"
 	row.add_child(value)
-	%Stats.add_child(pill)
+	%Stats.add_child(row)
 	return value

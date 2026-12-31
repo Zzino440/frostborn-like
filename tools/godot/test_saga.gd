@@ -384,7 +384,7 @@ func _in_game() -> void:
 	_check(not paused, "«Salta»: si gioca")
 	_check(tracker.visible and _title(tracker, "Step") == _saga.current().title, "segnalatore: «%s»" % _title(tracker, "Step"))
 	await process_frame
-	_check(tracker.get_node("Panel").size.x <= 340.0 and tracker.get_node("Panel").get_global_rect().end.y < 260.0, "segnalatore stretto e lontano dal joystick (%s)" % str(tracker.get_node("Panel").get_global_rect()))
+	_check(tracker.size.x <= 340.0 and tracker.get_global_rect().end.y < 260.0, "segnalatore stretto e lontano dal joystick (%s)" % str(tracker.get_global_rect()))
 
 	# «Segna»: zaino + bauli della base, dove si trova quello che manca, poi si toglie da solo
 	var recipe: Resource = load("res://data/recipes/recipe_tool_axe_base.tres")
@@ -453,7 +453,7 @@ func _in_game() -> void:
 	for objective in two:
 		_saga.completed.emit(objective)
 	await create_timer(tracker.DONE_SECONDS + 0.22 + 0.4).timeout
-	_check(_title(tracker, "Step") == two[1].title and tracker.get_node("%Step").modulate.a > 0.9, "due passi chiusi di fila: si vede anche il secondo")
+	_check(_title(tracker, "Step") == two[1].title and tracker.step.alpha > 0.9, "due passi chiusi di fila: si vede anche il secondo")
 
 	# Salva e ricarica a metà strada
 	_events.gathered.emit(wood, 6)
@@ -493,16 +493,16 @@ func _in_game() -> void:
 		ravens._base[key] = _saga.tally(asked.event, asked.target)
 	_saga.changed.emit()
 	await create_timer(0.3).timeout
-	_check(tracker.get_node("%Raven").visible and _title(tracker, "Raven") == "Ferro da beccare", "nel segnalatore una richiesta: «%s»" % _title(tracker, "Raven"))
+	_check(tracker.raven.shown and _title(tracker, "Raven") == "Ferro da beccare", "nel segnalatore una richiesta: «%s»" % _title(tracker, "Raven"))
 	_save.place = "res://data/places/place_pine_forest.tres"
 	_check(ravens.now().id == &"req_wolves", "nel bosco quella che si fa nel bosco")
 	_events.gathered.emit(load("res://data/items/resources/res_berry_base.tres"), 3)
 	await create_timer(0.3).timeout
-	_check(_title(tracker, "Raven") == "Bacche mature" and tracker.get_node("Panel/Rows/Raven/Text/Line/Count").text == "3/10", "raccolte tre bacche: mostra le bacche, 3/10")
+	_check(_title(tracker, "Raven") == "Bacche mature" and tracker.raven.count == "3/10", "raccolte tre bacche: mostra le bacche, 3/10")
 	_events.place_entered.emit(_catalog.place(&"place_pine_forest"))
 	_check(ravens.now().id == &"req_wolves", "in un luogo nuovo si riparte da quella del luogo")
 	_save.place = "res://data/places/place_base.tres"
-	var font: Font = tracker.get_node("Panel/Rows/Raven/Text/Line/Title").get_theme_font(&"font")
+	var font: Font = tracker.BOLD
 	var long: Array = ravens.all().filter(func(o: ObjectiveData) -> bool:
 		return tracker._raven_hint(o).length() > tracker.HINT_MOST or font.get_string_size(o.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x > TITLE_MOST[int(o.quantity == 1)])
 	_check(long.is_empty(), "titoli e righe delle richieste ci stanno %s" % [long.map(func(o: ObjectiveData) -> String: return tracker._raven_hint(o))])
@@ -510,8 +510,8 @@ func _in_game() -> void:
 	await create_timer(0.3).timeout
 	_progress.add_seal(1)
 	await create_timer(0.3).timeout
-	_check(tracker.get_node("%King").visible and _hint(tracker, "King").contains("nemico più forte"), "un sigillo: la riga del re dice dove sono gli altri («%s»)" % _hint(tracker, "King"))
-	_check(tracker.get_node("Panel").get_global_rect().end.y < 440.0, "con tutte le righe resta sopra il joystick (%s)" % str(tracker.get_node("Panel").get_global_rect().end.y))
+	_check(tracker.king.shown and _hint(tracker, "King").contains("nemico più forte"), "un sigillo: la riga del re dice dove sono gli altri («%s»)" % _hint(tracker, "King"))
+	_check(tracker.get_global_rect().end.y < 440.0, "con tutte le righe resta sopra il joystick (%s)" % str(tracker.get_global_rect().end.y))
 	for i in 2:
 		_progress.add_seal(1)
 	await create_timer(0.3).timeout
@@ -545,7 +545,7 @@ func _in_game() -> void:
 	_check(_ids(_saga.places_to_mark(_real_places())) == [&"place_iron_peaks"], "tre dalla Foresta morta: resta segnata l'altra")
 	await create_timer(0.3).timeout
 	var bearer: GDScript = load("res://game/world/enemies/seal_bearer.gd")
-	_check(tracker.get_node("Panel/Rows/King/Text/Line/Count").text == "2/3" and bearer.needs(frost)[0].contains("dai Picchi di ferro"), "nel segnalatore 2/3, e si sa da dove («%s»)" % bearer.needs(frost)[0])
+	_check(tracker.king.count == "2/3" and bearer.needs(frost)[0].contains("dai Picchi di ferro"), "nel segnalatore 2/3, e si sa da dove («%s»)" % bearer.needs(frost)[0])
 	_go_to(&"saga_barrow_frost")
 	_check(_saga.hint(_saga.current()).contains("dai Picchi di ferro") and &"place_iron_peaks" in _ids(_saga.places_to_mark(_real_places())),
 			"«Scendi dal Gelido» senza quel sigillo: dice di andarlo a prendere («%s»)" % _saga.hint(_saga.current()))
@@ -577,7 +577,7 @@ func _in_game() -> void:
 	_saga.done.assign(_saga.objectives().map(func(o: Resource) -> StringName: return o.id))
 	_saga.changed.emit()
 	await create_timer(6.0).timeout
-	_check(_title(tracker, "Step") == _saga.ravens.now().title and not tracker.get_node("%Raven").visible, "saga finita: il segnalatore mostra «%s»" % _title(tracker, "Step"))
+	_check(_title(tracker, "Step") == _saga.ravens.now().title and not tracker.raven.shown, "saga finita: il segnalatore mostra «%s»" % _title(tracker, "Step"))
 	_saga.done.assign(kept)
 	_saga.changed.emit()
 
@@ -688,7 +688,7 @@ func home_script() -> Script:
 
 
 func _title(tracker: Control, row: String) -> String:
-	return tracker.get_node("Panel/Rows/%s/Text/Line/Title" % row).text
+	return tracker.get(row.to_lower()).title
 
 
 func _forget_seals() -> void:
@@ -699,7 +699,7 @@ func _forget_seals() -> void:
 
 
 func _hint(tracker: Control, row: String) -> String:
-	return tracker.get_node("Panel/Rows/%s/Text/Hint" % row).text
+	return tracker.get(row.to_lower()).hint
 
 
 ## La saga ferma a quel passo: fatti tutti quelli di prima.

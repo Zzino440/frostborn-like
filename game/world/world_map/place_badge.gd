@@ -1,26 +1,25 @@
 class_name PlaceBadge
 extends Control
 ## Segnalino di un luogo sulla mappa del mondo (canvas «Mappa del mondo – segnalini, targhe e Torna»): medaglione con
-## l'icona del tipo di luogo e l'anello nel colore della difficoltà, targa col nome sotto. A sinistra del medaglione una targhetta
+## l'icona del tipo di luogo e l'anello nel colore della difficoltà, targa col nome sotto; anello, segni e tacche sono disegnati con
+## `Ink`. A sinistra del medaglione una targhetta
 ## dice lo stato (`_state`): il lucchetto dove un re chiude ancora la terra (Progress.is_open), i sigilli di un tumulo, «In
 ## arrivo» per i luoghi non ancora costruiti. Sotto la targa non sta niente: finiva sopra i luoghi vicini. Sta nella UI: world_map.gd lo mette ogni frame sopra il luogo, sempre della stessa misura.
 ## Dove è rimasto un sacco del PG (DeathSacks) c'è il suo tondino azzurro appeso al medaglione.
 ## Dove si trova quello che manca (Saga.places_to_mark) c'è un segno azzurro pieno dall'altra parte (`mark_wanted`).
 ## Dove si fanno le richieste dei corvi c'è il corvo con quante sono, a destra sopra la targa (`mark_ravens`). Un presagio (Omens)
 ## sta al posto dello stato, col suo segno; le tacche della terra (Notches) sono in fila sul bordo basso della targa.
-## Stati: normale, spento (In arrivo), selezionato (alone crema), «sei qui» (medaglione più grande con l'elmo).
+## Stati: normale, spento (In arrivo), selezionato (secondo anello bianco), «sei qui» (medaglione più grande con l'elmo).
 
-const ICONS := [preload("res://assets/ui/map/map_house.svg"), preload("res://assets/ui/map/map_tree.svg"),
-		preload("res://assets/ui/map/map_rock.svg"), preload("res://assets/third_party/game_icons/dungeon_gate.svg")]   ## per PlaceData.Kind
-const HELMET := preload("res://assets/ui/icons/ui_helmet_base_icon_v01.svg")
+const ICONS := [preload("res://assets/ui/icons/ui_house.tres"), preload("res://assets/ui/icons/ui_pine.tres"),
+		preload("res://assets/ui/icons/ui_rock.tres"), preload("res://assets/ui/icons/ui_gate.tres")]   ## per PlaceData.Kind
+const HELMET := preload("res://assets/ui/icons/ui_hero.tres")
 const SACK := preload("res://data/map_icons/map_icon_sack.tres")
-const SEAL := preload("res://assets/ui/map/map_seal.svg")
-const LOCK := preload("res://assets/ui/icons/ui_lock_base_icon_v01.svg")
-const FIRE := preload("res://assets/third_party/game_icons/campfire.svg")
-const READY := Color("8fe0a0")
-const BRONZE := Color("c9ab74")
-const CREAM := Color("e9dfc6")
-const ICE := Color("8fd6f2")
+const SEAL := preload("res://assets/ui/icons/ui_seal.tres")
+const LOCK := preload("res://assets/ui/icons/ui_lock.tres")
+const FIRE := preload("res://assets/ui/icons/ui_fire.tres")
+const GLOW := preload("res://assets/ui/kit/kit_glow.tres")
+const GEM := preload("res://assets/ui/kit/kit_gem.tres")
 const SIZE := 52.0
 const SIZE_HERE := 64.0
 const OMEN := Color("c3a6ec")
@@ -29,12 +28,13 @@ const EDGE := 48.0              ## pixel: un luogo appena fuori dallo schermo ti
 
 var place: PlaceData
 
-var _medal := Panel.new()
+var _ink := Ink.new()
+var _medal := Control.new()
 var _icon := TextureRect.new()
 var _plaque := Label.new()
 var _state: Label                    ## la scritta della targhetta dello stato, se c'è
 var _box := VBoxContainer.new()
-var _style := StyleBoxFlat.new()
+var _selected := false
 
 
 func _init(data: PlaceData) -> void:
@@ -45,14 +45,7 @@ func _init(data: PlaceData) -> void:
 	_box.add_theme_constant_override(&"separation", -10)   # la targa copre il fondo del medaglione
 	add_child(_box)
 
-	_style.bg_color = Color(0.063, 0.082, 0.102, 0.92)
-	_style.set_border_width_all(4)
-	_style.border_color = BRONZE if data.difficulty == PlaceData.Difficulty.NONE else data.color()
-	_style.set_corner_radius_all(40)
-	_style.shadow_color = Color(0, 0, 0, 0.45)
-	_style.shadow_size = 4
-	_style.shadow_offset = Vector2(0, 2)
-	_medal.add_theme_stylebox_override(&"panel", _style)
+	_medal.draw.connect(_draw_medal)
 	_medal.mouse_filter = MOUSE_FILTER_IGNORE
 	_medal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_box.add_child(_medal)
@@ -65,7 +58,6 @@ func _init(data: PlaceData) -> void:
 
 	_plaque.theme_type_variation = &"PlaqueLabel"
 	_plaque.text = data.title
-	_plaque.uppercase = true
 	_plaque.add_theme_font_size_override(&"font_size", 19)
 	_plaque.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_plaque.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -77,127 +69,99 @@ func _init(data: PlaceData) -> void:
 		var words := BarrowCard.state(data).split(" ")   # «Sigilli 1/3», «Porta aperta», «Sigilli 3/3 · Focolare 5/6»
 		var fire := words.size() > 2 and Progress.seals_counted(data) == Progress.seals_needed(data)   # coi sigilli in mano conta il fuoco
 		var word := words[-1] if fire else words[1]
-		_state = _chip(FIRE if fire else SEAL if "/" in word else null, word, READY if BarrowCard.ready_to_open(data) else BRONZE, true)
+		_state = _chip(FIRE if fire else SEAL if "/" in word else null, word, Ink.ICE if BarrowCard.ready_to_open(data) else Ink.TEXT, true)
 	elif not open:
-		_state = _chip(LOCK if data.is_open() else null, "" if data.is_open() else "in arrivo", BRONZE, true)
+		_state = _chip(LOCK if data.is_open() else null, "" if data.is_open() else "in arrivo", Ink.TEXT, true)
 	var omen: OmenData = Seasons.omens.at(data)
 	if omen:
 		_chip(omen.icon, "", OMEN, true).get_parent().get_parent().name = "Omen"
-	if Notches.shown(data):
-		_plaque.draw.connect(_draw_notches)
+	_plaque.draw.connect(_draw_plaque)
 	if not open:
 		_medal.modulate = Color(0.8, 0.8, 0.8)
 		_icon.modulate.a = 0.6
-		_plaque.add_theme_color_override(&"font_color", Color("a9b4b8"))
+		_plaque.add_theme_color_override(&"font_color", Ink.FAINT)
 	set_state(false, false)
 
 
-## Rombo della difficoltà a sinistra del nome (come sul canvas): serve il tema, quindi qui e non in _init.
+## Posto per il rombo della difficoltà a sinistra del nome (come sul canvas): serve il tema, quindi qui e non in _init.
 func _ready() -> void:
 	if place.difficulty == PlaceData.Difficulty.NONE:
 		return
 	var sb := _plaque.get_theme_stylebox(&"normal").duplicate() as StyleBox
-	var left := sb.content_margin_left
-	sb.content_margin_left = left + 12.0
+	sb.content_margin_left += 12.0
+	_plaque.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT   # al centro non terrebbe conto del rombo
 	if Notches.shown(place):
 		sb.content_margin_bottom += TICK
 	_plaque.add_theme_stylebox_override(&"normal", sb)
-	var gem := Panel.new()
-	var gs := StyleBoxFlat.new()
-	gs.bg_color = place.color()
-	gs.set_border_width_all(1)
-	gs.border_color = Color("07090b")
-	gem.add_theme_stylebox_override(&"panel", gs)
-	gem.mouse_filter = MOUSE_FILTER_IGNORE
-	gem.size = Vector2(9, 9)
-	gem.pivot_offset = Vector2(4.5, 4.5)
-	gem.rotation_degrees = 45.0
-	if not Progress.is_open(place):
-		gem.modulate = Color(0.8, 0.8, 0.8, 0.8)
-	_plaque.add_child(gem)
-	var put := func() -> void:
-		gem.position = Vector2(left - 10.5, (_plaque.size.y + sb.content_margin_top - sb.content_margin_bottom) * 0.5 - 4.5)
-	_plaque.resized.connect(put)
 	_box.reset_size()
-	put.call()
 
 
-func _draw_notches() -> void:
-	var many := Saga.notches.all().size()
-	var done := Saga.notches.count(place)
-	var wide := (_plaque.size.x - 16.0 - TICK * (many - 1)) / many
-	for i in many:
-		_plaque.draw_rect(Rect2(8.0 + i * (wide + TICK), _plaque.size.y - TICK - 3.0, wide, TICK),
-				(CREAM if done == many else BRONZE) if i < done else Color(1, 1, 1, 0.16))
+## Ombra, fondo e anello; scelto, un secondo anello bianco tutto attorno.
+func _draw_medal() -> void:
+	var center := _medal.size * 0.5
+	var radius := center.x
+	_ink.picture(GLOW, Rect2(center, Vector2.ZERO).grow(radius * 1.5), Color(Ink.NIGHT, 0.75))
+	_ink.arc(center, radius * 0.5, radius, 0.0, 1.0, Color(Ink.NIGHT, 0.9))
+	_ink.arc(center, radius - 1.75, 3.5, 0.0, 1.0, place.color())
+	if _selected:
+		_ink.arc(center, radius + 4.0, 2.5, 0.0, 1.0, Ink.TEXT)
+	_ink.draw(_medal)
+
+
+## Il rombo della difficoltà a sinistra del nome e le tacche in fila sul bordo basso.
+func _draw_plaque() -> void:
+	if place.difficulty != PlaceData.Difficulty.NONE:
+		var sb := _plaque.get_theme_stylebox(&"normal")
+		_ink.gem(Vector2(sb.content_margin_left - 13.0, (_plaque.size.y + sb.content_margin_top - sb.content_margin_bottom) * 0.5), 6.0,
+				place.color() if Progress.is_open(place) else place.color().darkened(0.3))
+	if Notches.shown(place):
+		var many := Saga.notches.all().size()
+		var done := Saga.notches.count(place)
+		var wide := (_plaque.size.x - 16.0 - TICK * (many - 1)) / many
+		for i in many:
+			_ink.bar(Rect2(8.0 + i * (wide + TICK), _plaque.size.y - TICK - 3.0, wide, TICK), 0.0,
+					(Color.WHITE if done == many else Ink.ICE) if i < done else Color(1.0, 1.0, 1.0, 0.2))
+	_ink.draw(_plaque)
 
 
 func _sack_mark() -> Control:
-	var mark := Panel.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.063, 0.082, 0.102, 0.95)
-	style.set_border_width_all(2)
-	style.border_color = SACK.color
-	style.set_corner_radius_all(15)
-	mark.add_theme_stylebox_override(&"panel", style)
+	var mark := Control.new()
 	mark.mouse_filter = MOUSE_FILTER_IGNORE
 	mark.set_anchors_preset(PRESET_TOP_RIGHT)
 	mark.offset_left = -16.0
 	mark.offset_top = -12.0
 	mark.offset_right = 14.0
 	mark.offset_bottom = 18.0
-	var icon := TextureRect.new()
-	icon.texture = SACK.icon
-	icon.modulate = SACK.color
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.mouse_filter = MOUSE_FILTER_IGNORE
-	icon.position = Vector2(5, 5)
-	icon.size = Vector2(20, 20)
-	mark.add_child(icon)
+	mark.draw.connect(func() -> void:
+		var center := mark.size * 0.5
+		_ink.arc(center, 7.5, 15.0, 0.0, 1.0, Color(Ink.NIGHT, 0.95))
+		_ink.arc(center, 14.0, 2.0, 0.0, 1.0, SACK.color)
+		_ink.picture(SACK.icon, Rect2(center, Vector2.ZERO).grow(10.0), SACK.color)
+		_ink.draw(mark))
 	return mark
 
 
-## Segno azzurro in alto a sinistra: qui si trova quello che manca a ciò che si è segnato, o lo chiede la saga.
+## Losanga azzurra in alto a sinistra: qui si trova quello che manca a ciò che si è segnato, o lo chiede la saga.
 func mark_wanted() -> void:
-	var mark := Panel.new()
+	var mark := TextureRect.new()
 	mark.name = "Wanted"
-	var style := StyleBoxFlat.new()
-	style.bg_color = ICE
-	style.set_border_width_all(3)
-	style.border_color = Color("07131a")
-	style.set_corner_radius_all(12)
-	mark.add_theme_stylebox_override(&"panel", style)
+	mark.texture = GEM
+	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mark.mouse_filter = MOUSE_FILTER_IGNORE
-	mark.position = Vector2(-9, -7)
-	mark.size = Vector2(24, 24)
-	var dot := Panel.new()
-	var dot_style := StyleBoxFlat.new()
-	dot_style.bg_color = Color("07131a")
-	dot_style.set_corner_radius_all(4)
-	dot.add_theme_stylebox_override(&"panel", dot_style)
-	dot.mouse_filter = MOUSE_FILTER_IGNORE
-	dot.position = Vector2(8, 8)
-	dot.size = Vector2(8, 8)
-	mark.add_child(dot)
+	mark.position = Vector2(-16, -16)
+	mark.size = Vector2(40, 40)
 	_medal.add_child(mark)
 
 
 ## Il corvo e quante delle sue richieste si fanno qui.
 func mark_ravens(count: int) -> void:
-	_chip(Ravens.ICON, str(count), CREAM).get_parent().get_parent().name = "Ravens"
+	_chip(Ravens.ICON, str(count), Ink.TEXT).get_parent().get_parent().name = "Ravens"
 
 
 ## Targhetta appesa al fondo del medaglione, a destra o a sinistra: un'icona, una scritta corta, o tutte e due.
 func _chip(texture: Texture2D, text: String, color: Color, left := false) -> Label:
 	var mark := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.063, 0.082, 0.102, 0.95)
-	style.set_border_width_all(2)
-	style.border_color = color
-	style.set_corner_radius_all(13)
-	style.content_margin_left = 6.0
-	style.content_margin_right = 8.0 if text else 6.0
-	mark.add_theme_stylebox_override(&"panel", style)
+	mark.theme_type_variation = &"ChipPanel"
 	mark.mouse_filter = MOUSE_FILTER_IGNORE
 	mark.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT if left else PRESET_BOTTOM_RIGHT)
 	mark.grow_horizontal = GROW_DIRECTION_BEGIN if left else GROW_DIRECTION_END
@@ -214,6 +178,7 @@ func _chip(texture: Texture2D, text: String, color: Color, left := false) -> Lab
 		icon.custom_minimum_size = Vector2(20, 20)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.modulate = color
 		icon.mouse_filter = MOUSE_FILTER_IGNORE
 		row.add_child(icon)
 	var label := Label.new()
@@ -222,15 +187,14 @@ func _chip(texture: Texture2D, text: String, color: Color, left := false) -> Lab
 	label.text = text
 	label.visible = text != ""
 	label.mouse_filter = MOUSE_FILTER_IGNORE
-	if color == READY:
-		label.add_theme_color_override(&"font_color", READY)
+	label.add_theme_color_override(&"font_color", color)
 	row.add_child(label)
 	mark.add_child(row)
 	_medal.add_child(mark)
 	return label
 
 
-## `here`: il PG è in questo luogo (elmo al posto dell'icona); `selected`: alone crema attorno al medaglione.
+## `here`: il PG è in questo luogo (elmo al posto dell'icona); `selected`: un secondo anello, bianco, attorno al medaglione.
 func set_state(here: bool, selected: bool) -> void:
 	var s := SIZE_HERE if here else SIZE
 	_medal.custom_minimum_size = Vector2(s, s)
@@ -238,9 +202,8 @@ func set_state(here: bool, selected: bool) -> void:
 	var pad := s * (0.2 if here else 0.22)
 	_icon.position = Vector2(pad, pad)
 	_icon.size = Vector2(s - pad * 2, s - pad * 2)
-	_style.shadow_color = Color(CREAM, 0.95) if selected else Color(0, 0, 0, 0.45)
-	_style.shadow_size = 5 if selected else 4
-	_style.shadow_offset = Vector2.ZERO if selected else Vector2(0, 2)
+	_selected = selected
+	_medal.queue_redraw()
 	_box.reset_size()
 
 

@@ -35,7 +35,7 @@ const SEALS_AGAIN := 1                  ## e ogni volta dopo
 ## Le terre da cui una porta vuole almeno un sigillo la prima volta: tumulo → terre, ognuna con come si dice.
 const SEALS_FROM := {&"place_barrow_frost": {&"place_dead_forest": "dalla Foresta morta", &"place_iron_peaks": "dai Picchi di ferro"}}
 const LEVEL_ICONS := 5                  ## caselle nell'annuncio del livello
-const RUNE_ICON := preload("res://assets/third_party/game_icons/rune_stone.svg")
+const RUNE_ICON := preload("res://assets/ui/icons/ui_runestone.tres")
 const NAME_MAX := 18                    ## lettere del nome scelto (deve stare nella schermata Eroe e nel salvataggio)
 
 ## Fama per i fatti che non hanno un dato loro (colpi: ItemData.fame; nemici: EnemyData.fame; obiettivi: ObjectiveData).

@@ -6,7 +6,7 @@ extends StaticBody3D
 
 signal read(ring: int)
 
-const READ_ICON := preload("res://assets/third_party/game_icons/rune_stone.svg")
+const READ_ICON := preload("res://assets/ui/icons/ui_runestone.tres")
 const NAMES: Array[String] = ["lupo", "corvo", "serpente"]
 const RINGS: Array[String] = ["di fuori", "di mezzo", "di dentro"]
 const SUNK := 1.35                     ## quanto sta sotto il pavimento

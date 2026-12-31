@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/systems/crafting/station_sign.gd" id="1"]
-[ext_resource type="FontFile" path="res://assets/fonts/barlow/Barlow-Bold.ttf" id="2"]
+[ext_resource type="FontFile" path="res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf" id="2"]
 [ext_resource type="AudioStream" path="res://game/ui/crafting/craft_done.tres" id="3"]
 
 [sub_resource type="Gradient" id="disc"]
@@ -41,11 +41,11 @@ billboard = 1
 no_depth_test = true
 render_priority = 6
 outline_render_priority = 5
-modulate = Color(0.97, 0.94, 0.86, 1)
-outline_modulate = Color(0.06, 0.05, 0.05, 0.95)
+modulate = Color(0.953, 0.961, 0.965, 1)
+outline_modulate = Color(0.027, 0.047, 0.067, 0.95)
 text = "×3"
 font = ExtResource("2")
-font_size = 56
+font_size = 62
 outline_size = 18
 
 [node name="Done" type="AudioStreamPlayer3D" parent="."]

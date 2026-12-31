@@ -2,7 +2,7 @@ extends Control
 ## Schermata Zaino (bozza kit D del canvas UI, docs/ui.md): griglia 6×5 a sinistra con scheda dell'oggetto scelto,
 ## slot d'equipaggiamento attorno al posto del personaggio 3D. Arma: uno slot unico, anche per armi in due parti
 ## come spada e scudo (docs/gameplay.md → "Slot arma unico"). Vestiti: Testa, Torso, Mani, Gambe, Piedi, uno per slot;
-## Schiena: lo zaino, che decide quante sono le caselle. Gli slot vuoti hanno la sagoma di cosa ci va. Sotto il personaggio la Forza e le statistiche dell'equipaggiamento (pillole). Di armi e vestiti la
+## Schiena: lo zaino, che decide quante sono le caselle. Gli slot vuoti hanno la sagoma di cosa ci va. Sotto il personaggio la Forza e le statistiche dell'equipaggiamento. Di armi e vestiti la
 ## scheda mostra i numeri col confronto (ItemFacts) e una riga sola di descrizione; la freccia sulla casella = più Forza di adesso.
 ## In base, accanto al titolo: «Deposita» (le risorse dello zaino nei bauli, Supplies.stash), «Magazzino» e, se qualcosa è
 ## consumato e il banco delle riparazioni, «Ripara tutto» col suo costo (Mending); il pezzo scelto si ripara da solo col martello nella scheda. Un arredo, a casa,
@@ -53,7 +53,7 @@ var _last_tap := 0
 var _equip_taps: Dictionary[ItemSlot, int] = {}   ## ultimo tocco su ogni slot d'equipaggiamento
 var _take_off: Dictionary[ItemSlot, Callable] = {}   ## slot d'equipaggiamento → rimette il suo oggetto nello zaino
 var _power: Label
-var _power_shown := -1                  ## la Forza scritta nella pillola, o verso cui sta contando; -1 = mai scritta da quando è aperto
+var _power_shown := -1                  ## la Forza scritta, o verso cui sta contando; -1 = mai scritta da quando è aperto
 var _power_tween: Tween
 var _defense: Label
 var _reduction: Label
@@ -111,10 +111,10 @@ func _ready() -> void:
 	for equip: ItemSlot in _take_off:
 		equip.drag_out = true
 		equip.drag_failed.connect(func(): _play(reject_sound))
-	_power = _pill("Forza")
+	_power = _stat("Forza")
 	_power.custom_minimum_size.x = 26
-	_defense = _pill("Difesa")
-	_reduction = _pill("Riduzione")
+	_defense = _stat("Difesa")
+	_reduction = _stat("Riduzione")
 	%Preview.gui_input.connect(_on_preview_input)
 	%Preview.texture = %Viewport.get_texture()
 	%Preview.resized.connect(_fit_preview)
@@ -510,25 +510,25 @@ func _show_home() -> void:
 		_show_price(Mending.cost(due))
 
 
-## La Forza nella pillola: cambiato un pezzo conta fino al numero nuovo con un piccolo rimbalzo (azzurra se sale, rossa se scende).
+## La Forza: cambiato un pezzo conta fino al numero nuovo con un piccolo rimbalzo (azzurra se sale, rossa se scende).
 func _show_power() -> void:
 	var now: int = _player.power()
 	if now == _power_shown:
 		return
 	var from := _power.text.to_int()
-	var pill: Control = _power.get_parent().get_parent()
+	var stat: Control = _power.get_parent()
 	if _power_tween:
 		_power_tween.kill()
 	if _power_shown < 0:
 		_power.text = str(now)
 		_power.modulate = Color.WHITE   # richiuso a metà del conto: riparte pulita
-		pill.scale = Vector2.ONE
+		stat.scale = Vector2.ONE
 	else:
-		pill.pivot_offset = pill.size / 2
+		stat.pivot_offset = stat.size / 2
 		_power_tween = create_tween().set_parallel()
 		_power_tween.tween_method(func(value: float) -> void: _power.text = str(roundi(value)), float(from), float(now), POWER_TIME)
-		_power_tween.tween_property(_power, ^"modulate", Color.WHITE, POWER_TIME * 2.0).from(ItemFacts.BETTER if now > from else ItemFacts.WORSE).set_ease(Tween.EASE_IN)
-		_power_tween.tween_property(pill, ^"scale", Vector2.ONE, POWER_TIME).from(Vector2.ONE * 1.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_power_tween.tween_property(_power, ^"modulate", Color.WHITE, POWER_TIME * 2.0).from(Ink.ICE if now > from else Ink.SHORT).set_ease(Tween.EASE_IN)
+		_power_tween.tween_property(stat, ^"scale", Vector2.ONE, POWER_TIME).from(Vector2.ONE * 1.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_power_shown = now
 
 
@@ -563,7 +563,7 @@ func _sync_preview() -> void:
 
 ## Trascinando sul personaggio (dito o mouse) lo si gira.
 func _on_preview_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT and not get_viewport().gui_is_dragging():   # ci passa sopra con un oggetto: non lo sta girando
 		%Turntable.rotate_y(event.relative.x * TURN_SPEED)
 
 
@@ -646,19 +646,16 @@ func _equip_slot(part: String) -> VBoxContainer:
 	return box
 
 
-## Pillola delle statistiche sotto il personaggio («Difesa 3»): restituisce l'etichetta del valore.
-func _pill(text: String) -> Label:
-	var pill := PanelContainer.new()
-	pill.theme_type_variation = &"Pill"
+## Una statistica sotto il personaggio («Difesa 3»): restituisce l'etichetta del valore.
+func _stat(text: String) -> Label:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 5)
-	pill.add_child(row)
+	row.add_theme_constant_override(&"separation", 8)
 	var label := Label.new()
 	label.text = text
 	label.theme_type_variation = &"DimLabel"
 	row.add_child(label)
 	var value := Label.new()
-	value.theme_type_variation = &"NameLabel"
+	value.theme_type_variation = &"StatLabel"
 	row.add_child(value)
-	%Stats.add_child(pill)
+	%Stats.add_child(row)
 	return value

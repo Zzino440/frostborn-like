@@ -11,19 +11,19 @@ const RICHER := 0.1                    ## argento in più a ogni piano
 const RULES: Array[StringName] = [&"dark", &"blood", &"again", &"fast"]     ## una in più a ogni re
 const KINGS: Array[String] = ["hunter", "smith", "frost", "nameless"]
 const CHOICE := preload("res://game/ui/barrow/depths_choice.tscn")
-const ICONS := "res://assets/third_party/game_icons/%s.svg"
+const ICONS := "res://assets/ui/icons/ui_%s.tres"
 const HELPS: Array = [                 ## nome, icona, statistica → quanto
-	["Pelle di lupo", "wolf_head", {StatModifier.Stat.DEFENSE: 6.0}],
-	["Sangue caldo", "heart_inside", {StatModifier.Stat.MAX_HEALTH: 30.0}],
-	["Mano pesante", "muscle_up", {StatModifier.Stat.WEAPON_DAMAGE: 0.12}],
-	["Passo di volpe", "dodging", {StatModifier.Stat.MOVE_SPEED: 0.08}],
-	["Fame di battaglia", "crossed_axes", {StatModifier.Stat.KILL_HEAL: 6.0}],
-	["Respiro lungo", "campfire", {StatModifier.Stat.HEALING: 0.6}],
-	["Scudo di cenere", "shield_reflect", {StatModifier.Stat.DAMAGE_REDUCTION: 0.05}],
-	["Voce antica", "rune_stone", {StatModifier.Stat.GALDR_HASTE: 0.15}],
+	["Pelle di lupo", "wolf", {StatModifier.Stat.DEFENSE: 6.0}],
+	["Sangue caldo", "heart", {StatModifier.Stat.MAX_HEALTH: 30.0}],
+	["Mano pesante", "fury", {StatModifier.Stat.WEAPON_DAMAGE: 0.12}],
+	["Passo di volpe", "dash", {StatModifier.Stat.MOVE_SPEED: 0.08}],
+	["Fame di battaglia", "axes", {StatModifier.Stat.KILL_HEAL: 6.0}],
+	["Respiro lungo", "fire", {StatModifier.Stat.HEALING: 0.6}],
+	["Scudo di cenere", "shield", {StatModifier.Stat.DAMAGE_REDUCTION: 0.05}],
+	["Voce antica", "runestone", {StatModifier.Stat.GALDR_HASTE: 0.15}],
 	["Filo duro", "rune_sword", {StatModifier.Stat.WEAR_SAVING: 0.4}],
-	["Nome che resta", "scroll_unfurled", {StatModifier.Stat.FAME: 0.25}],
-	["Orso in piedi", "bear_head", {StatModifier.Stat.MAX_HEALTH: 15.0, StatModifier.Stat.DEFENSE: 3.0}],
+	["Nome che resta", "saga", {StatModifier.Stat.FAME: 0.25}],
+	["Orso in piedi", "bear", {StatModifier.Stat.MAX_HEALTH: 15.0, StatModifier.Stat.DEFENSE: 3.0}],
 	["Occhio del corvo", "raven", {StatModifier.Stat.WEAPON_DAMAGE: 0.07, StatModifier.Stat.MOVE_SPEED: 0.04}],
 ]
 

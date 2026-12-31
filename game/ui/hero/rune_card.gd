@@ -66,10 +66,8 @@ func _init() -> void:
 	_carve.button_down.connect(_press)
 	_carve.button_up.connect(_release)
 	_column.add_child(_carve)
-	var ink := StyleBoxFlat.new()
-	ink.bg_color = Color(1.0, 1.0, 1.0, 0.5)
-	ink.set_corner_radius_all(6)
-	_fill.add_theme_stylebox_override(&"panel", ink)
+	_fill.theme_type_variation = &"TintFill"
+	_fill.self_modulate.a = 0.5
 	_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fill.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fill.anchor_right = 0.0

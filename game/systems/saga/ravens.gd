@@ -10,7 +10,7 @@ signal arrived(request: ObjectiveData)          ## un corvo ne ha portata una nu
 signal served(request: ObjectiveData)           ## fatta: il premio è già nello zaino
 
 const DIR := "res://data/requests/"
-const ICON := preload("res://assets/third_party/game_icons/raven.svg")
+const ICON := preload("res://assets/ui/icons/ui_raven.tres")
 const MOST := 3
 const FROM_HEARTH := 2
 

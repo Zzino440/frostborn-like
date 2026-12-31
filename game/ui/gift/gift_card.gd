@@ -43,4 +43,4 @@ func _init(data: GiftData) -> void:
 
 func show_picked(picked: bool) -> void:
 	theme_type_variation = &"SlotSelected" if picked else &"Slot"
-	_icon.modulate = RuneCell.ICE if picked else Color.WHITE
+	_icon.modulate = Ink.ICE if picked else Color.WHITE

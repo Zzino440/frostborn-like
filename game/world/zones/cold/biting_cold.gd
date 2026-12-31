@@ -11,7 +11,7 @@ const FIRE_THAW := 0.05                ## frazione della vita che si scioglie in
 const WARM_ENOUGH := 50.0              ## punti di calore che tengono fuori tutto il gelo dove `cold` è 1 (in proporzione altrove)
 const TICK := 0.5
 const WARN_AT := 0.25                  ## gelo oltre il quale arriva l'avviso, una volta a visita
-const ICON := preload("res://assets/third_party/game_icons/thermometer_cold.svg")
+const ICON := preload("res://assets/ui/icons/ui_cold.tres")
 
 var _player: Node3D
 var _bite := 0.0                       ## frazione della vita gelata in un secondo, senza vestiti caldi

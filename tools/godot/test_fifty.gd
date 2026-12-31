@@ -72,7 +72,7 @@ func _run() -> void:
 	_progress.fame_gained.connect(func(amount: int, reason: String) -> void: paid[reason] = amount)
 	var bar: Node = _main.get_node("Hud").find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.has_method(&"show_target"))[0]
 	bar.show_target(geir.health)
-	_check(bar._name.text == "Geir" and bar._name.self_modulate != Color.WHITE, "sopra la testa c'è scritto Geir, in azzurro")
+	_check(bar._name == "Geir" and bar._tint == bar.NAMED, "sopra la testa c'è scritto Geir, in azzurro")
 	geir.health.damage(1000000.0, Vector3.ZERO)
 	await _frames(3)
 	_check(_fifty.count() == 3 and _saga.tally(&"named", &"Geir") == 1, "caduto Geir sono tre")

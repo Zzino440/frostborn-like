@@ -32,8 +32,8 @@ const RIND := 0.5                      ## via di Hagall, Scorza: quanto passa de
 const RIND_TIME := 10.0
 const SONG_LIFE := 8.0                 ## Fiato
 const STONE_LIFE := 0.25               ## Roccia: sotto questa quota di vita
-const RUNE_ICON := preload("res://assets/third_party/game_icons/rune_stone.svg")
-const FURY_ICON := preload("res://assets/third_party/game_icons/muscle_up.svg")
+const RUNE_ICON := preload("res://assets/ui/icons/ui_runestone.tres")
+const FURY_ICON := preload("res://assets/ui/icons/ui_fury.tres")
 const RIND_SOUND := preload("res://assets/third_party/freesound/fight/shield_block_01.ogg")
 const DEATH_SOUND := preload("res://assets/third_party/freesound/galdr/song_stoneskin.ogg")
 
@@ -166,7 +166,7 @@ func _crack(spared: float) -> void:
 	Burst.spawn(_player.get_parent(), at, {count = 16, color = Color(0.8, 0.9, 0.95, 0.95), size = 0.17, speed = 4.2, seconds = 0.55,
 			fall = -5.0, radius = 0.45})
 	_player.sound_at(RIND_SOUND, at, -2.0)
-	DamageNumber.word(_player.get_parent(), at + Vector3.UP * 1.5, "Scorza −%d" % roundi(spared), RuneCell.ICE)
+	DamageNumber.word(_player.get_parent(), at + Vector3.UP * 1.5, "Scorza −%d" % roundi(spared), Ink.ICE)
 
 
 ## Perthro: una volta a uscita il colpo mortale lascia in piedi (Health.last_stand).
@@ -235,7 +235,7 @@ func dodged() -> void:
 	_dodged = AFTER_DODGE
 	if Progress.has(&"rune_algiz"):
 		_shelter = SHELTER
-		_player.stats.add_buff(&"rune_algiz", "Algiz", _glyph(&"rune_algiz"), [] as Array[StatModifier], SHELTER)
+		_player.stats.add_buff(&"rune_algiz", "Algiz", _glyph(&"rune_algiz"), [] as Array[StatModifier], SHELTER, "", "−40% danno subito")
 	if Progress.has_step(&"tyr_mark"):
 		pass_through(ROLL, true)
 
@@ -290,7 +290,8 @@ func _on_enemy_killed(_data: Resource, _enemy: Node3D) -> void:
 	if Progress.has_step(&"tyr_fury"):
 		_fury = mini(_fury + 1, FURY_MOST) if _player.stats.has_buff(&"tyr_fury") else 1
 		_player.stats.add_buff(&"tyr_fury", "Furia", FURY_ICON,
-				[StatModifier.make(StatModifier.Stat.WEAPON_DAMAGE, FURY * _fury)] as Array[StatModifier], FURY_TIME, "+%d%%" % roundi(FURY * _fury * 100.0))
+				[StatModifier.make(StatModifier.Stat.WEAPON_DAMAGE, FURY * _fury)] as Array[StatModifier], FURY_TIME, "+%d%%" % roundi(FURY * _fury * 100.0),
+				"%s, cresce a ogni nemico abbattuto" % StatModifier.describe(StatModifier.Stat.WEAPON_DAMAGE, FURY * _fury))
 	var life: float = _player.stats.value(StatModifier.Stat.KILL_HEAL) + _extra(&"rune_sowilo", StatModifier.Stat.KILL_HEAL, KILL_LIFE)
 	if life > 0.0 and not _player.dead:
 		_player.cure(life)
