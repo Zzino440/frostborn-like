@@ -245,11 +245,13 @@ func enter_from_edge(player: Node3D) -> void:
 func _enter_tree() -> void:
 	super()
 	Settings.set_underground(true)
+	BarrowLight.cast(1)
 
 
 func _exit_tree() -> void:
 	super()
 	Settings.set_underground(false)
+	BarrowLight.cast(-1)
 	if is_instance_valid(_player):
 		_player.fasting = false
 

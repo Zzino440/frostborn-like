@@ -164,6 +164,7 @@ var _beside := false                   ## è alla distanza del colpo
 var _slip_left := SLIP
 var _girth := 0.35                     ## raggio del corpo (collisione)
 var _call_in := 0.0                    ## secondi al prossimo verso da fermo
+static var always: Material             ## quello che portano addosso anche senza lampo: nei tumuli l'ombra stesa a terra (BarrowLight.cast)
 var _overlay := ShaderMaterial.new()
 var _flash: Tween
 var _recoil := Quaternion.IDENTITY     ## contraccolpo del modello, nello spazio del corpo
@@ -230,6 +231,9 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	_overlay.shader = preload("res://game/world/enemies/hit_glow.gdshader")
+	_overlay.next_pass = always
+	if always:
+		_wear_overlay(null)
 	var players := _model.find_children("*", "AnimationPlayer", true, false)
 	if players.is_empty():   # modello senza clip (draugr): le tracce `%GeneralSkeleton:` partono dalla radice del modello
 		_anim = AnimationPlayer.new()
@@ -1570,7 +1574,7 @@ func warm(holder: Node3D, at: Vector3) -> void:
 ## Il lampo del colpo sta addosso solo mentre si vede: anche trasparente, ridisegnerebbe tutto il nemico a ogni fotogramma.
 func _wear_overlay(material: Material) -> void:
 	for mesh in _model.find_children("*", "MeshInstance3D", true, false):
-		(mesh as MeshInstance3D).material_overlay = material
+		(mesh as MeshInstance3D).material_overlay = material if material else always
 
 
 func _on_damaged(amount: float, from: Vector3) -> void:

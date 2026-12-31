@@ -72,7 +72,7 @@ const PATCH := Vector2(20.0, 12.0)     ## metri di un riquadro della sala di mez
 const CARPET := 7                      ## caselle per lato del tappeto di terra e lastre (tools/blender/barrow_kit/bedrock.py)
 const LOOSE := ["statue", "standing_stone", "carved_post", "weapon_rack", "great_hammer", "king_tusk", "chain_lamp", "chain_hook", "ladle"]     ## alti e staccati dai muri: restano interi come i pilastri (dietro c'è la sagoma del PG)
 const PROUD := 0.2                     ## quanto sporge un muro di pietra grezza (m)
-const GHOSTS: Array[String] = ["ground_", "floor_", "roots_", "banner", "cobweb", "grate", "chain", "torch"]     ## non fermano la luce: la fanno passare, o stanno contro il muro
+const GHOSTS: Array[String] = ["ground_", "floor_", "roots_", "banner", "cobweb", "grate", "chain", "torch", "litter_"]     ## non fermano la luce: la fanno passare, o stanno contro il muro
 const HOOD := 3.25                     ## altezza della roccia che copre una stanza nascosta: appena sopra i suoi muri
 
 @export_multiline var plan := ""
@@ -480,7 +480,7 @@ func _sew(piece: String, place: Transform3D, where: Vector3, turn: float, iron: 
 		mesh = pinned(mesh, Vector2(where.x, STILL))
 	elif piece == "coals":
 		mesh = _hot(mesh)
-	var made := Made.IRON if iron else Made.PROP if BarrowKit.is_prop(piece) else Made.GROUND if piece.begins_with("ground_") or piece.begins_with("floor_") else Made.STONE
+	var made := Made.IRON if iron else Made.PROP if BarrowKit.is_prop(piece) else Made.GROUND if piece.begins_with("ground_") or piece.begins_with("floor_") or piece.begins_with("litter_") else Made.STONE
 	_put(made, mesh, place)
 	if piece == "door_frame":              # vista dall'alto chiuderebbe il passaggio: contano i due stipiti
 		for side: float in [-1.0, 1.0]:
@@ -990,12 +990,13 @@ func _worn(cell: Vector2i, left: float) -> int:
 
 
 ## Acqua ferma in una conca, o ghiaccio dove c'è brina: una macchia di terra che verso il centro è sempre più fonda (UV.x, col meno). Dove
-## finisce l'acqua lo decide la trama (barrow_pool.gdshader), quindi il bordo è frastagliato, mai quello della mesh.
-func add_puddle(where: Vector3) -> void:
+## finisce l'acqua lo decide la trama (barrow_pool.gdshader), quindi il bordo è frastagliato, mai quello della mesh. `deep` sotto 0,35 =
+## solo terra bagnata.
+func add_puddle(where: Vector3, size := 1.0, deep := 1.0) -> void:
 	var chance := RandomNumberGenerator.new()
 	chance.seed = hash([where.snappedf(0.1), cells.size()])
 	var phase := chance.randf() * TAU
-	var wide := Vector2(chance.randf_range(0.85, 1.25), chance.randf_range(0.7, 1.0))
+	var wide := Vector2(chance.randf_range(0.85, 1.25), chance.randf_range(0.7, 1.0)) * size
 	const SIDES := 20
 	const RINGS: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.72, 0.42), Vector2(0.36, 0.85), Vector2(0.0, 1.0)]       # raggio, quanto è fonda
 	_wet.set_normal(Vector3.UP)
@@ -1009,7 +1010,7 @@ func add_puddle(where: Vector3) -> void:
 				var p := (Vector2(cos(a), sin(a)) * wide * far).rotated(phase)
 				corners.append(where + Vector3(p.x, 0.012 if q.y > 0 else -0.02, p.y))
 			for i: int in [0, 1, 2, 0, 2, 3]:
-				_wet.set_uv(Vector2(-RINGS[r + (1 if i > 1 else 0)].y, 0.0))
+				_wet.set_uv(Vector2(-RINGS[r + (1 if i > 1 else 0)].y * deep, 0.0))
 				_wet.add_vertex(corners[i])
 
 

@@ -13,7 +13,7 @@ const LAMP_RANGE := 7.5
 const LAMP_FADE := 1.1                 ## quanto cala con la distanza (`light_energy` di Godot)
 const CHEST := 1.2                     ## da dove si guarda che luce arriva addosso al PG (m)
 const DRAWS := 30.0                    ## al più quante volte al secondo si ridisegna una stanza mentre un suo fuoco cambia
-const EASE := 9.0                      ## quanto in fretta la luce addosso e l'ombra ai piedi raggiungono quelle giuste (1/s)
+const EASE := 9.0                      ## quanto in fretta la luce addosso raggiunge quella giusta (1/s)
 const POUR := 6                        ## punti della mappa in cui si spegne la luce che passa una porta (3 m)
 const HAND := Color(1.0, 0.88, 0.76)   ## quella che porta il PG: quasi bianca, il colore lo mettono i suoi vestiti
 const NO_KING := -100000.0
@@ -21,8 +21,10 @@ const EVERYWHERE := 100000.0
 const HIS_HALL := 12.5                 ## metri dal mezzo della sala del re: più in là, attorno alla sala di mezzo, ci sono le ali
 const AT_WINGS := 0.8                  ## quanto si è vicini al re nelle ali (`BarrowRoom.near_king`)
 const SHADE := preload("res://game/world/barrow/barrow_shade.gdshader")
-const MAX_SHADES := 32
+const MAX_SHADES := 16
 const FEET := 0.85                     ## diametro dell'ombra stretta fra i piedi: senza, chi cammina sembra sospeso
+const CAST := preload("res://game/world/barrow/barrow_cast.gdshader")
+const STEPS := 0.35                    ## metri sopra il pavimento: sulla scala l'ombra del PG non ha dove stendersi
 
 var stirred := Vector2(1.0, 0.0)       ## i fuochi adesso: forza (1 = la loro) e quanto li piega un colpo di vento (`stir`)
 var bakes: Dictionary[BarrowRoom, Bake] = {}
@@ -35,11 +37,13 @@ var _light_tex: ImageTexture
 var _way_tex: ImageTexture
 var _lamps: Array[OmniLight3D] = []
 var _shades := MultiMeshInstance3D.new()
+static var _casts: Array[ShaderMaterial] = []  ## l'ombra vera (barrow_cast.gdshader): quella del PG e quella di tutti gli altri
+static var _casting := 0               ## tumuli nella scena: passando da un piano all'altro per un attimo sono due
 var _wait := 0.0
 var _lamp_at := Vector3.ZERO           # dove va la luce vera dei fuochi, quanto è forte e di che colore
 var _lamp_power := 0.0
 var _lamp_tint := HAND
-var _leans: Dictionary[int, Vector2] = {}      # da che parte va adesso l'ombra di ognuno (per numero di istanza)
+var _flat := -1.0                      ## quanto si vede l'ombra a terra del PG
 var _player: Node3D
 var _cut := 0.0                        # z da cui i pezzi davanti al PG sono dissolti
 var _cut_goal := INF                   # il filo più vicino al PG, dove va a fermarsi
@@ -77,6 +81,20 @@ func _ready() -> void:
 	add_child(_shades)
 
 
+## Chi cammina porta con sé la sua ombra, un passaggio in più delle sue mesh: da quando si entra in un tumulo a quando se ne esce.
+static func cast(more: int) -> void:
+	_casting += more
+	if _casts.is_empty():
+		for i in 2:
+			var material := ShaderMaterial.new()
+			material.shader = CAST
+			material.render_priority = -4      # sul pavimento, sotto foschia e bagliori
+			_casts.append(material)
+	var outline: Material = CharacterModel.XRAY.next_pass
+	outline.next_pass = _casts[0] if _casting > 0 else null
+	Enemy.always = _casts[1] if _casting > 0 else null
+
+
 func _exit_tree() -> void:
 	for task in _tasks:
 		WorkerThreadPool.wait_for_task_completion(task[0])
@@ -95,7 +113,6 @@ func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 		_rooms = rooms.duplicate()
 		_rooms.insert(1, _rooms.pop_back())
 	bakes.clear()
-	_leans.clear()
 	var all: Array[Bake] = []
 	var box := Rect2()
 	for room in _rooms:
@@ -147,10 +164,11 @@ func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 		material.set_shader_parameter(&"light_map", _bake.map)
 		material.set_shader_parameter(&"map_rect", _bake.rect())
 		material.set_shader_parameter(&"king_from", king)
-	for material in BarrowKit.lit():
+	for material: ShaderMaterial in BarrowKit.lit() + _casts:
 		material.set_shader_parameter(&"edge_map", _light_tex)
 		material.set_shader_parameter(&"way_map", _way_tex)
 		material.set_shader_parameter(&"edge_rect", Vector4(place.position.x, place.position.y, 1.0 / place.size.x, 1.0 / place.size.y))
+	for material in BarrowKit.lit():
 		material.set_shader_parameter(&"night", night)
 		material.set_shader_parameter(&"king_at", his)
 		material.set_shader_parameter(&"grow", grow)
@@ -397,7 +415,7 @@ func _process(delta: float) -> void:
 		_finish_tasks()
 	if not is_instance_valid(_player):
 		return
-	_cast_shades(1.0 - exp(-EASE * delta))
+	_set_shades()
 	_follow_cut(delta)
 	_follow_aside(delta)
 	_follow_fires(delta)
@@ -495,36 +513,27 @@ func _move_lamps(delta: float) -> void:
 	lamp.light_energy = lerpf(lamp.light_energy, _lamp_power * stirred.x * float(lamp.get_meta(&"night", 1.0)), ease)
 
 
-## Un'ombra morbida per chi sta in piedi, spinta dalla parte opposta al fuoco: al posto di quelle vere, che ridisegnavano ogni corpo.
-func _cast_shades(ease: float) -> void:
+## Una macchia morbida fra i piedi di ognuno; la sua figura a terra se la porta addosso lui (`cast`).
+func _set_shades() -> void:
 	var mesh := _shades.multimesh
 	var here := _shades.global_transform.affine_inverse()
-	var stands: BarrowRoom = null
-	var at := Vector2(_player.global_position.x, _player.global_position.z)
-	for i in range(_rooms.size() - 1, -1, -1):         # dalla fine: dove due mappe si accavallano vale quella messa sopra
-		if is_instance_valid(_rooms[i]) and bakes[_rooms[i]].area.has_point(at):
-			stands = _rooms[i]
-			break
-	var n := _shade_of(_player, stands, 0, ease, here)
+	_put_shade(0, _player, here)
+	var n := 1
 	for room in _rooms:
 		if is_instance_valid(room) and room.is_visible_in_tree():
 			for enemy in room.enemies:
-				if is_instance_valid(enemy) and enemy.is_visible_in_tree() and n < MAX_SHADES - 1:
-					n = _shade_of(enemy, room, n, ease, here)
+				if is_instance_valid(enemy) and enemy.is_visible_in_tree() and n < MAX_SHADES:
+					_put_shade(n, enemy, here)
+					n += 1
 	mesh.visible_instance_count = n
+	var flat := 1.0 - smoothstep(0.1, STEPS, absf(_player.global_position.y - global_position.y))
+	if flat != _flat:
+		_flat = flat
+		_casts[0].set_shader_parameter(&"strength", flat)
 
 
-func _shade_of(who: Node3D, room: BarrowRoom, n: int, ease: float, here: Transform3D) -> int:
-	var away := bakes[room].away(who.global_position) if room and bakes.has(room) else Vector2.ZERO
-	away = _leans.get(who.get_instance_id(), away).lerp(away, ease)      # gira piano: passando da una stanza all'altra saltava di lato
-	_leans[who.get_instance_id()] = away
-	var long := 1.15 + away.length() * 0.9
-	var ahead := Vector3(away.x, 0.0, away.y) * 0.5
-	var turn := atan2(away.x, away.y) if away.length() > 0.02 else 0.0
-	_shades.multimesh.set_instance_transform(n, here
-			* Transform3D(Basis(Vector3.UP, turn).scaled_local(Vector3(1.0, 1.0, long)), who.global_position + ahead + Vector3.UP * 0.035))
-	_shades.multimesh.set_instance_transform(n + 1, here * Transform3D(Basis.from_scale(Vector3.ONE * FEET), who.global_position + Vector3.UP * 0.04))
-	return n + 2
+func _put_shade(n: int, who: Node3D, here: Transform3D) -> void:
+	_shades.multimesh.set_instance_transform(n, here * Transform3D(Basis.from_scale(Vector3.ONE * FEET), who.global_position + Vector3.UP * 0.04))
 
 
 # --- cottura --------------------------------------------------------------------------------------------------------------------------------

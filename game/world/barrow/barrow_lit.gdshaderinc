@@ -103,7 +103,7 @@ varying mediump vec4 v_dir;            // da che parte sta il fuoco nel mondo ·
 varying mediump vec4 v_mid;
 #endif
 varying mediump vec4 v_tint;           // w quanto manca la luce: lì i solchi della roccia si vedono di più, come nella spaccatura
-varying mediump vec4 v_skin;           // da dove cominciano: x terra, y muschio, z umido · w luce nella fessura
+varying mediump vec3 v_skin;           // da dove cominciano: x terra, y muschio, z umido
 #ifdef FROM_ABOVE
 varying mediump vec3 v_much;           // quanto sono: x muschio, y umido · z terra più o meno chiara
 #else
@@ -240,7 +240,6 @@ void vertex() {
 	v_skin.x = (paint.b * (1.0 - sunk) + 0.07) * 4.17 * seen;             // dove non arriva la luce è tutta roccia: la terra lì veniva più chiara della pietra
 	v_skin.y = ((1.0 - way.a) * 0.75 + up * 0.2 + 0.357 + (his - 1.0) * 0.14) * 3.3;
 	v_skin.z = (way.a - 0.4 + damp * 0.35) * 5.5;
-	v_skin.w = mix(0.9, paint.r, (1.0 - sunk) * seen);
 	v_much.x = min(cover * his, 1.0) * seen;
 	v_much.y = damp * (0.35 + 0.65 * up) * seen;
 	v_much.z = clamp(low * 1.6 - 0.4, 0.0, 1.0);
@@ -252,12 +251,26 @@ void vertex() {
 	mediump float puff = textureLod(mist_tex, drift + TIME * vec2(0.012, 0.007), 1.0).r * textureLod(mist_tex, drift * 1.5 - TIME * vec2(0.016, -0.009), 1.0).g;
 	mediump float haze = clamp(mist * exp(-max(world.y, 0.0) * 3.0) * (1.0 - sunk) * (0.35 + 0.5 * way.a + 0.7 * (1.0 - edge.b)) * puff * 3.2, 0.0, 0.7);
 	v_fog.rgb = mist_color * ((ambient_color * (0.9 * away) + more * 0.5) * shown + v_fire * (lit * 0.5)) * haze;
-	v_fog.w = 1.0 - haze;
+	v_fog.w = 1.0 - haze * seen;                                           // dove non arriva la luce la foschia è nera: copriva la roccia bassa di fasce scure
 #if !defined(FROM_ABOVE) && !defined(ATLAS)
 	v_fog.rgb += ember * 0.7;
 #endif
 	v_fog.rgb = v_fog.rgb * known + bank;
 	v_fog.w *= known;
+
+	// il buio delle fessure toglie la luce dei fuochi, non il grigio della roccia che nessun fuoco raggiunge (`unlit`): lì faceva fasce nere
+	mediump float dark = mix(paint.r, 0.9, sunk);
+#ifndef FROM_ABOVE
+	dark *= mix(1.0, mix(0.55, 1.0, smoothstep(0.0, 0.7, world.y)), (1.0 - up) * foot * (1.0 - sunk));        // il piede è scuro
+#endif
+#if defined(ATLAS) && !defined(BARE)
+	mediump float coal = UV2.x < -500.0 ? 1.0 : 0.0;
+	dark *= 1.0 - 0.9 * coal;
+#endif
+	v_fire *= dark;
+	v_faded *= dark;
+	v_rest *= dark;
+	unlit *= 0.9;
 
 #ifdef FROM_ABOVE
 	v_uv = vec4(world.xz * tile + vec2(paint.g * 3.7, paint.g * 1.9), world.xz * ground_tile);        // ogni lastra pesca un altro pezzo di trama
@@ -265,13 +278,17 @@ void vertex() {
 	v_tint.w = 1.0 - seen;
 	v_rest.rgb += unlit / v_tint.rgb;
 	v_much.z = mix(0.82, 1.16, way.a);
+#ifdef GROUND
+	mediump float heap = clamp((paint.a - 0.5) * 5.0, 0.0, 1.0);          // i detriti: quanto ce n'è addosso lo dice il pezzo (alfa da 0,5 a 0,7, tools/blender/barrow_kit/litter.py)
+	v_skin.y = max(v_skin.y, heap * 2.0 + 2.25);
+	v_much.x = mix(v_much.x, 0.85 * seen, min(heap * 4.0, 1.0));
+#endif
 	v_dir = vec3(dir.x * 0.78, -dir.z * 0.78, 0.42 + 0.78 * max(dot(n, dir), 0.0));
 	v_mid = vec3(middle.x, -middle.z, middle.y);
 #ifdef POOL
 	v_deep = max(-UV.x, 0.0);
 #endif
 #else
-	v_skin.w *= mix(1.0, mix(0.55, 1.0, smoothstep(0.0, 0.7, world.y)), (1.0 - up) * foot * (1.0 - sunk));        // il piede è scuro
 	v_much.w = max(max(smoothstep(0.1, 1.3, world.y), 1.0 - foot), max(sunk, 1.0 - seen));
 	v_skin.y -= max(edge.b, 0.6 - 0.6 * foot) * 1.5;                     // un muro ne prende per tutta l'altezza, quanto il suo piede
 #ifdef ATLAS
@@ -284,10 +301,8 @@ void vertex() {
 	v_dir = vec3(dot(along, dir) * 0.78, dot(above, dir) * 0.78, 0.42 + 0.78 * dot(n, dir));
 	v_mid = vec3(dot(along, middle), dot(above, middle), dot(n, middle));
 #ifndef BARE
-	mediump float coal = UV2.x < -500.0 ? 1.0 : 0.0;
 	mediump float hot = mix(paint.b, (0.3 + 0.7 * paint.g) * clamp(lit * 0.8 - 0.45, 0.0, 1.0) * 2.0, coal);       // un braciere spento non brilla
 	v_ember = vec4(fire * fire * (exposure * (0.85 + 0.2 * sin(TIME * 1.3 + world.x * 0.9 + world.z * 1.7))), hot);      // brace che cova sotto la crosta, più rossa della fiamma, e respira piano
-	v_skin.w *= 1.0 - 0.9 * coal;
 #else
 	v_ember = vec4(0.0);
 #endif
@@ -430,7 +445,7 @@ void fragment() {
 	shine = mix(shine, shine * shine * shine, still);
 	light += ambient_color * (still * 0.35);                              // lontano dai fuochi un velo, o sembra una buca
 #endif
-	mediump vec3 shown = (color * (1.0 - wet * 0.35) * light + back * (shine * shiny)) * v_skin.w;
+	mediump vec3 shown = color * (1.0 - wet * 0.35) * light + back * (shine * shiny);
 #ifdef GROUND
 	if (glitter > 0.0) {                                                  // brina: puntini che si accendono e si spengono camminando
 		vec2 cell = fract(floor(on * 90.0) * vec2(0.1031, 0.1369));

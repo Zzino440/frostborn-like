@@ -266,11 +266,11 @@ void fragment() {
 		float r = length(p);
 		light = v_color * (1.0 - smoothstep(0.15, 1.0, r)) * (0.65 + 0.35 * noise(p * 3.0 + TIME * 0.5));
 	} else if (kind == SHAFT) {
-		// lame parallele che si allargano scendendo e si perdono prima di terra: laggiù resta la chiazza cotta nella pietra
+		// polvere nella luce, non una tenda: larghe velature che si allargano scendendo e si perdono prima di terra (lì resta la chiazza cotta)
 		float x = p.x * (1.25 - 0.25 * p.y);
 		float side = 1.0 - smoothstep(0.0, 1.0, abs(x));
-		float along = smoothstep(1.0, 0.35, p.y) * smoothstep(-1.0, 0.6, p.y);       // più fitto in basso: in cima si scioglie nel buio
-		float rays = 0.3 + 1.0 * noise(vec2(x * 6.0 + v_what.y * 40.0, TIME * 0.05)) + 0.5 * noise(vec2(x * 17.0 - v_what.y * 23.0, TIME * 0.09));
+		float along = smoothstep(1.0, 0.2, p.y) * smoothstep(-1.0, 0.5, p.y);       // più fitto in basso: in cima si scioglie nel buio
+		float rays = 0.25 + 1.15 * noise(vec2(x * 3.4 + v_what.y * 40.0, TIME * 0.05)) + 0.35 * noise(vec2(x * 8.0 - v_what.y * 23.0, p.y * 0.5 + TIME * 0.09));
 		light = v_color * side * along * rays;
 	} else {
 		float r = length(p);
