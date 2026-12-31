@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/environment/trees/pine/tree_pine_stump_model_v01.glb" id="stump"]
+[ext_resource type="PackedScene" path="res://game/world/tree_fir/tree_fir_block.tscn" id="stump"]
 [ext_resource type="PackedScene" path="res://assets/environment/buildings/homestead/build_chopping_block_model_v01.glb" id="splits"]
 [ext_resource type="PackedScene" path="res://assets/items/tools/axe/tool_axe_iron_model_v02.glb" id="axe"]
 

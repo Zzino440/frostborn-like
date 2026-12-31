@@ -28,9 +28,9 @@ extends SceneTree
 const SCENE := "res://game/world/base/base.tscn"
 const DATA_DIR := "res://game/world/base/terrain_data"
 const TREES := {
-	"base": preload("res://game/world/tree_pine/tree_pine.tscn"),
-	"dead": preload("res://game/world/tree_pine/tree_pine_dead.tscn"),
-	"broken": preload("res://game/world/tree_pine/tree_pine_broken.tscn"),
+	"base": preload("res://game/world/tree_fir/tree_fir.tscn"),
+	"dead": preload("res://game/world/tree_fir/tree_fir_dead.tscn"),
+	"broken": preload("res://game/world/tree_fir/tree_fir_broken.tscn"),
 }
 const ROCK := preload("res://game/world/rock/rock.tscn")
 const PICKUP_BRANCH := preload("res://game/world/pickup/pickup_branch.tscn")

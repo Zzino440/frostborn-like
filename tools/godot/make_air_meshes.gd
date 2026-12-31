@@ -1,6 +1,6 @@
 extends SceneTree
 ## Le forme di quello che il vento porta in giro (assets/environment/air/, game/world/ambience/airs/): aghi di pino a coppie, un
-## rametto coi suoi aghi, foglia di quercia, filo d'erba secco, fiocco di cenere. Un metro di lunghezza nel verso X, stese sul piano, pochi triangoli: la misura
+## rametto coi suoi aghi, foglia di quercia e di betulla, stecco, filo d'erba secco, fiocco di cenere. Un metro di lunghezza nel verso X, stese sul piano, pochi triangoli: la misura
 ## vera la dà l'emettitore.
 ## timeout 60 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/make_air_meshes.gd
 
@@ -36,6 +36,22 @@ func _initialize() -> void:
 			_triangle(_rib(here.x), _edge(next, side), _rib(next.x))
 	_triangle(Vector3(-0.12, 0.05, 0.012), _rib(0.12), Vector3(-0.12, 0.05, -0.012))   # picciolo
 	_save("air_leaf_oak_model_v01")
+	_start()                                       # foglia di betulla: un rombo dentellato
+	var teeth: Array[Vector2] = [Vector2(0.14, 0.17), Vector2(0.3, 0.33), Vector2(0.44, 0.3), Vector2(0.62, 0.24), Vector2(0.82, 0.1)]
+	_triangle(Vector3.ZERO, _edge(teeth[0], -1.0), _edge(teeth[0], 1.0))
+	for side in [-1.0, 1.0]:
+		for i in teeth.size():
+			var next := teeth[i + 1] if i + 1 < teeth.size() else Vector2(1.0, 0.0)
+			_triangle(_rib(teeth[i].x), _edge(teeth[i], side), _edge(next, side))
+			_triangle(_rib(teeth[i].x), _edge(next, side), _rib(next.x))
+	_triangle(Vector3(-0.3, 0.05, 0.015), Vector3.ZERO, Vector3(-0.3, 0.05, -0.015))   # picciolo
+	_save("air_leaf_birch_model_v01")
+	_start()                                       # stecco: storto, con due rametti corti
+	_blade(func(t: float) -> Vector3: return Vector3(t, 0.05 * sin(t * 5.0), 0.09 * sin(t * 3.4)), 0.055, 3)
+	for twig: Vector3 in [Vector3(0.3, 0.08, 0.16), Vector3(0.24, 0.04, -0.17)]:
+		var from := Vector3(0.36 if twig.z > 0.0 else 0.62, 0.03, 0.07)
+		_blade(func(t: float) -> Vector3: return from + twig * t, 0.03, 1)
+	_save("air_twig_model_v01")
 	_start()                                       # cenere: scaglia storta, accartocciata
 	var rim: Array[Vector3] = [Vector3(-0.5, 0.12, -0.1), Vector3(-0.16, -0.05, -0.42), Vector3(0.3, 0.1, -0.33), Vector3(0.5, 0.2, 0.08), Vector3(0.12, -0.04, 0.36), Vector3(-0.3, 0.16, 0.3)]
 	for i in rim.size():

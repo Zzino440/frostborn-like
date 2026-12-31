@@ -23,6 +23,8 @@ extends Node
 @export var dust := Color(1.0, 1.0, 1.0, 0.0)  ## polvere, o neve, che corre a terra nelle raffiche; alfa = quanta
 
 const GROUND_SPAN := 96                ## m di lato della mappa delle altezze, un punto al metro (SPAN in veil.gdshader)
+const CLEAR_SIDE := 512                ## punti per lato della mappa che dirada i banchi attorno ai tronchi…
+const CLEAR_REACH := 0.7               ## …entro tanti metri dalla corteccia
 const SNOW_VEIL := Color(0.88, 0.92, 0.97, 0.75)   ## folate della bufera; alfa anche di quelle di polvere
 const SHAKES := Vector2(0.45, 0.25)    ## raffica da cui gli alberi si scrollano (SnowShed.sway), e sotto cui è passata
 const SHAKEN := 6                      ## quanti, i più vicini a dove guarda la camera…
@@ -88,7 +90,7 @@ func _settle_air() -> void:
 
 ## Altezze del terreno per l'aria, una volta per mappa: i banchi di nebbia svaniscono a riva, le folate seguono il suolo, foglie e
 ## aghi ci si posano. `edge` = dove comincia e dove è piena la nebbia ai bordi: i banchi svaniscono anche lì.
-func read_ground(data: Terrain3DData, edge: Vector2) -> void:
+func read_ground(map: Node3D, data: Terrain3DData, edge: Vector2) -> void:
 	var image := Image.create_empty(GROUND_SPAN, GROUND_SPAN, false, Image.FORMAT_RH)
 	for z in GROUND_SPAN:
 		for x in GROUND_SPAN:
@@ -97,11 +99,32 @@ func read_ground(data: Terrain3DData, edge: Vector2) -> void:
 	_heights = ImageTexture.create_from_image(image)
 	if _rain:
 		_rain.read_ground(_heights)
+	var clear := _part(map)
 	for look: ShaderMaterial in [_mist_look, _veils_look]:
 		look.set_shader_parameter(&"ground", _heights)
+		look.set_shader_parameter(&"clear", clear)
 		look.set_shader_parameter(&"edge", edge)
 	for flying in _air.get_children() if _air else []:
 		((flying as GPUParticles3D).process_material as ShaderMaterial).set_shader_parameter(&"ground", _heights)
+
+
+## Un banco di nebbia è un piano: contro un tronco finirebbe in una riga netta. Lì attorno si dirada, di più dal lato della camera,
+## da cui se ne vede il piede.
+func _part(map: Node3D) -> Texture2D:
+	var image := Image.create_empty(CLEAR_SIDE, CLEAR_SIDE, false, Image.FORMAT_R8)
+	image.fill(Color.WHITE)
+	var grain := float(GROUND_SPAN) / CLEAR_SIDE
+	for shape: CollisionShape3D in map.find_children("*", "CollisionShape3D", true, false):
+		var trunk := shape.shape as CylinderShape3D
+		if not trunk or trunk.height < 1.0 or shape.get_parent().is_queued_for_deletion():
+			continue
+		var at := Vector2(shape.global_position.x, shape.global_position.z + 0.1) / grain + Vector2.ONE * CLEAR_SIDE * 0.5
+		var far := (trunk.radius + CLEAR_REACH) / grain
+		for z in range(maxi(floori(at.y - far), 0), mini(ceili(at.y + far), CLEAR_SIDE)):
+			for x in range(maxi(floori(at.x - far), 0), mini(ceili(at.x + far), CLEAR_SIDE)):
+				var gap := at.distance_to(Vector2(x + 0.5, z + 0.5)) * grain - trunk.radius
+				image.set_pixel(x, z, Color(minf(image.get_pixel(x, z).r, smoothstep(0.0, CLEAR_REACH, gap)), 0.0, 0.0))
+	return ImageTexture.create_from_image(image)
 
 
 func _process(delta: float) -> void:

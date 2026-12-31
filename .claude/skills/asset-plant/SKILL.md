@@ -1,6 +1,6 @@
 ---
 name: asset-plant
-description: Crea o rifà una pianta bassa del gioco (cespuglio, arbusto, pianta con bacche o frutti, ginepro, erica, rovo…) nello stile dei cespugli approvati, senza crediti - foglia o rametto scolpiti in 3D Builds, crescita della pianta da script, texture dipinta, modello leggero in Blender, foto di confronto dentro il gioco (asciutto, neve, vento, proporzioni) e, dopo l'ok, al posto di quella vecchia. Usala ogni volta che l'utente dice "fai un cespuglio", "nuova pianta", "rifai il cespuglio", "questa pianta è brutta", "un arbusto con i frutti", "come le bacche", "nello stile del ginepro", "riempiamo il bosco di piante", "la pianta è troppo grande/piccola", anche senza nominare la skill. Per alberi, rocce e oggetti usa asset-3d; per l'erba e la texture del terreno asset-texture.
+description: Crea o rifà una pianta bassa del gioco (cespuglio, arbusto, pianta con bacche o frutti, ginepro, erica, rovo…) nello stile dei cespugli approvati, senza crediti - foglia o rametto scolpiti in 3D Builds, crescita della pianta da script, texture dipinta, modello leggero in Blender, foto di confronto dentro il gioco (asciutto, neve, vento, proporzioni) e, dopo l'ok, al posto di quella vecchia. Usala ogni volta che l'utente dice "fai un cespuglio", "nuova pianta", "rifai il cespuglio", "questa pianta è brutta", "un arbusto con i frutti", "come le bacche", "nello stile del ginepro", "riempiamo il bosco di piante", "la pianta è troppo grande/piccola", anche senza nominare la skill. Per gli alberi usa asset-tree; per rocce e oggetti asset-3d; per l'erba e la texture del terreno asset-texture.
 ---
 
 # asset-plant
@@ -19,7 +19,7 @@ Nata dai due cespugli approvati il 2026-12-24: bacche (`plant_berry_bush` v02) e
 | bacche | 1,12 × 0,65 (scala 0,85) |
 | ginepro | 1,52–1,64 × 0,72 |
 | fibre | 1,45 × 0,90 |
-| PG / giacimento di ferro / pino | 1,85 / 1,04 / ~5 alti |
+| PG / giacimento di ferro / abete | 1,85 / 1,04 / 5,5 alti |
 
 ## 2. Quale strada
 
@@ -34,6 +34,8 @@ Nata dai due cespugli approvati il 2026-12-24: bacche (`plant_berry_bush` v02) e
 **Senza foglie (funghi, radici, zucche…)**: niente 3D Builds e niente crescita. `tools/blender/make_mushrooms.py -- <base|red> <out.glb>` tornisce le forme da un profilo, dipinge la texture e scrive la neve nell'alfa dei vertici; con `--icon` fa i due pezzi per `render_icon.py --prop`. Per una specie nuova: un profilo in `LOOK`, un gruppo in `GROUP`, i colori della texture. Le piante che non si piegano vanno in `STIFF` di `import_vegetation.gd`.
 
 **Erbe a ciuffo (fibre)**: anche qui niente 3D Builds. `tools/blender/make_fiber.py -- <out.glb>`: foglie a nastro opache in più fasci (`TUFTS`), fili chiari che si staccano dai bordi, texture a otto colonne (`FOOT`, `MID`, `TIP`), neve nell'alfa dei vertici. 1.540 triangoli (10–14 per zona).
+
+**Neve sulle carte ritagliate** (`wind_sway_cutout`, dal 2026-12-30): si posa dove l'alfa della texture è piena, a cuscini in mezzo alla foglia, e lascia verdi le punte. Le carte vogliono quindi sagome piene al centro e punte sottili: su una carta quasi vuota la neve non si vede. Le stoffe (`foot` a 0) tengono il velo uguale su tutto.
 
 Tutte e due: un materiale, una texture 512, foglie più grandi del vero (~11 cm), sennò dalla camera di gioco diventano una macchia scura.
 
@@ -60,7 +62,7 @@ Il nome del materiale deve contenere una parola che `import_vegetation.gd` ricon
 1. `preview_model.py` (riga `STATS`: triangoli e misure).
 2. Foto con `tools/godot/godot_bg.sh --path . --resolution 1608x720 --script tools/plants_3dbuilds/compare.gd -- …`:
    - confronto: `--old=res://<scena di oggi>.tscn --new=<cand.glb assoluto> --tint=<r,g,b> --out=<foto>`, una volta così e una con `--atmosphere=snowfall --snow=1`; `--wind=1` per i fotogrammi del vento;
-   - proporzioni: `--lineup=1 --new=<cand.glb> --out=<foto>` (pino, giacimento, fibre, bacche, fungo e PG; stampa le misure).
+   - proporzioni: `--lineup=1 --new=<cand.glb> --out=<foto>` (abete, giacimento, fibre, bacche, fungo e PG; stampa le misure).
    `--tint` è quella che `TINTS` in `import_vegetation.gd` darà al nome del modello.
 3. Guarda **da vicino, anche nella neve**: macchie nere tra le foglie, buchi in cima, verde menta, foglie staccate.
 4. Candidati, foto e `params.txt` (comandi e seed) in `art/_inbox/<id>_3dbuilds/`. Mostra le foto con `SendUserFile`, di' i difetti che vedi, aspetta l'ok esplicito.

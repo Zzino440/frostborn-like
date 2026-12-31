@@ -20,6 +20,7 @@ const GRID := 9                  ## riquadri per lato: attorno al PG ce ne sono 
 const TEXEL := TILE / SIDE
 const LOOKS := 3                 ## varianti di ogni timbro
 const TIP := 9                   ## variante che chiude un solco davanti (gli altri pezzi sono aperti ai due capi)
+const BOUGH := 0.66              ## mezza lunghezza (m) di un ramo stampato
 const PER_TILE := 200            ## segni tenuti per riquadro: oltre, i più vecchi sono comunque coperti
 const LEAST_SNOW := 0.12         ## neve mostrata da cui le orme si vedono
 const FILL := 32.0               ## la neve che cade riempie un segno in tanti scatti d'orologio (uguale nello shader)…
@@ -41,7 +42,7 @@ const SHAPES := {
 	Kind.BODY: {half = Vector2(0.1, 0.55), r = 0.3, deep = 0.55, rim = 0.3, wide = 0.16, wall = 0.16, turns = 8, tread = 1.0, weight = 0.9},
 	Kind.FURROW: {half = Vector2(0.0, 0.2), r = 0.27, deep = 0.5, rim = 0.4, wide = 0.15, wall = 0.12, open = true, turns = 16, tread = 0.6, weight = 0.5},
 	Kind.TRUNK: {half = Vector2(0.0, 0.3), r = 0.17, deep = 1.0, rim = 0.45, wide = 0.14, wall = 0.08, open = true, turns = 16, tread = 0.6, weight = 0.8},
-	Kind.BRANCH: {half = Vector2(0.0, 0.34), r = 0.05, deep = 0.75, rim = 0.3, wide = 0.08, wall = 0.05, vary = 0.35, turns = 16, tread = 0.4, weight = 0.4},
+	Kind.BRANCH: {bough = true, turns = 16, tread = 0.4, weight = 0.4},   # ha la sua forma: `_press_bough`
 	Kind.HEAP: {half = Vector2(0.02, 0.02), r = 0.15, deep = -0.8, rim = 0.0, wide = 0.12, wall = 0.2, vary = 0.4, turns = 1, tread = 0.0, weight = 0.0},
 }
 
@@ -367,7 +368,7 @@ static func _make(shape: Dictionary, turn: int, look: int) -> Stamp:
 	if shape.has("vary"):
 		var grown: float = 1.0 + shape.vary * (look - 1)
 		shape = shape.merged({half = shape.half * grown, r = shape.r * grown}, true)
-	var reach: float = Vector2(shape.half).length() + shape.r + shape.wide
+	var reach: float = BOUGH + 0.2 if shape.has("bough") else Vector2(shape.half).length() + shape.r + shape.wide
 	var n := ceili(reach / TEXEL) * 2 + 1
 	var ahead := Vector2(sin(yaw), cos(yaw))
 	var aside := Vector2(ahead.y, -ahead.x)
@@ -380,6 +381,11 @@ static func _make(shape: Dictionary, turn: int, look: int) -> Stamp:
 		for x in side:
 			var p := Vector2(x - side / 2, y - side / 2) * TEXEL
 			var q := Vector2(p.dot(aside), p.dot(ahead))
+			if shape.has("bough"):
+				var pressed := _press_bough(q, look)
+				high[y * side + x] = pressed.x
+				inside[y * side + x] = int(pressed.y)
+				continue
 			var rough: float = sin(q.x * 3.5 / shape.r + look * 2.1) * sin(q.y * 2.8 / shape.r + look * 4.7) * minf(shape.r * 0.22, 0.03)
 			var d: float = absf(q.x) - shape.half.x
 			if not shape.has("open"):
@@ -412,3 +418,30 @@ static func _make(shape: Dictionary, turn: int, look: int) -> Stamp:
 	stamp.image = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, bytes)
 	stamp.mask = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, cover)
 	return stamp
+
+
+## Un ramo posato: asse incurvato e getti inclinati in avanti, più corti verso la punta. Altezza del punto `q` (di lato, lungo il
+## ramo) e 1 se il segno arriva fin lì.
+static func _press_bough(q: Vector2, look: int) -> Vector2:
+	const STEP := 0.135                    # fra un getto e l'altro
+	q.x += 0.08 * sin(q.y * 2.4 + look * 2.0)
+	var out := absf(q.x)
+	var d := maxf(out - lerpf(0.034, 0.012, clampf(q.y / BOUGH * 0.5 + 0.5, 0.0, 1.0)), absf(q.y) - BOUGH)
+	var half_step := 0.5 if q.x > 0.0 else 0.0
+	var base := q.y - out * (0.62 + 0.55 * out)          # da dove parte il getto che passa di qui: si piega in avanti
+	var k := roundf((base + BOUGH) / STEP - half_step)
+	var from := (k + half_step) * STEP / (2.0 * BOUGH)   # 0 all'attacco del ramo, 1 in punta
+	var press := 1.0
+	var spread := 0.0
+	if from > 0.1 and from < 1.0:
+		var dice := absf(fmod(sin(k * 12.99 + half_step * 78.2 + look * 37.7) * 43758.5, 1.0))
+		var long := 0.44 * pow(1.0 - from, 0.7) * smoothstep(0.02, 0.3, from) * (0.45 + 0.75 * dice)
+		var twig := maxf(absf(base + BOUGH - (k + half_step) * STEP - (dice - 0.5) * 0.045) * 0.78 - lerpf(0.026, 0.010, clampf(out / long, 0.0, 1.0)), out - long)
+		if twig < d:
+			press = lerpf(0.35, 1.0, fmod(dice * 7.3, 1.0))   # non tutti toccano terra allo stesso modo
+		d = minf(d, twig)
+		spread = 1.0 - smoothstep(long * 0.5, long * 1.05, out)
+	var floor_part := 1.0 - smoothstep(-0.028, 0.024, d)
+	var rim := (d - 0.034) / 0.024
+	var high := -lerpf(0.66, 0.38, clampf(out / 0.35, 0.0, 1.0)) * press * floor_part - 0.10 * spread * (1.0 - floor_part) + 0.08 * press * exp(-rim * rim) * (1.0 - floor_part)
+	return Vector2(high, 1.0 if d < 0.07 or spread > 0.0 else 0.0)

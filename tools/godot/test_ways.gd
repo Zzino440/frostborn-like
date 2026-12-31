@@ -236,8 +236,8 @@ func _freyr() -> void:
 
 	for count in [4, 5]:
 		_walk(0, count)
-		_check(_blows_for("res://game/world/tree_pine/tree_pine.tscn", "res://data/items/tools/tool_axe_base.tres") == [8 - count, 4, 4],
-				"Colpo giusto: con %d rune un pino cade in %d colpi, con tutta la sua legna" % [count, 8 - count])
+		_check(_blows_for("res://game/world/tree_fir/tree_fir.tscn", "res://data/items/tools/tool_axe_base.tres") == [8 - count, 4, 4],
+				"Colpo giusto: con %d rune un albero cade in %d colpi, con tutta la sua legna" % [count, 8 - count])
 
 	var food_before := _foods()
 	_walk(0, 8)

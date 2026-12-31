@@ -14,6 +14,7 @@ signal exit_reached
 const TERRAIN_SHADER := preload("res://game/world/terrain/terrain_light.gdshader")
 const GROUND_DRIFT := preload("res://assets/environment/ground/snow/ground_drift_v01.png")
 const SNOW_DETAIL := preload("res://assets/environment/ground/snow/ground_snow_base_detail_v01.png")
+const CrownLitter := preload("res://game/world/terrain/crown_litter.gd")
 
 @export var persistent := false
 @export var map_id := &"base"
@@ -70,11 +71,12 @@ func _exit_tree() -> void:
 ## La neve attorno agli oggetti e quello che cresce a terra, quando sono tutti al loro posto.
 func lay_snow() -> void:
 	if terrain:
+		CrownLitter.paint(self, terrain.data)
 		SnowLay.paint(self, terrain.data, $MapEdge.fog_full)
 		GroundMaps.give(terrain)
 		add_child(TerrainPlants.new(terrain))
 		add_child(GroundCover.new(self))
-		$Ambience/Wind.read_ground(terrain.data, Vector2($MapEdge.fog_start, $MapEdge.fog_full))
+		$Ambience/Wind.read_ground(self, terrain.data, Vector2($MapEdge.fog_start, $MapEdge.fog_full))
 		if shafts > 0:
 			add_child(SunShafts.new(self, shafts))
 

@@ -285,9 +285,9 @@ func _shouts() -> Array:
 	return free
 
 
-## Sessanta pini intatti, un gesto a ognuno: ogni quanti il gesto li butta giù interi, con quanta legna e quanta usura.
+## Sessanta alberi intatti, un gesto a ognuno: ogni quanti il gesto li butta giù interi, con quanta legna e quanta usura.
 func _fell(out: Dictionary) -> void:
-	var scene: PackedScene = load("res://game/world/tree_pine/tree_pine.tscn")
+	var scene: PackedScene = load("res://game/world/tree_fir/tree_fir.tscn")
 	var axe: Resource = load("res://data/items/tools/tool_axe_base.tres")
 	_player._to_full.clear()
 	out.gaps = []

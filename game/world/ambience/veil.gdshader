@@ -11,6 +11,7 @@ uniform vec2 stretch = vec2(1.0);        // lungo il vento, di traverso
 uniform sampler2D puff : hint_default_white, filter_linear_mipmap, repeat_disable;
 
 uniform sampler2D ground : hint_default_black, filter_linear, repeat_disable;   // altezza del terreno (Wind.read_ground)
+uniform sampler2D clear : hint_default_white, filter_linear, repeat_disable;    // si dirada davanti ai tronchi (Wind._part)
 uniform float follow = 0.0;              // 1 = segue il terreno
 uniform vec2 edge = vec2(1000.0, 1001.0);   // la nebbia ai bordi (MapEdge): dove comincia e dove è piena. Lì il suolo è lei
 const float BANK = 2.2;                  // m, quanto è alta al massimo (fog_bank.gdshaderinc)
@@ -18,6 +19,8 @@ const float SPAN = 96.0;                 // m di lato della mappa delle altezze
 // Ogni forma di `puff` riempie meno di metà del suo riquadro: la mesh si stringe nell'ovale che la contiene (centro e raggi, riquadro da
 // -1 a 1), così il telefono non mescola angoli vuoti. Cambiata la texture, si rimisurano.
 const vec4 OVALS[4] = vec4[4](vec4(0.12, 0.02, 0.85, 0.83), vec4(-0.12, 0.09, 0.97, 0.83), vec4(-0.10, -0.01, 0.97, 1.0), vec4(0.0, 0.10, 0.81, 1.02));
+
+varying vec2 v_spot;
 
 void vertex() {
 	vec2 q = VERTEX.xz * 2.0;
@@ -33,6 +36,7 @@ void vertex() {
 	float above = at.y - soil;
 	at.y = max(at.y, soil + 0.05);
 	VERTEX = at;
+	v_spot = at.xz / SPAN + 0.5;
 	MODELVIEW_MATRIX = VIEW_MATRIX;
 	UV = q * 0.25 + 0.25 + vec2(float(INSTANCE_ID % 2), float((INSTANCE_ID / 2) % 2)) * 0.5;
 	COLOR.a *= strength * tint.a * smoothstep(0.02, 0.75, above);      // a riva niente: mai un taglio netto
@@ -40,5 +44,5 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = tint.rgb * air_tint;
-	ALPHA = COLOR.a * texture(puff, UV).r;
+	ALPHA = COLOR.a * texture(puff, UV).r * texture(clear, v_spot).r;
 }

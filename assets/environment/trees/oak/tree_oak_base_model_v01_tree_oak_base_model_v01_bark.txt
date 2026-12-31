@@ -1,0 +1,2 @@
+origine: corteccia della quercia di prima (quella del pino v02 scurita), 512x512; la quercia e il suo ceppo sono stati tolti il 2026-12-31 (storia di git)
+da non togliere: la usa l'ingresso della cripta del Bosco cupo (assets/environment/crypt/dark_wood/crypt_mouth_dark_wood_bark.tres) e la legge tools/props_3dbuilds/paint_single.py

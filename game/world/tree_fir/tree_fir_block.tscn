@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/trees/fir/tree_fir_block_model_v01.glb" id="1"]
+
+[node name="Block" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="TreeFir" parent="Model"]
+instance_shader_parameters/wind_weight = 0.0
+instance_shader_parameters/cut_new = 0.55

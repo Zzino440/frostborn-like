@@ -8,7 +8,7 @@ extends SceneTree
 const SAVE := "user://test_gather_walk/character.json"
 const BRANCH := "res://game/world/pickup/pickup_branch.tscn"
 const STONE := "res://game/world/pickup/pickup_stone.tscn"
-const TREE := "res://game/world/tree_pine/tree_pine.tscn"
+const TREE := "res://game/world/tree_fir/tree_fir.tscn"
 
 var _fails := 0
 var _main: Node

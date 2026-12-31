@@ -22,21 +22,26 @@ func _snow() -> void:
 	root.add_child(map)
 	await process_frame
 	var data: Terrain3DData = map.terrain.data
-	var pines: Array[Node] = map.find_children("*", "StaticBody3D", true, false).filter(func(b: Node) -> bool: return b.scene_file_path.ends_with("tree_pine.tscn"))
+	var firs: Array[Node] = map.find_children("*", "StaticBody3D", true, false).filter(func(b: Node) -> bool: return b.scene_file_path.ends_with("tree_fir.tscn"))
 	var rocks: Array[Node] = map.find_children("Rock*", "StaticBody3D", true, false)
-	var gone: Node3D = pines.pop_back()
+	var gone: Node3D = firs.pop_back()
 	var stood := gone.global_position
 	gone.queue_free()
 	map.lay_snow()
 	var under := 0.0
-	for pine: Node3D in pines:
-		under += data.get_roughness(pine.global_position) / pines.size()
+	var against := 0.0
+	for fir: Node3D in firs:
+		var bare := 1.0                    # il punto più spoglio attorno: dall'altro lato può esserci il cumulo di una roccia
+		for i in 8:
+			bare = minf(bare, data.get_roughness(fir.global_position + Vector3(1.4, 0.0, 0.0).rotated(Vector3.UP, i * TAU / 8.0)))
+		under += bare / firs.size()
+		against += data.get_roughness(fir.global_position) / firs.size()
 	var beside := 0.0
 	for rock: Node3D in rocks:
 		beside += data.get_roughness(rock.global_position + Vector3(1.2, 0.0, 0.4)) / rocks.size()
-	_check(under < 0.4, "sotto i pini poca neve (%.2f)" % under)
+	_check(under < 0.4 and against > under + 0.1, "sotto gli abeti poca neve (%.2f), ammucchiata contro il tronco (%.2f)" % [under, against])
 	_check(beside > 0.6, "contro le rocce un cumulo (%.2f)" % beside)
-	_check(data.get_roughness(stood) > 0.4, "un pino già tagliato non lascia il cerchio spoglio (%.2f)" % data.get_roughness(stood))
+	_check(data.get_roughness(stood) > 0.4, "un albero già tagliato non lascia il cerchio spoglio (%.2f)" % data.get_roughness(stood))
 	var cut := 0.0
 	for along in range(-34, 35):   # confini fra le regioni del terreno: due valori diversi fanno un taglio dritto
 		cut = maxf(cut, absf(data.get_color(Vector3(-1, 0, along)).g - data.get_color(Vector3(0, 0, along)).g))

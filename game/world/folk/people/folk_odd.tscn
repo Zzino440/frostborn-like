@@ -13,7 +13,7 @@
 [ext_resource type="Resource" path="res://data/items/wear/wear_trousers_studded.tres" id="wear2"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_boots_studded.tres" id="wear3"]
 [ext_resource type="PackedScene" path="res://game/world/folk/people/smith_hammer.tscn" id="tool"]
-[ext_resource type="PackedScene" path="res://assets/environment/trees/pine/tree_pine_stump_model_v01.glb" id="stump"]
+[ext_resource type="PackedScene" path="res://game/world/tree_fir/tree_fir_block.tscn" id="stump"]
 [ext_resource type="PackedScene" path="res://assets/items/tools/axe/tool_axe_iron_model_v02.glb" id="axe"]
 [ext_resource type="PackedScene" path="res://assets/items/tools/pickaxe/tool_pickaxe_iron_model_v02.glb" id="pick"]
 

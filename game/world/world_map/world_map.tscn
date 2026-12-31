@@ -39,7 +39,7 @@
 [ext_resource type="Script" path="res://game/world/fire/fire.gd" id="fire"]
 [ext_resource type="Material" path="res://assets/environment/buildings/wall/build_wood_log.tres" id="log_mat"]
 [ext_resource type="Material" path="res://assets/environment/buildings/wall/build_wattle_straw.tres" id="straw_mat"]
-[ext_resource type="PackedScene" path="res://assets/environment/landmarks/old_pine/landmark_old_pine_model_v01.glb" id="old_pine"]
+[ext_resource type="PackedScene" path="res://assets/environment/landmarks/old_pine/landmark_old_pine_model_v02.glb" id="old_pine"]
 [ext_resource type="PackedScene" path="res://assets/environment/landmarks/colossus/landmark_colossus_model_v01.glb" id="colossus"]
 [ext_resource type="PackedScene" path="res://assets/environment/landmarks/giant_bones/landmark_giant_bones_model_v01.glb" id="giant_bones"]
 [ext_resource type="PackedScene" path="res://assets/environment/landmarks/longship/landmark_longship_model_v01.glb" id="longship"]
@@ -227,7 +227,7 @@ place = ExtResource("6")
 label_height = 2.8
 
 [node name="Landmark" parent="Places/PineForest" instance=ExtResource("old_pine")]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, -0, 0, 0.5, -0.2, 0, 0.1)
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, -0, 0, 0.5, -0.2, -0.08, 0.1)
 
 [node name="StoneField" type="Node3D" parent="Places"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.2, -6)

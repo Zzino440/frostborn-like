@@ -153,11 +153,6 @@ func _sources(place: Resource) -> Dictionary:
 					node.free()
 				elif thing is ItemData and str(property.name).begins_with("chest"):
 					out[thing.id] = [0, 0]
-		if &"TREES" in props:
-			for scene: PackedScene in props.TREES:
-				var tree: Node = scene.instantiate()
-				_scan(tree, out)
-				tree.free()
 		if &"rocks" in props and props.rocks > 0:
 			var rock: Node = load("res://game/world/rock/rock.tscn").instantiate()
 			_scan(rock, out)

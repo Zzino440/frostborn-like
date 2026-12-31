@@ -44,7 +44,7 @@ func _run() -> void:
 			map.free()
 		_totals(path.get_file())
 	await _test_takeoff()
-	for path in ["res://game/world/tree_pine/tree_pine_log.tscn", "res://game/world/ruins/ruin_planks.tscn"]:
+	for path in ["res://game/world/tree_fir/tree_fir_log.tscn", "res://game/world/ruins/ruin_planks.tscn"]:
 		var n: Node = load(path).instantiate()
 		_check(n is StaticBody3D and n.get_children().any(func(c): return c is CollisionShape3D), "%s senza collisione" % path.get_file())
 		n.free()
@@ -116,7 +116,8 @@ func _decor(map: Node3D, path: String, i: int) -> void:
 		var p := n.position
 		_check(absf(p.x) <= props.half + 0.01 and absf(p.z) <= props.half + 0.01, "giro %d: %s fuori zona" % [i, n.name])
 		_check(_flat(p - spawn) >= props.spawn_clear + r - 0.01, "giro %d: %s sull'arrivo" % [i, n.name])
-		_check(p.y - Ground.height(data, p) < -0.03 and p.y - Ground.height(data, p) > -0.5, "giro %d: %s staccato da terra" % [i, n.name])   # affondato di più sui terreni curvi (test_ground.gd)
+		if not &"under" in n:   # un tronco steso si poggia sulle gobbe: lo misura test_ground.gd
+			_check(p.y - Ground.height(data, p) < -0.03 and p.y - Ground.height(data, p) > -0.5, "giro %d: %s staccato da terra" % [i, n.name])   # affondato di più sui terreni curvi (test_ground.gd)
 		for t: Node3D in props.get_node("Trees").get_children():
 			_check(_flat(t.position - p) >= 0.5 + r - 0.01, "giro %d: %s nel tronco di %s" % [i, n.name, t.name])
 		for t: Node3D in props.get_node("Rocks").get_children():

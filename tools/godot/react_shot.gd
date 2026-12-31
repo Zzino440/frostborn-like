@@ -1,6 +1,6 @@
 ## Il mondo che reagisce, in foto dal gioco vero (docs/world.md → «Segni a terra»). Non tocca il salvataggio.
 ##   timeout 120 tools/godot/godot_bg.sh --path . --resolution 1608x720 --script tools/godot/react_shot.gd -- --place=iron_peaks --out=C:/cartella --do=walk
-## --do=walk (cammina, corre, rotola), tree (colpisce e abbatte il pino più vicino), kill (abbatte i nemici più vicini, `--who=wolf`),
+## --do=walk (cammina, corre, rotola), tree (colpisce e abbatte l'abete più vicino), kill (abbatte i nemici più vicini, `--who=wolf`),
 ## grass (cammina fra le felci), idle (fermo: neve addosso, fiato). In più: --atmosphere=…, --snow=0–1, --seed=N, --name=prefisso, --quality=0|1|2, --zoom=metri,
 ## --calm (senza nemici).
 extends SceneTree
@@ -105,7 +105,7 @@ func _walk() -> void:
 func _tree() -> void:
 	var best: Node3D = null
 	for node: Node3D in map.find_children("*", "ResourceNode", true, false):
-		if node.falls and "tree_pine.tscn" in node.scene_file_path and node.global_position.length() < 26.0 \
+		if node.falls and "tree_fir.tscn" in node.scene_file_path and node.global_position.length() < 26.0 \
 				and (best == null or _crowd(node) < _crowd(best)):
 			best = node
 	var at := best.global_position
@@ -113,20 +113,20 @@ func _tree() -> void:
 	for enemy in get_nodes_in_group(&"enemies"):
 		enemy.set_physics_process(false)
 	await _wait(40)
-	await _shot("pino_prima")
+	await _shot("albero_prima")
 	best.hit(player.global_position)
 	await _wait(14)
-	await _shot("pino_colpo")
+	await _shot("albero_colpo")
 	await _wait(50)
 	best.hit(player.global_position)
 	await _wait(70)
-	await _shot("pino_due")
+	await _shot("albero_due")
 	best.hits = 1
 	best.hit(player.global_position)
 	await _wait(150)
-	await _shot("pino_cade")
+	await _shot("albero_cade")
 	await _wait(150)
-	await _shot("pino_dopo")
+	await _shot("albero_dopo")
 
 
 ## Nei tumuli: un nemico per tipo, stanza dopo stanza, abbattuto e fotografato (--place=barrow_nameless --who=king).

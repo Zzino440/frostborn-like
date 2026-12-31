@@ -1610,7 +1610,7 @@ func _sources(place: Resource) -> Dictionary:
 					node.free()
 				elif thing is Resource and &"tool_family" in thing and str(property.name).begins_with("chest"):
 					out[thing.id] = [0, 0]
-		var always: Array = ["res://game/world/pickup/pickup_branch.tscn", "res://game/world/pickup/pickup_stone.tscn", "res://game/world/tree_pine/tree_pine.tscn"]
+		var always: Array = ["res://game/world/pickup/pickup_branch.tscn", "res://game/world/pickup/pickup_stone.tscn", "res://game/world/tree_fir/tree_fir.tscn"]
 		if &"rocks" in props and props.rocks > 0:
 			always.append("res://game/world/rock/rock.tscn")
 		for path: String in always:
