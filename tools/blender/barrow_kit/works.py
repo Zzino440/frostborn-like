@@ -39,14 +39,14 @@ def ring_door():
         m = Matrix.Translation((math.cos(a) * (R + 0.25), 0.0, R + 0.02 + math.sin(a) * (R + 0.25))) @ Matrix.Rotation(-a, 4, "Y")
         p.block((0, 0, 0), (0.46, 0.66 + 0.1 * (i % 2), math.pi * (R + 0.26) / stones - 0.012), matrix=m, tint=0.65 + 0.35 * (i % 2), bevel=0.05, jitter=0.018)
     for side in (-1, 1):
-        p.rock((side * (R + 0.28), 0.02, 0.66), (0.54, 0.76, 1.4), cuts=2, rough=0.045, square=0.9, tint=0.85)
+        p.chunk((side * (R + 0.28), 0.02, 0.66), (0.56, 0.78, 1.42), planes=9, bite=0.18, square=0.66, tint=0.85, flat=(Vector((-side, 0, 0)),), ground=-0.04)
         x0, x1 = sorted((side * 3, side * (R + 0.42)))
         masonry(p, x0, x1, 0, WALL_H + 0.45, y=0.1)
-        foot(p, x0, x1, 0.1, n=3)
+        foot(p, x0, x1, 0.1)
         for a, wide in ((22, 0.55), (45, 0.7), (67, 0.6)):         # fra l'arco tondo e il muro dritto
             a = math.radians(a)
-            p.rock((side * math.cos(a) * (R + 0.58), 0.26, R + math.sin(a) * (R + 0.58)), (wide, 0.5, wide * 0.95), cuts=2, rough=0.05, square=0.8, rot=side * 0.2, tint=0.5, light=0.75)
-    p.rock((0, 0.12, 2 * R + 0.74), (3.5, 0.62, 0.46), cuts=3, rough=0.04, square=0.9, tint=0.9)
+            p.chunk((side * math.cos(a) * (R + 0.58), 0.26, R + math.sin(a) * (R + 0.58)), (wide * 1.05, 0.52, wide), planes=8, bite=0.2, square=0.55, rot=side * 0.2, tint=0.5, light=0.75, keep=SEEN)
+    p.chunk((0, 0.12, 2 * R + 0.74), (3.5, 0.64, 0.5), planes=10, bite=0.2, square=0.6, worn=0.1, tint=0.9, keep=SEEN)
     crest(p, -3, 3, WALL_H + 0.45, 1.7, 0.1, cols=10)
     p.done()
     ring("ring_outer", 0.94, R - 0.01, 0.16, 0.75)
@@ -72,11 +72,20 @@ def fire():
             p.lathe([(0.03, 0.0), (0.001, 0.03)], 4, plain(1.0, 1.0), matrix=place((-1.0 + 0.25 * i, -0.06, z), rx=math.radians(90)))
     p.done(shade=0.8, reach=0.2)
 
-    p = Piece("brazier", 0.5)                    # piede di pietra, coppa larga col labbro sbrecciato
-    p.rock((0, 0, 0.09), (0.7, 0.7, 0.24), cuts=1, rough=0.05, square=0.8, tint=0.25)
-    p.lathe([(0.23, 0.16), (0.16, 0.3), (0.15, 0.52), (0.26, 0.66), (0.42, 0.76), (0.47, 0.9), (0.4, 0.94), (0.33, 0.85), (0.001, 0.83)], 12,
-            lambda c, n: (0.95 if math.hypot(c.x, c.y) > 0.36 or c.z < 0.8 else 0.35, 0.3, 0.0), wobble=0.03)
-    p.done()
+    # braciere: un masso scavato a scodella sopra un altro che fa da piede. Bocca e altezza del fuoco sono quelle di sempre (0,83 dentro)
+    p = Piece("brazier", 0.5)
+    p.chunk((0.02, 0.0, 0.2), (0.86, 0.8, 0.5), planes=9, bite=0.24, square=0.5, tint=0.25, ground=-0.04)
+    n = 10
+    ways = [rng.uniform(0.93, 1.07) for _ in range(n)]
+    worn = [rng.uniform(-0.045, 0.015) for _ in range(n)]
+    def bowl(r, z, lip=0.0, even=0.0):
+        return [Vector((math.cos(i / n * TAU) * r * (ways[i] + (1 - ways[i]) * even), math.sin(i / n * TAU) * r * (ways[i] + (1 - ways[i]) * even), z + worn[i] * lip)) for i in range(n)]
+    p.loft([bowl(0.3, 0.38), bowl(0.42, 0.52), bowl(0.485, 0.72), bowl(0.47, 0.9, 0.6), bowl(0.42, 0.95, 1.0, 0.5), bowl(0.345, 0.93, 0.6, 1.0), bowl(0.3, 0.83, 0.0, 1.0), [Vector((0, 0, 0.82))] * n],
+           lambda c, nn: (1.0 if math.hypot(c.x, c.y) > 0.36 or c.z < 0.8 else 0.3, 0.6, 0.0))
+    for a, s in ((2.2, 0.22), (5.0, 0.17)):
+        p.rock((math.cos(a) * 0.5, math.sin(a) * 0.5, s * 0.18), (s * 1.4, s, s * 0.8), cuts=0, rough=0.15, rot=a, keep=SEEN + (BACK,))
+    p.berm(around(0.38), 0.16, 0.13)
+    p.done(sharp=0.8)
     p = Piece("coals", 0.5, atlas=True, ground=False)
     for i in range(13):
         a, r = i * 2.4, 0.3 * math.sqrt((i + 0.5) / 13)

@@ -92,8 +92,8 @@ def masonry(p, x0, x1, z0=0.0, z1=WALL_H, y=0.0, base=True, size=0.42, holes=())
             if x1 - x - w < 0.5:
                 w = x1 - x
             h = rng.uniform(0.62, 0.98)
-            p.rock((x + w / 2, y + 0.18, h / 2 - 0.06), (w * 1.1, rng.uniform(0.5, 0.62), h + 0.12), cuts=2, rough=0.1, square=0.4, keep=FACE,
-                   earth=rng.choice((0, 0, 0.25)))
+            p.chunk((x + w / 2, y + 0.18, h / 2 - 0.06), (w * 1.12, rng.uniform(0.52, 0.66), h + 0.12), planes=10, bite=0.26, square=0.45, worn=0.16, keep=FACE, ground=-0.04,
+                    earth=rng.choice((0, 0, 0.25)))
             x += w
         z = z0 + 0.55
     strips = [(x0, x1, z, z1)] if not holes else []
@@ -115,16 +115,28 @@ def masonry(p, x0, x1, z0=0.0, z1=WALL_H, y=0.0, base=True, size=0.42, holes=())
         p.grid([[Vector((x0, y + d, z)), Vector((x1, y + d, z))] for z, d in rows], plain(0.72, 0.3, 0.9))
 
 
-def foot(p, x0, x1, y=0.0, n=6):
-    """Terra e schegge ai piedi del muro: il pavimento non finisce con un taglio."""
-    near, far = [], []
+def foot(p, x0, x1, y=0.0, stones=1.6):
+    """Il piede del muro non è una riga: terra ammucchiata a lingue, qui alta un palmo e lì niente, e sassi mezzi sepolti che ne escono
+    (`stones` = quanti al metro). Ai due capi è sempre uguale: i pezzi accanto combaciano."""
+    wide = x1 - x0
+    n = max(3, round(wide * 3.5))
+    a, b, c = (rng.uniform(0, TAU) for _ in range(3))
+    far, half, near = [], [], []
     for i in range(n + 1):
-        x = x0 + (x1 - x0) * i / n
-        d = 0.23 + (0.09 * math.sin(i * 2.3 + x0 * 5) + rng.uniform(-0.04, 0.07) if 0 < i < n else 0.0)
-        far.append(Vector((x, y - d, -0.03)))
-        near.append(Vector((x, y + 0.05, 0.13)))
-    half = [a.lerp(b, 0.5) + UP * 0.012 for a, b in zip(far, near)]
+        t = i / n
+        free = min(1.0, min(t, 1 - t) * 3.5)
+        reach = 0.23 + free * (0.12 + 0.15 * math.sin(t * wide * 2.7 + a) + 0.07 * math.sin(t * wide * 6.1 + b) + rng.uniform(-0.03, 0.03))
+        high = 0.13 + free * (0.03 + 0.08 * math.sin(t * wide * 2.3 + c) + rng.uniform(-0.03, 0.03))
+        x = x0 + wide * t + free * rng.uniform(-0.06, 0.06)
+        far.append(Vector((x, y - reach, -0.03 - 0.02 * free)))
+        half.append(Vector((x, y + 0.05 - (reach + 0.05) * 0.5, high * 0.42 + 0.0075)))
+        near.append(Vector((x, y + 0.05, high)))
     p.grid([far, half, near], lambda c, nn: (0.6 + 0.4 * min(max((y - c.y) / 0.3, 0), 1), 0.4, 0.9))
+    for i in range(round(wide * stones)):
+        s = rng.uniform(0.13, 0.3)
+        x = x0 + wide * (i + rng.uniform(0.15, 0.85)) / max(round(wide * stones), 1)
+        x = min(max(x, x0 + s * 0.8), x1 - s * 0.8)
+        p.rock((x, y - rng.uniform(0.04, 0.26), s * 0.14), (s * 1.5, s * 1.05, s * 0.85), cuts=0, rough=0.16, rot=rng.uniform(0, 3), keep=SEEN, earth=rng.choice((0, 0, 0.3)))
 
 
 def crest(p, x0, x1, z=WALL_H, back=1.7, y=0.0, stones=True, cols=5):
@@ -147,8 +159,8 @@ def crest(p, x0, x1, z=WALL_H, back=1.7, y=0.0, stones=True, cols=5):
         while x < x1 - 0.12:
             w = rng.uniform(0.3, 0.95)
             h = w * rng.uniform(0.5, 0.8)
-            p.crag((x + w / 2, y - lean_out(z) + 0.14 + 0.24 * w, z + h * 0.18 + rng.uniform(-0.08, 0.1)), (w * 1.1, rng.uniform(0.4, 0.62), h), rot=rng.uniform(-0.35, 0.35),
-                   lean=(rng.uniform(-0.12, 0.12), rng.uniform(-0.18, 0.18)), cuts=2 if w > 0.6 else 1, planes=8, light=0.95)
+            p.chunk((x + w / 2, y - lean_out(z) + 0.14 + 0.24 * w, z + h * 0.18 + rng.uniform(-0.08, 0.1)), (w * 1.1, rng.uniform(0.4, 0.62), h), rot=rng.uniform(-0.35, 0.35),
+                    lean=(rng.uniform(-0.12, 0.12), rng.uniform(-0.18, 0.18)), planes=9 if w > 0.6 else 7, keep=SEEN, light=0.95)
             x += w * rng.uniform(0.85, 1.1) + (rng.uniform(0.1, 0.35) if rng.random() < 0.3 else 0.0)
 
 
@@ -161,31 +173,31 @@ def walls():
         p.done(shade=0.8, reach=0.4)
     p = Piece("wall_half")
     masonry(p, -0.5, 0.5)
-    foot(p, -0.5, 0.5, n=3)
+    foot(p, -0.5, 0.5)
     crest(p, -0.5, 0.5, cols=3)
     p.done(shade=0.8, reach=0.4)
 
     # massi veri fino a mezza altezza: la roccia della collina che affiora
     p = Piece("wall_boulder")
     for x, z, w, h in ((-0.58, 0.52, 0.94, 1.16), (0.4, 0.4, 1.24, 0.9), (0.62, 1.08, 0.8, 0.7), (-0.05, 1.22, 0.74, 0.76), (-0.72, 1.42, 0.62, 0.7)):
-        p.rock((x, 0.2, z), (w, rng.uniform(0.56, 0.7), h), cuts=2, rough=0.1, square=0.42, keep=SEEN, earth=rng.choice((0, 0.3)))
+        p.chunk((x, 0.2, z), (w * 1.05, rng.uniform(0.6, 0.74), h * 1.05), planes=11, bite=0.26, square=0.45, keep=SEEN, earth=rng.choice((0, 0.3)), ground=-0.04)
     masonry(p, -1, 1, 1.66, WALL_H, base=False)
     p.grid([[Vector((-1, 0.14, 0)), Vector((1, 0.14, 0))], [Vector((-1, 0.14, 1.8)), Vector((1, 0.14, 1.8))]], plain(0.7, 0.3, 0.9))
     foot(p, -1, 1)
     crest(p, -1, 1)
     p.done(shade=0.8, reach=0.4)
 
-    # contrafforte: due speroni di lastre che salgono fino in cima
+    # contrafforte: due speroni di massi, larghi al piede e storti, che si appoggiano al muro e gli reggono la cima
     p = Piece("wall_buttress")
     masonry(p, -1, 1)
     for side in (-1, 1):
-        z = 0.0
-        while z < 2.5:
-            h = rng.uniform(0.4, 0.66)
-            d = 0.42 - 0.22 * min(z / 2.0, 1.0) + lean_out(z)
-            p.block((side * 0.76, -d / 2 + 0.05, z + h / 2), (0.44 + rng.uniform(-0.03, 0.03), d + 0.1, h + 0.01), bevel=0.05, jitter=0.03, keep=SEEN, tint=rng.random())
+        z = -0.05
+        for h in (0.86, 0.72, 0.56, 0.5) if side < 0 else (0.62, 0.84, 0.44, 0.72):
+            d = 0.6 - 0.32 * min(max(z, 0.0) / 1.8, 1.0) + lean_out(z + h / 2)
+            wide = 0.62 - 0.12 * min(z / 1.8, 1.0) + rng.uniform(-0.05, 0.05)
+            p.chunk((side * 0.7 + rng.uniform(-0.035, 0.035), 0.12 - d / 2, z + h / 2), (wide, d + 0.24, h + 0.06), rot=rng.uniform(-0.1, 0.1), planes=9, bite=0.22, square=0.55, worn=0.12, keep=SEEN, ground=-0.04)
             z += h
-    p.rock((0, -0.04, 2.5), (2.04, 0.5, 0.32), cuts=2, rough=0.04, square=0.9, keep=SEEN, tint=0.8)
+    p.chunk((0, -0.02, 2.52), (2.02, 0.56, 0.36), planes=9, bite=0.2, square=0.6, worn=0.14, keep=SEEN, tint=0.8, flat=(Vector((1, 0, 0)), Vector((-1, 0, 0))))
     foot(p, -1, 1)
     crest(p, -1, 1)
     p.done(shade=0.8, reach=0.4)
@@ -194,15 +206,18 @@ def walls():
     p = Piece("wall_fallen")
     masonry(p, -1, 1, 0, 1.24, size=0.3)
     for x, y, z, s in ((-0.7, 0.1, 1.4, 0.55), (0.72, 0.14, 1.5, 0.7), (0.2, 0.3, 1.32, 0.42), (-0.2, 0.36, 1.6, 0.5), (0.85, 0.3, 2.0, 0.5), (-0.85, 0.3, 1.95, 0.6)):
-        p.rock((x, y, z), (s * 1.2, s * 0.8, s * 0.8), cuts=1, rough=0.14, square=0.35, rot=rng.uniform(-0.4, 0.4), keep=SEEN)
+        p.chunk((x, y, z), (s * 1.25, s * 0.86, s * 0.84), planes=8, rot=rng.uniform(-0.4, 0.4), lean=(rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2)), keep=SEEN)
     rows = []
     for j, (y, z) in enumerate(((-0.02, 1.16), (0.12, 1.5), (0.4, 2.05), (0.6, 2.62), (1.0, 2.75), (1.7, 2.5))):
         rows.append([Vector((-1 + 2 * i / 6, y + (rng.uniform(-0.1, 0.1) if 0 < i < 6 else 0), z + (rng.uniform(-0.1, 0.12) if 0 < i < 6 else 0))) for i in range(7)])
     p.grid(rows, lambda c, n: (0.95 * max(0.0, 1 - max(0.0, c.y - 0.3) / 1.3), 0.4, 0.5))
     for i in range(12):
-        s = rng.uniform(0.14, 0.42)
-        d = rng.uniform(0.05, 0.62)
-        p.rock((rng.uniform(-0.75, 0.75), -d, s * 0.25), (s * 1.2, s, s * 0.8), cuts=1, rough=0.14, square=0.35, rot=rng.uniform(0, 3), keep=SEEN)
+        s = rng.uniform(0.14, 0.24) if i > 3 else rng.uniform(0.34, 0.5)
+        at = (rng.uniform(-0.75, 0.75), -rng.uniform(0.05, 0.62), s * 0.22)
+        if i > 3:
+            p.rock(at, (s * 1.3, s, s * 0.8), cuts=0, rough=0.15, rot=rng.uniform(0, 3), keep=SEEN)
+        else:
+            p.chunk(at, (s * 1.3, s, s * 0.8), planes=8, rot=rng.uniform(0, 3), lean=(rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3)), keep=SEEN, ground=-0.04)
     foot(p, -1, 1)
     p.done(shade=0.8, reach=0.4)
 
@@ -230,11 +245,11 @@ def walls():
     p = Piece("niche")
     masonry(p, -1, 1, holes=((-0.72, 0.72, 0, 2.34),), base=False)
     for side in (-1, 1):
-        p.rock((side * 0.86, 0.12, 0.24), (0.36, 0.5, 0.6), cuts=1, rough=0.06, square=0.8, keep=SEEN)
+        p.chunk((side * 0.86, 0.12, 0.24), (0.38, 0.54, 0.62), planes=7, bite=0.22, square=0.55, keep=SEEN, ground=-0.04)
         p.block((side * 0.61, 0.08, 1.04), (0.2, 0.4, 2.08), front=FRONT, keep=SEEN, tint=0.75, jitter=0.02, bevel=0.035)
         p.grid([[Vector((side * 0.99, 0.075, 0)), Vector((side * 0.7, 0.075, 0))][::side * -1], [Vector((side * 0.99, 0.0, WALL_H)), Vector((side * 0.7, 0.0, WALL_H))][::side * -1]],
                plain(0.6, 0.3, 0.9))
-    p.rock((0, 0.06, 2.2), (1.56, 0.5, 0.32), cuts=2, rough=0.03, square=0.92, keep=SEEN + (-UP,), tint=0.8)
+    p.chunk((0, 0.06, 2.2), (1.6, 0.52, 0.36), planes=8, bite=0.18, square=0.65, worn=0.12, keep=SEEN + (-UP,), tint=0.8)
     p.block((0, 0.35, 0.05), (1.04, 0.95, 0.1), keep=SEEN, tint=0.5, bevel=0.02, light=0.8)
     for a, b, h, light in (((-0.52, 0.12, 0), (-0.52, 0.86, 0), 2.1, 0.5), ((0.52, 0.86, 0), (0.52, 0.12, 0), 2.1, 0.5), ((-0.52, 0.86, 0), (0.52, 0.86, 0), 2.1, 0.3)):
         rows = [[Vector(a).lerp(Vector(b), i / 2) + UP * (h * j / 3) for i in range(3)] for j in range(4)]
@@ -248,9 +263,9 @@ def walls():
     p.grid([[Vector((-1, 0.075, 0)), Vector((1, 0.075, 0))], [Vector((-1, 0.075, 0.44)), Vector((1, 0.075, 0.44))]], plain(0.6, 0.3, 0.9))
     p.grid([[Vector((-1, 0.075, 2.12)), Vector((1, 0.075, 2.12))], [Vector((-1, -0.03, WALL_H)), Vector((1, -0.03, WALL_H))]], plain(0.6, 0.3, 0.9))
     for side in (-1, 1):
-        p.rock((side * 0.94, 0.14, 1.2), (0.2, 0.42, 2.0), cuts=2, rough=0.04, square=0.9, keep=SEEN)
+        p.rock((side * 0.94, 0.14, 1.2), (0.2, 0.42, 2.0), cuts=1, rough=0.05, square=0.88, keep=SEEN)
     for z in (0.46, 1.3):
-        p.rock((0, 0.16, z), (1.84, 0.56, 0.16), cuts=2, rough=0.03, square=0.95, keep=SEEN, tint=0.7)
+        p.block((0, 0.16, z), (1.84, 0.56, 0.16), bevel=0.04, jitter=0.02, keep=SEEN, tint=0.7)
         p.grid([[Vector((-0.88 + 1.76 * i / 2, 0.62, z + 0.05 + 0.8 * j)) for i in range(3)] for j in range(2)], plain(0.12, 0.3))
         for side, d in ((-0.86, 1), (0.86, -1)):
             p.grid([[Vector((side, 0.62 * (i if d > 0 else 1 - i), z + 0.05 + 0.8 * j)) for i in (0, 1)] for j in range(2)], lambda c, n: (0.4 - 0.4 * c.y, 0.3, 0.0))
@@ -351,13 +366,15 @@ def rest():
     # portale semplice fra due stanze, senza porta
     p = Piece("arch")
     for side in (-1, 1):
-        p.rock((side * 1.34, 0.04, 1.1), (0.58, 0.66, 2.36), cuts=2, rough=0.045, square=0.9, tint=0.85, light=1.0)
-        p.rock((side * 1.36, -0.0, 0.16), (0.7, 0.86, 0.42), cuts=1, rough=0.06, square=0.85, tint=0.4)
+        into = Vector((-side, 0, 0))
+        for z, h in ((0.24, 1.1), (1.32, 0.96)) if side < 0 else ((0.24, 0.74), (0.96, 1.32)):
+            p.chunk((side * 1.36, 0.04, z + h / 2), (0.62, 0.7, h + 0.04), planes=8, bite=0.18, square=0.62, worn=0.1, tint=rng.uniform(0.6, 0.95), flat=(into,))
+        p.chunk((side * 1.4, 0.0, 0.14), (0.78, 0.9, 0.48), planes=7, bite=0.2, square=0.6, tint=0.4, ground=-0.04)
         p.block((side * 1.3, 1.28, 1.1), (0.52, 0.5, 2.2), tint=0.6, bevel=0.07, jitter=0.04, light=0.6)
         p.grid([[Vector((side * 1.08, 0.2 + 0.9 * (i if side < 0 else 1 - i), 2.2 * j / 2)) for i in (0, 1)] for j in range(3)], plain(0.45, 0.4))
-    p.rock((0, 0.02, 2.46), (3.4, 0.76, 0.54), cuts=3, rough=0.035, square=0.92, tint=0.9, cut=0.0)
+    p.chunk((0, 0.02, 2.48), (3.44, 0.8, 0.6), planes=10, bite=0.2, square=0.6, worn=0.1, tint=0.9, cut=0.0)
     p.block((0, 1.2, 2.42), (3.1, 0.6, 0.46), tint=0.5, bevel=0.08, jitter=0.04, light=0.5, cut=0.0)
-    p.done()
+    p.done(sharp=0.75)
 
     # soglia: due lastre consumate sotto il portale
     p = Piece("sill", 0.5)
@@ -365,19 +382,36 @@ def rest():
         p.flag([(x0, -0.15), (x1, -0.15), (x1 + 0.05, 0.7), (x1, 1.55), (x0, 1.55), (x0 - 0.02, 0.7)], 0.006, tint=0.8, sag=0.02, bevel=0.03)
     p.done(shade=0.6)
 
-    # scala d'ingresso: 10 gradini, scende verso +Y (Godot −Z)
+    # scala d'ingresso: 10 gradini, scende verso +Y (Godot −Z). Lastre grezze: il filo va e viene, ogni tanto ne manca un pezzo, e la terra
+    # si è fermata contro l'alzata
     p = Piece("stairs", 0.5)
     for i in range(10):
-        z = 2.4 - i * 0.24
+        z, y0, y1 = 2.4 - i * 0.24, -0.03 + i * 0.36, 0.39 + i * 0.36
         x = -1.2
         while x < 1.18:
-            w = rng.uniform(0.6, 1.1)
-            if 1.2 - x - w < 0.4:
+            w = rng.uniform(0.62, 1.15)
+            if 1.2 - x - w < 0.45:
                 w = 1.2 - x
-            p.block((x + w / 2, 0.18 + i * 0.36, z - 0.2), (w + 0.012, 0.42, 0.4), front=UP, keep=(UP, BACK), bevel=0.04, jitter=0.02,
-                    light=0.8 + 0.2 * (1 - i / 9), earth=0.35 * (1 - i / 9))
+            tread(p, x + 0.008, x + w - 0.008, y0, y1 + rng.uniform(-0.045, 0.035), z + rng.uniform(-0.022, 0.01), 0.8 + 0.2 * (1 - i / 9))
             x += w
-    p.done()
+    p.done(sharp=0.7)
+
+
+def tread(p, x0, x1, y0, y1, z, light):
+    """Una lastra di gradino: dorso incavato dai piedi, filo storto e sbrecciato, alzata sotto. Combacia di lato con quella accanto."""
+    cols, shade = 3, rng.random()
+    chip = rng.choice((None, None, 1, 2))
+    rows = [[], [], [], []]
+    for i in range(cols + 1):
+        x = x0 + (x1 - x0) * i / cols + (rng.uniform(-0.05, 0.05) if 0 < i < cols else 0.0)
+        out = rng.uniform(-0.05, 0.02) - (0.08 if i == chip else 0.0)
+        low = 0.05 if i == chip else 0.0
+        for row, y, h in zip(rows, (y0, y1 - 0.05 + out, y1 + out, y1 - 0.02 + out * 0.5), (z + 0.012, z - 0.012 * (0 < i < cols) - low, z - 0.055 - low, z - 0.3)):
+            row.append(Vector((x, y, h)))
+    p.grid(rows, lambda c, n: (light, shade, 0.62 if c.y < y0 + 0.02 else 0.0))
+    for side, row in ((x0, 0), (x1, -1)):                      # i fianchi: fra due lastre di altezza diversa non si vede il vuoto
+        q = [rows[k][row] for k in (0, 1, 2, 3)]
+        p.grid([[q[0], q[1]], [Vector((side, y0, z - 0.3)), q[3]]] if row == 0 else [[q[1], q[0]], [q[3], Vector((side, y0, z - 0.3))]], plain(light * 0.5, shade))
 
 
 def build():

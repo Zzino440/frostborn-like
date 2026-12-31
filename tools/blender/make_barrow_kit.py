@@ -5,7 +5,8 @@ tools/blender/barrow_kit/: `core` gli attrezzi, `doors` la porta, `shell` i muri
 La pietra non ha UV: la trama la proietta lo shader (game/world/barrow/barrow_lit.gdshaderinc). Gli arredi hanno le UV
 sull'atlante dipinto da tools/barrow_props_atlas.py: è da quello che il gioco capisce che materiale dare (BarrowKit.material_for).
 Colori dei vertici:
-  R = luce che arriva lì: giunti, angoli, sotto le cose (l'ombra d'angolo è cotta a raggi, 0 in fondo e 1 in faccia) ·
+  R = luce che arriva lì: giunti, angoli, sotto le cose (l'ombra d'angolo è cotta a raggi, 0 in fondo e 1 in faccia); quello che guarda in su
+      resta chiaro (`Piece._crown`), tranne le cime dei muri, che si perdono nel buio ·
   G = tinta del blocco (uguale per tutta la superficie: nella pietra sposta anche la trama) ·
   B = quanto è terra; negli arredi, quanto è brace e fa luce da sé ·
   A = cosa fa quando sta fra la camera e il PG: 1 si abbassa (muri), 0,5 resta com'è (cose basse), 0 sparisce (architravi).
@@ -24,6 +25,7 @@ from barrow_kit import bedrock, core, doors, props, shell, works
 
 out = sys.argv[sys.argv.index("--") + 1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
+core.LIGHT_TOPS = True
 for part in (doors, shell, bedrock, works, props):
     part.build()
 for name, tris, atlas, size in core.STATS:
