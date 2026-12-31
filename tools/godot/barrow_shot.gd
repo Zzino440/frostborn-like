@@ -3,7 +3,7 @@ extends SceneTree
 ## Uso: godot --path . --resolution 1280x720 --script tools/godot/barrow_shot.gd -- --place=hunter --out=<cartella> [--seed=5]
 ## [--only=Hub,Urns,Hall,…] (pezzi di nome, Hub = la sala di mezzo, Hall = la sala del re) [--wake] (sala accesa col re in piedi) [--at=door|side] (davanti alla porta
 ## d'uscita o a quella della cameretta) [--ready] (sbarra tolta) [--open=N] (porta aperta e fotografata dopo N fotogrammi).
-## `--place` è un tumulo, o una terra (dead_forest, stone_field, iron_peaks…): allora si vede la sua cripta.
+## `--place` è un tumulo, o una terra (dead_forest, stone_field, iron_peaks…): allora si vede la sua cripta, con in fondo --who=orm (data/crypts/dead).
 ## [--z=-2] (nella sala del re, metri a sud del centro) [--spot=x,z] (nelle stanze, dove sta il PG, in metri) [--after=N] (altri fotogrammi prima
 ## dello scatto) [--flood=4.5] (la fonderia tanti secondi dopo che si è entrati, col metallo che arriva) [--dawn] (stanza che si sta accendendo) [--torch=N] (da vicino il fuoco N della stanza,
 ## a --near=2.4 metri e --pitch=30 gradi, per --frames=4 fotogrammi ogni --every=7: con --fixed-fps 15 sono 1/15 di secondo; --stay = camera
@@ -56,12 +56,20 @@ func _run() -> void:
 	load("res://game/world/barrow/barrow_tale.gd").asked.assign(tales)
 	var land := "res://data/places/place_%s.tres" % asked.place
 	var map = load("res://game/world/crypt/crypt.tscn" if ResourceLoader.exists(land) else "res://game/world/barrow/barrow_%s.tscn" % asked.place).instantiate()
+	var rooms := Array(String(asked.get("rooms", "")).split(",", false)).map(func(room: String) -> PackedScene: return load("res://game/world/barrow/rooms/room_%s.tscn" % room))
 	if ResourceLoader.exists(land):    # --place=dead_forest: la cripta di quella terra
 		map.land = load(land)
-	elif asked.has("rooms"):
+		if asked.has("who"):
+			map.who = load("res://data/crypts/dead/dead_%s.tres" % asked.who)
+		if not rooms.is_empty():
+			var ring = map.BY_RING[map.land.difficulty]
+			ring.fights.assign(rooms.slice(0, 1))
+			ring.deck.assign(rooms.slice(1))
+			ring.rooms = rooms.size()
+	elif not rooms.is_empty():
 		map.data = map.data.duplicate()
-		map.data.deck.assign(Array(asked.rooms.split(",")).map(func(room: String) -> PackedScene: return load("res://game/world/barrow/rooms/room_%s.tscn" % room)))
-		map.data.rooms = map.data.deck.size()
+		map.data.deck.assign(rooms)
+		map.data.rooms = rooms.size()
 		map.data.signature = null
 	if asked.has("side"):
 		map.sure_side = true
@@ -76,6 +84,9 @@ func _run() -> void:
 			if room.secret:
 				room.secret.smash()
 		await create_timer(2.6).timeout
+	for room in map.rooms:                 # fermi tutti: anche quelli della stanza prima, che se no vengono a disturbare la foto
+		for enemy in room.enemies:
+			enemy.set_physics_process(false)
 	for i in map.rooms.size():
 		var room = map.rooms[i]
 		var called: String = "Hall" if room == map.hall else "hub" if room == map.hub else String(room.scene_file_path.get_file().get_basename()).trim_prefix("room_")
@@ -97,9 +108,6 @@ func _run() -> void:
 			var spot: PackedStringArray = String(asked.get("spot", "")).split(",")
 			var here: Vector3 = _beside(room, room.shown[tale[0]].origin) if tale else _spot(room)
 			player.global_position = room.to_global(here if spot.size() < 2 else Vector3(float(spot[0]), 0.0, float(spot[1]))) + Vector3.UP * 0.1
-			for enemy in room.enemies:
-				if is_instance_valid(enemy):
-					enemy.set_physics_process(false)
 			var door = room.side.door if asked.get("at") == "side" and room.side else map._bars.get(room, map.ring_door) if asked.get("at") == "door" else null
 			if door:
 				player.global_position = door.global_position + door.global_basis.z * 1.9 + Vector3.UP * 0.1

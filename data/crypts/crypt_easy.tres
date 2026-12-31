@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="e2"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_catacomb.tscn" id="e3"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_gallery.tscn" id="e4"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_crypt_guard.tscn" id="room_guard"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_crypt_darts.tscn" id="room_darts"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_crypt_axe.tscn" id="room_axe"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="e5"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr_wood.tscn" id="wood"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr_axe.tscn" id="e6"]
@@ -38,8 +41,9 @@
 
 [resource]
 script = ExtResource("e1")
-fights = Array[PackedScene]([ExtResource("e3"), ExtResource("e4")])
+fights = Array[PackedScene]([ExtResource("e3"), ExtResource("e4"), ExtResource("room_guard"), ExtResource("room_darts"), ExtResource("room_axe")])
 niches = 3
+scenes = Array[StringName]([&"rooted", &"drowned"])
 bodies = Array[PackedScene]([ExtResource("e5"), ExtResource("e6"), ExtResource("e7"), ExtResource("gaunt"), ExtResource("swathed"), ExtResource("bound")])
 called = ExtResource("e5")
 dead_health = 900.0

@@ -213,7 +213,7 @@ Fatto con Blender senza finestra. **La v05** ha le stesse misure, origini e nomi
 
 **Materiali**: la pietra non ha UV e la trama la proietta lo shader; chi ha le UV pesca dall'atlante (`barrow_prop_material.tres`, stesso shader con `atlas = true`). Il materiale giusto lo dà `BarrowKit.material_for(nome)`; `BarrowRoom.add_piece` cuce ogni pezzo nella mesh del suo materiale: gli arredi di una stanza costano **una** draw call in più, quanti che siano.
 
-**Colori dei vertici**: R luce che arriva (ombra d'angolo cotta a raggi) · G tinta, uguale su tutta la superficie · B terra; negli arredi, **brace** che fa luce da sé · A davanti al PG: 1 si dissolve, 0,5 resta, 0 sparisce.
+**Colori dei vertici**: R luce che arriva (ombra d'angolo cotta a raggi) · G tinta, uguale su tutta la superficie · B terra; negli arredi, **brace** che fa luce da sé · A davanti al PG: 1 si dissolve, 0,5 resta, 0,4 anche, ed è un sasso solo per terra (non prende il buio del piede: se ne vedeva solo una «V» nera), 0 sparisce.
 
 **Origine**: a terra. *Muro* = sul filo del muro, guarda +Z di Godot, stesso giro dei muri. *Angolo* = nell'angolo di fondo a sinistra della stanza (gradi 0); in quello a destra −90. *Centro* = in mezzo al pezzo.
 
@@ -230,6 +230,7 @@ Fatto con Blender senza finestra. **La v05** ha le stesse misure, origini e nomi
 | Solo del Fabbro | Fonderia: `forge_mouth` 3.005 (fornace a testa di bestia, due caselle di muro), `forge_straps` 366 (ferro), `bank_0–2` ~180 e `bank_post` 122 (orlo del canale), `bridge_grate` 148 (ferro), `cast_bed` 818 (stampi), `bellows` 326 e `bellows_lung` 186, `ladle` 1.224 e `chain_hook` 1.068 (appesi), `slag_heap` 369 · Sala: `forge_door` 706, `forge_gate` 620, `forge_spout` 1.455 (le teste che versano), `pillar_forge` 1.068 con `pillar_hoops` 204 (ferro), `great_hammer` 548 |
 | Gelido | `ice_spikes` 188, `ice_block` 284 (centro) · `icicles` 264 (muro) |
 | Senza Nome | `skull_pile`, `candles` (fiamma a y 0,36) (centro) · `statue` 793 (alta 2,75 m, piede 1,2 × 1,06 m, guarda +Z: spalle al muro a 0,75 m) |
+| Tombe delle cripte (`make_crypt_kit.py` → `barrow_crypt_kit_model_v01.glb`) | Portachiusa: `wall_door` 660 (muro), `door_down` 620 · Scarno: `claws` 160 (a terra) · Veglio: `wall_linen_0/1` ~400 (muro), `linen_floor` 146, `dead_wrapped` 1.304 · Legati: `wall_chains` 1.336 (muro), `chain_floor` 728, `gallows` 1.020 · Sotto le terre: `dead_rooted` 2.480, `timber_down` 436 |
 | Sala del re | `sarcophagus` 845 e `lid` 494 (il re scolpito; stesse misure di prima) · `king_headwall` 934 (al posto di un muro da 2 m: scende con lui) · `king_tusk` 240 (zanna ai lati) |
 | Gioco | porta ad anelli, grata, braciere e `coals` (brace vera), `torch` 249 e `torch_basket` 472 (muro: vedi «Torce a misura d'uomo»), `lamp_spike` 195, `lamp_clay` 124, urne, trappole, `vent` 390 e `vent_coals` 522 (la buca del fuoco), stele, `turnstone`: nomi, origini e misure della v01 |
 
@@ -341,7 +342,9 @@ Proposta accettata dall'utente: «pochi oggetti che raccontano cosa è successo 
 | Offerte | il ladro col sacco aperto e la torcia spenta (`robber`) |
 | Fonderia | l'aiutante incatenato al muro (`chained`) |
 | Sala di mezzo | quattro in ginocchio verso la porta ad anelli, ognuno nel modo del suo re (`court_*`), sempre |
-| Ultima stanza di una cripta | due che vegliano (`vigil`) |
+| Ingresso di una cripta | un segno di chi c'è in fondo (`trace_*`), sempre: una porta scardinata, graffi nel pavimento, bende e candele, un bruciato, una catena strappata |
+| Dove ci si batte, nelle cripte | quello che succede sotto quella terra (`CryptData.scenes`). Verdi: chi le radici si sono preso (`rooted`), chi è finito nell'acqua (`drowned`). Arancioni: il legno marcio che cede (`timbers`), il fuoco spento (`cinders`). Rosse: due gelati abbracciati (`frozen`), la stele caduta addosso (`toppled`) |
+| Ultima stanza di una cripta | la tomba di quel morto lì (`tomb_*`, dal modo in cui combatte): vedi «Cripte» |
 
 **La scena del re** (`king_*`, nella catacomba, nella galleria, nella sala dei pilastri o nella fonderia) mostra come combatte: il Cacciatore ha trafitto un uomo coi suoi due cani accanto, il Fabbro ne ha schiacciato uno dentro il cerchio del martello, attorno al fuoco spento i compagni di Skarde sono gelati stando fermi, davanti al Senza Nome due uguali si sono uccisi con lo stesso colpo. È quello che la battaglia chiederà (tabella «I re»).
 
@@ -398,7 +401,7 @@ Richiesta dell'utente: «le zone nere … renderle più ambient». Attorno alle 
 | Cripte | lumini azzurri dei morti, stele e statue |
 
 - **Una mesh per stanza** (`BarrowRift`, `barrow_rift.gd` + `.gdshader`), opaca, senza luci né strati trasparenti: gradino attorno al pavimento, parete, sagome (pezzi del kit quattro volte più grandi), fondo. Non sale mai sopra il pavimento, quindi non copre niente. La nebbia è nello shader.
-- **La porta chiusa non svela niente** (regola di «Le porte»): di là c'è solo un banco di nebbia, che si alza quando la si apre (`BarrowRift.shut`, `Barrow._know`).
+- **La porta chiusa non svela niente** (regola di «Le porte»): di là c'è solo un banco di nebbia, che si alza quando la si apre (`BarrowRift.shut`, `Barrow._know`). Sul passaggio dietro la porta sta **roccia della spaccatura** (`BarrowRoom._plug`, 2026-12-31), che continua quella ai lati e scende dietro l'architrave mentre i battenti si aprono: prima era un piano di nebbia, e si vedeva un rettangolo chiaro sopra ogni porta.
 - **Sala del re**: finché dorme la roccia attorno si vede al 30% (`BarrowHall.GLOOM`), e cresce mentre si alza.
 - **Il buio è uno solo** per pietra e spaccatura (`barrow_dark.gdshaderinc`): fra le due non c'è una riga.
 - **Dati**: `BarrowData` → «Oltre i muri» (`deep_color`, `deep_mist`, `deep_glow`, `pool_color`, `lights`, `giants`). **Un tumulo nuovo li vuole suoi.**
@@ -510,6 +513,7 @@ Perché rifarla: sottoterra il telefono faticava più che fuori. Pietra, terra, 
   - Un fuoco piccolo è più svelto (una testa di 11 cm sbuffa quattro volte al secondo), il fumo c'è solo sopra i fuochi più alti di 70 cm, la macchia di nero sul muro è una lingua stretta.
   - **Regola**: una fiamma è grande quanto quello che brucia. Il sentirsi grande di un fuoco lo fa la luce sul muro, non la fiamma.
 - **Aspetto di ogni tumulo**: gruppo «Aspetto» di `BarrowData` (`data/barrows/`, `data/crypts/`): Cacciatore terra, radici e luna; Fabbro fuliggine, crepe di brace e scintille; Gelido ghiaccio e brina; Senza Nome acqua nera e candele.
+- **Tre luci vere, solo per chi cammina** (`_light_walkers`, `_move_lamps`): una sopra il PG, una dove stanno i fuochi attorno a lui, e dal 2026-12-31 una terza dal nemico sveglio più vicino fra quelli oltre 5 m, col colore e la forza dei fuochi che ha attorno lui. Prima, in fondo a una stanza, fra due torce accese, un nemico era una sagoma nera. Pietra, arredi e contenitori non le vedono.
 - **Ombre vere** (2026-12-31, da approvare): chi cammina stende a terra la sua figura, animazione e arma comprese, dalla parte opposta ai fuochi (`barrow_cast.gdshader`). Non è una luce con le ombre, che ridisegnerebbe ogni corpo in una mappa sua: è un passaggio in più delle sue mesh, già in posa, che lo shader schiaccia sul pavimento leggendo dalle mappe della stanza da che parte viene il fuoco, quanto è vicino e dove c'è un muro. In mezzo alla stanza, dove la luce viene da ogni parte, svanisce: lì non la porta nessuno (`BarrowLight._cast_shadows`, `Enemy.shade`, soglie `DIM`), perché costa i triangoli di tutto il corpo. Fra i piedi resta a tutti una macchia stretta (una draw call). Le ombre del sole nei tumuli sono spente.
 - **Fasci di luna**: larghe velature di polvere, non righe (`SHAFT` in `barrow_air.gdshader`).
 - Foto e misure: `tools/godot/barrow_shot.gd` (`--dawn` stanza che si accende, `--bench` tempo di un fotogramma). Prova: `test_barrow_light.gd`. Numeri: `docs/optimization.md` → «Tumuli».
@@ -521,7 +525,22 @@ Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto 
 - **Dove**: la scala è un luogo unico della terra (`CryptEntrance`, scelta da `CryptLog`; una forma per terra: «Gli ingressi»): mai alla prima visita, sempre alla seconda, poi circa 6 volte su 10. Sotto, la cripta si costruisce a 400 m nella stessa mappa: morire, uscire e salvare seguono le regole della terra, e risalendo fuori non è cambiato niente.
 - **Chi c'è**: dodici morti con un nome e un modo loro di combattere (`data/crypts/dead/`, mosse in `moves/`), pescati senza ripetersi subito. Chi si avvicina alla bara lo sveglia e la grata si chiude; caduto lui sale il corredo e si toglie la sbarra alla porta in fondo, dietro cui c'è la scala.
 - **Premio**: un sigillo (la prima volta per terra), poi argento quando ce ne sono abbastanza (0–2 pezzi dal 2026-12-28) e un po' di materiali della terra; ogni tanto una cosa per la casa. **Nelle terre arancioni e rosse sempre 2 anelli di ferro** (2026-12-28), per lo zaino da viaggio. **Nelle terre rosse, una volta su quattro, un pezzo già pronto** (2026-12-27; `CryptData.gear_odds`): stesse regole dei bauli buoni ([balance.md](balance.md) → «Bottino delle rovine»).
-- Dentro la nebbia delle terre è spenta (`ambience`): attorno alle stanze c'è la spaccatura («Oltre i muri»). Prova: `test_crypts.gd`.
+- **La tomba dice di chi è prima che la bara si apra** (2026-12-31, da approvare). L'ultima stanza era una sola per tutti; ora ogni figura ha la sua (`Crypt.VAULTS`, `CryptVault`), con pezzi suoi (`barrow_crypt_kit_model_v01.glb`):
+
+  | Chi | La sua tomba |
+  |---|---|
+  | Portachiusa | stretta, porte murate che non danno da nessuna parte e altre buttate a terra |
+  | Scarno che salta | una tana storta: graffi ovunque, ossa accatastate, un corpo aperto in due |
+  | Scarno che beve | la stessa tana, coi corpi asciugati rannicchiati contro il muro |
+  | Veglio che chiama | larga, i morti fasciati in piedi alle pareti, bende per terra, candele |
+  | Veglio con le braci | gli stessi fasciati, ma i vicini sono bruciati |
+  | Legati | la forca, le catene al muro e una stesa in mezzo alle due bare |
+
+  Un segno di lui c'è già all'ingresso, dove cade la luce di fuori (`trace_*`, «Le scene»). Una figura nuova vuole la sua stanza, `tomb_*` e `trace_*`: la prova si lamenta se mancano.
+- **Cinque stanze in cui ci si batte** invece di due (2026-12-31): oltre a catacomba e galleria, due di guardia col loro capo (`room_crypt_guard`), la lama coi morti nelle nicchie (`room_crypt_axe`) e le lastre dei dardi coi morti nelle nicchie (`room_crypt_darts`), dove la trappola è un'arma come nei tumuli. Una c'è sempre.
+- **La cameretta parla anche qui** (2026-12-31): chi c'è rimasto chiuso ha graffiato nel muro come combatte il morto in fondo (`CryptDeadData.line`). Prima nelle cripte era muta.
+- **La terra di sopra si spegne del tutto** mentre si è sotto (2026-12-31; `CryptEntrance._clear_out`, `CROWDS`): nemici, segnalini, fuochi e cielo di fuori escono dai gruppi che il gioco scorre a ogni passo, e tornano com'erano risalendo. Prima, sotto, si passavano ancora in rassegna, e addosso al PG continuava a nevicare.
+- Dentro la nebbia delle terre è spenta (`ambience`): attorno alle stanze c'è la spaccatura («Oltre i muri»). Prova: `test_crypts.gd`. Foto: `barrow_shot.gd -- --place=stone_field --who=orm [--rooms=crypt_guard,crypt_axe,crypt_darts]`.
 
 ## Gli ingressi (2026-12-27, da approvare)
 

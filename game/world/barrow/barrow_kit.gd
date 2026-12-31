@@ -11,12 +11,12 @@ const MODELS: Array[PackedScene] = [
 	preload("res://assets/environment/barrow/barrow_ways_kit_model_v01.glb"),        ## le due porte sul mondo di fuori (BarrowDay)
 	preload("res://assets/environment/barrow/barrow_litter_kit_model_v01.glb"),      ## terra e detriti ammucchiati (BarrowDecor)
 	preload("res://assets/environment/barrow/barrow_containers_model_v01.glb"),      ## quello che si apre (BarrowContainer)
+	preload("res://assets/environment/barrow/barrow_crypt_kit_model_v01.glb"),       ## di chi è la tomba: porte, graffi, bende, catene (cripte)
 ]
 const PROP := preload("res://game/world/barrow/barrow_prop_material.tres")      ## arredi e porte: atlante di legno, ferro, osso…
 const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")    ## muri, pilastri, massi
 const GROUND := preload("res://game/world/barrow/barrow_ground_material.tres")  ## il pavimento: riempie lo schermo, quindi è il più leggero
 const POOL := preload("res://game/world/barrow/barrow_pool_material.tres")      ## acqua ferma e ghiaccio
-const VEIL := preload("res://game/world/barrow/barrow_veil_material.tres")      ## la nebbia oltre una porta chiusa
 const IRON := preload("res://game/world/barrow/barrow_iron_material.tres")
 const CHEST := preload("res://game/world/barrow/barrow_chest_material.tres")    ## il baule del gioco, letto dalle stesse torce
 const CLAY := preload("res://game/world/barrow/barrow_clay_material.tres")
@@ -150,8 +150,6 @@ static func dress(data: BarrowData) -> void:
 		material.set_shader_parameter(&"tint_a", data.stone_dark)
 		material.set_shader_parameter(&"tint_b", data.stone_light)
 		material.set_shader_parameter(&"earth_color", Vector3(data.earth.r, data.earth.g, data.earth.b))
-	VEIL.set_shader_parameter(&"mist_tex", MIST)
-	VEIL.set_shader_parameter(&"deep_color", data.deep_color)
 	for material in reading():
 		material.set_shader_parameter(&"torch_color", torch)
 		material.set_shader_parameter(&"king_color", fire)

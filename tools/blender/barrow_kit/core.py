@@ -149,8 +149,9 @@ class Piece:
         return self
 
     def rock(self, center, size, cuts=1, rough=0.12, square=0.55, rot=0.0, tint=None, earth=0.0, keep=None, light=1.0, cut=None,
-             mat=None, matrix=None, flat=False):
-        """Masso: un cubo suddiviso, arrotondato (`square` 1 = resta squadrato) e bozzato."""
+             mat=None, matrix=None, flat=False, raw=False):
+        """Masso: un cubo suddiviso, arrotondato (`square` 1 = resta squadrato) e bozzato. `raw` = niente ombra d'angolo: un sasso solo per terra
+        coi fianchi neri non si leggeva, restava una «V»."""
         tmp = bmesh.new()
         bmesh.ops.create_cube(tmp, size=2.0)
         if cuts:
@@ -176,7 +177,7 @@ class Piece:
                 uvs = [u for f, u in zip(tmp.faces, uvs) if f not in gone]
             bmesh.ops.delete(tmp, geom=list(gone), context="FACES")
         shade = rng.random() if tint is None else tint
-        self._add(tmp, lambda p, n: (light, shade, earth), cut, uvs, not flat)
+        self._add(tmp, lambda p, n: (light, shade, earth), cut, uvs, not flat, raw)
         tmp.free()
 
     def crag(self, center, size, rot=0.0, lean=(0.0, 0.0), cuts=2, planes=9, bite=0.24, square=0.55, tint=None, earth=0.0, light=1.0, keep=SEEN, cut=None, rough=0.03):

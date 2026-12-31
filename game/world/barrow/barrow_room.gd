@@ -32,7 +32,8 @@ const HIDDEN := "H*$b"
 const FULL := 100.0                    ## `awake` di una stanza tutta accesa
 const SIDE := "G+&"
 const CHANNEL := "~-="                  ## caselle col canale sotto
-const VEIL := 0.45                     ## secondi dalla spinta a quando si vede oltre l'architrave
+const VEIL := 0.35                     ## secondi dalla spinta a quando la roccia sul passaggio comincia a scendere…
+const SINKS := Vector2(1.3, 0.3)       ## …di quanto, e in quanto: più giù passerebbe davanti agli occhi nel vano della porta
 const GROUPS: Array[StringName] = [Targeting.GROUP, LootContainer.GROUP, MapMarker.GROUP]     ## quello che il giocatore può trovare
 const ALWAYS := 5000.0                 ## (UV2) sempre basso; col meno, sempre intero
 const ALONE := -9000.0                 ## (UV2) sempre intero, e legge la luce dal filo del muro in dentro: gli speroni di roccia in mezzo alla stanza (il doppio: la stanza sta a est)
@@ -126,7 +127,7 @@ var loops := false                     ## l'uscita riporta in una stanza già vi
 var body := StaticBody3D.new()
 
 var _away: Array = []                  ## (nodo, gruppo) tolti dal gioco mentre è spenta
-var _veils: Dictionary[Vector2i, MeshInstance3D] = {}      ## passaggio con la porta chiusa → il buio che c'è oltre
+var _plugs: Dictionary[Vector2i, MeshInstance3D] = {}      ## passaggio con la porta chiusa → la roccia che lo copre
 var _gaps: Array[Vector2i] = []        ## caselle oltre le porte: lì il muro non c'è
 var _cover: MeshInstance3D             ## la roccia sulla stanza nascosta
 var _covered := false
@@ -205,8 +206,7 @@ func build(seed_value: int, mirrored := false) -> void:
 	_trace()
 	for cell: Vector2i in doorways:
 		if cell != exit_cell or not loops:
-			# fin dietro l'architrave e sopra i muri del passaggio: più basso o più stretto le loro cime spuntano oltre la porta
-			_veils[cell] = _dark_box(at(cell) + Vector3(-1.85, 0.0, -1.7), at(cell) + Vector3(1.85, 3.1, 0.35))
+			_plugs[cell] = _plug(at(cell))
 
 
 ## La pianta senza costruirla: per chi deve ancora decidere dove metterla (BarrowCross).
@@ -1221,9 +1221,11 @@ func _hide(cell: Vector2i, side: Vector2i) -> void:
 ## sopra l'architrave.
 func unveil(cell := exit_cell) -> void:
 	await _wait(VEIL)
-	if _veils.has(cell):
-		_veils[cell].queue_free()
-		_veils.erase(cell)
+	if _plugs.has(cell):                   # la roccia scende dietro l'architrave, non sparisce
+		var sinking := create_tween()
+		sinking.tween_property(_plugs[cell], ^"position:y", -SINKS.x, SINKS.y).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		sinking.tween_callback(_plugs[cell].queue_free)
+		_plugs.erase(cell)
 	if cell != exit_cell:
 		return
 	if beyond:
@@ -1238,18 +1240,16 @@ func let_day_in() -> void:
 	create_tween().tween_method(func(level: float) -> void: air.set_level(_sky, level), 0.0, 0.32, DAWN)
 
 
-## Un tetto di nebbia (barrow_veil.gdshader): dalla camera non si vede cosa c'è sotto.
-func _dark_box(low: Vector3, high: Vector3) -> MeshInstance3D:
-	var dark := SurfaceTool.new()
-	dark.begin(Mesh.PRIMITIVE_TRIANGLES)
-	dark.set_normal(Vector3.UP)
-	var a := Vector3(low.x, high.y, low.z)
-	var b := Vector3(high.x, high.y, low.z)
-	var c := high
-	var d := Vector3(low.x, high.y, high.z)
-	for v: Vector3 in [a, b, c, a, c, d]:
-		dark.add_vertex(v)
-	return _finish(dark, BarrowKit.VEIL, "Veil")
+## Roccia piena sul passaggio di una porta chiusa: fin dietro l'architrave e sopra i muri del passaggio, che se no spuntano. È quella della
+## spaccatura, che ha ai lati e che si perde nella stessa nebbia.
+func _plug(where: Vector3) -> MeshInstance3D:
+	var rock := SurfaceTool.new()
+	rock.begin(Mesh.PRIMITIVE_TRIANGLES)
+	rock.set_smooth_group(-1)
+	rock.set_color(Color(0.9, 0.5, 0.0))
+	_crag(rock, where + Vector3(-2.6, HOOD, -2.4), Vector3(5.2, 0.0, 0.0), Vector3(0.0, 0.0, 2.95))
+	rock.generate_normals()
+	return _finish(rock, BarrowRift.dress(), "Plug")
 
 
 ## Porta chiusa e, dietro, la cameretta al buio.

@@ -11,8 +11,8 @@
 // quante che siano le torce. Tutto quello che cambia piano si fa per vertice: la luna, l'alone del PG, da che parte sta il fuoco, la foschia,
 // quanto si vede. Un conto in più nel pixel costa un quarto di millisecondo sul telefono, uno nel vertice quasi niente.
 // Colori dei vertici dal kit (make_barrow_kit.py): R luce nella fessura, G tinta del blocco, B terra,
-// A quando sta davanti al PG: 1 si abbassa, 0,5 resta com'è (nel pavimento, da 0,5 a 0,7, quanti detriti ci sono sopra), 0,2 sparisce sotto il pavimento, 0 è la cima di un muro (sparisce anche lei, e
-// dietro il ciglio frana nel vuoto).
+// A quando sta davanti al PG: 1 si abbassa, 0,5 resta com'è (nel pavimento, da 0,5 a 0,7, quanti detriti ci sono sopra), 0,4 anche, ed è
+// un sasso solo per terra, 0,2 sparisce sotto il pavimento, 0 è la cima di un muro (sparisce anche lei, e dietro il ciglio frana nel vuoto).
 // UV: x quanto arde da sotto (canale), col meno quanto è fonda l'acqua. UV2: il perno del pezzo e i segni di BarrowRoom; x = -1000 per il
 // carbone dei bracieri, -500 per quello degli sfiati.
 #include "barrow_dark.gdshaderinc"
@@ -139,6 +139,7 @@ void vertex() {
 	mediump float foot = 1.0;
 	mediump float sunk = 0.0;                  // 1 = moncone
 	mediump float crest = 1.0;                 // la cima di un muro, da 1 (il ciglio) a 0 (dietro, dove comincia il vuoto)
+	mediump float pebble = abs(paint.a - 0.4) < 0.05 ? 1.0 : 0.0;       // col buio del piede e la luce letta dentro il muro, di un sasso solo si vedeva una «V» nera
 #ifndef FROM_ABOVE
 	mediump float cuts = abs(paint.a - 0.5) > 0.25 ? 1.0 : 0.0;
 	float limit = paint.a < 0.25 ? -1.3 : cut_height + 0.09 * (sin(world.x * 4.3 + world.z * 6.1) + sin(world.z * 3.7 - world.x * 2.9));       // il piede che resta è a gobbe, non segato
@@ -174,7 +175,7 @@ void vertex() {
 		read.x = pin.x + side * max(out_by, -out_by * 0.2);
 	}
 	tall_rock = UV2.y < -4000.0 || way_side != 0.0 ? 1.5 : 1.0;
-	foot = UV2.y < -5500.0 || abs(UV2.y + 2000.0) < 300.0 ? 0.0 : 1.0;    // un masso si prendeva tutto il buio del suo stesso piede: una sagoma nera
+	foot = UV2.y < -5500.0 || abs(UV2.y + 2000.0) < 300.0 ? 0.0 : 1.0 - pebble;    // un masso si prendeva tutto il buio del suo stesso piede: una sagoma nera
 #endif
 	mediump float up = max(n.y, 0.0);
 
@@ -199,7 +200,7 @@ void vertex() {
 		more += live_color * (live_power * near_by * near_by / (0.7 + d2 * 0.3) * (0.35 + 0.65 * max((n.x * dx + n.y * dy + n.z * dz) / sqrt(d2 + 0.01), 0.0)));
 	}
 
-	vec2 spot = read + n.xz * (0.45 * (1.0 - sunk));                    // il muro legge la luce un passo dentro la stanza
+	vec2 spot = read + n.xz * (0.45 * (1.0 - sunk) * (1.0 - pebble));   // il muro legge la luce un passo dentro la stanza
 	v_map = (spot - map_rect.xy) * map_rect.zw;
 	vec2 rough = (spot - edge_rect.xy) * edge_rect.zw;
 	mediump vec4 way = textureLod(way_map, rough, 0.0);

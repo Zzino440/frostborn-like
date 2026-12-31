@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/crypt/crypt_vault.gd" id="1"]
+
+[node name="CryptVaultDen" type="Node3D"]
+script = ExtResource("1")
+dressing = Dictionary[StringName, float]({
+&"bench": 0.0,
+&"banner": 0.0,
+&"candles": 0.0,
+&"weapon_rack": 0.0,
+&"coffin_closed": 0.0,
+&"coffin_open": 0.0,
+&"urn_heap": 0.0,
+&"statue": 0.0,
+&"offering_table": 0.0,
+&"bone_heap": 3.0,
+&"skull_pile": 2.0,
+&"rubble": 2.0
+})
+plan = "#T#TXT#T##
+##......##
+#...R....#
+#........T
+T...4....#
+##.......#
+###....###
+####E#####"
+way_up = true
+tales = Array[String](["tomb_*"])

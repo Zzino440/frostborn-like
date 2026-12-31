@@ -31,6 +31,7 @@ var middle := Vector3.ZERO             ## il centro di tutte le sue caselle (sta
 var cover: MeshInstance3D              ## tetto nero finché è chiusa
 var foes: Array[Node3D] = []
 var bounty := {}                       ## oggetto → quantità del suo baule (tolti dagli altri bauli: `Barrow._set_aside`)
+var clue := ""                         ## quello che ci si legge dove in fondo non c'è un re (CLUES): lo dice `Crypt`
 
 var _asleep: Array = []                ## (nodo, gruppo) tolti dal gioco finché è chiusa
 var _fires: Array[int] = []            ## punti luce della stanza che si accendono con lei
@@ -71,7 +72,7 @@ func close_up(rng: RandomNumberGenerator, place: StringName) -> void:
 			_shrine()
 		Kind.BONES:
 			_remains(rng)
-			_clue = CLUES.get(place, "")
+			_clue = CLUES.get(place, clue)
 	var truths: Array[StringName] = []
 	if has_foes():
 		truths.append(&"dead")

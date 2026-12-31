@@ -3,7 +3,7 @@ extends Node3D
 ## La luce di un tumulo (docs/dungeon.md → «Come è fatta la luce»). I fuochi stanno in due mappe viste dall'alto. Quella che si vede la
 ## disegna la scheda grafica, fitta e con le ombre (BarrowBake): si ridisegna una stanza solo mentre un suo fuoco cambia. Quella che serve al
 ## gioco si cuoce qui, un punto ogni mezzo metro: distanze dai muri, buio negli angoli, verso del fuoco, luna, umido. Così torce e candele non
-## hanno un numero massimo e non costano. Restano vivi solo i fuochi di un altro colore (tre al più), l'alone del PG, due luci vere per chi
+## hanno un numero massimo e non costano. Restano vivi solo i fuochi di un altro colore (tre al più), l'alone del PG, tre luci vere per chi
 ## cammina e un'ombra morbida sotto ogni piede. Sta dentro `Barrow`: `bake` dopo aver riempito le stanze, `follow` ogni tanto.
 
 const TEXEL := 0.5
@@ -14,6 +14,10 @@ const LAMP_FADE := 1.1                 ## quanto cala con la distanza (`light_en
 const CHEST := 1.2                     ## da dove si guarda che luce arriva addosso al PG (m)
 const DRAWS := 30.0                    ## al più quante volte al secondo si ridisegna una stanza mentre un suo fuoco cambia
 const EASE := 9.0                      ## quanto in fretta la luce addosso raggiunge quella giusta (1/s)
+const ALONE := 5.0                     ## più lontano di così dal PG (m) un nemico non prende la sua luce: la terza va da lui…
+const FILL := Vector3(0.0, 1.0, 1.0)   ## …da sopra e da dove guardiamo, tirata verso i fuochi che ha attorno…
+const FILL_FAR := 3.2                  ## …a tanti metri
+const LEAP := 3.0                      ## una luce che deve andare più in là di così si spegne, salta e si riaccende (m)
 const POUR := 6                        ## punti della mappa in cui si spegne la luce che passa una porta (3 m)
 const HAND := Color(1.0, 0.88, 0.76)   ## quella che porta il PG: quasi bianca, il colore lo mettono i suoi vestiti
 const NO_KING := -100000.0
@@ -42,9 +46,7 @@ static var _casts: Array[ShaderMaterial] = []  ## l'ombra vera (barrow_cast.gdsh
 var _ripple := Vector3(0.0, 0.0, 1.0)  ## l'anello nella pozza: dove, e a che punto è (1 = finito)
 var _to_all := false                   ## nel caricamento l'ombra la portano tutti: il suo shader si prepara lì
 var _wait := 0.0
-var _lamp_at := Vector3.ZERO           # dove va la luce vera dei fuochi, quanto è forte e di che colore
-var _lamp_power := 0.0
-var _lamp_tint := HAND
+var _goals: Array[Array] = [[], []]    # dove vanno le luci vere dei fuochi, addosso al PG e a chi gli sta lontano: [posto, forza, colore]; vuoto = spenta
 var _flat := -1.0                      ## quanto si vede l'ombra a terra del PG
 var _player: Node3D
 var _cut := 0.0                        # z da cui i pezzi davanti al PG sono dissolti
@@ -64,7 +66,7 @@ var _was := []                         ## quello che i materiali hanno già (`_b
 
 func _ready() -> void:
 	add_child(_bake)
-	for i in 2:
+	for i in 3:
 		var lamp := BarrowKit.lamp(LAMP_RANGE)
 		add_child(lamp)
 		_lamps.append(lamp)
@@ -461,11 +463,21 @@ func _burn() -> void:
 			material.set_shader_parameter(&"cut_z", _cut)
 
 
-## Delle due luci vere una sta sul PG (la torcia che porta), l'altra dove stanno i fuochi vicini: la pietra non le vede. Conta che luce
-## gli arriva addosso: ogni fuoco pesa per quanta ne dà lì, col quadrato, così accanto a una torcia la luce è la sua e a metà strada fra due
-## sta in mezzo, e in alto. Prima saltava sul fuoco più vicino spegnendosi, e in quei punti il PG andava al buio e tornava.
+## Delle luci vere una sta sul PG (la torcia che porta), una dove stanno i fuochi vicini, e la terza da chi è fuori da quelle due: fra due
+## torce accese, visto da lontano, un nemico era una sagoma nera. La pietra non le vede.
 func _light_walkers() -> void:
-	var from := _player.global_position + Vector3.UP * CHEST
+	var chest := _player.global_position + Vector3.UP * CHEST
+	var fires := _fires_at(chest)
+	_goals[0] = [chest + fires[0], fires[1] / _lamp_reach(fires[0].length()) * 1.6, fires[2]] if fires else []
+	var foe := _alone()
+	fires = _fires_at(foe.global_position + Vector3.UP * CHEST) if foe else []
+	_goals[1] = [foe.global_position + Vector3.UP * CHEST + (fires[0].normalized() * 0.4 + FILL).normalized() * FILL_FAR, fires[1] / _lamp_reach(FILL_FAR) * 1.6, fires[2]] if fires else []
+
+
+## Che luce dei fuochi arriva qui: [verso dove, quanta, di che colore], vuoto = nessuna. Ogni fuoco pesa per quanta ne dà lì, col quadrato,
+## così accanto a una torcia la luce è la sua e a metà strada fra due sta in mezzo, e in alto. Prima saltava sul fuoco più vicino
+## spegnendosi, e in quei punti il PG andava al buio e tornava.
+func _fires_at(from: Vector3) -> Array:
 	var sum := 0.0
 	var way := Vector3.ZERO
 	var far := 0.0
@@ -488,13 +500,24 @@ func _light_walkers() -> void:
 			power += here * weight
 			tint += Vector3(room.tints[k].r, room.tints[k].g, room.tints[k].b) * weight
 	if sum < 0.000001:
-		_lamp_power = 0.0
-		return
+		return []
 	way /= sum
-	far /= sum
-	_lamp_at = from + (way + Vector3.UP * (1.0 - minf(way.length(), 1.0))).normalized() * far
-	_lamp_power = power / sum / _lamp_reach(far) * 1.6
-	_lamp_tint = Color(tint.x / sum, tint.y / sum, tint.z / sum).lerp(Color.WHITE, 0.25)
+	return [(way + Vector3.UP * (1.0 - minf(way.length(), 1.0))).normalized() * far / sum, power / sum, Color(tint.x / sum, tint.y / sum, tint.z / sum).lerp(Color.WHITE, 0.25)]
+
+
+## Il nemico sveglio più vicino fra quelli a cui la luce del PG non arriva.
+func _alone() -> Enemy:
+	var best: Enemy = null
+	var least := INF
+	for room in _rooms:
+		if is_instance_valid(room) and room.is_visible_in_tree():
+			for enemy in room.enemies:
+				if is_instance_valid(enemy) and enemy is Enemy and not enemy.asleep and enemy.state != Enemy.State.DEAD and enemy.is_visible_in_tree():
+					var away: float = enemy.global_position.distance_to(_player.global_position)
+					if away > ALONE and away < least:
+						best = enemy
+						least = away
+	return best
 
 
 ## Quanto resta di una luce vera a quella distanza (la formula di Godot).
@@ -506,14 +529,21 @@ static func _lamp_reach(far: float) -> float:
 func _move_lamps(delta: float) -> void:
 	_lamps[0].global_position = _player.global_position + Vector3(0.0, 2.8, 2.0)       # a ogni fotogramma: a scatti, correndo, il PG tremolava
 	_lamps[0].light_energy = 2.2
-	var lamp := _lamps[1]
 	var ease := 1.0 - exp(-EASE * delta)
-	if lamp.light_energy < 0.01 or lamp.global_position.distance_squared_to(_lamp_at) > 36.0:
-		lamp.global_position = _lamp_at
-		lamp.light_color = _lamp_tint
-	lamp.global_position = lamp.global_position.lerp(_lamp_at, ease)
-	lamp.light_color = lamp.light_color.lerp(_lamp_tint, ease)
-	lamp.light_energy = lerpf(lamp.light_energy, _lamp_power * stirred.x * float(lamp.get_meta(&"night", 1.0)), ease)
+	for i in 2:
+		var lamp := _lamps[i + 1]
+		var power := 0.0
+		if _goals[i]:
+			var far := lamp.global_position.distance_to(_goals[i][0])
+			if lamp.light_energy < 0.01 or i == 0 and far > 6.0:       # quella del PG salta subito: lui al buio non resta
+				lamp.global_position = _goals[i][0]
+				lamp.light_color = _goals[i][2]
+				far = 0.0
+			if i == 0 or far < LEAP:
+				power = _goals[i][1] * stirred.x * float(lamp.get_meta(&"night", 1.0))
+				lamp.global_position = lamp.global_position.lerp(_goals[i][0], ease)
+				lamp.light_color = lamp.light_color.lerp(_goals[i][2], ease)
+		lamp.light_energy = lerpf(lamp.light_energy, power, ease)
 
 
 ## Un anello che si allarga da qui, in una pozza.

@@ -5,7 +5,9 @@ class_name BarrowTale
 
 const MARKS := "4567"
 const ODDS := 0.8                      ## una scena c'è sempre; gli altri posti della stanza a volte restano vuoti
-const COURT := "court"                 ## e chi ha giurato al re, davanti alla sua porta, non manca mai
+## Queste invece non mancano mai, e dove stanno passano davanti alle altre: chi ha giurato al re davanti alla sua porta, di chi è la tomba in
+## fondo a una cripta e il segno che ha lasciato già all'ingresso.
+const SURE: Array[String] = ["court", "tomb", "trace"]
 
 ## Scena → pezzi: [pezzo, x, z, gradi, grandezza]. Metri verso est e verso sud dal centro delle sue caselle; per quelle di WALLED dal filo
 ## del muro: x lungo il muro, z verso la stanza.
@@ -47,10 +49,40 @@ const TALES: Dictionary[StringName, Array] = {
 	&"court_nameless": [[&"kneel_nameless", -2.2, 1.9, 65.0], [&"kneel_nameless", 2.2, 1.9, -65.0], [&"kneel_nameless", -2.2, -1.9, 65.0], [&"kneel_nameless", 2.2, -1.9, -65.0]],
 	# in fondo a una cripta
 	&"vigil": [[&"kneel_nameless", -4.2, 0.0, 70.0], [&"kneel_nameless", 4.2, 0.0, -70.0], [&"candles", -4.5, -0.9, 0.0], [&"candles", 4.5, -0.9, 90.0]],
+	&"arms": [[&"weapon_rack", 0.0, 0.0, 0.0], [&"shield_down_0", 1.25, 0.55, 20.0], [&"spear_stuck", -1.2, 0.7, 0.0], [&"sword_down", -0.5, 1.15, 70.0]],
+	# e di chi è (`tomb_*`, dal modo in cui combatte: CryptData.scenes_for), in metri dal mezzo della stanza
+	&"tomb_shield": [[&"door_down", -2.5, 2.3, 20.0], [&"door_down", 2.7, 0.7, 160.0], [&"dead_prone", -3.3, -0.9, 60.0], [&"spear_broken", 1.7, 2.6, 30.0],
+			[&"shield_down_0", 3.6, 2.7, 0.0]],
+	&"tomb_leaps": [[&"claws", -1.7, -1.9, 35.0], [&"claws", 1.6, -1.4, -30.0], [&"claws", -2.6, 1.9, 10.0], [&"claws", 2.9, 1.1, 80.0], [&"claws", 0.4, 3.1, -15.0, 0.85],
+			[&"dead_torso", 2.5, 2.9, 14.0], [&"dead_legs", -3.4, 0.1, -40.0], [&"bone_heap", -3.9, -3.2, 0.0], [&"bone_heap", 3.9, -2.9, 140.0, 0.85], [&"skull_pile", 4.4, -1.6, 20.0]],
+	&"tomb_drinks": [[&"claws", -1.7, -1.7, 35.0], [&"claws", 1.7, -1.5, -30.0], [&"dead_huddled", -3.5, 1.3, 70.0], [&"dead_huddled", 3.4, 0.4, -95.0],
+			[&"dead_huddled", 2.4, 3.0, -30.0], [&"skull_pile", -4.2, -2.7, 0.0], [&"skull_pile", 4.3, -2.6, 80.0], [&"bone_heap", -3.6, -1.2, 200.0, 0.8], [&"sack_open", -2.5, 2.5, 30.0]],
+	&"tomb_calls": [[&"dead_wrapped", -4.0, 1.2, 8.0], [&"dead_wrapped", 4.0, 1.0, -6.0], [&"dead_wrapped", -4.2, -2.6, -5.0], [&"dead_wrapped", 4.2, -2.8, 7.0],
+			[&"linen_floor", -1.6, 2.6, 15.0], [&"linen_floor", 1.9, -0.7, 200.0, 0.85]],
+	&"tomb_embers": [[&"dead_wrapped", -4.2, -2.6, -5.0], [&"dead_wrapped", 4.2, -2.8, 7.0], [&"dead_fire", -3.7, 1.3, 0.0], [&"dead_burnt_0", 3.5, 1.2, 60.0],
+			[&"dead_burnt_1", -2.0, 2.9, 110.0], [&"linen_floor", 1.7, 2.7, 160.0]],
+	&"tomb_twins": [[&"gallows", -3.9, 1.2, 12.0], [&"chain_floor", 0.0, -1.4, 0.0], [&"chain_floor", 2.6, 1.8, 65.0], [&"dead_prone", 3.7, 0.2, 100.0], [&"chain_floor", -1.7, 3.2, 170.0, 0.9]],
+	# un segno di lui già all'ingresso (`trace_*`)
+	&"trace_shield": [[&"door_down", 0.0, 0.0, 15.0], [&"torch_spent", -1.0, 1.0, 40.0]],
+	&"trace_leaps": [[&"claws", -0.5, -0.2, 20.0], [&"claws", 0.7, 0.5, -40.0, 0.85], [&"dead_legs", 0.5, -0.8, 60.0]],
+	&"trace_drinks": [[&"dead_huddled", 0.0, -0.2, 30.0], [&"claws", 0.7, 0.9, -40.0, 0.85], [&"sack_open", -0.8, 0.6, 20.0]],
+	&"trace_calls": [[&"linen_floor", 0.0, 0.1, 25.0], [&"candles", -0.7, -0.6, 0.0], [&"candles", 0.8, -0.5, 120.0, 0.8]],
+	&"trace_embers": [[&"dead_burnt_1", 0.1, -0.3, 100.0], [&"linen_floor", 0.0, 0.8, 10.0, 0.85]],
+	&"trace_twins": [[&"chain_floor", 0.0, 0.2, 20.0], [&"shield_broken", 0.4, -0.9, 0.0]],
+	# che cosa succede sotto ogni terra (CryptData.scenes): il bosco se li riprende, il legno marcisce e il fuoco finisce, il gelo
+	&"rooted": [[&"dead_rooted", 0.0, 0.0, 20.0], [&"toadstools", -1.2, 0.6, 0.0], [&"toadstools", 1.1, -0.9, 120.0, 0.8]],
+	&"drowned": [[&"puddle", 0.0, 0.0, 0.0], [&"dead_prone", 0.75, 0.35, 75.0], [&"toadstools", -1.25, -0.6, 40.0, 0.9]],
+	&"timbers": [[&"dead_prone", 0.05, 0.0, 200.0], [&"timber_down", 0.0, 0.05, 15.0], [&"torch_spent", 1.2, 0.9, 30.0]],
+	&"cinders": [[&"dead_fire", 0.0, 0.1, 0.0], [&"dead_huddled", -1.15, -0.4, 60.0], [&"dead_prone", 1.35, 0.3, 100.0], [&"sack_open", -0.7, 1.0, 20.0]],
+	&"frozen": [[&"dead_huddled", -0.35, 0.0, -80.0], [&"dead_huddled", 0.4, 0.05, 95.0], [&"ice_spikes", -1.0, -0.75, 0.0, 0.5], [&"ice_spikes", 1.1, 0.7, 130.0, 0.4]],
+	&"toppled": [[&"dead_crushed", 0.0, 0.0, 20.0], [&"standing_stone_fallen", 0.1, -0.15, 10.0]],
 }
-const WALLED: Array[StringName] = [&"camp", &"waited", &"chained"]
+const WALLED: Array[StringName] = [&"camp", &"waited", &"chained", &"arms"]
 const MOONLIT: Array[StringName] = [&"boat", &"king_nameless"]       ## ci cade sopra un fascio di luna
-const INWARD: Dictionary[StringName, float] = {&"buried": 0.55, &"feast": 0.45}      ## metri verso il mezzo della stanza: fra loro e il muro il PG ci deve passare
+const INWARD: Dictionary[StringName, float] = {       ## metri verso il mezzo della stanza: fra loro e il muro il PG ci deve passare…
+	&"buried": 0.55, &"feast": 0.45,
+	&"trace_shield": 0.6, &"trace_leaps": 0.9, &"trace_drinks": 0.9, &"trace_calls": 0.9, &"trace_embers": 1.0, &"trace_twins": 1.1,      ## …e chi scende li deve vedere
+}
 const FLIPPED: Dictionary[StringName, float] = {&"fled": 126.0, &"pierced": 180.0}     ## gradi in più nelle stanze specchiate: chi guarda da una parte precisa
 const STEADY: Array[StringName] = [&"feast_table", &"bench", &"dead_slumped_0", &"dead_slumped_1", &"urn_0", &"dead_thief", &"blow_ring"]    ## combaciano con gli altri pezzi: non si girano a caso
 
@@ -64,10 +96,13 @@ const POSTS: Dictionary[StringName, Array] = {
 	&"kneel_smith": [Vector3(0.0, 0.0, 0.34)],
 	&"kneel_frost": [Vector3(0.0, 0.0, 0.4)],
 	&"kneel_nameless": [Vector3(0.0, 0.0, 0.34)],
+	&"dead_wrapped": [Vector3(0.0, 0.7, 0.4), Vector3(0.0, 0.0, 0.42), Vector3(0.0, -0.7, 0.42)],
+	&"gallows": [Vector3(-0.95, 0.0, 0.22), Vector3(0.95, 0.0, 0.22)],
 }
 const FLAMES: Dictionary[StringName, Array] = {       ## pezzo → da dove fa luce (le fiammelle: BarrowRoom.WICKS)
 	&"feast_table": [Vector3(-0.02, 0.92, 0.21), Vector3(0.72, 0.95, -0.02)],
 	&"candles": [Vector3(0.0, 0.36, 0.0)],
+	&"dead_wrapped": [Vector3(-0.52, 0.2, -0.86)],
 }
 
 static var asked: Array[StringName] = []      ## per le foto: queste scene, dove ci stanno
@@ -82,7 +117,7 @@ static func tell(room: BarrowRoom, seed_value: int) -> void:
 	var some := false
 	for i: int in places:
 		var cells := room.spot(MARKS[i])
-		var tale := _pick(room, room.tales[i], rng) if not some or not asked.is_empty() or rng.randf() < ODDS or room.tales[i].begins_with(COURT) else &""
+		var tale := _pick(room, room.tales[i], rng) if not some or not asked.is_empty() or rng.randf() < ODDS or _is_sure(room.tales[i]) else &""
 		if cells.is_empty() or tale == &"":
 			for cell: Vector2i in cells:   # torna pavimento: lo veste BarrowDecor
 				room.cells[cell] = "."
@@ -92,19 +127,26 @@ static func tell(room: BarrowRoom, seed_value: int) -> void:
 		_lay_out(room, tale, cells, rng)
 
 
-## Una scena fra quelle divise da `|`, non ancora raccontata. `*` = il re di questo tumulo: dove non c'è un re quella si salta.
+## Una scena fra quelle divise da `|`, non ancora raccontata. `*` = il re di questo tumulo, o chi c'è in fondo alla cripta (BarrowData.scenes_for):
+## dove non c'è, quella si salta.
 static func _pick(room: BarrowRoom, options: String, rng: RandomNumberGenerator) -> StringName:
 	var fit: Array[StringName] = []
 	for option in options.split("|"):
-		var tale := StringName(option.replace("*", BarrowKit.look.tale))
-		if TALES.has(tale) and not room.told.has(tale):
-			fit.append(tale)
+		for tale in BarrowKit.look.scenes_for(option):
+			if TALES.has(tale) and not room.told.has(tale):
+				if _is_sure(option) and asked.is_empty():
+					return tale
+				fit.append(tale)
 	if fit.is_empty():
 		return &""
 	for tale in asked:
 		if tale in fit:
 			return tale
 	return fit[rng.randi_range(0, fit.size() - 1)]
+
+
+static func _is_sure(option: String) -> bool:
+	return option.get_slice("_", 0) in SURE
 
 
 static func _lay_out(room: BarrowRoom, tale: StringName, cells: Array, rng: RandomNumberGenerator) -> void:

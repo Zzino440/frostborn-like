@@ -9,7 +9,7 @@ Colori dei vertici:
       resta chiaro (`Piece._crown`), tranne le cime dei muri, che si perdono nel buio ·
   G = tinta del blocco (uguale per tutta la superficie: nella pietra sposta anche la trama) ·
   B = quanto è terra; negli arredi, quanto è brace e fa luce da sé ·
-  A = cosa fa quando sta fra la camera e il PG: 1 si abbassa (muri), 0,5 resta com'è (cose basse), 0 sparisce (architravi).
+  A = cosa fa quando sta fra la camera e il PG: 1 si abbassa (muri), 0,5 resta com'è (cose basse), 0,4 anche (sassi soli per terra: niente piede scuro), 0 sparisce (architravi).
 Uso: blender --background --factory-startup --python tools/blender/make_barrow_kit.py -- <uscita.glb>
 Assi di Blender: la faccia dei muri guarda -Y, cioè +Z in Godot; origine a terra, al centro della faccia. Stampa "STATS": nome,
 triangoli, materiale, misure (x, y, z).

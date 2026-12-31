@@ -186,7 +186,7 @@ def verges():
         for y in (0.6, 0.85, -0.16, -0.3):
             s = rng.uniform(0.12, 0.3)
             p.rock((rng.uniform(-0.85, 0.85), y + rng.uniform(-0.1, 0.1), s * 0.2 + (0.04 if y > 0 else 0.0)), (s * 1.4, s, s * 0.85), rot=rng.uniform(0, 3), cuts=0, rough=0.16, keep=SEEN + (BACK,),
-                   light=1.0 if y < 0 else 0.6)
+                   light=0.9 if y < 0 else 0.6, raw=y < 0, cut=0.4 if y < 0 else None)
         p.done(sharp=0.62)
 
 

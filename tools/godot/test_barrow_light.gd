@@ -94,7 +94,7 @@ func _doors_and_light(world: Node3D, player) -> void:
 	_check(kit.STONE.get_shader_parameter(&"wake").w < -1000.0, "rientrando niente è rimasto al buio dalla volta prima")
 	var first = map.rooms[0]
 	var next = map.rooms[1]
-	_check(first._veils.size() == 1 and not next.visible, "porta chiusa: di là niente, e un tetto nero sul passaggio")
+	_check(first._plugs.size() == 1 and not next.visible, "porta chiusa: di là niente, e la roccia sul passaggio")
 	player.global_position = map.doors[0].to_global(Vector3(0.0, 0.1, 1.6))
 	map.doors[0].unbar(true)
 	map.doors[0].open()
@@ -107,9 +107,25 @@ func _doors_and_light(world: Node3D, player) -> void:
 	_check(next.awake > 0.0 and next.awake < next.FULL and not map.doors[0].is_open, "  la luce avanza mentre i battenti girano")
 	await create_timer(2.6).timeout
 	_check(next.awake >= next.FULL and next._unlit.is_empty() and bodies.all(func(e) -> bool: return e.visible), "  e alla fine si vede tutto")
+	_check(first._plugs.is_empty() and first.find_children("Plug*", "MeshInstance3D", false, false).is_empty(), "  roccia compresa: se n'è andata")
 	player.global_position = next.to_global(Vector3(0.0, 0.1, -1.0))
 	await create_timer(0.3).timeout
 	_check(map.here == 1 and next.present, "  ci si entra")
+
+	for one in bodies:                     # fermi dove sono, e uno solo sveglio
+		one.process_mode = Node.PROCESS_MODE_DISABLED
+		one.asleep = one != bodies[0]
+	var burning: Array = range(next.torches.size()).filter(func(k: int) -> bool: return next.powers[k] > 0.5 and not next.covers(next.torches[k]))
+	var place: Vector3 = next.to_global(next.torches[burning[0]])
+	bodies[0].global_position = Vector3(place.x, 0.0, place.z)
+	player.global_position = bodies[0].global_position + Vector3(0.0, 0.1, 8.0)
+	await create_timer(0.8).timeout
+	var lamp = map._light._lamps[2]
+	_check(lamp.light_energy > 0.05 and lamp.global_position.distance_to(bodies[0].global_position) < 6.0, "  chi è sveglio lontano dal PG ha addosso la luce dei suoi fuochi")
+	bodies[0].asleep = true
+	await create_timer(0.8).timeout
+	_check(lamp.light_energy < 0.05, "  e se nessuno è sveglio quella luce si spegne")
+	player.global_position = next.to_global(Vector3(0.0, 0.1, -1.0))
 
 	var secret_fires := range(next.torches.size()).filter(func(k: int) -> bool: return next.covers(next.torches[k]))
 	var chest: Array = secret_fires.filter(func(k: int) -> bool: return next.powers[k] > 0.01)

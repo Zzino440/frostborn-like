@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/crypt/crypt_vault.gd" id="1"]
+
+[node name="CryptVaultWake" type="Node3D"]
+script = ExtResource("1")
+on_walls = Array[StringName]([&"wall_linen_0", &"wall_linen_1"])
+dressing = Dictionary[StringName, float]({
+&"banner": 0.0,
+&"weapon_rack": 0.0,
+&"shield_broken": 0.0,
+&"bone_heap": 0.0,
+&"skull_pile": 0.0,
+&"coffin_closed": 0.0,
+&"coffin_open": 0.0,
+&"bench": 0.0,
+&"candles": 5.0
+})
+plan = "#T#TXT#T#
+#.W...W.#
+S...R...S
+#.......#
+T...4...T
+#.......#
+##.....##
+####E####"
+way_up = true
+tales = Array[String](["tomb_*"])
