@@ -47,7 +47,23 @@ const EAST := Vector2i(1, 0)
 const SOUTH := Vector2i(0, 1)
 const WEST := Vector2i(-1, 0)
 const FLAME := Vector2(1.08, 1.15)      ## la fiamma rispetto alla misura del fuoco: cresce solo il disegno, non la luce
-const TORCH_AT := Vector2(2.32, 0.58)    ## la fiamma di una torcia: altezza e metri dal muro
+const WALL_GLOW := Vector3(0.0, 2.7575, 0.58)     ## da dove illumina un fuoco al muro: più in alto e più avanti della fiamma, che è piccola
+const BRAZIER_GLOW := 1.315            ## e un braciere, metri da terra
+## Cosa regge il fuoco ai muri (`BarrowData.sconce`) → piede della fiamma (altezza e metri dal muro), misura, lingua di nero che lascia sopra.
+## Una fiamma è grande quanto quello che brucia: 45 cm su una torcia, 55 su una cesta.
+const SCONCES: Dictionary[StringName, Array] = {
+	&"torch": [Vector2(2.03, 0.30), Vector2(0.27, 0.50), Vector2(0.55, 1.1)],
+	&"torch_basket": [Vector2(1.94, 0.30), Vector2(0.38, 0.62), Vector2(0.6, 1.2)],
+}
+## Candele e lampade → dove nasce ogni fiammella, nelle misure del pezzo (righe STOPPINO di tools/blender/make_barrow_lights.py), e quanto è alta.
+const WICKS: Dictionary[StringName, Array] = {
+	&"candles": [Vector4(0.002, 0.325, -0.042, 0.1), Vector4(0.102, 0.21, 0.035, 0.09), Vector4(-0.092, 0.26, 0.027, 0.09),
+			Vector4(0.039, 0.12, 0.094, 0.09), Vector4(-0.148, 0.14, -0.061, 0.08), Vector4(0.156, 0.28, -0.066, 0.08)],
+	&"lamp_clay": [Vector4(0.0, 0.081, 0.094, 0.09)],
+	&"chain_lamp": [Vector4(0.015, 1.759, -0.087, 0.09), Vector4(-0.083, 1.759, 0.03, 0.1), Vector4(0.067, 1.759, 0.057, 0.09)],
+	&"offering_table": [Vector4(-0.95, 1.028, -0.24, 0.1), Vector4(0.95, 0.968, -0.22, 0.09), Vector4(0.86, 1.068, -0.28, 0.1)],
+	&"feast_table": [Vector4(-0.02, 0.879, 0.21, 0.09), Vector4(0.72, 0.908, -0.02, 0.09)],
+}
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const FIXED := "EXYJGHqO*$b+&~-="       ## accanto a porte, stanze chiuse e canale i muri restano sulla griglia
 const PATCH := Vector2(20.0, 12.0)     ## metri di un riquadro della sala di mezzo, da ovest a est e da nord a sud (`_patch`)
@@ -187,7 +203,7 @@ func build(seed_value: int, mirrored := false) -> void:
 	_finish(_iron, BarrowKit.IRON, "Iron")
 	_finish(_prop, BarrowKit.PROP, "Props")
 	for key in _patches:
-		_finish(_patches[key], [BarrowKit.STONE, BarrowKit.PROP, BarrowKit.TORCH][key.z], ["Stone", "Props", "Torches"][key.z])
+		_finish(_patches[key], [BarrowKit.STONE, BarrowKit.PROP][key.z], ["Stone", "Props"][key.z])
 	_patches.clear()
 	_collide()
 	_trace()
@@ -474,7 +490,7 @@ func _sew(piece: String, place: Transform3D, where: Vector3, turn: float, iron: 
 	(_iron if iron else _patch(1, place.origin) if BarrowKit.is_prop(piece) else _patch(0, place.origin)).append_from(mesh, 0, place)
 
 
-## Dove si cuce quello che sta in `where` (0 pietra, 1 arredi, 2 torce). In una mesh sola la stanza si disegnerebbe tutta anche vista da un
+## Dove si cuce quello che sta in `where` (0 pietra, 1 arredi). In una mesh sola la stanza si disegnerebbe tutta anche vista da un
 ## angolo: la pietra va a fasce da nord a sud, la sala di mezzo a riquadri. Quelli fuori dall'inquadratura il motore li salta.
 func _patch(kind: int, where: Vector3) -> SurfaceTool:
 	if not _patched:
@@ -654,11 +670,12 @@ func _hot(mesh: Mesh) -> ArrayMesh:
 
 
 ## Un fuoco: fiamma, alone, scintille, filo di fumo e punto luce. Con `power` 0 è spento e aspetta `light_flame` (o chi gli cambia la forza a mano).
-## `lift` = quanto la fiamma sta sopra il punto, senza spostare la luce; `stays` = quando se ne va col suo muro (`hold`).
-func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.torch, lift := 0.0, stays := 0.0) -> void:
+## `lift` = quanto la fiamma sta sopra il punto, senza spostare la luce; `stays` = quando se ne va col suo muro (`hold`); `kind` = PYRE per un
+## letto di brace largo. Se la fiamma è più piccola della luce che deve fare, il punto luce si corregge subito dopo (`torches[-1]`).
+func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.torch, lift := 0.0, stays := 0.0, kind := BarrowAir.Kind.FLAME) -> void:
 	var on := 1.0 if power > 0.0 else 0.0
-	var smoke := air.put(BarrowAir.Kind.SMOKE, where + Vector3.UP * size.y * 0.5, Vector2(0.8, 1.6), tint, on, 0.0, randf(), stays) if size.y > 0.7 else -1       # prima della fiamma: le sta dietro
-	var flame := air.put(BarrowAir.Kind.FLAME, where + Vector3.UP * lift, size * FLAME, tint, on, 1.0, randf(), stays)
+	var smoke := air.put(BarrowAir.Kind.SMOKE, where + Vector3.UP * size.y * 0.5, Vector2(0.6, 1.33) * size.y, tint, on, 0.0, randf(), stays) if size.y > 0.7 else -1       # prima della fiamma: le sta dietro
+	var flame := air.put(kind, where + Vector3.UP * lift, size * FLAME, tint, on, 1.0, randf(), stays)
 	flames.append(flame)
 	if smoke >= 0:
 		air.follow(flame, smoke, 1.0)
@@ -669,6 +686,36 @@ func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.to
 	settled.append(false)
 	for i in maxi(roundi(grown(BarrowKit.look.embers) * 8.0 * size.y), 3 if size.y > 0.7 else 0):
 		air.follow(flame, air.put(BarrowAir.Kind.EMBER, where + Vector3.UP * 0.1, Vector2.ONE * randf_range(0.022, 0.045), tint, on * 1.6, size.x * 0.5, randf(), stays), 1.6)
+
+
+## Una torcia al muro, o la cesta di ferro: quella sta anche ai lati della porta ad anelli, in ogni tumulo. Nessuna è infilata dritta come
+## un'altra: il caso viene dalla casella e non da `_rng`, che cambierebbe stanze e bottino. La luce resta dove è sempre stata.
+func _add_sconce(cell: Vector2i, side: Vector2i, wall: Transform3D) -> void:
+	var at_door := ring_door and (cell + side).y == exit_cell.y and absi(cell.x - exit_cell.x) == 3
+	var kind: StringName = &"torch_basket" if at_door else BarrowKit.look.sconce
+	var fire: Array = SCONCES[kind]
+	var draw := hash([cell, side])
+	var turn := Vector3(0.0, deg_to_rad(draw % 17 - 8), deg_to_rad(0.0 if kind != &"torch" else draw / 17 % 11 - 5))
+	var size := 0.94 + 0.12 * (draw / 187 % 13) / 12.0
+	var foot := Vector3(0.0, 1.6, 0.0)             # dov'è piantato il chiodo: gira attorno a quello
+	var held := wall * Transform3D(Basis.from_euler(turn).scaled(Vector3.ONE * size), foot) * Transform3D(Basis(), -foot)
+	var pin := pin_of(cell, side)
+	_patch(1, wall.origin).append_from(pinned(BarrowKit.mesh(kind), pin), 0, held)
+	var stays := hold(pin, at(cell).z + side.y) - wall.basis.z.z * WALL_GLOW.z      # tutto insieme al muro, come se stesse dov'è la luce
+	air.stain(wall * Vector3(0.0, 2.62, 0.18), wall.basis.z, fire[2], 0.6, stays + wall.basis.z.z * 0.18)
+	add_torch(held * Vector3(0.0, fire[0].x, fire[0].y), 1.9, fire[1] * size, BarrowKit.torch, 0.0, stays + wall.basis.z.z * fire[0].y)
+	torches[-1] = wall * WALL_GLOW
+
+
+## Un braciere: la conca di pietra, il carbone e il fuoco largo che ci cammina sopra (0 = spento, aspetta). `glow` = da dove illumina.
+func add_brazier(where: Vector3, power: float, size := Vector2(0.70, 0.68), tint := BarrowKit.torch, glow := BRAZIER_GLOW) -> void:
+	add_piece("brazier", where)
+	add_piece("coals", where)
+	add_post(where, 0.4, 1.2)
+	var way := -1.0 if hash(Vector3i(where * 4.0)) % 2 else 1.0                  # una lingua alta e una bassa più avanti: il fuoco prende tutta la conca senza crescere
+	add_torch(where + Vector3(-0.09 * way, 0.93, 0.0), power, size, tint, 0.0, 0.0, BarrowAir.Kind.PYRE)
+	air.follow(flames[-1], air.put(BarrowAir.Kind.PYRE, where + Vector3(0.13 * way, 0.92, 0.1), size * FLAME * 0.74, tint, 1.0 if power > 0.0 else 0.0), 1.0)
+	torches[-1] = where + Vector3.UP * glow
 
 
 ## La luce di quello che scotta senza fiamma (il metallo nel canale): aspetta spenta, la accende `light_flame`. Ritorna il suo numero.
@@ -682,11 +729,21 @@ func add_heat(where: Vector3) -> int:
 	return torches.size() - 1
 
 
-## Un lumino (candele): fiammella e una luce piccola già cotta.
-func add_glim(where: Vector3, power := 0.5, size := 0.16) -> void:
+## Un lumino: una luce piccola già cotta e la sua fiammella, alta `size` (0 = le mette `add_wicks`, una per stoppino).
+func add_glim(where: Vector3, power := 0.5, size := 0.1) -> void:
 	if size > 0.0:
-		air.put(BarrowAir.Kind.FLAME, where, Vector2(size * 0.6, size), BarrowKit.look.glim, 1.0, 1.5, randf(), BarrowAir.STAYS)
+		_add_wick(where, size)
 	glims.append(Vector4(where.x, where.y + 0.1, where.z, power * night))
+
+
+## Una fiammella per ogni stoppino di questo pezzo (candele, lampade, tavole apparecchiate), messo in `stand`.
+func add_wicks(piece: StringName, stand: Transform3D) -> void:
+	for wick: Vector4 in WICKS.get(piece, []):
+		_add_wick(stand * Vector3(wick.x, wick.y, wick.z), wick.w)
+
+
+func _add_wick(where: Vector3, size: float) -> void:
+	air.put(BarrowAir.Kind.FLAME, where, Vector2(0.6, 1.0) * size, BarrowKit.look.glim, 1.0, 1.5, randf(), BarrowAir.STAYS)
 
 
 ## Luce di fuori: una chiazza azzurra sul pavimento, cotta nella mappa della luce, e il fascio che scende.
@@ -1055,13 +1112,12 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 	var wall := wall_at(cell, side)
 	match mark:
 		"N":                           # un lumino ai piedi di chi dorme: senza, col muro abbassato, sembrava appeso nel vuoto
-			add_glim(wall * Vector3(-0.4, 0.12, -0.1), 0.55, 0.13)
+			add_glim(wall * Vector3(-0.4, 0.12, -0.1), 0.55, 0.0)
+			var stand := wall * Transform3D(Basis(Vector3.UP, 0.5).scaled(Vector3.ONE * 0.6), Vector3(-0.33, 0.092, 0.0))
+			_patch(1, wall.origin).append_from(BarrowKit.mesh("lamp_clay"), 0, stand)
+			add_wicks(&"lamp_clay", stand)
 		"T":
-			var pin := pin_of(cell, side)
-			_patch(2, wall.origin).append_from(pinned(BarrowKit.mesh("torch"), pin), 0, wall)
-			var stays := hold(pin, at(cell).z + side.y)
-			air.stain(wall * Vector3(0.0, 2.7, 0.27), wall.basis.z, Vector2(1.7, 1.5), 0.85, stays)
-			add_torch(wall * Vector3(0.0, TORCH_AT.x, TORCH_AT.y), 1.9, Vector2(0.82, 1.25), BarrowKit.torch, 0.0, stays)
+			_add_sconce(cell, side, wall)
 		"F":
 			add_wall("frieze", wall, cell, side)
 			_carve(Vector2(1.8, 0.45), wall * Transform3D(Basis(), Vector3(0.0, 1.5, 0.115)), hold(pin_of(cell, side), at(cell).z + side.y))
@@ -1403,10 +1459,7 @@ func _furnish(cell: Vector2i) -> void:
 			add_piece("pillar_low", c, _rng.randf_range(0.0, 360.0))
 			add_post(c, 0.5, 1.4)
 		"B":
-			add_piece("brazier", c)
-			add_piece("coals", c)
-			add_post(c, 0.4, 1.2)
-			add_torch(c + Vector3.UP * 0.86, 2.5, Vector2(1.2, 1.3))
+			add_brazier(c, 2.5)
 		"D":
 			add_piece("sarcophagus", c)
 			add_piece("lid", c + Vector3(0.0, 0.85, 0.0), _rng.randf_range(-4.0, 4.0))
@@ -1414,10 +1467,7 @@ func _furnish(cell: Vector2i) -> void:
 		"v":
 			add_piece("vent", c)
 		"b", "f":
-			add_piece("brazier", c)
-			add_piece("coals", c)
-			add_post(c, 0.4, 1.2)
-			add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(1.2, 1.3))
+			add_brazier(c, 0.0)
 		"~":                               # ferma chi cammina; le frecce e lo sguardo passano più in alto
 			var low := c - Vector3(1.0, 0.0, 1.0)
 			var high := c + Vector3(1.0, 0.0, 1.0)

@@ -130,7 +130,7 @@ func _tower(foot: Vector3, late: float) -> void:
 	for k in 8:
 		rim.append(foot + Vector3(sin(TAU * k / 8.0) * -0.24, 2.44, cos(TAU * k / 8.0) * 0.24))
 	melt.plate(rim, there + 1.6, 0.9)
-	add_torch(foot + Vector3.UP * 2.5, 0.0, Vector2(0.95, 1.2), BarrowKit.fire, 0.0, BarrowAir.STAYS)
+	add_torch(foot + Vector3.UP * 2.52, 0.0, Vector2(0.80, 0.78), BarrowKit.fire, 0.0, BarrowAir.STAYS, BarrowAir.Kind.PYRE)
 	torches[-1] = foot + Vector3(0.0, 0.7, 0.95)       # la luce viene dalla bocca: in cima la fermerebbe la torre
 	_warm.append([there, torches.size() - 1, 1.5])
 

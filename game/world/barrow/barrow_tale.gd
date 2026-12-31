@@ -61,7 +61,7 @@ const POSTS: Dictionary[StringName, Array] = {
 	&"kneel_frost": [Vector3(0.0, 0.0, 0.4)],
 	&"kneel_nameless": [Vector3(0.0, 0.0, 0.34)],
 }
-const FLAMES: Dictionary[StringName, Array] = {       ## pezzo → fiammelle accese
+const FLAMES: Dictionary[StringName, Array] = {       ## pezzo → da dove fa luce (le fiammelle: BarrowRoom.WICKS)
 	&"feast_table": [Vector3(-0.02, 0.92, 0.21), Vector3(0.72, 0.95, -0.02)],
 	&"candles": [Vector3(0.0, 0.36, 0.0)],
 }
@@ -128,6 +128,7 @@ static func _lay_out(room: BarrowRoom, tale: StringName, cells: Array, rng: Rand
 		for post: Vector3 in POSTS.get(piece, []):
 			room.add_post(stand * Vector3(post.x, 0.0, post.y), post.z * size, 1.2, false)
 		for flame: Vector3 in FLAMES.get(piece, []):
-			room.add_glim(stand * flame, 0.6, 0.18)
+			room.add_glim(stand * flame, 0.6, 0.0)
+		room.add_wicks(piece, stand)
 	if tale in MOONLIT:
 		BarrowDecor.moonlight(room, place.origin, rng)

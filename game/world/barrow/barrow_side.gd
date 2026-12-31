@@ -132,7 +132,12 @@ func _shrine() -> void:
 	shape.shape = box
 	shape.position.y = 0.9
 	stone.add_child(shape)
-	add_fire(stone.position + Vector3(0.8, 0.02, 0.35), 1.3, Vector2(0.3, 0.45))
+	var lamp := BarrowKit.piece("lamp_spike")
+	lamp.layers = 2
+	stone.add_child(lamp)
+	lamp.position = Vector3(0.8, 0.0, 0.35)
+	add_fire(stone.position + lamp.position + Vector3(0.008, 0.512, 0.058), 1.3, Vector2(0.14, 0.22))
+	room.torches[-1] = stone.position + Vector3(0.8, 0.1775, 0.35)      # la luce da dov'era il fuoco per terra
 	var use := Interactable.new()
 	use.icon = HAND_ICON
 	use.verb = "Posa la mano"

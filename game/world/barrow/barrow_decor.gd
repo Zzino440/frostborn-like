@@ -44,12 +44,12 @@ const PIECES: Dictionary[StringName, Array] = {
 	&"statue": [Where.CORNER, 0.6, 0.5, 2, false],
 }
 const DIAGONAL: Array[StringName] = [&"cobweb"]     ## nascono nello spigolo a nord-ovest: si girano con l'angolo
-const LIGHTS: Dictionary[StringName, Array] = {     ## pezzo → [altezza della fiammella, forza, grandezza]
-	&"candles": [0.36, 0.8, 0.2],
-	&"chain_lamp": [2.02, 0.8, 0.34],
-	&"crucible": [0.62, 0.8, 0.0],
-	&"offering_table": [1.05, 0.55, 0.16],
-	&"slag_heap": [0.2, 0.45, 0.0],
+const LIGHTS: Dictionary[StringName, float] = {     ## pezzo → forza della sua luce, una sola anche con sei candele (le fiammelle: BarrowRoom.WICKS)
+	&"candles": 0.8,
+	&"chain_lamp": 0.8,
+	&"crucible": 0.8,
+	&"offering_table": 0.55,
+	&"slag_heap": 0.45,
 }
 const KEEP_CLEAR := "EXYJHvdAV123Ct*$bfDRG+&~-=mic"   ## su queste caselle, e accanto, niente per terra
 const TRAPS := "vdAV~="                        ## qui sopra niente nemmeno nell'aria
@@ -222,12 +222,13 @@ func _place(cell: Vector2i, where: Where, sides: Array) -> void:
 		turn = _rng.randf_range(0.0, 360.0)
 	elif rule[0] == Where.WALL:
 		turn += _rng.randf_range(-7.0, 7.0)
-	_room.add_piece(chosen, spot, turn, false, _rng.randf_range(0.9, 1.08))
+	var size := _rng.randf_range(0.9, 1.08)
+	_room.add_piece(chosen, spot, turn, false, size)
 	if rule[2] > 0.0:
 		_room.shades.append(Vector4(spot.x, spot.z, rule[2], 0.0))
 	if LIGHTS.has(chosen):
-		var fire: Array = LIGHTS[chosen]
-		_room.add_glim(spot + Vector3.UP * fire[0], fire[1], fire[2])
+		_room.add_glim(spot, LIGHTS[chosen], 0.0)
+		_room.add_wicks(chosen, Transform3D(Basis(Vector3.UP, deg_to_rad(turn)).scaled(Vector3.ONE * size), spot))
 
 
 func _weight(piece: StringName) -> float:
