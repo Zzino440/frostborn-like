@@ -150,6 +150,19 @@ def coals():
     p.done(sharp=0.35, shade=0)
 
 
+def vent_coals():
+    """Il letto di carboni in fondo agli sfiati, sotto le sbarre: pezzi neri e spaccati, e fra uno e l'altro la brace. Il piano che si arrossa
+    prima della vampata (BarrowFire.BED) passa a metà della loro altezza: si accendono le fessure, non tutta la buca."""
+    p = Piece("vent_coals", 0.5, atlas=True, ground=False)
+    p.grid([[Vector((-0.62 + 1.24 * i / 3, -0.62 + 1.24 * j / 3, -0.215 + rng.uniform(-0.012, 0.012))) for i in range(4)] for j in range(4)], lambda q, n: (0.5, 0.2, 0.15), mat="slag")
+    for j in range(6):
+        for i in range(6):
+            at = Vector((-0.53 + 0.212 * i + 0.05 * (j % 2) + rng.uniform(-0.045, 0.045), -0.53 + 0.212 * j + rng.uniform(-0.045, 0.045), -0.222))
+            r = rng.uniform(0.078, 0.122)
+            ember(p, at, r, rng.uniform(0.085, 0.155), rng.uniform(0, TAU), lambda t: (0.9, 0.25 + 0.5 * t, 0.17 * (1 - t) ** 1.4 + 0.008), 5 if (i + j) % 3 else 4)
+    p.done(sharp=0.35, shade=0.7, reach=0.12)
+
+
 # --- lampade a olio ---------------------------------------------------------------------------------------------------------
 
 def dish(p, at, r, tall, sides, mat, tint=0.7, deep=0.55, wobble=0.03):
@@ -257,6 +270,7 @@ def build():
     torch()
     torch_basket()
     coals()
+    vent_coals()
     lamp_spike()
     chain_lamp()
     lamp_clay()

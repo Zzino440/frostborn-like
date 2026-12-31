@@ -264,7 +264,8 @@ void fragment() {
 		light = (exp2(v_warmth * 1.7) * 0.1 * (1.0 - y) + 0.018) * thick;
 	} else if (kind == GLOW) {
 		float r = length(p);
-		light = v_color * (1.0 - smoothstep(0.15, 1.0, r)) * (0.65 + 0.35 * noise(p * 3.0 + TIME * 0.5));
+		float glows = noise(p * mix(3.0, 7.0, v_what.w) + TIME * 0.5);      // fra i carboni degli sfiati (1) non arde tutto uguale
+		light = v_color * (1.0 - smoothstep(0.15, 1.0, r)) * mix(0.65 + 0.35 * glows, 0.2 + 1.1 * glows * glows, v_what.w);
 	} else if (kind == SHAFT) {
 		// polvere nella luce, non una tenda: larghe velature che si allargano scendendo e si perdono prima di terra (lì resta la chiazza cotta)
 		float x = p.x * (1.25 - 0.25 * p.y);

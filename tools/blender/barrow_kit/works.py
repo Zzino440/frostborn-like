@@ -135,7 +135,9 @@ def traps():
     for side in (-1, 1):
         p.block((0, side * 0.66, -0.02), (1.4, 0.14, 0.14), bevel=0.025, jitter=0.01, tint=0.6)
         p.block((side * 0.68, 0, -0.02), (0.14, 1.3, 0.14), bevel=0.025, jitter=0.01, tint=0.6)
-    p.grid([[Vector((-0.7 + 1.4 * i, -0.7 + 1.4 * j, -0.04)) for i in (0, 1)] for j in (0, 1)], plain(0.05, 0.0))
+    for a in range(4):                               # la buca: quattro pareti scure che scendono fino ai carboni (`vent_coals`, make_barrow_lights.py)
+        m = Matrix.Rotation(math.radians(90 * a), 4, "Z")
+        p.grid([[m @ Vector((x, 0.62, -0.05)), m @ Vector((x * 0.96, 0.60, -0.26))] for x in (0.64, 0.2, -0.22, -0.64)], lambda c, n: (0.12 + 0.5 * max(0.0, 1 + c.z / 0.2), 0.3, 0.2))
     p.done(shade=0.8, reach=0.15)
 
     p = Piece("dart_face", ground=False)             # testa di bestia che sputa dardi: muso, arcate, bocca nera

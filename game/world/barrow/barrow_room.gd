@@ -39,6 +39,7 @@ const ALONE := -9000.0                 ## (UV2) sempre intero, e legge la luce d
 const SQUAT := -6000.0                 ## (UV2) sempre intero, e non si prende tutto il buio che ha al piede: i massi
 const LOW := -2000.0                   ## (UV2) lo stesso per le cose stese a terra, senza la schiaritura della roccia alta: la foschia le faceva azzurre
 const STILL := -3000.0                 ## (UV2) sempre intero, con la luce di tutto il resto: quello che sta in piedi staccato dai muri
+const TRAP_COALS := -500.0             ## (UV2, x) la brace degli sfiati: del colore della vampata, non di quello del tumulo
 const ASIDE := 10000.0                 ## (UV2) la roccia davanti al passaggio di una stanza di lato: intera finché il PG non ci entra (a est il doppio)
 const PASSAGE := "HG"                  ## da qui si entra in una stanza di lato
 const SINK := Vector2(0.0, 0.5)        ## un muro a nord si abbassa quando il PG è già sulla soglia, non quando l'ha passata
@@ -68,7 +69,7 @@ const WICKS: Dictionary[StringName, Array] = {
 }
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const FIXED := "EXYJGHqO*$b+&~-="       ## accanto a porte, stanze chiuse e canale i muri restano sulla griglia
-const PATCH := Vector2(20.0, 12.0)     ## metri di un riquadro della sala di mezzo, da ovest a est e da nord a sud (`_patch`)
+const PATCH := Vector2(20.0, 12.0)     ## metri di un riquadro della sala di mezzo, da ovest a est e da nord a sud (`_put`)
 const CARPET := 7                      ## caselle per lato del tappeto di terra e lastre (tools/blender/barrow_kit/bedrock.py)
 const LOOSE := ["statue", "standing_stone", "carved_post", "weapon_rack", "great_hammer", "king_tusk", "chain_lamp", "chain_hook", "ladle"]     ## alti e staccati dai muri: restano interi come i pilastri (dietro c'è la sagoma del PG)
 const PROUD := 0.2                     ## quanto sporge un muro di pietra grezza (m)
@@ -479,6 +480,8 @@ func _sew(piece: String, place: Transform3D, where: Vector3, turn: float, iron: 
 		mesh = pinned(mesh, north_pin(where + (Vector3.RIGHT if turn == 0.0 else Vector3.LEFT)))      # sta su uno spigolo: conta la sua casella
 	elif piece in LOOSE:
 		mesh = pinned(mesh, Vector2(where.x, STILL))
+	elif piece == "vent_coals":
+		mesh = pinned(mesh, Vector2(TRAP_COALS, 0.0))
 	elif piece == "coals":
 		mesh = _hot(mesh)
 	var made := Made.IRON if iron else Made.PROP if BarrowKit.is_prop(piece) else Made.GROUND if piece.begins_with("ground_") or piece.begins_with("floor_") or piece.begins_with("litter_") else Made.STONE
@@ -949,23 +952,61 @@ func _ground(where: Vector3, cell: Vector2i, many: int) -> void:
 	for i in _laid.z:
 		from = Vector2i(-from.y, from.x)
 	var piece := "ground_%d_%d_%d" % [many, posmod(from.x + _laid.x, CARPET), posmod(from.y + _laid.y, CARPET)]
-	if cells.get(cell) == "v":
-		_put(Made.GROUND, _dug(BarrowKit.mesh(piece)), Transform3D(Basis(Vector3.UP, deg_to_rad(90.0 * _laid.z)), where))
+	var turned := Basis(Vector3.UP, deg_to_rad(90.0 * _laid.z))
+	var mesh := BarrowKit.mesh(piece)
+	for side: Vector2i in [Vector2i.ZERO, NORTH, EAST, SOUTH, WEST]:        # anche accanto a uno sfiato: le lastre passano il bordo della casella
+		if cells.get(cell + side) == "v":
+			mesh = _dug(mesh, turned.inverse() * Vector3(side.x, 0.0, side.y) * CELL)
+	if mesh != BarrowKit.mesh(piece):
+		_put(Made.GROUND, mesh, Transform3D(turned, where))
 	else:
 		add_piece(piece, where, 90.0 * _laid.z)
 
 
-## Una casella di pavimento scavata in mezzo: sotto la grata di uno sfiato la brace sta più giù delle sbarre.
-func _dug(mesh: Mesh) -> ArrayMesh:
+## Un pezzo di pavimento col buco: sotto la grata di uno sfiato c'è la buca coi carboni (`vent`, `vent_coals`), non altra terra. Ogni
+## triangolo si taglia lungo il quadrato, e colori e normali dei punti nuovi vengono dai suoi tre.
+func _dug(mesh: Mesh, middle: Vector3) -> Mesh:
+	const HOLE := 0.7
+	var hole := Rect2(middle.x - HOLE, middle.z - HOLE, HOLE * 2.0, HOLE * 2.0)
+	var wide := mesh.get_aabb()
+	if not hole.intersects(Rect2(wide.position.x, wide.position.z, wide.size.x, wide.size.z)):
+		return mesh
+	var square := PackedVector2Array([hole.position, Vector2(hole.end.x, hole.position.y), hole.end, Vector2(hole.position.x, hole.end.y)])
 	var arrays := mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	for i in points.size():
-		if maxf(absf(points[i].x), absf(points[i].z)) < 0.7:
-			points[i].y -= 0.2
-	arrays[Mesh.ARRAY_VERTEX] = points
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return out
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(0, index.size(), 3):
+		var three := index.slice(i, i + 3)
+		var flat := PackedVector2Array()
+		for n in three:
+			flat.append(Vector2(points[n].x, points[n].z))
+		var turn := (flat[1] - flat[0]).cross(flat[2] - flat[0])
+		var parts := [flat]
+		if absf(turn) < 0.0001:                              # il fianco di una lastra, da sopra, è una riga: o resta o se ne va
+			if hole.has_point((flat[0] + flat[1] + flat[2]) / 3.0):
+				continue
+		elif hole.intersects(Rect2(flat[0], Vector2.ZERO).expand(flat[1]).expand(flat[2])):
+			parts = Geometry2D.clip_polygons(flat, square)
+		for part: PackedVector2Array in parts:
+			var order := PackedInt32Array([0, 1, 2]) if part == flat else Geometry2D.triangulate_polygon(part)
+			for k in range(0, order.size(), 3):
+				var corners := [order[k], order[k + 1], order[k + 2]]
+				if (part[corners[1]] - part[corners[0]]).cross(part[corners[2]] - part[corners[0]]) * turn < 0.0:
+					corners.reverse()
+				for corner: int in corners:
+					var share := Vector3(int(corner == 0), int(corner == 1), int(corner == 2))
+					if part != flat:
+						var to := [flat[0] - part[corner], flat[1] - part[corner], flat[2] - part[corner]]
+						share = Vector3(to[1].cross(to[2]), to[2].cross(to[0]), to[0].cross(to[1])) / turn
+					tool.set_normal((normals[three[0]] * share.x + normals[three[1]] * share.y + normals[three[2]] * share.z).normalized())
+					tool.set_color(colors[three[0]] * share.x + colors[three[1]] * share.y + colors[three[2]] * share.z)
+					tool.add_vertex(points[three[0]] * share.x + points[three[1]] * share.y + points[three[2]] * share.z)
+	tool.index()                                              # `_stitch` cuce gli indici: senza, il pezzo sparisce
+	return tool.commit()
 
 
 ## Quante lastre in questa casella: tante dove si passa, poche lungo i muri, nessuna accanto a un canale (sporgerebbero sul metallo).
@@ -1512,6 +1553,7 @@ func _furnish(cell: Vector2i) -> void:
 			_block(c, Vector3(1.4, 1.6, 2.6))
 		"v":
 			add_piece("vent", c)
+			add_piece("vent_coals", c, 90.0 * posmod(cell.x * 7 + cell.y * 3, 4))
 		"b", "f":
 			add_brazier(c, 0.0)
 		"~":                               # ferma chi cammina; le frecce e lo sguardo passano più in alto

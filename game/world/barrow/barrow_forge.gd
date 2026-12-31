@@ -57,6 +57,7 @@ func build(seed_value: int) -> void:
 	for cell: Vector2i in room.spot("="):
 		_fire.vents.append(room.to_global(room.at(cell)))
 	_fire.halo = 0.35
+	_fire.bed = -0.02
 	_fire.process_mode = Node.PROCESS_MODE_DISABLED        # finché non c'è metallo sotto
 	room.add_child(_fire)
 	_hum.stream = BarrowKit.EMBERS

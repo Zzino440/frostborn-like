@@ -11,10 +11,10 @@
 // quante che siano le torce. Tutto quello che cambia piano si fa per vertice: la luna, l'alone del PG, da che parte sta il fuoco, la foschia,
 // quanto si vede. Un conto in più nel pixel costa un quarto di millisecondo sul telefono, uno nel vertice quasi niente.
 // Colori dei vertici dal kit (make_barrow_kit.py): R luce nella fessura, G tinta del blocco, B terra,
-// A quando sta davanti al PG: 1 si abbassa, 0,5 resta com'è, 0,2 sparisce sotto il pavimento, 0 è la cima di un muro (sparisce anche lei, e
+// A quando sta davanti al PG: 1 si abbassa, 0,5 resta com'è (nel pavimento, da 0,5 a 0,7, quanti detriti ci sono sopra), 0,2 sparisce sotto il pavimento, 0 è la cima di un muro (sparisce anche lei, e
 // dietro il ciglio frana nel vuoto).
 // UV: x quanto arde da sotto (canale), col meno quanto è fonda l'acqua. UV2: il perno del pezzo e i segni di BarrowRoom; x = -1000 per il
-// carbone dei bracieri.
+// carbone dei bracieri, -500 per quello degli sfiati.
 #include "barrow_dark.gdshaderinc"
 #include "barrow_wake.gdshaderinc"
 
@@ -267,7 +267,7 @@ void vertex() {
 	dark *= mix(1.0, mix(0.55, 1.0, smoothstep(0.0, 0.7, world.y)), (1.0 - up) * foot * (1.0 - sunk));        // il piede è scuro
 #endif
 #if defined(ATLAS) && !defined(BARE)
-	mediump float coal = UV2.x < -500.0 ? 1.0 : 0.0;
+	mediump float coal = UV2.x < -700.0 ? 1.0 : 0.0;
 	dark *= 1.0 - 0.9 * coal;
 #endif
 	v_fire *= dark;
@@ -305,6 +305,7 @@ void vertex() {
 	v_mid = vec3(dot(along, middle), dot(above, middle), dot(n, middle));
 #ifndef BARE
 	mediump float hot = mix(paint.b, (0.3 + 0.7 * paint.g) * clamp(lit * 0.8 - 0.45, 0.0, 1.0) * 2.0, coal);       // un braciere spento non brilla
+	fire = UV2.x < -300.0 && UV2.x > -700.0 ? vec3(1.0, 0.24, 0.04) * flicker : fire;        // la brace degli sfiati: rosso cupo, che l'avviso si distingua
 	v_ember = vec4(fire * fire * (exposure * (0.85 + 0.2 * sin(TIME * 1.3 + world.x * 0.9 + world.z * 1.7))), hot);      // brace che cova sotto la crosta, più rossa della fiamma, e respira piano
 #else
 	v_ember = vec4(0.0);

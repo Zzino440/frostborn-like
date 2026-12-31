@@ -18,10 +18,11 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
    - *catacomba*: nicchie lungo i muri; chi corre li sveglia da 3 m, chi va piano da 1,5; svegliato uno, gli altri lo seguono uno alla volta, mai più di tre insieme;
    - *galleria*: stretta e a gomito, coi morti dietro l'angolo;
    - *sala dei pilastri*: guardie, un arciere in fondo (dal secondo tumulo), chi porta l'ascia, posto per ripararsi;
-   - *corridoio delle trappole*: lastre che cedono, dardi dal muro, asce a pendolo; *corridoio del fuoco*: griglie che avvampano a turno. Tutto si vede prima di scattare, toglie il 17% della vita e colpisce anche i nemici, pure quelli che arrivano dalla stanza prima: attirarli lì conviene;
+   - *corridoio delle trappole*: lastre che cedono, dardi dal muro, asce a pendolo; *corridoio del fuoco*: griglie che avvampano a turno. Tutto si vede prima di scattare, toglie il 17% della vita e colpisce anche i nemici: attirarli lì conviene;
    - *sala dell'enigma*: tre pilastri con lupo, corvo, serpente da girare; la risposta è incisa sui muri, e la sbarra della porta si ritira;
    - *stanza dei vasi*: urne che si rompono passandoci contro, un baule;
-   - *stanza nascosta* (nella catacomba e nella stanza dei vasi): un muro crepato da sfondare, dietro un braciere e un baule (sulla minimappa compare solo a muro caduto).
+   - *trappole e morti nella stessa stanza*, dal 2026-12-31: «Le trappole come arma»;
+   - *stanza nascosta* (nella catacomba, nella stanza dei vasi e nella sala dell'agguato): un muro crepato da sfondare, dietro un braciere e un baule (sulla minimappa compare solo a muro caduto).
 
    In ognuna una scena racconta cosa è successo lì: «Le scene». A ogni segno trovato il re è più vicino, e fra uno scontro e l'altro lo si sente: «Il re che si avvicina».
 4. **La porta ad anelli**: tre anelli con lupo, corvo, serpente; da vicino si tocca un anello e gira. Il segno giusto di ognuno sta sulla lastra in fondo a un'ala: finché non la si è letta quell'anello è fermo, poi il segno resta acceso sulla porta. Niente da tenere a mente, niente da tentare a caso.
@@ -44,7 +45,7 @@ Richiesta dell'utente: «modificare anche i tumuli principali in modo che siano 
 - **Le camerette** stanno solo dove la pianta le lascia uscire verso fuori (pilastri ed enigma): lì ci sono sempre, al massimo due.
 - **La prima volta** che si arriva alla porta ad anelli senza tutti i segni un avviso dice dove cercarli.
 - **Restano in fila** le cripte (una o due stanze) e il tumulo senza fondo: sono corti, e lì conta scendere.
-- **Costo** (senza HUD, renderer Mobile su PC): 56–70 draw call e 167–195 mila primitive appena scesi. Con tutto aperto e tutti vivi, che giocando non succede, 59–99 e 217–321 mila. La pietra è cucita a riquadri (`BarrowRoom._patch`): in una mesh sola la sala si disegnava tutta anche vista da un angolo, fino a 460 mila.
+- **Costo** (senza HUD, renderer Mobile su PC): 56–70 draw call e 167–195 mila primitive appena scesi. Con tutto aperto e tutti vivi, che giocando non succede, 59–99 e 217–321 mila. La pietra è cucita a riquadri (`BarrowRoom.PATCH`): in una mesh sola la sala si disegnava tutta anche vista da un angolo, fino a 460 mila.
 - **Nel codice**: `Barrow._crossing` monta, `Barrow.Wing` tiene un'ala (stanze, braciere, chi le ha giurato, se la lastra è letta), `doors[i]` dà in `rooms[i + 1]` e `rooms = [sala, bassa, corta, lunga…, sala del re]`. In quale stanza si è lo dice `BarrowRoom.region`. Una stanza nuova va bene in ogni ala; alta al più nove righe può fare anche la bassa.
 - **Scartati**: il *bivio* (si sceglie una strada e l'altra si salta: metà del tumulo non si vede), anelli che girano a caso senza la lastra (si provavano le ventisette combinazioni), mura che si spostano, una mappa disegnata a mano (la minimappa c'è già).
 - **Prove**: `test_barrow.gd` (piante che non si toccano, niente oltre le porte) e `test_barrow_run.gd` (tre discese intere, con le ali in ordine diverso). Il giocatore automatico le fa tutte e tre senza incastrarsi in circa cinque minuti prima del re.
@@ -58,6 +59,22 @@ Indicazione dell'utente del 2026-12-22: stanze e porte, e finché una porta è c
 - **Niente colpi a tradimento**: chi sta di là si muove solo a battenti fermi e dopo 0,8 s.
 - **Il segno** sulla porta dice una cosa vera di quello che c'è dietro, mai tutto: teschio (morti), ascia (chi la porta), lama appesa (dardi), fiamme, occhio (enigma), bracciale spezzato (un baule), corona (il re è vicino), mano aperta (niente si muove). Uno su otto è grattato via e non si legge, uno su quattro nelle camerette. In più un filo di luce sotto e, da vicino, un rumore smorzato.
 - Aperta resta aperta; tornando indietro le stanze si riaccendono.
+
+## Le trappole come arma (2026-12-31, richiesta dell'utente: dungeon più piacevoli da giocare; da provare con F5)
+
+Prima le stanze con le trappole erano vuote e quelle coi morti non avevano trappole: si passava, o ci si batteva. Quattro piante nuove, in tutti e quattro i mazzi, mettono insieme le due cose:
+
+| Stanza | Cosa succede |
+|---|---|
+| Guardie dietro il fuoco (`room_guard_fire`) | una fila di cinque sfiati da muro a muro, di là due guardie e un arciere. Chi li aspetta un passo indietro li fa correre dentro la vampata |
+| Galleria delle asce (`room_axe_gallery`) | un corridoio con tre asce e due morti nelle nicchie, e la lastra in fondo è **già fuori**. Letta quella si alzano tutti, e la strada per tornare passa sotto le lame |
+| Sala dell'agguato (`room_ambush_hall`) | chi porta l'ascia aspetta in fondo, dardi in mezzo. Ferirlo chiama chi dorme nelle nicchie |
+| Offerte (`room_offering`) | quello che si può prendere sta fra sei lastre a dardi: toccarlo sveglia chi lo custodisce |
+
+- **Un morto che dorme in un corridoio insegue** (`Barrow.CHASERS`, al massimo due) e si sveglia da più lontano (`CHASE_HEARS`), ma non sbarra la porta: si può anche correre via.
+- **Quanto fa una trappola a un nemico** dipende da chi è (`BarrowTrap.FOE_SHARES`): il 45% della vita a uno comune, il 20% a chi porta l'ascia e alle guardie forti, il 5% ai morti col nome e ai re (era il 45% a tutti). Una vampata brucia una volta sola chi ci passa, anche se ci entra a fuoco già acceso.
+- **Gli sfiati** sono una buca vera coi carboni sotto le sbarre (`vent`, `vent_coals`; `BarrowRoom._dug` taglia il pavimento): rosso cupo a riposo, arancione vivo con qualche scintilla quando sta per bruciare, uguali in ogni tumulo.
+- **Prove**: `test_barrow_rooms.gd` prova ogni stanza in ogni ala, le quote delle trappole, chi insegue, il bottino custodito e la vampata.
 
 ## Le camerette
 
@@ -165,7 +182,7 @@ Fatto con Blender senza finestra. **La v05** ha le stesse misure, origini e nomi
 | Gelido | `ice_spikes` 188, `ice_block` 284 (centro) · `icicles` 264 (muro) |
 | Senza Nome | `skull_pile`, `candles` (fiamma a y 0,36) (centro) · `statue` 793 (alta 2,75 m, piede 1,2 × 1,06 m, guarda +Z: spalle al muro a 0,75 m) |
 | Sala del re | `sarcophagus` 845 e `lid` 494 (il re scolpito; stesse misure di prima) · `king_headwall` 934 (al posto di un muro da 2 m: scende con lui) · `king_tusk` 240 (zanna ai lati) |
-| Gioco | porta ad anelli, grata, braciere e `coals` (brace vera), `torch` 249 e `torch_basket` 472 (muro: vedi «Torce a misura d'uomo»), `lamp_spike` 195, `lamp_clay` 124, urne, trappole, stele, `turnstone`: nomi, origini e misure della v01 |
+| Gioco | porta ad anelli, grata, braciere e `coals` (brace vera), `torch` 249 e `torch_basket` 472 (muro: vedi «Torce a misura d'uomo»), `lamp_spike` 195, `lamp_clay` 124, urne, trappole, `vent` 390 e `vent_coals` 522 (la buca del fuoco), stele, `turnstone`: nomi, origini e misure della v01 |
 
 **Peso** (v05): una stanza intera, senza HUD, sta fra 108 e 288 mila primitive con PG e nemici dentro ([optimization.md](optimization.md) → «Tumuli: la luce rifatta»): sempre meno di prima, anche coi detriti e le ombre vere, che prima non c'erano.
 
@@ -226,7 +243,7 @@ Richiesta dell'utente: «forme molto squadrate, tutto molto artificiale… il pi
 `room_foundry.tscn` + `BarrowForge`; c'è sempre, in fondo all'ala lunga. In fondo la fornace a testa di bestia, davanti un canale con due strade: **il ponte di grate, corto, con le vampate**, e quelli di pietra, il giro lungo. Si entra che è spenta: tre colpi di martello, il metallo esce, corre nel canale e accende la stanza (`STRIKES`, `POUR`, `SPEED`). Da lì respira coi mantici: a ogni colpo un'onda più calda corre nel canale e quando passa sotto le grate esce la vampata, quindi **il pericolo si vede arrivare** da qualunque punto. Attorno: incudine, stampi che si riempiono, siviera appesa, un baule con roba tolta da quello del re (`c`: non è bottino in più, `BarrowData.king_loot`).
 
 - Canale: non ci si cammina ma ci passano sguardo e frecce; i nemici fanno il giro dai ponti (`BarrowRoom.ford`, `Enemy.ford`).
-- Sulle grate e negli sfiati la brace sta **sotto** le sbarre (`BarrowFire.BED`, `BarrowRoom._dug`): sopra le cancellava e pareva un riquadro bianco.
+- Sulle grate e negli sfiati la brace sta **sotto** le sbarre (`BarrowFire.bed`): sopra le cancellava e pareva un riquadro bianco, e un piano arancione tutto uguale pareva una lampada.
 
 ## La sala del Fabbro (2026-12-24, pilota)
 
@@ -246,6 +263,10 @@ Proposta accettata dall'utente: «pochi oggetti che raccontano cosa è successo 
 | Sala dei pilastri | la nave col suo morto, sotto la luna (`boat`); il banchetto con le candele ancora accese (`feast`) |
 | Enigma | chi non ha trovato la risposta, coi giorni contati nella polvere (`waited`) |
 | Vasi | il ladro con la testa nell'urna (`thief`) |
+| Guardie dietro il fuoco | chi ha provato a passare di corsa (`rushed`) |
+| Galleria delle asce | chi non ha tolto le gambe in tempo (`clipped`), o quello tagliato in due (`halved`) |
+| Sala dell'agguato | preso alle spalle (`ambushed`), o inchiodato dai dardi (`pierced`) |
+| Offerte | il ladro col sacco aperto e la torcia spenta (`robber`) |
 | Fonderia | l'aiutante incatenato al muro (`chained`) |
 | Sala di mezzo | quattro in ginocchio verso la porta ad anelli, ognuno nel modo del suo re (`court_*`), sempre |
 | Ultima stanza di una cripta | due che vegliano (`vigil`) |

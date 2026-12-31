@@ -36,6 +36,8 @@ const WING_FIRE := 2.5                 ## forza del braciere di un'ala finita
 const SIDE_ODDS := 0.6                 ## quante volte una cameretta segnata nella pianta c'è davvero (stanze in fila)
 const SIDE_SHARE := 0.34               ## quota di una pila del baule del re che finisce in una cameretta
 const REVEAL := 2.2                    ## secondi in cui si accendono i fuochi della stanza nuova
+const CHASERS := 2                     ## morti che dormono lungo un corridoio, al più: la porta in fondo non aspetta che cadano, e vengono dietro
+const CHASE_HEARS := 3.7               ## metri a cui sentono chi corre: anche in mezzo al corridoio
 
 
 ## Un'ala della sala di mezzo. Chi le ha giurato aspetta in una nicchia accanto alla porta del re, e si alza quando il PG torna col suo segno.
@@ -490,18 +492,25 @@ func _fill(i: int) -> void:
 		while wing.owed > 0 and room in wing.rooms and graves.size() >= 4:
 			graves.remove_at(_rng.randi_range(0, graves.size() - 1))
 			wing.owed -= 1
+	while room.corridor and graves.size() > mini(data.awake - 1, CHASERS):
+		graves.remove_at(_rng.randi_range(0, graves.size() - 1))
 	if room.side:
 		_plan_side(room.side, graves)
 	for cell: Vector2i in graves:
-		_sleeper(room, cell)
+		var sleeper := _sleeper(room, cell)
+		if sleeper and room.corridor:
+			sleeper.hears = CHASE_HEARS
 	for cell: Vector2i in _some(room.spot("g")):
 		_enemy(room, data.guards[_rng.randi_range(0, data.guards.size() - 1)], room.at(cell))
 	for cell: Vector2i in room.spot("a"):
 		_enemy(room, data.archer, room.at(cell))
 	for cell: Vector2i in room.spot("w"):
-		_enemy(room, data.champion, room.at(cell))
+		var chief := _enemy(room, data.champion, room.at(cell))
+		if chief:                              # ferito, chiama chi dorme nelle nicchie
+			Health.of(chief).damaged.connect(func(_amount: float, _from: Vector3) -> void: _call_room(room), CONNECT_ONE_SHOT)
 	for cell: Vector2i in room.spot("C"):
-		_chest(room, room.at(cell))
+		var chest := _chest(room, room.at(cell))
+		LootContainer.of(chest).changed.connect(_call_room.bind(room), CONNECT_ONE_SHOT)        # aprirlo sveglia chi lo custodisce
 	for cell: Vector2i in room.spot("c"):
 		_leftover = _set_aside(room)
 		if not _leftover.is_empty():
@@ -617,8 +626,8 @@ func _sign_for(next: BarrowRoom) -> StringName:
 	if next == rooms[-1] and (next is BarrowHall or next.way_up):
 		return &"crown"
 	var truths: Array[StringName] = []
-	for pair: Array in [["v", &"flame"], ["=", &"flame"], ["d", &"blade"], ["1", &"eye"], ["C", &"hoard"]]:
-		if not next.spot(pair[0]).is_empty():
+	for pair: Array in [["v", &"flame"], ["=", &"flame"], ["d", &"blade"], ["A", &"blade"], ["1", &"eye"], ["C", &"hoard"]]:
+		if not next.spot(pair[0]).is_empty() and not pair[1] in truths:
 			truths.append(pair[1])
 	if not next.spot("w").is_empty() and data.champion:
 		truths.append(&"axe")
@@ -1104,10 +1113,13 @@ func door_ahead() -> Node3D:
 	return doors[here] if here < doors.size() else null
 
 
-## Letta la lastra di un'ala: il suo anello si sblocca, e al ritorno nella sala qualcosa si muove.
+## Letta la lastra di un'ala: il suo anello si sblocca, e al ritorno nella sala qualcosa si muove. In fondo a un corridoio si muove subito: chi
+## ci dorme ancora si alza, e la strada del ritorno è fra le trappole.
 func _learn(ring: int, wing: Wing) -> void:
 	ring_door.learn(ring)
 	wing.learned = true
+	if wing.rooms[-1].corridor:
+		_call_room(wing.rooms[-1])
 
 
 ## Tornati nella sala con un segno in più: prende il braciere di quell'ala, e chi le aveva giurato si alza.
@@ -1118,8 +1130,19 @@ func _greet() -> void:
 		if wing.learned and not wing.greeted:
 			wing.greeted = true
 			hub.light_flame(wing.fire, WING_FIRE)
-			for n in wing.sworn.size():
-				get_tree().create_timer(0.7 + 0.5 * n, false).timeout.connect(_call_up.bind(wing.sworn[n]))
+			_call_all(wing.sworn)
+
+
+## Chi in questa stanza dorme ancora si alza: hanno ferito il suo capo, aperto il baule che custodiva, letto la lastra in fondo al corridoio.
+func _call_room(room: BarrowRoom) -> void:
+	_call_all(room.enemies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.has_node(^"Sleeper")) \
+			.map(func(e: Node3D) -> Node: return e.get_node(^"Sleeper")))
+
+
+## Uno dopo l'altro.
+func _call_all(dead: Array) -> void:
+	for n in dead.size():
+		get_tree().create_timer(0.7 + 0.5 * n, false).timeout.connect(_call_up.bind(dead[n]))
 
 
 ## Esce dalla nicchia e sa già dov'è il PG. Se l'hanno colpito mentre dormiva è già in piedi, o non c'è più.
@@ -1170,11 +1193,11 @@ func _come_back(room: BarrowRoom, scene: PackedScene, fallen: Node3D) -> void:
 
 
 ## La stanza è finita quando non si muove più niente e l'enigma, se c'è, è risolto: la sbarra si ritira, e in fondo a un'ala spunta la lastra.
-## Aprire e leggere tocca al PG.
+## Un corridoio non aspetta nessuno: si passa anche coi morti alle spalle. Aprire e leggere tocca al PG.
 func _try_unbar(room: BarrowRoom, quiet := false) -> void:
 	var door: BarrowDoor = _bars.get(room)
 	var stele: BarrowStele = _steles.get(room)
-	if not room.solved or room.alive() > 0 or not (door and door.state == BarrowDoor.State.BARRED or stele and stele.buried):
+	if not room.solved or (room.alive() > 0 and not room.corridor) or not (door and door.state == BarrowDoor.State.BARRED or stele and stele.buried):
 		return
 	if not quiet:
 		await get_tree().create_timer(0.7, false).timeout

@@ -4,7 +4,7 @@ extends Node3D
 ## anche ai nemici (portarceli sopra è una buona idea). Difesa e vestiti non contano: è una quota della vita, non un colpo.
 
 const SHARE := 0.17                    ## quota della vita massima tolta al PG
-const ENEMY_SHARE := 0.45              ## quota tolta a un nemico (i re la sentono appena)
+const FOE_SHARES: Array[float] = [0.45, 0.2, 0.05, 0.05]       ## e a un nemico, per grado (EnemyData.Rank): tre passaggi un comune, cinque un forte, un re quasi niente
 
 const HEARD := 9.0                     ## metri dal PG oltre i quali una trappola non si sente
 
@@ -17,8 +17,13 @@ static func hurt(body: Node3D, from: Vector3, share := SHARE) -> void:
 	if health == null or not health.is_alive():
 		return
 	if not body.is_in_group(&"player"):
-		share = ENEMY_SHARE
+		share = _foe_share(body)
 	health.damage(health.defense + health.max_health * share / (1.0 - minf(health.damage_reduction, Health.MAX_REDUCTION)), from)
+
+
+static func _foe_share(body: Node3D) -> float:
+	var data: EnemyData = body.get(&"data")
+	return FOE_SHARES[data.rank if data else EnemyData.Rank.COMMON]
 
 
 ## Chi può farsi male adesso: il PG e i nemici svegli. `test.call(corpo) -> bool` dice chi è dentro.
@@ -28,7 +33,7 @@ func strike(test: Callable, from: Vector3) -> void:
 	strike_foes(test, from)
 
 
-## Solo i nemici: anche quelli venuti da un'altra stanza dietro al PG (i corridoi con le trappole non ne hanno di loro).
+## Solo i nemici: quelli della stanza e quelli venuti da un'altra dietro al PG.
 func strike_foes(test: Callable, from: Vector3) -> void:
 	for enemy: Node3D in get_tree().get_nodes_in_group(Targeting.GROUP):
 		if test.call(enemy):

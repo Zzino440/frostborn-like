@@ -418,7 +418,7 @@ Obiettivo per fotogramma, senza HUD: ≤ 110 draw call e ≤ 260.000 primitive n
 | Terra e lastre | 18–19 | 3,0–3,6 |
 | Pietra, ferro | 18–19 | 3,5 |
 | Arredi, torce, baule | 14–19 | 2,8–3,5 |
-| Pozza, ghiaccio | circa 20 | 4,5 |
+| Pozza, ghiaccio (piccole, poche per stanza) | circa 20 | 5,4 |
 | Nebbia sopra una porta chiusa | 18–19 | 1,1 |
 | Spaccatura | 11,0 | 9,0 (4,7 dove non ci sono lumini né fondo) |
 | Cerchio del re e segni scolpiti | 9–10 (luci vere) | circa 2 |

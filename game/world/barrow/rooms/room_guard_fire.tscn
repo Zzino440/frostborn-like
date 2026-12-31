@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/barrow/barrow_room.gd" id="1"]
+
+[node name="RoomGuardFire" type="Node3D"]
+script = ExtResource("1")
+plan = "##T#TXT#T##
+#.P..a..P.#
+S..g...g..S
+#.t.......G++
+T..vvvvv..T&+
+#.P...4.P.#
+S..5.....uS
+##......o##
+#####E#####"
+tales = Array[String](["rushed", "fallen"])

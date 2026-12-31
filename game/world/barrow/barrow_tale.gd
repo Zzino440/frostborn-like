@@ -18,6 +18,10 @@ const TALES: Dictionary[StringName, Array] = {
 	&"halved": [[&"dead_torso", 0.1, 0.3, 14.0], [&"dead_legs", -0.15, 3.05, -10.0], [&"sword_down", 0.65, -0.75, 75.0]],
 	&"burnt": [[&"dead_burnt_0", 0.0, -0.15, -12.0]],
 	&"singed": [[&"dead_burnt_1", 0.15, -0.05, 100.0], [&"shield_down_1", -0.6, -0.7, 0.0]],
+	&"rushed": [[&"dead_burnt_1", 0.0, 0.1, 10.0], [&"shield_down_0", 0.85, -0.35, 30.0], [&"spear_broken", -0.75, 0.35, 100.0]],
+	&"clipped": [[&"dead_legs", 0.05, 0.25, 20.0], [&"shield_down_0", -0.7, -0.55, 0.0]],
+	&"ambushed": [[&"dead_prone", 0.0, 0.0, 200.0], [&"shield_down_1", -0.8, 0.45, 0.0], [&"spear_stuck", 0.75, -0.5, 30.0]],
+	&"robber": [[&"dead_prone", 0.0, 0.0, 30.0], [&"sack_open", 0.85, 0.4, -20.0], [&"torch_spent", -0.9, 0.5, 60.0]],
 	# stanze
 	&"buried": [[&"dead_out", 0.0, -0.65, 0.0]],
 	&"stand": [[&"dead_seated", -0.03, 0.0, -70.0], [&"dead_seated", 0.03, 0.0, 110.0], [&"shield_down_0", -1.35, 0.55, 30.0],

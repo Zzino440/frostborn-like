@@ -418,7 +418,8 @@ func _wing(map, wing, place: String) -> void:
 			_check(room.side.foes.all(func(foe) -> bool: return not foe.is_in_group(&"targets") and not foe in room.enemies), "  chi sta nella cameretta non conta e non si può agganciare")
 		if room.alive() > 0:
 			await _seconds(1.0)
-			_check(not map._steles.has(room) or map._steles[room].buried, "  finché si muove qualcosa la lastra sta sotto")
+			_check(not map._steles.has(room) or map._steles[room].buried != room.corridor,
+					"  %s" % ("in un corridoio la lastra non aspetta nessuno" if room.corridor else "finché si muove qualcosa la lastra sta sotto"))
 		for enemy in room.enemies:
 			enemy.health.damage(100000.0)
 		if not room.spot("1").is_empty():
