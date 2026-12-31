@@ -196,13 +196,19 @@ void fragment() {
 		n = normalize(mix(n, v_normal, water * 0.8) + (tangent * wave.x + binormal * wave.y) * 0.3 * water);
 	}
 	vec3 color = stone.rgb * mix(tint_a, tint_b, mix(COLOR.g, 0.3, cap)) * (atlas ? 2.0 : mix(1.65, 1.95, way.a));
+	float dip = grain;                                                  // le conche, dove si posa quello che ricopre: della pietra, o della terra dove c'è terra
 	if (atlas) {
 		color = mix(color, vec3(0.033, 0.023, 0.015) * (0.95 + grain), soil);
 	} else {
-		color = mix(color, texture(ground_tex, (an.y > 0.5 ? v_world.xz : uv) * ground_tile).rgb * earth_color, soil);
+		vec4 ground = texture(ground_tex, (an.y > 0.5 ? v_world.xz : uv) * ground_tile);       // RGB colore, A altezza
+		color = mix(color, ground.rgb * earth_color, soil);
+		dip = mix(grain, ground.a - 0.5, soil);
 	}
-	float coat = min(cover * his, 1.0) * (atlas ? 0.35 : 1.0) * smoothstep(0.5, 0.74, (1.0 - way.a) * 0.75 + up * 0.2 + (1.0 - foot) * 0.45 + COLOR.b * (atlas ? 0.0 : 0.12) - grain * 0.75 + (his - 1.0) * 0.14) * (1.0 - soil * 0.5);       // nelle crepe e nei giunti prima che sulle facce: ci arriva vicino al re
-	color = mix(color, cover_color * (0.6 + stone.a * 0.8), coat);
+	float coat = min(cover * his, 1.0) * (atlas ? 0.35 : 1.0) * smoothstep(0.5, 0.74, (1.0 - way.a) * 0.75 + up * 0.2 + (1.0 - foot) * 0.45 + COLOR.b * (atlas ? 0.0 : 0.12) - dip * 0.75 + (his - 1.0) * 0.14) * (1.0 - soil * 0.5);       // nelle crepe e nei giunti prima che sulle facce: ci arriva vicino al re
+	if (!atlas && COLOR.a < 0.75) {                                     // i detriti: quanto ce n'è addosso lo dice il pezzo (alfa da 0,5 a 0,7, tools/blender/barrow_kit/litter.py)
+		coat = max(coat, 0.85 * smoothstep(0.25, 0.75, clamp((COLOR.a - 0.5) * 5.0, 0.0, 1.0) - dip * 0.9));
+	}
+	color = mix(color, cover_color * (1.0 + dip * 0.8), coat);
 	color *= 1.0 - wet * 0.3 - still * 0.6;
 	if (glitter > 0.0 && brim > 0.0) {                                  // gelata: scura e profonda, coi veli, l'orlo di brina e le crepe della terra in bianco
 		float veil = texture(mist_tex, v_world.xz * 0.23).r;

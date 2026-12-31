@@ -10,6 +10,7 @@ const MODELS: Array[PackedScene] = [
 	preload("res://assets/environment/barrow/barrow_smith_kit_model_v01.glb"),       ## la fonderia, e le scorie rifatte
 	preload("res://assets/environment/barrow/barrow_tale_kit_model_v01.glb"),        ## i morti e la roba delle scene (BarrowTale)
 	preload("res://assets/environment/barrow/barrow_ways_kit_model_v01.glb"),        ## le due porte sul mondo di fuori (BarrowDay)
+	preload("res://assets/environment/barrow/barrow_litter_kit_model_v01.glb"),      ## terra e detriti ammucchiati (BarrowDecor)
 ]
 const PROP := preload("res://game/world/barrow/barrow_prop_material.tres")      ## arredi e porte: atlante di legno, ferro, osso…
 const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")
