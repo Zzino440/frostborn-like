@@ -2,8 +2,8 @@ class_name FireBlast
 extends MultiMeshInstance3D
 ## Un dardo di fuoco che scoppia (docs/combat.md → «Il Veggente»): lampo, fiammata a fotogrammi, scintille che cadono, onda a terra, un po'
 ## di fumo e braci che salgono. Tutto in una draw call (fire_blast.gdshader) e una luce sola, senza ombre. Quello forte è lo stesso, più
-## grande. Finito, si toglie da sé. È solo come si vede: danni e suoni stanno in Player.
-##   FireBlast.spawn(map, at, terra, 1.0)       terra = quota del terreno lì sotto
+## grande quanto lo è la scintilla d'oro degli altri colpi forti (HitSpark). Finito, si toglie da sé. È solo come si vede: danni e suoni stanno in Player.
+##   FireBlast.spawn(map, at, terra, false)       terra = quota del terreno lì sotto
 
 enum Kind { FLASH, BALL, BACK, SPARK, WAVE, SMOKE, EMBER }
 
@@ -13,8 +13,9 @@ const PUFFS := preload("res://assets/environment/ground/puff_v01.png")
 const LASTS := 1.25                    ## secondi: l'ultima brace
 const BURNS := 0.48                    ## quanto dura la fiammata
 const FLASH := 0.08
-const WAVE := 1.45                     ## metri: fin dove si scotta chi sta accanto (StaffData.singe); col colpo forte fin dove prende lo scoppio (blast)
-const DUST := 1.0                      ## quanta polvere in più nell'onda del colpo forte: è lei a dire fin dove prende
+const BIG := 1.45                      ## quanto è più grande quello forte: come HitSpark (1,9 contro 1,3), se no sembra un'altra arma
+const WAVE := 1.45                     ## metri: fin dove si scotta chi sta accanto (StaffData.singe)…
+const WAVE_BIG := 2.4                  ## …e col colpo forte fin dove prende lo scoppio (blast)
 const LIGHT := 2.4
 const LIGHT_REACH := 3.5
 const LIGHT_FADES := 0.34
@@ -28,11 +29,12 @@ var _bright := 0.0
 var _age := 0.0
 
 
-## `big` = quanto più grande (1 = il colpo normale). `normal` = come pende la terra lì sotto.
-static func spawn(parent: Node3D, at: Vector3, ground: float, big := 1.0, normal := Vector3.UP) -> FireBlast:
+## `strong` = il colpo forte. `normal` = come pende la terra lì sotto.
+static func spawn(parent: Node3D, at: Vector3, ground: float, strong := false, normal := Vector3.UP) -> FireBlast:
 	var me := FireBlast.new()
-	me._fill(maxf(at.y - ground, 0.0), big, normal)
-	me._bright = LIGHT * big
+	var big := BIG if strong else 1.0
+	me._fill(maxf(at.y - ground, 0.0), big, WAVE_BIG if strong else WAVE, normal)
+	me._bright = LIGHT
 	me._light.omni_range = LIGHT_REACH * big
 	me.position = parent.to_local(at)      # prima di add_child: il primo fotogramma è già al suo posto
 	parent.add_child(me)
@@ -74,11 +76,11 @@ func _show() -> void:
 
 
 ## In ordine: prima chi sta sotto. Il numero di scintille e braci cresce poco col colpo forte: a crescere è la misura.
-func _fill(high: float, big: float, normal: Vector3) -> void:
+func _fill(high: float, big: float, wave: float, normal: Vector3) -> void:
 	var more := sqrt(big)
 	if high < HIGH:
 		var side := normal.cross(Vector3.BACK).normalized()
-		_put(Kind.WAVE, Vector3(0.0, 0.05 - high, 0.0), Vector2.ONE * WAVE * 2.0 * big, Vector3.RIGHT * DUST * (big - 1.0), high, 0.0, 0.42 * big, Basis(side, side.cross(normal), normal))
+		_put(Kind.WAVE, Vector3(0.0, 0.05 - high, 0.0), Vector2.ONE * wave * 2.0, Vector3.ZERO, high, 0.0, 0.42, Basis(side, side.cross(normal), normal))
 	for i in 3:
 		_put(Kind.SMOKE, _around(0.22 * big), Vector2.ONE * randf_range(0.8, 1.1) * big, Vector3(randf_range(-0.25, 0.25), randf_range(0.5, 0.95), randf_range(-0.25, 0.25)) * big, high, 0.08 + 0.05 * i, randf_range(0.9, 1.1))
 	var heart := Vector3.UP * maxf(0.4 * big - high, 0.0)              # preso a terra: la fiammata sta sopra

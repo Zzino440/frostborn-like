@@ -3,7 +3,7 @@ shader_type spatial;
 // Il moto è qui, dall'età dello scoppio e dal seme: la CPU cambia un numero a fotogramma. Colore già moltiplicato, come barrow_air:
 // chi fa luce si somma (ALPHA 0), fiamma e fumo coprono. Niente lettura di schermo o profondità.
 // La fiammata è uno scoppio simulato e cotto a fotogrammi (tools/flame/sim_torch_flame.py --shape blast): A calore, B fumo, RG moto.
-// INSTANCE_CUSTOM: x tipo, y seme, z ritardo (secondi), w durata. COLOR: xyz velocità (m/s; per l'onda x = quanta polvere in più), w metri da terra a cui parte.
+// INSTANCE_CUSTOM: x tipo, y seme, z ritardo (secondi), w durata. COLOR: xyz velocità (m/s), w metri da terra a cui parte.
 render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
 const float FLASH = 0.0;
@@ -48,10 +48,10 @@ vec3 flight(vec3 speed, float t, float drop) {
 	return p;
 }
 
-// Quanto è caldo (0–1) → colore: orlo rosso cupo, corpo arancio, cuore chiaro ma mai bianco.
+// Quanto è caldo (0–1) → colore: la scala delle altre fiamme (barrow_air), senza orlo scuro; cuore chiaro ma mai bianco.
 vec3 blaze(float heat) {
-	float glow = 0.1 * smoothstep(0.0, 0.08, heat) + 0.9 * smoothstep(0.08, 0.5, heat) + 0.75 * smoothstep(0.55, 1.0, heat);
-	return exp2(WARMTH * mix(4.2, 0.72, smoothstep(0.02, 0.88, heat))) * glow;
+	float glow = 0.95 * smoothstep(0.0, 0.42, heat) + 0.4 * smoothstep(0.5, 1.0, heat);
+	return exp2(WARMTH * mix(3.1, 0.68, smoothstep(0.05, 0.95, heat))) * glow;
 }
 
 vec4 gas_at(vec2 l, float beat, vec2 dx, vec2 dy) {
@@ -109,9 +109,9 @@ void vertex() {
 	} else if (kind == WAVE) {
 		right = normalize(MODEL_MATRIX[0].xyz);
 		up = normalize(MODEL_MATRIX[1].xyz);
-		size *= 1.0 - pow(1.0 - t, 3.0 + 3.0 * COLOR.x) * 0.85;              // quella del colpo forte scatta al bordo e ci resta
+		size *= 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t) * 0.85;
 		at += eye * 0.3;                                                     // come l'avviso a terra: i piccoli rilievi non la tagliano
-		force = (1.0 - t * t) * (1.0 + COLOR.x);
+		force = 1.0 - t * t;
 	} else if (kind == SMOKE) {
 		float turn = seed * 40.0 + (fract(seed * 19.0) - 0.5) * 1.6 * t;
 		at += COLOR.xyz * (1.0 - (1.0 - t) * (1.0 - t)) + vec3(wind_dir.x, 0.0, wind_dir.y) * (0.1 + 0.4 * wind_strength) * t * t;
@@ -154,7 +154,7 @@ void fragment() {
 		float heat = clamp((gas.a - gone) / (1.0 - gone) * (1.15 - 0.25 * t), 0.0, 1.0);
 		float smoke = min(gas.b * 1.6, 1.0) * smoothstep(0.0, 0.3, t) * smoothstep(1.0, 0.6, t);
 		light = blaze(heat);
-		cover = clamp(max(smoothstep(0.0, 0.3, heat) * 0.95, smoke * 0.75), 0.0, 0.95);
+		cover = clamp(max(smoothstep(0.0, 0.5, heat) * 0.9, smoke * 0.75), 0.0, 0.95);
 		light += vec3(0.05, 0.026, 0.016) * smoke * (1.0 - cover);
 	} else if (kind == FLASH) {
 		float r = length(p);
@@ -171,9 +171,9 @@ void fragment() {
 		vec2 way = p / max(r, 1e-3);
 		float rays = noise(way * 5.0 + seed * 20.0 + r - t * 0.5) * 0.7 + noise(way * 14.0 - seed * 9.0 + r) * 0.5;
 		float body = smoothstep(0.15 + 0.35 * t, 0.8, r) * (1.0 - smoothstep(0.62, 1.0, r + 0.25 * rays - 0.12));
-		body *= smoothstep(0.25, 0.95, rays + 0.25 * (1.0 - t) - 0.12 * max(force - 1.0, 0.0));      // più è densa, più è a strisce
-		cover = min(body * 0.5 * force, 0.85);
-		light = exp2(WARMTH * mix(1.7, 3.0, t)) * body * (1.0 - t) * 0.5 * min(force, 1.0) + vec3(0.17, 0.14, 0.11) * air_tint * cover;
+		body *= smoothstep(0.25, 0.95, rays + 0.25 * (1.0 - t));
+		light = exp2(WARMTH * mix(1.7, 3.0, t)) * body * (1.0 - t) * 0.16 * force + vec3(0.2, 0.18, 0.15) * air_tint * body * 0.3 * force;
+		cover = body * 0.3 * force;
 	} else if (kind == SMOKE) {
 		vec2 cell = vec2(step(0.5, fract(seed * 11.0)), step(0.5, fract(seed * 23.0)));
 		cover = min(texture(puff_tex, (clamp(UV, 0.0, 1.0) + cell) * 0.5).r * force * 1.15, 0.8);

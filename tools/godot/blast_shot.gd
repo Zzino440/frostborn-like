@@ -2,7 +2,9 @@
 ## di gioco e da vicino, per confrontare due versioni agli stessi istanti (docs/combat.md → «Il Veggente»). Non tocca il salvataggio.
 ## Serve la finestra (non --headless), e --fixed-fps 60 o gli istanti non sono quelli:
 ##   timeout 300 tools/godot/godot_bg.sh --path . --resolution 1280x720 --fixed-fps 60 --script tools/godot/blast_shot.gd -- --out=C:/cartella
-## In più: --blows=normal,strong  --views=game,near  --atmosphere=overcast|sunset|night|…  --place=pine_forest
+## Come in gioco il nemico è colpito davvero (lampo addosso, scintilla, numero); blade e blade_strong sono un colpo di lama e basta, per vedere
+## se lo scoppio sta bene accanto agli altri colpi.
+## In più: --blows=normal,strong,blade,blade_strong  --views=game,near  --atmosphere=overcast|sunset|night|…  --place=pine_forest
 ##   --film=80  (tutti i fotogrammi, tanti, invece dei sette istanti: per un filmato)
 ##   --warn  (sotto c'è l'avviso a terra di un nemico: si deve leggere)  --bare  (niente nemico: lo scoppio e basta)
 ##   --seed=7  --wait=40 (fotogrammi prima del primo scoppio)
@@ -19,6 +21,7 @@ var _a := {out = "user://", place = "pine_forest", atmosphere = "overcast", blow
 var _world := Node3D.new()
 var _camera := Camera3D.new()
 var _player: Node3D
+var _foe: Node3D
 var _ground_fire := not ResourceLoader.exists("res://game/systems/combat/fire_blast.gd")
 
 
@@ -67,6 +70,8 @@ func _run() -> void:
 		foe.look_at(player.global_position, Vector3.UP, true)
 		await process_frame
 		foe.process_mode = Node.PROCESS_MODE_DISABLED
+		foe.health.max_health = 1000.0
+		_foe = foe
 	player.inventory.grow_to(30)
 	for path: String in ["weapons/weapon_staff_base"] + WEAR.map(func(part: String) -> String: return "wear/wear_%s_seer" % part):
 		var item: Resource = load("res://data/items/%s.tres" % path)
@@ -86,18 +91,46 @@ func _run() -> void:
 			_look(at, 34.0, 5.6)
 		for blow: String in _a.blows.split(","):
 			await _wait(3, true)
-			await _pop(map, at, blow == "strong", "%s/%s_%s_%s" % [_a.out, _a.atmosphere, view, blow])
+			await _pop(map, at, blow, "%s/%s_%s_%s" % [_a.out, _a.atmosphere, view, blow])
 			await _wait(130)                                    # che non resti niente per il prossimo
 	quit()
 
 
 ## Quello che si vede quando il dardo prende: Firebolt._pop e, dove lo scoppio non è FireBlast, il fuoco a terra che al colpo forte
 ## ci metteva il Player.
-func _pop(map: Node3D, at: Vector3, strong: bool, path: String) -> void:
+func _pop(map: Node3D, at: Vector3, blow: String, path: String) -> void:
+	var strong := blow.ends_with("strong")
+	var blade := blow.begins_with("blade")
 	var before := _draws()
 	seed(int(_a.seed))
 	if _a.has("warn"):
 		load("res://game/systems/combat/telegraph.gd").circle(_world, at + Vector3(1.0, -HIT.y, 0.6), 1.6, 1.2)
+	if not blade:
+		_shoot(at, strong)
+	if _foe:
+		var number: Script = load("res://game/systems/combat/damage_number.gd")
+		number.strong = strong
+		_foe.health.heal(1000.0)
+		_foe.health.damage(20.0 if strong else 9.0, _player.global_position if blade else at, _player)
+		number.strong = false
+	var film := int(_a.film)
+	var most := 0
+	var sum := 0
+	var last := film if film else int(MOMENTS[-1]) + 1
+	for n in last:
+		if _foe and n == 5:                                    # fermo com'è, il lampo che ha addosso non se ne va da sé
+			_foe._wear_overlay(null)
+		await process_frame                                    # adesso è disegnato lo stato di `n` sessantesimi dopo il primo fotogramma
+		await RenderingServer.frame_post_draw
+		var more := _draws() - before
+		most = maxi(most, more)
+		sum += more
+		if film or n in MOMENTS:
+			root.get_texture().get_image().save_png("%s_%03d.png" % [path, n])
+	print("SCOPPIO %s: draw call in più %d al massimo, %.1f in media su %d fotogrammi" % [path.get_file(), most, float(sum) / last, last])
+
+
+func _shoot(at: Vector3, strong: bool) -> void:
 	var bolt: Node3D = load("res://game/systems/combat/firebolt.gd").new()
 	bolt.set_physics_process(false)
 	bolt.golden = strong
@@ -112,19 +145,6 @@ func _pop(map: Node3D, at: Vector3, strong: bool, path: String) -> void:
 		_world.add_child(fire)
 		fire.global_position = at - Vector3.UP * HIT.y
 		fire.spread(Vector3.BACK, BLAST, 360.0, 0.16)
-	var film := int(_a.film)
-	var most := 0
-	var sum := 0
-	var last := film if film else int(MOMENTS[-1]) + 1
-	for n in last:
-		await process_frame                                    # adesso è disegnato lo stato di `n` sessantesimi dopo il primo fotogramma
-		await RenderingServer.frame_post_draw
-		var more := _draws() - before
-		most = maxi(most, more)
-		sum += more
-		if film or n in MOMENTS:
-			root.get_texture().get_image().save_png("%s_%03d.png" % [path, n])
-	print("SCOPPIO %s: draw call in più %d al massimo, %.1f in media su %d fotogrammi" % [path.get_file(), most, float(sum) / last, last])
 
 
 ## Aspetta senza disegnare il mondo: senza scheda video è quasi tutto il tempo dello script.

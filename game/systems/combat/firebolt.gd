@@ -106,4 +106,4 @@ func _pop(at: Vector3) -> void:
 	var map := get_tree().get_first_node_in_group(&"game_map")
 	var terrain: Terrain3D = map.terrain if map else null          # nei tumuli non c'è: la pietra è piana, sotto i piedi di chi tira
 	var ground := Ground.height(terrain.data, at) if terrain else _shooter.global_position.y
-	FireBlast.spawn(get_parent(), at, ground, BIG if golden else 1.0, Ground.normal(terrain.data, at) if terrain else Vector3.UP)
+	FireBlast.spawn(get_parent(), at, ground, golden, Ground.normal(terrain.data, at) if terrain else Vector3.UP)
