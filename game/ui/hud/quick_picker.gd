@@ -18,7 +18,7 @@ var _auto := Button.new()
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	theme = preload("res://game/ui/theme/screen_theme.tres")
+	theme = preload("res://game/ui/theme/ui_theme.tres")
 	hide()
 	_panel.theme_type_variation = &"DetailPanel"
 	add_child(_panel)

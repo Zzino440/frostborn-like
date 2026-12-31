@@ -1,14 +1,14 @@
 extends Control
 ## Barra di un re o di un nemico col nome (GameEvents.boss_started / boss_ended): nome sopra, vita larga al centro in alto con una
-## tacca dove cambia fase, e dietro la parte appena persa che si svuota in ritardo. Mentre c'è, sopra la sua testa non compare
+## losanga dove cambia fase (accesa finché ci deve ancora arrivare), e la parte appena persa che si svuota in ritardo. Mentre c'è, sopra la sua testa non compare
 ## quella piccola (`BAR_META` sulla sua Health, TargetBar).
 
 const BAR_META := &"boss_bar"
-const BAR_HEIGHT := 18.0
-const FILL := Color(0.75, 0.24, 0.2)
-const LOST := Color(0.95, 0.86, 0.72, 0.85)
-const BACK := Color(0.07, 0.09, 0.11, 0.86)
-const EDGE := Color(0.85, 0.75, 0.52, 0.75)
+const FONT := preload("res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf")
+const FONT_SIZE := 28
+const LINE := 11.0
+const SLANT := 6.0
+const PAST := Color(0.35, 0.4, 0.44)   ## losanga di una fase già passata
 const OPEN_TIME := 0.45
 const LOST_WAIT := 0.35
 
@@ -17,18 +17,12 @@ var _marks: Array[float] = []
 var _open := 0.0                       ## 0 → 1: la barra si apre dal centro
 var _shown := 1.0                      ## quota disegnata piena
 var _ghost := 1.0                      ## quota che si svuota in ritardo
-var _name := Label.new()
+var _name := ""
 var _tween: Tween
+var _ink := Ink.new()
 
 
 func _ready() -> void:
-	_name.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name.add_theme_font_override(&"font", preload("res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf"))
-	_name.add_theme_font_size_override(&"font_size", 26)
-	_name.add_theme_color_override(&"font_outline_color", Color(0.04, 0.05, 0.07, 0.85))
-	_name.add_theme_constant_override(&"outline_size", 7)
-	add_child(_name)
 	GameEvents.boss_started.connect(_on_started)
 	GameEvents.boss_ended.connect(_on_ended)
 	GameEvents.place_entered.connect(func(_place: Resource) -> void: _drop())
@@ -43,7 +37,7 @@ func _on_started(enemy: Node3D) -> void:
 	_health = health
 	health.set_meta(BAR_META, true)
 	health.health_changed.connect(_on_health_changed)
-	_name.text = health.display_name
+	_name = health.display_name
 	var data: EnemyData = enemy.data
 	_marks.assign(data.phases if &"phases" in data else ([0.5] if data.rank == EnemyData.Rank.BOSS else []))
 	_shown = health.health / health.max_health
@@ -109,13 +103,17 @@ func _restart() -> void:
 
 
 func _draw() -> void:
-	var width := size.x * _open
-	var bar := Rect2((size.x - width) * 0.5, size.y - BAR_HEIGHT, width, BAR_HEIGHT)
-	draw_rect(bar.grow(2.0), BACK)
-	draw_rect(Rect2(bar.position, Vector2(width * _ghost, BAR_HEIGHT)), LOST)
-	draw_rect(Rect2(bar.position, Vector2(width * _shown, BAR_HEIGHT)), FILL)
-	draw_rect(Rect2(bar.position, Vector2(width * _shown, BAR_HEIGHT * 0.36)), Color(1, 1, 1, 0.12))
+	var width := (size.x - SLANT) * _open
+	var line := Rect2((size.x - SLANT - width) * 0.5, size.y - LINE - 4.0, width, LINE)
+	frame(_ink, size)
+	_ink.life(line, SLANT, _shown, _ghost)
 	for mark in _marks:
-		var x := bar.position.x + width * mark
-		draw_line(Vector2(x, bar.position.y - 3.0), Vector2(x, bar.end.y + 3.0), EDGE, 3.0)
-	draw_rect(bar.grow(2.0), EDGE, false, 1.5)
+		_ink.gem(line.position + Vector2(width * mark + SLANT * 0.5, LINE * 0.5), 8.5, Color(Ink.NIGHT, 0.8))
+		_ink.gem(line.position + Vector2(width * mark + SLANT * 0.5, LINE * 0.5), 6.0, Ink.TEXT if _shown > mark else PAST)
+	_ink.draw(self)
+	Ink.write(self, FONT, Vector2(0.0, 27.0), _name, FONT_SIZE, Ink.TEXT, HORIZONTAL_ALIGNMENT_CENTER, size.x)
+
+
+## L'ombra morbida dietro nome e linea: si leggono sulla neve. Anche per la barra del fuoco (RaidBar).
+static func frame(ink: Ink, area: Vector2) -> void:
+	ink.picture(preload("res://assets/ui/kit/kit_glow.tres"), Rect2(-70.0, -36.0, area.x + 140.0, area.y + 72.0), Color(Ink.NIGHT, 0.5))

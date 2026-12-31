@@ -14,7 +14,7 @@ var _stones: MeshInstance3D
 
 func _begin() -> void:
 	if caster.is_in_group(&"player"):
-		caster.stats.add_buff(song.id, song.title, song.icon, [] as Array[StatModifier], song.seconds)
+		caster.stats.add_buff(song.id, song.title, song.icon, [] as Array[StatModifier], song.seconds, "", "−%d%% danno subito" % roundi(song.power * 100.0))
 	else:
 		var health := Health.of(caster)
 		health.guard = func(amount: float) -> float: return amount * (1.0 - song.power)

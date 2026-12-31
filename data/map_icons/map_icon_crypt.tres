@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="MapIconData" format=3]
 
 [ext_resource type="Script" path="res://game/ui/minimap/map_icon_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/map/map_crypt.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/map/map_crypt.tres" id="2"]
 
 [resource]
 script = ExtResource("1")
 icon = ExtResource("2")
-color = Color(0.87, 0.8, 0.62, 1)
-size_px = 19.0
-layer = 2
+color = Color(0.961, 0.953, 0.925, 1)
+size_px = 20.0
+big_px = 19.0
+layer = 3
+title = "Cripta"

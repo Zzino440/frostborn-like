@@ -1,11 +1,12 @@
 [gd_resource type="Resource" script_class="MapIconData" format=3]
 
 [ext_resource type="Script" path="res://game/ui/minimap/map_icon_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/map/map_chest_open.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/map/map_chest_open.tres" id="2"]
 
 [resource]
 script = ExtResource("1")
 icon = ExtResource("2")
-color = Color(0.627, 0.549, 0.337, 1)
+color = Color(0.702, 0.624, 0.408, 1)
 size_px = 14.0
-layer = 2
+big_px = 13.0
+layer = 3

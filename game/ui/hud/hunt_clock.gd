@@ -3,27 +3,24 @@ extends Control
 ## da quando l'hanno fiutato, rosso e pulsante quando sono qui (allora conta l'ondata dopo). Dal primo ululato c'è anche il tempo
 ## scritto. Dove non si caccia non si vede. È figlio della minimappa: ne segue la misura quando si ingrandisce.
 
-const CALM := Color("8fd6f2")
-const SCENT := Color("e3a24a")
+const CALM := Ink.ICE
+const SCENT := Color("ffab5e")
 const HERE := Color("ff6b3d")
-const TRACK := Color(0.0, 0.0, 0.0, 0.38)
-const GLASS := Color(0.11, 0.141, 0.169, 0.82)
-const OUT := 8.5                       ## metà del filo, fuori dal bordo della minimappa (px)
-const WIDTH := 5.0
+const TRACK := Color(0.0, 0.0, 0.0, 0.35)
+const OUT := 5.0                       ## metà del filo, fuori dal bordo della minimappa (px)
+const WIDTH := 2.8
 const TICK := 0.2                      ## ogni quanto si ridisegna (s)
-const PILL := Vector2(92.0, 38.0)
-const PILL_AT := 16.0                  ## sotto la minimappa
-const ICON := 26.0
-const FONT := 22
+const BELOW := 32.0                    ## riga del tempo, sotto la minimappa
+const ICON := 28.0
+const FONT := preload("res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf")
+const FONT_SIZE := 24
 
 var _hunt: Hunt
 var _next := 0.0
-var _box := StyleBoxFlat.new()
+var _ink := Ink.new()
 
 
 func _ready() -> void:
-	_box.bg_color = GLASS
-	_box.set_corner_radius_all(int(PILL.y * 0.5))
 	hide()
 
 
@@ -52,14 +49,16 @@ func _draw() -> void:
 	var center := size * 0.5
 	var radius := size.x * 0.5 + OUT
 	var tint: Color = [CALM, SCENT, HERE][_hunt.phase]
-	draw_arc(center, radius, 0.0, TAU, 96, TRACK, WIDTH, true)
-	draw_arc(center, radius, -PI * 0.5, -PI * 0.5 + TAU * _hunt.share(), 96, tint, WIDTH, true)
+	_ink.arc(center, radius, WIDTH + 1.4, 0.0, 1.0, TRACK)
+	_ink.arc(center, radius, WIDTH, 0.0, _hunt.share(), tint)
 	if _hunt.phase == Hunt.Phase.QUIET:
+		_ink.draw(self)
 		return
-	var pill := Rect2(Vector2(center.x - PILL.x * 0.5, size.y + PILL_AT), PILL)
-	draw_style_box(_box, pill)
-	draw_texture_rect(Hunt.ICON, Rect2(pill.position + Vector2(9.0, (PILL.y - ICON) * 0.5), Vector2.ONE * ICON), false, tint)
 	var left := ceili(_hunt.seconds())
-	var font := get_theme_default_font()
-	draw_string(font, pill.position + Vector2(41.0, PILL.y * 0.5 + font.get_ascent(FONT) * 0.5 - 2.0), "%d:%02d" % [left / 60, left % 60],
-			HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT, tint.lightened(0.25))
+	var text := "%d:%02d" % [left / 60, left % 60]
+	var wide := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE).x
+	var from := Vector2(center.x - (ICON + 6.0 + wide) * 0.5, size.y + BELOW)
+	_ink.picture(preload("res://assets/ui/kit/kit_glow.tres"), Rect2(center.x - 70.0, from.y - 34.0, 140.0, 52.0), Color(Ink.NIGHT, 0.62))
+	_ink.picture(Hunt.ICON, Rect2(from + Vector2(0.0, -FONT_SIZE * 0.36 - ICON * 0.5), Vector2.ONE * ICON), tint)
+	_ink.draw(self)
+	Ink.write(self, FONT, from + Vector2(ICON + 6.0, 0.0), text, FONT_SIZE, tint.lightened(0.3))

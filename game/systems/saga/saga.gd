@@ -23,15 +23,15 @@ const MARKS := 2                                ## luoghi segnati sulla mappa de
 const SEEK_STEPS := 3                           ## passi di ricetta all'indietro per arrivare al materiale grezzo
 const LAST_KING := &"enemy_king_nameless"
 const ICONS := {
-	hearth = preload("res://assets/third_party/game_icons/campfire.svg"),
-	place = preload("res://assets/third_party/game_icons/treasure_map.svg"),
-	killed = preload("res://assets/third_party/game_icons/crossed_swords.svg"),
-	king = preload("res://assets/third_party/game_icons/tombstone.svg"),
-	seal = preload("res://assets/third_party/game_icons/dungeon_gate.svg"),
-	stone = preload("res://assets/third_party/game_icons/rune_stone.svg"),
-	floor = preload("res://assets/third_party/game_icons/stairs_goal.svg"),
-	chest = preload("res://assets/ui/icons/ui_chest_base_icon_v01.svg"),
-	other = preload("res://assets/third_party/game_icons/scroll_unfurled.svg"),
+	hearth = preload("res://assets/ui/icons/ui_fire.tres"),
+	place = preload("res://assets/ui/icons/ui_map.tres"),
+	killed = preload("res://assets/ui/icons/ui_swords.tres"),
+	king = preload("res://assets/ui/icons/ui_grave.tres"),
+	seal = preload("res://assets/ui/icons/ui_gate.tres"),
+	stone = preload("res://assets/ui/icons/ui_runestone.tres"),
+	floor = preload("res://assets/ui/icons/ui_stairs.tres"),
+	chest = preload("res://assets/ui/icons/ui_chest.tres"),
+	other = preload("res://assets/ui/icons/ui_saga.tres"),
 }
 
 ## Il finale: niente, il nome è stato scelto (si torna a casa), la saga è stata cantata davanti alla pietra.

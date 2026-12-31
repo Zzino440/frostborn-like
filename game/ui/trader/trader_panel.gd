@@ -2,9 +2,6 @@ extends ScreenPanel
 ## Gli scambi con Yrsa (docs/folk.md → «Yrsa»): in mezzo le cinque cose sulla coperta, a destra le tre che cerca. Un tocco sul
 ## prezzo e lo scambio è fatto; l'argento e la roba contano anche dai bauli della base. Si apre parlando con lei (Person).
 
-const ICE := Color("8fd6f2")
-const AMBER := Color("e3a24a")
-const GREEN := Color("9cc27a")
 const SLOT := 76.0
 const ROW := 88.0
 const BUTTON := Vector2(120.0, 66.0)
@@ -73,7 +70,7 @@ func _offer(offer: Dictionary) -> Control:
 	elif why != "":
 		button.tooltip_text = why
 	button.pressed.connect(_on_buy.bind(offer))
-	return _row(offer.item, offer.quantity, hint if why != "Zaino pieno" else why, AMBER if deal or why == "Zaino pieno" else Color.TRANSPARENT,
+	return _row(offer.item, offer.quantity, hint if why != "Zaino pieno" else why, Ink.SHORT if why == "Zaino pieno" else Ink.ICE if deal else Color.TRANSPARENT,
 			button, offer.sold)
 
 
@@ -82,7 +79,7 @@ func _want(want: Dictionary) -> Control:
 	var button := _button("+%d" % Trader.pays(want), why == "")
 	button.pressed.connect(_on_sell.bind(want))
 	var have := Supplies.count(want.item, _player)
-	return _row(want.item, want.quantity, why if want.left <= 0 else "Ne hai %d" % have, GREEN if why == "" else Color.TRANSPARENT, button, want.left <= 0)
+	return _row(want.item, want.quantity, why if want.left <= 0 else "Ne hai %d" % have, Ink.ICE if why == "" else Color.TRANSPARENT, button, want.left <= 0)
 
 
 ## Una riga: casella, nome e una spiegazione, il pulsante col prezzo.
@@ -122,6 +119,9 @@ func _button(text: String, on: bool) -> Button:
 	button.text = text
 	button.icon = Folk.SILVER.icon
 	button.expand_icon = true
+	button.add_theme_constant_override(&"icon_max_width", 48)
+	for state: StringName in [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color"]:
+		button.add_theme_color_override(state, Color.WHITE)          # è l'argento, non un segno: tiene i suoi colori
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	button.disabled = not on
 	return button

@@ -5,7 +5,7 @@ extends StaticBody3D
 signal turned
 
 const TIME := 0.9
-const TURN_ICON := preload("res://assets/third_party/game_icons/cog.svg")
+const TURN_ICON := preload("res://assets/ui/icons/ui_gear.tres")
 
 var shown := 0                         ## segno rivolto a sud, indice in BarrowKit.SIGNS
 var locked := false

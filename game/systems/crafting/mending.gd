@@ -5,7 +5,7 @@ class_name Mending
 ## materiale e non pezzo per pezzo, così «Ripara tutto» rimette davvero tutto a nuovo e nessun pezzo spreca. Solo funzioni
 ## statiche, come Supplies.
 
-const ICON := preload("res://assets/third_party/game_icons/anvil_impact.svg")
+const ICON := preload("res://assets/ui/icons/ui_mend.tres")
 const LEAST := 0.5                      ## unità di un materiale sotto cui «Ripara tutto» aspetta: i pezzi sono quasi nuovi
 const URGENT := 0.5                     ## quota di vita sotto cui un pezzo si fa notare (is_urgent)
 const BENCH := &"mending_bench"

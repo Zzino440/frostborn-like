@@ -3,23 +3,23 @@
 [ext_resource type="Script" path="res://game/ui/hud/fight_feedback.gd" id="fight_feedback"]
 [ext_resource type="Script" path="res://game/ui/hud/hud.gd" id="1"]
 [ext_resource type="Theme" path="res://game/ui/theme/ui_theme.tres" id="2"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/knapsack.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_hud_bag.tres" id="3"]
 [ext_resource type="PackedScene" path="res://game/ui/inventory/inventory_panel.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://game/ui/crafting/crafting_panel.tscn" id="6"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/anvil.svg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_hud_craft.tres" id="7"]
 [ext_resource type="Script" path="res://game/ui/hud/item_toasts.gd" id="8"]
 [ext_resource type="Script" path="res://game/ui/hud/quick_slots.gd" id="quick_slots"]
 [ext_resource type="PackedScene" path="res://game/ui/settings/settings_panel.tscn" id="9"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/cog.svg" id="10"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_hud_gear.tres" id="10"]
 [ext_resource type="Script" path="res://game/ui/hud/target_bar.gd" id="11"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/wood_cabin.svg" id="12"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_hud_house.tres" id="12"]
 [ext_resource type="PackedScene" path="res://game/ui/build/build_panel.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://game/ui/cheat/cheat_panel.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://game/ui/loot/loot_panel.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://game/ui/minimap/minimap.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://game/ui/station/station_panel.tscn" id="station_panel"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/viking_helmet.svg" id="hero_icon"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/scroll_unfurled.svg" id="saga_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_hud_hero.tres" id="hero_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_hud_saga.tres" id="saga_icon"]
 [ext_resource type="PackedScene" path="res://game/ui/hero/hero_panel.tscn" id="hero_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/saga/saga_panel.tscn" id="saga_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/hearth/hearth_panel.tscn" id="hearth_panel"]
@@ -27,7 +27,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/storehouse/storehouse_panel.tscn" id="storehouse_panel"]
 [ext_resource type="Script" path="res://game/ui/hud/storehouse_button.gd" id="storehouse_button"]
 [ext_resource type="Script" path="res://game/ui/theme/roomy_button.gd" id="roomy"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_chest_base_icon_v01.svg" id="chest_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_hud_chest.tres" id="chest_icon"]
 [ext_resource type="PackedScene" path="res://game/ui/raid/raid_panel.tscn" id="raid_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/raid/raid_bar.tscn" id="raid_bar"]
 [ext_resource type="PackedScene" path="res://game/ui/theme/ask_dialog.tscn" id="ask_dialog"]
@@ -38,10 +38,9 @@
 [ext_resource type="PackedScene" path="res://game/ui/saga/saga_tracker.tscn" id="saga_tracker"]
 [ext_resource type="PackedScene" path="res://game/ui/hero/fame_bar.tscn" id="fame_bar"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/buff_strip.tscn" id="buff_strip"]
-[ext_resource type="Script" path="res://game/ui/hud/frost_bar.gd" id="frost_bar"]
-[ext_resource type="Script" path="res://game/ui/hud/mend_bar.gd" id="mend_bar"]
 [ext_resource type="Script" path="res://game/ui/hud/wear_arc.gd" id="wear_arc"]
-[ext_resource type="Script" path="res://game/ui/hud/rind_bar.gd" id="rind_bar"]
+[ext_resource type="Script" path="res://game/ui/hud/vitals.gd" id="vitals"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/kit_glow.tres" id="glow"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/galdr_buttons.tscn" id="galdr_buttons"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/dodge_button.tscn" id="dodge_button"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/move_button.tscn" id="move_button"]
@@ -53,8 +52,6 @@
 [ext_resource type="Script" path="res://game/ui/hud/work_ring.gd" id="work_ring"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/homecoming.tscn" id="homecoming"]
 [ext_resource type="Script" path="res://game/ui/hud/hunt_clock.gd" id="hunt_clock"]
-[ext_resource type="Material" path="res://game/ui/hud/icon_rim.tres" id="icon_rim"]
-[ext_resource type="Material" path="res://game/ui/hud/icon_edge.tres" id="icon_edge"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -83,10 +80,63 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("2")
+texture_filter = 4
+
+[node name="Shade" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Left" type="TextureRect" parent="Root/Shade"]
+modulate = Color(0.027, 0.047, 0.067, 0.5)
+layout_mode = 0
+offset_left = -140.0
+offset_top = -120.0
+offset_right = 540.0
+offset_bottom = 230.0
+mouse_filter = 2
+texture = ExtResource("glow")
+expand_mode = 1
+
+[node name="Right" type="TextureRect" parent="Root/Shade"]
+modulate = Color(0.027, 0.047, 0.067, 0.4)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -468.0
+offset_top = -90.0
+offset_right = -138.0
+offset_bottom = 180.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("glow")
+expand_mode = 1
+
+[node name="Below" type="TextureRect" parent="Root/Shade"]
+modulate = Color(0.027, 0.047, 0.067, 0.42)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -648.0
+offset_top = -160.0
+offset_right = 112.0
+offset_bottom = 100.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("glow")
+expand_mode = 1
 
 [node name="Backpack" type="Button" parent="Root"]
 unique_name_in_owner = true
-material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -102,12 +152,12 @@ grow_vertical = 0
 tooltip_text = "Zaino [I]"
 focus_mode = 0
 theme_type_variation = &"HudIcon"
+theme_override_constants/icon_max_width = 64
 icon = ExtResource("3")
 icon_alignment = 1
 
 [node name="Build" type="Button" parent="Root"]
 unique_name_in_owner = true
-material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -125,7 +175,6 @@ icon_alignment = 1
 
 [node name="Crafting" type="Button" parent="Root"]
 unique_name_in_owner = true
-material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -141,12 +190,12 @@ grow_vertical = 0
 tooltip_text = "Crafting [C]"
 focus_mode = 0
 theme_type_variation = &"HudIcon"
+theme_override_constants/icon_max_width = 64
 icon = ExtResource("7")
 icon_alignment = 1
 
 [node name="Settings" type="Button" parent="Root"]
 unique_name_in_owner = true
-material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -205,14 +254,14 @@ offset_top = 2.0
 offset_right = 20.0
 offset_bottom = 30.0
 grow_horizontal = 2
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.85)
-theme_override_constants/outline_size = 7
-theme_override_font_sizes/font_size = 21
+theme_type_variation = &"NameLabel"
+theme_override_colors/font_outline_color = Color(0.027, 0.047, 0.067, 0.7)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 
 [node name="Attack" type="Button" parent="Root"]
 unique_name_in_owner = true
-material = ExtResource("icon_rim")
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -260,78 +309,14 @@ mouse_filter = 2
 theme_override_constants/separation = 8
 script = ExtResource("quick_slots")
 
-[node name="Vitals" type="VBoxContainer" parent="Root"]
+[node name="Vitals" type="Control" parent="Root"]
 layout_mode = 0
 offset_left = 32.0
 offset_top = 22.0
-offset_right = 392.0
+offset_right = 460.0
 offset_bottom = 70.0
 mouse_filter = 2
-theme_override_constants/separation = 5
-
-[node name="Row" type="HBoxContainer" parent="Root/Vitals"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Label" type="Label" parent="Root/Vitals/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"NameLabel"
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 4
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.45)
-text = "Vita"
-
-[node name="HealthText" type="Label" parent="Root/Vitals/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"NameLabel"
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 4
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.45)
-text = "100 / 100"
-
-[node name="HealthBar" type="ProgressBar" parent="Root/Vitals"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HealthBar"
-value = 100.0
-show_percentage = false
-
-[node name="Mend" type="Control" parent="Root/Vitals/HealthBar"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("mend_bar")
-
-[node name="Frost" type="Control" parent="Root/Vitals/HealthBar"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("frost_bar")
-
-[node name="Rind" type="Control" parent="Root/Vitals/HealthBar"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = 2.0
-offset_bottom = 7.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-script = ExtResource("rind_bar")
+script = ExtResource("vitals")
 
 [node name="Minimap" parent="Root" instance=ExtResource("16")]
 unique_name_in_owner = true
@@ -356,7 +341,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("hunt_clock")
 
-[node name="TargetBar" type="VBoxContainer" parent="Root"]
+[node name="TargetBar" type="Control" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 0
 mouse_filter = 2
@@ -373,7 +358,6 @@ mouse_filter = 2
 
 [node name="Saga" type="Button" parent="Root/Play"]
 unique_name_in_owner = true
-material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -391,7 +375,6 @@ icon_alignment = 1
 
 [node name="Hero" type="Button" parent="Root/Play"]
 unique_name_in_owner = true
-material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -410,7 +393,6 @@ icon_alignment = 1
 [node name="Storehouse" type="Button" parent="Root/Play"]
 unique_name_in_owner = true
 visible = false
-material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -426,9 +408,9 @@ grow_vertical = 0
 tooltip_text = "Magazzino [M]"
 focus_mode = 0
 theme_type_variation = &"HudIcon"
+theme_override_constants/icon_max_width = 64
 icon = ExtResource("chest_icon")
 icon_alignment = 1
-expand_icon = true
 script = ExtResource("storehouse_button")
 
 [node name="StashNow" type="Button" parent="Root/Play/Storehouse"]
@@ -446,7 +428,6 @@ offset_bottom = -8.0
 grow_horizontal = 2
 tooltip_text = "Le risorse vanno nei bauli; attrezzi, armi, vestiti, cibo e cure restano addosso"
 focus_mode = 0
-theme_type_variation = &"SecondaryButton"
 text = "Deposita"
 script = ExtResource("roomy")
 
@@ -539,6 +520,7 @@ offset_bottom = 250.0
 grow_horizontal = 0
 tooltip_text = "Cheat di debug [F1]"
 focus_mode = 0
+theme_override_font_sizes/font_size = 18
 text = "Cheat"
 
 [node name="InventoryPanel" parent="Root" instance=ExtResource("5")]
@@ -608,24 +590,20 @@ layout_mode = 1
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="AskLeaveFire" parent="Root" instance=ExtResource("ask_dialog")]
-layout_mode = 1
-
 [node name="Announcer" parent="Root" instance=ExtResource("announcer")]
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="ItemToasts" type="VBoxContainer" parent="Root"]
+[node name="ItemToasts" type="Control" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -240.0
-offset_top = 20.0
-offset_right = 240.0
-offset_bottom = 20.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
 script = ExtResource("8")
+
+[node name="AskLeaveFire" parent="Root" instance=ExtResource("ask_dialog")]
+layout_mode = 1

@@ -4,12 +4,14 @@ extends HBoxContainer
 ## destra, sotto il pollice. Un oggetto non cambia posto finché lo si ha: il dito lo ritrova. Uno slot scelto resta suo anche
 ## quando è finito, spento e con «0». Usata una cura nello scontro, tutte le cure si fanno scure coi secondi che mancano alla
 ## prossima (Player.CURE_EVERY). Posti e scelte stanno nel salvataggio (`parts.quick_slots`).
+## Le caselle le disegna qui il contenitore e usura, numeri e secondi `_over`, sopra le icone: insieme costano poche chiamate di disegno.
 
 const COUNT := 5
 const SIDE := 72
 const EMPTY_ALPHA := 0.45              ## slot scelto con l'oggetto finito
 const VEIL := Color(0.03, 0.05, 0.07, 0.72)   ## sull'icona di una cura che aspetta, dall'alto: si scopre dal basso
-const FONT := preload("res://assets/fonts/barlow/Barlow-Bold.ttf")
+const NUMBER := preload("res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf")
+const NUMBER_SIZE := 20
 
 var slots: Array[ItemSlot] = []
 var picker := QuickPicker.new()
@@ -18,7 +20,8 @@ var _player: Node
 var _shown: Array[ItemData] = [null, null, null, null, null]
 var _chosen: Array[bool] = [false, false, false, false, false]
 var _swallow := false                  ## la pressione lunga ha già aperto la scelta: il rilascio non è un tocco
-var _veils: Array[Control] = []        ## uno per slot, sopra l'icona
+var _over := Node2D.new()              ## sopra le icone (un Node2D: il contenitore non lo mette in fila)
+var _ink := Ink.new()
 var _wait := 1.0                       ## secondi dell'attesa in corso, dall'inizio
 
 
@@ -36,13 +39,9 @@ func _ready() -> void:
 		slot.button_up.connect(func() -> void: if _swallow: set_deferred(&"_swallow", false))
 		add_child(slot)
 		slots.append(slot)
-		var veil := Control.new()
-		veil.set_anchors_preset(Control.PRESET_FULL_RECT)
-		veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		veil.draw.connect(_draw_veil.bind(i))
-		slot.add_child(veil)
-		slot.move_child(veil, 0)           # sotto la quantità
-		_veils.append(veil)
+	_over.draw.connect(_draw_over)
+	add_child(_over)
+	sort_children.connect(_redraw)
 	set_process(false)
 	get_parent().add_child.call_deferred(picker)
 	picker.picked.connect(_choose)
@@ -94,38 +93,57 @@ func use(index: int) -> void:
 func _on_cured(wait: float) -> void:
 	_wait = maxf(wait, 0.01)
 	set_process(wait > 0.0)
-	_redraw_veils()
+	_over.queue_redraw()
 
 
 func _process(_delta: float) -> void:
-	_redraw_veils()
+	_over.queue_redraw()
 
 
-func _redraw_veils() -> void:
-	for veil in _veils:
-		veil.queue_redraw()
+func _redraw() -> void:
+	queue_redraw()
+	_over.queue_redraw()
 
 
-func _draw_veil(index: int) -> void:
+## Le cinque caselle: quella dell'oggetto in mano ha il segno «scelto», quelle dei pezzi rari il bordo del loro colore.
+func _draw() -> void:
+	for slot in slots:
+		var box := Rect2(slot.position, slot.size)
+		if slot.item and _player and slot.item == _player.held:
+			draw_style_box(get_theme_stylebox(&"normal", &"HudSlotSelected"), box)
+			continue
+		draw_style_box(get_theme_stylebox(&"normal" if slot.item else &"disabled", &"HudSlot"), box)
+		if slot.item and slot.item.rarity != ItemData.Rarity.COMMON:
+			draw_style_box(ItemSlot.rarity_line(self, slot.item.rarity), box)
+
+
+func _draw_over() -> void:
 	var left: float = _player.cure_left() if _player else 0.0
-	var slot := slots[index]
-	if left <= 0.0 or not slot.item or slot.item.heal <= 0.0:
-		return
-	var veil := _veils[index]
-	var part := Vector2(1.0, clampf(left / _wait, 0.0, 1.0))
-	if slot.icon:
-		var box := slot.icon_rect()
-		veil.draw_texture_rect_region(slot.icon, Rect2(box.position, box.size * part), Rect2(Vector2.ZERO, slot.icon.get_size() * part), VEIL)
-	var seconds := str(ceili(left))
-	var at := Vector2(0.0, veil.size.y * 0.5 + 10.0)
-	veil.draw_string_outline(FONT, at, seconds, HORIZONTAL_ALIGNMENT_CENTER, veil.size.x, 28, 8, Color(0.05, 0.07, 0.09, 0.9))
-	veil.draw_string(FONT, at, seconds, HORIZONTAL_ALIGNMENT_CENTER, veil.size.x, 28)
+	for slot in slots:                     # il velo sulle cure che aspettano: l'icona ridisegnata scura
+		if left > 0.0 and slot.icon and slot.item.heal > 0.0:
+			var part := Vector2(1.0, clampf(left / _wait, 0.0, 1.0))
+			var box := slot.icon_rect()
+			_over.draw_texture_rect_region(slot.icon, Rect2(slot.position + box.position, box.size * part), Rect2(Vector2.ZERO, slot.icon.get_size() * part), VEIL)
+	for slot in slots:
+		if slot.item and slot.condition < 0.995:
+			var track := slot.wear_track()
+			track.position += slot.position
+			_ink.bar(track, 0.0, ItemSlot.WEAR_TRACK)
+			_ink.bar(Rect2(track.position, Vector2(maxf(track.size.x * slot.condition, 2.0), track.size.y)), 0.0, ItemSlot.wear_color(slot.condition))
+	_ink.draw(_over)
+	for slot in slots:
+		var text: String = slot._quantity.text
+		if text:
+			Ink.write(_over, NUMBER, slot.position + Vector2(0.0, slot.size.y - 6.0), text, NUMBER_SIZE, Color(Ink.TEXT, slot.modulate.a), HORIZONTAL_ALIGNMENT_RIGHT, slot.size.x - 7.0)
+	for slot in slots:
+		if left > 0.0 and slot.item and slot.item.heal > 0.0:
+			Ink.write(_over, NUMBER, slot.position + Vector2(0.0, slot.size.y * 0.5 + 10.0), str(ceili(left)), 30, Ink.TEXT, HORIZONTAL_ALIGNMENT_CENTER, slot.size.x)
 
 
 func refresh() -> void:
 	if not _player:
 		return
-	_redraw_veils()
+	_redraw()
 	var owned: Array[ItemData] = []
 	if _player.held and fits(_player.held):
 		owned.append(_player.held)     # in mano non è più nello zaino

@@ -65,7 +65,7 @@ func _run() -> void:
 	_check(not settings_panel.visible, "Indietro la chiude")
 	_title.get_node("%Credits").pressed.emit()
 	var rows: Array = _title.get_node("%CreditsPanel").get_node("%Rows").get_children().map(func(l: Label) -> String: return l.text)
-	_check(rows.any(func(t: String) -> bool: return "CC BY 3.0" in t) and rows.any(func(t: String) -> bool: return "Lorc" in t), "Riconoscimenti con autori e licenza")
+	_check(rows.any(func(t: String) -> bool: return "CC0" in t) and rows.any(func(t: String) -> bool: return "Quaternius" in t), "Riconoscimenti con autori e licenza")
 	_title._go_back()
 
 	# 4. «Continua» riporta in gioco com'era

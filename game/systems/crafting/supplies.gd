@@ -14,7 +14,7 @@ const TYPE_NAMES := {
 }
 ## Metri oltre il recinto che valgono ancora come casa: una stazione sul bordo si usa anche stando un passo fuori.
 const DOORSTEP := 2.0
-const ICON := preload("res://assets/ui/icons/ui_chest_base_icon_v01.svg")
+const ICON := preload("res://assets/ui/icons/ui_chest.tres")
 
 
 ## Il giocatore è a casa: dentro il recinto, o un passo fuori.

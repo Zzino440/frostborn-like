@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/ui/hero/hero_panel.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close.tres" id="2"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="open"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="close"]
@@ -14,31 +14,9 @@
 [ext_resource type="Script" path="res://game/ui/hero/songs_tab.gd" id="songs"]
 [ext_resource type="Script" path="res://game/ui/hero/gifts_tab.gd" id="gifts"]
 [ext_resource type="PackedScene" path="res://game/ui/theme/ask_dialog.tscn" id="ask"]
-
-[sub_resource type="Gradient" id="veil_gradient"]
-colors = PackedColorArray(0.04, 0.055, 0.067, 0.3, 0.016, 0.024, 0.031, 0.55)
-
-[sub_resource type="GradientTexture2D" id="veil"]
-gradient = SubResource("veil_gradient")
-width = 128
-height = 72
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 1)
-
-[sub_resource type="StyleBoxFlat" id="fame_track"]
-bg_color = Color(0.043, 0.055, 0.067, 0.6)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="fame_fill"]
-bg_color = Color(0.561, 0.839, 0.949, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[ext_resource type="Texture2D" path="res://game/ui/theme/screen_veil.tres" id="veil"]
+[ext_resource type="Script" path="res://game/ui/theme/close_button.gd" id="close_button"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/kit_glow.tres" id="glow"]
 
 [node name="HeroPanel" type="Control" groups=["screen_panel"]]
 visible = false
@@ -59,7 +37,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-texture = SubResource("veil")
+texture = ExtResource("veil")
 expand_mode = 1
 
 [node name="Panel" type="PanelContainer" parent="."]
@@ -127,7 +105,17 @@ theme_override_constants/separation = 6
 [node name="Character" type="PanelContainer" parent="Panel/Content/Body/Left"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_type_variation = &"DetailPanel"
+theme_type_variation = &"IconStage"
+
+[node name="Floor" type="TextureRect" parent="Panel/Content/Body/Left/Character"]
+self_modulate = Color(0.027, 0.047, 0.067, 0.75)
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+mouse_filter = 2
+texture = ExtResource("glow")
+expand_mode = 1
 
 [node name="Preview" parent="Panel/Content/Body/Left/Character" instance=ExtResource("preview")]
 unique_name_in_owner = true
@@ -181,8 +169,7 @@ theme_type_variation = &"DimLabel"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
-theme_override_styles/background = SubResource("fame_track")
-theme_override_styles/fill = SubResource("fame_fill")
+theme_type_variation = &"CraftProgress"
 show_percentage = false
 
 [node name="Next" type="Label" parent="Panel/Content/Body/Left"]
@@ -197,8 +184,8 @@ max_lines_visible = 3
 [node name="Stats" type="GridContainer" parent="Panel/Content/Body/Left"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 6
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 2
 columns = 2
 
 [node name="Runes" type="VBoxContainer" parent="Panel/Content/Body"]
@@ -254,6 +241,7 @@ text = "Chiudi"
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
+script = ExtResource("close_button")
 
 [node name="AskForget" parent="." instance=ExtResource("ask")]
 unique_name_in_owner = true

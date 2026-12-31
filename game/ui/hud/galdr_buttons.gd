@@ -4,13 +4,15 @@ extends HBoxContainer
 ## spento quando l'urlo vuole un bersaglio e non ce n'è a tiro. Tastiera: Q, premuto e lasciato.
 
 const LOOK_EVERY := 0.2                ## secondi fra un'occhiata e l'altra ai bersagli a tiro
-const MARK := 0.4                      ## radianti del segno di una parola
-const MARK_STEP := 0.55                ## fra un segno e il successivo
+const MARK := 0.064                    ## il segno di una parola, in giri
+const MARK_STEP := 0.09                ## fra un segno e il successivo
+const MARK_RADIUS := 53.0
 
 var button := SkillButton.new()        ## lo lascia l'HUD, lo indicano i primi passi
 
 var _player: Node
 var _marks := Control.new()
+var _ink := Ink.new()
 
 
 func _ready() -> void:
@@ -74,14 +76,14 @@ func _draw_marks() -> void:
 	var known: int = Progress.words_known()
 	if known == 1:
 		return
-	var radius := _marks.size.x * 0.5 + 6.0
+	var center := _marks.size * 0.5
 	for i in known:
-		var from := -PI * 0.5 + (i - (known - 1) * 0.5) * MARK_STEP - MARK * 0.5
+		var from := (i - (known - 1) * 0.5) * MARK_STEP - MARK * 0.5
 		var lit := clampf(_player.galdr.spoken() - i, 0.0, 1.0)
-		_marks.draw_arc(_marks.size * 0.5, radius, from - 0.03, from + MARK + 0.03, 10, Color(0.05, 0.07, 0.09, 0.6), 7.0, true)
-		_marks.draw_arc(_marks.size * 0.5, radius, from, from + MARK, 10, Color(SkillButton.ICE, 0.4), 3.0, true)
-		if lit > 0.0:
-			_marks.draw_arc(_marks.size * 0.5, radius, from, from + MARK * lit, 10, Color.WHITE, 4.0, true)
+		_ink.arc(center, MARK_RADIUS, 6.0, from - 0.004, from + MARK + 0.004, SkillButton.NOTCH_BACK)
+		_ink.arc(center, MARK_RADIUS, 3.0, from, from + MARK, Color(1.0, 1.0, 1.0, 0.4))
+		_ink.arc(center, MARK_RADIUS, 3.5, from, from + MARK * lit, SkillButton.ICE)
+	_ink.draw(_marks)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

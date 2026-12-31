@@ -3,15 +3,10 @@ extends ScreenPanel
 ## sette livelli, uno a gradino; in mezzo chi viene, quanta Forza ci vuole e cosa si vince; a destra come funziona. «Suona il
 ## corno» lo fa partire, «Non ora» chiude: non scade e non costa niente.
 
-const FAME_ICON := preload("res://assets/third_party/game_icons/trophy.svg")
-const FIRE_ICON := preload("res://assets/third_party/game_icons/campfire.svg")
-const WALL_ICON := preload("res://assets/third_party/game_icons/wood_cabin.svg")
-const WAVE_ICON := preload("res://assets/third_party/game_icons/crossed_axes.svg")
-const ICE := Color("8fd6f2")
-const AMBER := Color("e3a24a")
-const GREEN := Color("9cc27a")
-const RED := Color("e0705c")
-const DIM := Color("8a949a")
+const FAME_ICON := preload("res://assets/ui/icons/ui_trophy.tres")
+const FIRE_ICON := preload("res://assets/ui/icons/ui_fire.tres")
+const WALL_ICON := preload("res://assets/ui/icons/ui_house.tres")
+const WAVE_ICON := preload("res://assets/ui/icons/ui_axes.tres")
 
 var _raid: Raid
 var _picked: RaidData                  ## livello mostrato (null = quello proposto)
@@ -58,7 +53,7 @@ func _levels(shown: RaidData) -> Control:
 		line.add_theme_constant_override(&"separation", 14)
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(line)
-		var number := _label(str(raid.level), &"TitleLabel", AMBER if beaten else (ICE if open else DIM))
+		var number := _label(str(raid.level), &"TitleLabel", Ink.EMBER if beaten else (Ink.ICE if open else Ink.FAINT))
 		number.custom_minimum_size.x = 26
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		line.add_child(number)
@@ -68,9 +63,9 @@ func _levels(shown: RaidData) -> Control:
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.add_child(words)
-		words.add_child(_label(raid.title, &"Label", Color.WHITE if open else DIM))
+		words.add_child(_label(raid.title, &"Label", Color.WHITE if open else Ink.FAINT))
 		words.add_child(_label("Respinto" if beaten else ("Forza %d" % raid.power if open else "Focolare %d" % raid.level),
-				&"DimLabel", AMBER if beaten else DIM))
+				&"DimLabel", Ink.EMBER if beaten else (Color.TRANSPARENT if open else Ink.FAINT)))
 		column.add_child(row)
 	return column
 
@@ -88,7 +83,7 @@ func _sheet(raid: RaidData) -> Control:
 	var force := HBoxContainer.new()
 	force.add_theme_constant_override(&"separation", 10)
 	force.add_child(_label("Forza consigliata %d" % raid.power, &"Label"))
-	force.add_child(_label("· la tua %d" % mine, &"Label", GREEN if mine >= raid.power else RED))
+	force.add_child(_label("· la tua %d" % mine, &"Label", Ink.ICE if mine >= raid.power else Ink.SHORT))
 	box.add_child(force)
 	var again := raid.level in _raid.won
 	box.add_child(_label("Se il fuoco tiene" if again else "La prima volta che il fuoco tiene", &"SectionLabel"))
@@ -111,8 +106,8 @@ func _prizes(items: Dictionary, fame: int) -> Control:
 		slot.custom_minimum_size = Vector2(76, 76)
 		row.add_child(slot)
 		slot.ready.connect(slot.show_item.bind(item, items[item], false))
-	row.add_child(_icon(FAME_ICON, 44, AMBER))
-	row.add_child(_label("+%d Fama" % fame, &"Label", AMBER))
+	row.add_child(_icon(FAME_ICON, 44, Ink.ICE))
+	row.add_child(_label("+%d Fama" % fame, &"Label", Ink.ICE))
 	return row
 
 
@@ -155,7 +150,7 @@ func _rules() -> Control:
 			[FIRE_ICON, "Se il fuoco si spegne o cadi, se ne vanno. Non porti via niente, ma non perdi la casa: ci riprovi."]]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", 14)
-		var icon := _icon(rule[0], 40, AMBER)
+		var icon := _icon(rule[0], 40, Ink.EMBER if rule[0] == FIRE_ICON else Color.WHITE)
 		icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(icon)
 		row.add_child(_wrapped(rule[1]))

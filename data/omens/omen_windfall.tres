@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="OmenData" format=3]
 
 [ext_resource type="Script" path="res://game/systems/seasons/omen_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/map/map_tree_broken.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_windfall.tres" id="2"]
 
 [resource]
 script = ExtResource("1")

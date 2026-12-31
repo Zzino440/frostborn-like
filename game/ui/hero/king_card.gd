@@ -4,7 +4,7 @@ extends PanelContainer
 
 signal choose_pressed
 
-const FACE: Texture2D = preload("res://assets/third_party/game_icons/viking_head.svg")
+const FACE: Texture2D = preload("res://assets/ui/icons/ui_king.tres")
 const SHADOW := Color(0.05, 0.07, 0.09, 0.8)
 const DIM := Color(1.0, 1.0, 1.0, 0.6)
 
@@ -87,7 +87,7 @@ func refresh() -> void:
 	_choose.visible = taken.size() < Progress.gifts_earned(_king)
 	for gift: GiftData in _rows:
 		var mine := gift in taken
-		_rows[gift][0].self_modulate = RuneCell.ICE if mine else Color.WHITE
+		_rows[gift][0].self_modulate = Ink.ICE if mine else Color.WHITE
 		_rows[gift][1].text = gift.text if beaten else gift.title
 		_rows[gift][0].custom_minimum_size = Vector2.ONE * (34.0 if beaten else 26.0)   # sopra c'è il testo lungo dei sigilli
 		_rows[gift][0].get_parent().modulate = Color.WHITE if mine or _choose.visible else DIM

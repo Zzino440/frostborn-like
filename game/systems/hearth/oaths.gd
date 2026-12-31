@@ -11,7 +11,7 @@ signal changed                          ## giurato, sciolto, più Fama da parte,
 signal kept(fame: int)                  ## a casa con la parola mantenuta: la Fama è già data
 
 const DIR := "res://data/oaths/"
-const ICON := preload("res://assets/ui/icons/ui_oath_base_icon_v01.svg")
+const ICON := preload("res://assets/ui/icons/ui_oath.tres")
 const DOUBLE_SEAL := 3                  ## con tanti insieme il sigillo vale due
 const SOURCE := &"oath"                 ## fonte di PlayerStats: quello che i vestiti non danno più
 

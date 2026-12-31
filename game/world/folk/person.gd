@@ -13,7 +13,7 @@ const HEAD_MOST := 1.15                      ## radianti: oltre, la testa non si
 const NEAR := 13.0                           ## da qui in là la clip va a scatti di SLOW secondi
 const FAR := 24.0                            ## e da qui sta ferma: è fuori dallo schermo
 const SLOW := 0.12
-const TALK_ICON := preload("res://assets/third_party/game_icons/discussion.svg")
+const TALK_ICON := preload("res://assets/ui/icons/ui_talk.tres")
 const ON_MAP := preload("res://data/map_icons/map_icon_person.tres")
 
 @export var model: FolkModel

@@ -2,7 +2,7 @@ extends StaticBody3D
 ## Il corno di guerra su un palo, nell'angolo della casella del focolare: lì non ci si costruisce niente (Raid lo mette in piedi
 ## dal secondo gradino). Il pulsante contestuale apre la scheda «Assalto».
 
-const ICON := preload("res://assets/ui/icons/ui_war_horn_base_icon_v01.svg")
+const ICON := preload("res://assets/ui/icons/ui_horn.tres")
 const CORNER := Vector3(0.84, 0.0, 0.84)       ## dal centro del focolare
 
 @export var horn: Node3D

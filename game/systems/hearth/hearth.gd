@@ -17,7 +17,7 @@ const ANNOUNCE_AFTER := 1.5    ## dalla fiammata alla scritta grande col nome de
 const RESTED := &"rested"      ## id dell'effetto «Riposato» (PlayerStats)
 const REST_MINUTES := 8        ## durata senza comodità; +1 minuto per punto
 const REST_MOST := 20
-const REST_ICON := preload("res://assets/third_party/game_icons/campfire.svg")
+const REST_ICON := preload("res://assets/ui/icons/ui_fire.tres")
 const HERE := &"hearth"        ## `RecipeData.station` di quello che si fa a mano sul fuoco acceso
 const STATION_PIECE := {&"runes": "build_rune_altar"}   ## stazioni il cui pezzo non si chiama build_<stazione>
 
@@ -183,7 +183,7 @@ func icon_of(piece: BuildPieceData) -> Texture2D:
 	return piece.icon
 
 
-## Il PG si è riposato accanto al fuoco: l'effetto riparte da capo. L'avviso solo se era finito o quasi.
+## Il PG si è riposato accanto al fuoco: l'effetto riparte da capo. Lo dice la fila degli effetti (BuffStrip).
 func rest(player: Node) -> void:
 	var left := 0.0
 	for buff in player.stats.buffs():
@@ -194,10 +194,6 @@ func rest(player: Node) -> void:
 		return
 	player.stats.add_buff(RESTED, "Riposato", REST_ICON, rest_gives(), seconds)
 	if left < seconds * 0.5:
-		var gives := rest_lines()
-		if gives.size() > 2:   # l'elenco intero sta nel pannello del focolare: su una riga sola passerebbe lo schermo
-			gives = [gives[0], "altri %d vantaggi" % (gives.size() - 1)]
-		GameEvents.notice.emit(REST_ICON, "Riposato", "%s per %d minuti" % [" e ".join(gives), rest_minutes()])
 		GameEvents.happened.emit(&"rest", &"")
 
 

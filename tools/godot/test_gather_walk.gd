@@ -52,7 +52,7 @@ func _run() -> void:
 	quit(0 if _fails == 0 else 1)
 
 
-## Il filo dell'anello crema gira attorno a quello che si vede, non alla collisione, larga perché il dito trovi le cose piccole.
+## Il filo dell'anello di raccolta gira attorno a quello che si vede, non alla collisione, larga perché il dito trovi le cose piccole.
 func _rings() -> void:
 	for plant: String in ["pickup_fiber", "pickup_berry_bush", "pickup_branch", "pickup_stone"]:
 		var node: Node3D = load("res://game/world/pickup/%s.tscn" % plant).instantiate()
@@ -74,7 +74,7 @@ func _five_branches() -> void:
 		if branches.all(_gone):
 			break
 	_check(branches.all(_gone), "5 rami entro 6 m: presi tutti tenendo premuto (%d rimasti)" % branches.filter(func(b: Variant) -> bool: return not _gone(b)).size())
-	_check(ring_ahead, "l'anello crema è sul prossimo mentre ci va")
+	_check(ring_ahead, "l'anello di raccolta è sul prossimo mentre ci va")
 	await _frames(70)
 	_check(_player.is_free() and _speed() < 0.1 and not _player._gather_ring.visible, "finiti i rami sta fermo, libero, senza anello")
 	# Lo stesso genere: un sasso lontano non lo attira.

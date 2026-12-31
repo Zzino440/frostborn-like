@@ -36,7 +36,7 @@ const OFFER_EVERY := 4                         ## uscite tra un invito e l'altro
 const EMBER_TIME := 40.0                       ## perso, il fuoco riprende in tanti secondi
 const SIDES := {&"nord": Vector3.FORWARD, &"sud": Vector3.BACK, &"est": Vector3.RIGHT, &"ovest": Vector3.LEFT}
 const FROM := {&"nord": "da nord", &"sud": "da sud", &"est": "da est", &"ovest": "da ovest"}
-const ICON := preload("res://assets/ui/icons/ui_war_horn_base_icon_v01.svg")
+const ICON := preload("res://assets/ui/icons/ui_horn.tres")
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 
 @export var plot: BasePlot

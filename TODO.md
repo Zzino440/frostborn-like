@@ -37,7 +37,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 3. Armi rare con un nome e un effetto loro.
 4. Raccolta e bottino più gustosi: pezzi che volano nello zaino, «prendi tutto» tenendo premuto.
 5. Seconda tappa della casa: legno duro da Bersi (dal 2026-12-28 è raro apposta: pochissimo, o niente → `docs/balance.md` → «Economia severa», regola 4), ordini di Odd.
-6. Canvas della UI da riallineare al gioco (qui era in sola lettura).
+6. Canvas della UI: riallineato il 2026-12-30; mancano le schermate che lì non ci sono mai state (Eroe, Saga, Focolare, Magazzino, Orto, Taglialegna).
 
 **Meshy (371 crediti)**: prima i vestiti da rifare sul corpo v09, poi nemici con un modello loro; i tumuli non ne hanno bisogno.
 
@@ -169,7 +169,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 - [ ] **Misura sul telefono dopo la Pietraia** (2026-12-18, skill `prestazioni-telefono`): shader leggero del terreno da 3 a 5 texture (FPS di base e bosco prima/dopo: non devono calare) e Pietraia (massi, ghiaia e roccia; dal 2026-12-21 10–13 draugr e 2–3 lupi, bosco 7–9 draugr e 3–4 lupi: fino a 16 modelli animati) → `docs/world.md` → «Pietraia, cosa la distingue», «Shader del terreno nel gioco».
 - [ ] **Ombre delle nuvole anche su alberi e PG** (rinuncia del 2026-12-14 per le prestazioni: oggi scuriscono solo il terreno): da riprovare quando il gioco ha margine sul telefono (dopo alpha-to-coverage, aghi e il resto della strada verso i 60 FPS). Strade e versione Decal (commit `7ba017f`) in `docs/optimization.md` → «Da decidere».
 
-- [ ] **Zaino e Crafting a tutto schermo velato** (come le Impostazioni, 2026-12-14): prima sul canvas (InventarioD, CraftingD), poi in Godot con le misure nel tema (`docs/ui.md` → «Menu a tutto schermo velato»).
+- [ ] **Interfaccia «Intaglio», seguito** (2026-12-30, su `develop` dal 2026-12-31; HUD, pannelli, icone, minimappa, effetti e avvisi fatti e nel gioco → `docs/ui.md` → «Interfaccia Intaglio»): prova dell'utente con F5, poi **misura sul telefono** (skill `prestazioni-telefono`: l'interfaccia valeva ~1,5–2,5 ms) e pollici su effetti e minimappa. Trovato lungo la strada, da prima: `test_gather_walk.gd` dà un errore sulle fibre (anello di 0,90 m, la prova ne ammette 0,80: il ciuffo nuovo del 25/12 è più largo); da decidere se stringere l'anello o alzare il limite.
 
 - [ ] **Mappa del mondo, seguito**: plastico rifatto il 2026-12-25 (rilievo eroso, luce cotta, boschi, mare di nebbia, miniature dei luoghi unici, nebbia sulle terre chiuse, neve e corvi di oggi, viaggio sui sentieri → `docs/world.md` → *Plastico*), **tutto di Claude senza grill: da confermare** con F5; poi misura sul telefono (sonda `world_map`) e prova di trascinamento e pinch. Restano: ruscelli rifatti meglio, scheda «Mappa del mondo» del canvas da rivedere col gioco.
 

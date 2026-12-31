@@ -10,7 +10,7 @@ const HEAL_COLOR := Color(0.62, 0.86, 0.55)
 
 static var strong := false             ## acceso da Melee per il tempo di un colpo speciale
 
-var _color := Color(1.0, 0.93, 0.8)
+var _color := Ink.TEXT
 var _big := false
 
 
@@ -50,11 +50,11 @@ func _ready() -> void:
 	outline_render_priority = 9
 	fixed_size = true
 	pixel_size = 0.0012
-	font = preload("res://assets/fonts/barlow/Barlow-Bold.ttf")
-	font_size = 44 if _big else 28
+	font = preload("res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf")
+	font_size = 50 if _big else 32
 	outline_size = 11 if _big else 8
 	modulate = _color
-	outline_modulate = Color(0.1, 0.07, 0.05)
+	outline_modulate = Ink.NIGHT
 	var seconds := DURATION * (1.4 if _big else 1.0)
 	var tween := create_tween().set_parallel()
 	if _big:

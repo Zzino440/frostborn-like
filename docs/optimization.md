@@ -266,10 +266,42 @@ Sonda: `bash tools/godot/probe_android.sh vk` (base) o `… vk place_pine_forest
 - Le voci che contano: **terreno**, **interfaccia di gioco** (la minimappa ritaglia in tondo con `clip_children`: passata in più fuori schermo), **ombre del sole**, e i **pannelli aperti**: coprono quasi tutto lo schermo ma sotto si disegnano ancora mondo 3D e HUD, più l'anteprima del PG (SubViewport a risoluzione nativa, MSAA 4×).
 
 ## Pannelli aperti e interfaccia (2026-12-17)
-- **Pannelli a tutto schermo** (Zaino, Crafting, Impostazioni, Bottino; `hud.gd` → `_update_freeze`): all'apertura una foto dell'ultimo fotogramma va dietro il pannello e il 3D del viewport principale si spegne (`disable_3d`) finché uno resta aperto; il gioco continua. Telefono, qualità Media: Zaino GPU 22,6 → 9,6 ms, Crafting 23,2 → 14,0, Impostazioni 21,7 → 13,7; tutti a 60 FPS (prima 34–36). A vista uguale.
+- **Pannelli a tutto schermo** (Zaino, Crafting, Impostazioni, Bottino; `hud.gd` → `_update_freeze`): all'apertura una foto dell'ultimo fotogramma va dietro il pannello e il 3D del viewport principale si spegne (`disable_3d`) finché uno resta aperto; il gioco continua. Dal 2026-12-30 la foto è piccola e sfocata e l'HUD sotto non si disegna (→ «HUD Intaglio»). Telefono, qualità Media: Zaino GPU 22,6 → 9,6 ms, Crafting 23,2 → 14,0, Impostazioni 21,7 → 13,7; tutti a 60 FPS (prima 34–36). A vista uguale.
 - **Minimappa**: il ritaglio tondo era `clip_children` (passata in più fuori schermo); ora `minimap_mask.gdshader` sul contenuto (centro e raggio in pixel dello schermo). UI nascosta: −2,5 → −1,5 ms. Il disegno coi segni di tutto ciò che si usa (2026-12-24, ~90 segni) costa 0,05–0,13 ms su PC, 15 volte al secondo; le icone uguali si disegnano di fila. Da rimisurare sul telefono.
 - **Anteprima del PG nello Zaino**: il SubViewport si ridisegna al massimo 30 volte al secondo (`PREVIEW_HZ`), non a ogni fotogramma.
 - Dopo questi passi, base a qualità Media: **54 FPS, GPU 16,8 ms** (Alta 50, Bassa 60). Per i 60 fissi serve GPU ≲ 15 ms: voci rimaste terreno 2,4 ms, ombre del sole 2,2, PG 1,7, interfaccia 1,5.
+
+## HUD Intaglio (2026-12-30, su PC, **da misurare sul telefono**)
+
+Aspetto nuovo di HUD e pannelli (`art/style-guide.md` → «Interfaccia»), con la regola dell'utente: non deve pesare di più. Pesa meno.
+
+Chiamate di disegno della UI, 1608×720 (`tools/godot/ui_look.gd --what=cost,panels`; pannelli con zaino pieno, `--items --fx --wear=raven`; rimisurate il 2026-12-31):
+
+| | Prima | Ora |
+|---|---|---|
+| HUD nella base | 141 | **34** (GPU 0,013 → 0,008 ms) |
+| HUD nello scontro, cinque effetti, un nemico, due raccolte | – | 37 (0,008 ms) |
+| Zaino | 225 | 124 |
+| Crafting | 307 | 163 |
+| Impostazioni | 215 | 70 |
+| Eroe | 278 | 117 |
+| Saga | 197 | 54 |
+| Cheat | 253 | 87 |
+| Costruzione | 37 | 36 |
+
+**Perché prima erano tante.** Godot disegna in un colpo le cose di fila che usano la stessa texture e lo stesso materiale. La HUD vecchia cambiava di continuo: ogni icona il suo SVG, ogni riquadro uno `StyleBoxFlat`, un `draw_arc` per anello, il contorno del testo con una texture sua, un materiale per il filo di luce.
+
+**Cosa la tiene leggera** (vale per ogni pezzo nuovo):
+- **Un atlante solo** per icone, segni della mappa e pezzi dell'HUD (`ui_icons_atlas.png`, `tools/ui/bake_ui_atlas.gd`), con un punto bianco dentro: anche archi, barre e losanghe pescano da lì.
+- **`Ink`**: ogni pezzo raccoglie i suoi tratti e li disegna in un colpo; costa una chiamata, più una per il testo.
+- **Testo**: ombra fatta con le stesse lettere (`Ink.write`), non col contorno di Godot, che usa un'altra texture.
+- **Mai a ogni fotogramma se non cambia niente**: un pezzo si ridisegna quando cambia il suo valore; minimappa 15 volte al secondo.
+- **Pannelli**: cornici da un disegno solo (`ui_kit.svg`, `StyleBoxTexture`); dietro, una foto di 200×90 pixel sfocata **una volta** all'apertura (`frozen_world.gdshader`) e ingrandita, non una sfocatura a ogni fotogramma; l'HUD coperto non si disegna.
+- **Terreno della minimappa** scurito e smorzato nello shader che c'era già (`minimap_ground.gdshader`): nessuna passata in più.
+
+**Personaggio dietro gli ostacoli** (velo e contorno al posto della sagoma piena): 0,508–0,519 ms di GPU contro 0,500–0,512 senza niente, a 2412×1080 sul PC. La passata in più è solo il contorno; niente copia della profondità, come prima.
+
+**Resta**: misura sul telefono (prima l'interfaccia valeva 1,5–2,5 ms di GPU, quasi tutti per rileggere e riscrivere lo schermo: lì il guadagno atteso è sulla CPU).
 
 ## Sagoma del PG senza copia della profondità (2026-12-17)
 - `xray_silhouette.gdshader` leggeva la profondità della scena (`hint_depth_texture`): nel renderer Mobile vuol dire copiare il depth buffer a ogni fotogramma. Ora test di profondità invertito (`depth_test_inverted`) con i vertici avvicinati alla camera di `min_gap` lungo il raggio di vista: stessa forma sullo schermo, piedi nel terreno ancora esclusi. Telefono, Media: GPU 16,1 → 15,2 ms (uguale a sagoma spenta). Confronto a vista sul PC (PG dietro un pino) e dal telefono: uguale.

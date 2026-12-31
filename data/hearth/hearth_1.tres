@@ -5,7 +5,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="c0"]
 [ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="c1"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/workbench/build_workbench_base_icon_v01.png" id="i0"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/campfire.svg" id="i1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_fire.tres" id="i1"]
 [ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
 
 [sub_resource type="Resource" id="rest0"]

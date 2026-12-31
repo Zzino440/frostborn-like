@@ -67,7 +67,7 @@ func _pile(hut: Woodcutter) -> Control:
 	var title := HomeParts.label(("Catasta piena: aspetta te" if _huts.size() == 1 else "Piena") if hut.stock() >= hut.most() else "Sta spaccando", &"TitleLabel")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(title)
-	var count := HomeParts.label("", &"TitleLabel", HomeParts.AMBER)
+	var count := HomeParts.label("", &"TitleLabel", Ink.ICE)
 	line.add_child(count)
 	var bar := HomeParts.bar(0.0, hut.most())
 	words.add_child(bar)

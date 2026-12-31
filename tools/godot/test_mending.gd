@@ -104,7 +104,7 @@ func _worn_out() -> void:
 	_check(is_equal_approx(_player.equipment.get_stat(0), whole - defense * 0.5), "e dà la metà della difesa (%.2f, era %.2f)" % [_player.equipment.get_stat(0), whole])
 	_check(_player.power() == power - (coat.power - roundi(coat.power * 0.5)), "e la metà della Forza (%d, era %d)" % [_player.power(), power])
 	_check(told.count("wear_coat_hunter 0.00") == 1, "l'avviso «Da riparare» parte una volta sola")
-	_check(toasts.find_children("*", "Label", true, false).any(func(label: Label) -> bool: return label.text == "Da riparare"), "e si legge a schermo")
+	_check(toasts.get_children().any(func(toast: Node) -> bool: return toast.caption == "Da riparare"), "e si legge a schermo")
 
 
 ## Senza il banco non si ripara, e il gioco dice cosa serve; costruito, ci si va e si apre lo Zaino.

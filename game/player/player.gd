@@ -258,7 +258,7 @@ func _ready() -> void:
 	_loot_ring.set_color(Color("9cc27a"))      # verde: si può aprire (l'ambra resta del nemico), art/style-guide.md
 	add_child(_trail)
 	add_child(_gather_ring)
-	_gather_ring.set_color(Color("ece4d2"))    # crema, come la mano del pulsante Raccogli; tenue senza l'attrezzo giusto
+	_gather_ring.set_color(Ink.TEXT)           # chiaro, come la mano del pulsante Raccogli; tenue senza l'attrezzo giusto
 	var bubble := SphereMesh.new()
 	bubble.radius = 0.85
 	bubble.height = 2.3
@@ -2009,7 +2009,7 @@ func _set_next(node: ResourceNode) -> void:
 	_show_gather_ring()
 
 
-## L'anello crema: sul nodo verso cui cammina da solo, altrimenti su quello a portata.
+## L'anello chiaro: sul nodo verso cui cammina da solo, altrimenti su quello a portata.
 func _show_gather_ring() -> void:
 	var node := _next if _next else target
 	var by_hand := node != null and node.tool == null

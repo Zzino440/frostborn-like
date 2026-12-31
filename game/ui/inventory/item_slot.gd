@@ -2,17 +2,17 @@ class_name ItemSlot
 extends Button
 ## Uno slot di oggetto (zaino, slot rapidi, equipaggiamento): icona, quantità in basso a destra,
 ## nome al posto dell'icona finché l'oggetto non ne ha una. Vuoto = stile "disabled" del tema.
-## Rarità oltre la comune: fondo colorato dietro l'icona (rarity_slot.gdshader) e bordo del colore della rarità;
-## selezionato = bordo bianco del tema anche sugli oggetti rari.
+## Rarità oltre la comune: fondo e bordo del suo colore (`Rarity` nel tema); selezionato = bordo bianco e losanga del tema
+## (ChosenBox) anche sugli oggetti rari. Sull'HUD disegna solo l'icona: casella, usura e numero li disegna QuickSlots, tutti insieme.
 
 const RARITY_KEYS := { ItemData.Rarity.UNCOMMON: &"uncommon", ItemData.Rarity.RARE: &"rare", ItemData.Rarity.EPIC: &"epic" }
 const STYLES := [&"normal", &"hover", &"pressed"]
 
-static var _rarity_material: ShaderMaterial
-static var _rarity_styles := {}         ## (variante del tema, rarità) → StyleBoxFlat senza fondo, così si vede quello della rarità
+static var _chosen := {}                ## rarità → la sua casella col segno «scelto», una per tutte
+static var _lines := {}                 ## rarità → il suo solo bordo
 
 var item: ItemData
-var on_hud := false                    ## sopra il mondo: fondo a vetro scuro (HudSlot) invece dello slot da pannello
+var on_hud := false                    ## slot rapido: solo l'icona (QuickSlots)
 var drag_index := -1                   ## >= 0: si trascina (dito o mouse) su un altro slot con drag_index
 var accepts: Callable                  ## slot d'equipaggiamento: accetta la casella dello zaino trascinata se accepts.call(indice)
 var drag_out := false                  ## slot d'equipaggiamento: si trascina su una casella dello zaino per toglierlo
@@ -31,18 +31,18 @@ static var _sheet_owner: ItemSlot      ## la casella che ha aperto la scheda
 var _press_token := 0                  ## cambia a ogni rilascio o trascinamento: annulla la pressione lunga in corso
 var _down := false                     ## il dito è sulla casella
 
-const TICK_ON := preload("res://assets/ui/icons/ui_tick_on_base_icon_v01.svg")
-const TICK_OFF := preload("res://assets/ui/icons/ui_tick_off_base_icon_v01.svg")
+const TICK_ON := preload("res://assets/ui/icons/ui_tick_on.tres")
+const TICK_OFF := preload("res://assets/ui/icons/ui_tick_off.tres")
 const TICK_SIZE := 22.0
-const BETTER := preload("res://assets/ui/icons/ui_better_base_icon_v01.svg")
+const BETTER := preload("res://assets/ui/icons/ui_better.tres")
 const BETTER_SIZE := 24.0
 
 const ICON_SPILL := Vector4(2, 4, 2, 0)   ## icona un po' più grande dello slot: sporge di 2 px ai lati e 4 in alto (sinistra, alto, destra, basso)
 const ICON_STATES := [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color", &"icon_focus_color", &"icon_disabled_color"]
 
-const GHOST := Color(0, 0, 0, 0.3)     ## la sagoma di cosa ci va, in uno slot d'equipaggiamento vuoto
+const GHOST := Color(20, 20, 20, 0.2)  ## la sagoma di cosa ci va, in uno slot d'equipaggiamento vuoto: l'icona schiarita fino al bianco, piatta
 const GHOST_INSET := 0.12
-const RIM := preload("res://game/ui/hud/icon_rim.tres")   ## sull'HUD: un filo chiaro attorno all'icona, se no una lama scura si perde nel vetro
+const HUD_LIFT := Color(1.25, 1.25, 1.25)   ## slot rapido: sul vetro scuro il metallo si schiarisce, se no una lama si perde
 const WIDE := 1400.0                   ## larghezza dello schermo (punti) da cui uno zaino grande sta su 7 colonne
 
 const BUMP_SCALE := 1.1                ## rimbalzo quando un oggetto arriva nello slot
@@ -51,15 +51,15 @@ const BUMP_TIME := 0.12
 ## Usura di attrezzi, armi e vestiti: filo in basso, lungo quanto resta (canvas «InventarioD»); sotto WORN diventa rosso.
 const WEAR_SIDE := 10.0
 const WEAR_BOTTOM := 7.0
-const WEAR_HEIGHT := 4.0
+const WEAR_HEIGHT := 3.0
 const WORN := 0.25
-const WEAR_COLOR := Color("9cc27a")
+const WEAR_COLOR := Color("d8dfe4")
 const WORN_COLOR := Color("e0705a")
+const WEAR_TRACK := Color(0.02, 0.04, 0.055, 0.7)
 
-var ghost: Texture2D                   ## slot d'equipaggiamento vuoto: l'icona di cosa ci va, disegnata come sagoma scura
+var ghost: Texture2D                   ## slot d'equipaggiamento vuoto: il segno di cosa ci va
 var condition := 1.0                   ## quota di vita rimasta (1 = nuovo, o oggetto che non si consuma: niente filo)
 var _quantity: Label
-var _rarity: ColorRect
 var _tick: TextureRect                 ## pallino della selezione multipla dello Zaino (docs/ui.md → «Distruggere oggetti»)
 var _better: TextureRect               ## freccia in su: dà più Forza di quello che si porta adesso (show_better)
 var _is_better := false
@@ -77,16 +77,6 @@ func _init() -> void:
 	clip_text = true
 	for state in ICON_STATES:                 # l'icona la disegna _draw, più grande dello slot
 		add_theme_color_override(state, Color(1, 1, 1, 0))
-	if not _rarity_material:
-		_rarity_material = ShaderMaterial.new()
-		_rarity_material.shader = preload("res://game/ui/inventory/rarity_slot.gdshader")
-	_rarity = ColorRect.new()
-	_rarity.material = _rarity_material
-	_rarity.show_behind_parent = true       # sotto al bordo e all'icona del pulsante
-	_rarity.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_rarity.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rarity.visible = false
-	add_child(_rarity)
 	_drop_hint = Panel.new()
 	_drop_hint.theme_type_variation = &"SlotDropTarget"
 	_drop_hint.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -113,9 +103,9 @@ func _init() -> void:
 	_quantity.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_quantity.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_quantity.theme_type_variation = &"NameLabel"
-	_quantity.add_theme_font_size_override(&"font_size", 19)
+	_quantity.add_theme_font_size_override(&"font_size", 21)
 	_quantity.add_theme_constant_override(&"outline_size", 5)
-	_quantity.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
+	_quantity.add_theme_color_override(&"font_outline_color", Color(0.02, 0.04, 0.055, 0.85))
 	_quantity.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_quantity)
 
@@ -127,7 +117,9 @@ static func bag_columns(count: int, width: float, few := 25) -> int:
 
 func _ready() -> void:
 	if on_hud:
-		material = RIM
+		for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+			add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		_quantity.hide()
 
 
 func icon_rect() -> Rect2:
@@ -138,11 +130,19 @@ func _draw() -> void:
 	if ghost and not item:
 		draw_texture_rect(ghost, Rect2(Vector2.ZERO, size).grow(-size.x * GHOST_INSET), false, GHOST)
 	if icon:
-		draw_texture_rect(icon, icon_rect(), false)
-	if item and condition < 0.995:
-		var track := Rect2(WEAR_SIDE, size.y - WEAR_BOTTOM - WEAR_HEIGHT, size.x - WEAR_SIDE * 2.0, WEAR_HEIGHT)
-		draw_rect(track, Color(0, 0, 0, 0.55))
-		draw_rect(Rect2(track.position, Vector2(maxf(track.size.x * condition, 2.0), WEAR_HEIGHT)), WORN_COLOR if condition < WORN else WEAR_COLOR)
+		draw_texture_rect(icon, icon_rect(), false, HUD_LIFT if on_hud else Color.WHITE)
+	if item and condition < 0.995 and not on_hud:
+		var track := wear_track()
+		draw_rect(track, WEAR_TRACK)
+		draw_rect(Rect2(track.position, Vector2(maxf(track.size.x * condition, 2.0), WEAR_HEIGHT)), wear_color(condition))
+
+
+func wear_track() -> Rect2:
+	return Rect2(WEAR_SIDE, size.y - WEAR_BOTTOM - WEAR_HEIGHT, size.x - WEAR_SIDE * 2.0, WEAR_HEIGHT)
+
+
+static func wear_color(left: float) -> Color:
+	return WORN_COLOR if left < WORN else WEAR_COLOR
 
 
 ## Inizio e fine di ogni trascinamento arrivano a tutti i nodi: si accendono solo gli slot d'equipaggiamento
@@ -217,12 +217,9 @@ func show_item(new_item: ItemData, quantity: int, selected: bool, left := 1.0) -
 	icon = item.icon if item else null
 	text = item.display_name if item and not item.icon else ""
 	_quantity.text = str(quantity) if quantity > 1 else ""
-	_quantity.add_theme_font_size_override(&"font_size", 22)   # nei pannelli F i testi sono più grandi
-	if selected and item:
-		theme_type_variation = &"HudSlotSelected" if on_hud else &"SlotSelected"
-	else:
-		theme_type_variation = &"HudSlot" if on_hud else &"Slot"
-	_show_rarity(item.rarity if item else ItemData.Rarity.COMMON, selected)
+	if not on_hud:
+		theme_type_variation = &"SlotSelected" if selected and item else &"Slot"
+		_show_rarity(item.rarity if item else ItemData.Rarity.COMMON, selected)
 
 
 ## Selezione multipla: -1 = niente pallino, 0 = pallino vuoto, 1 = spuntato.
@@ -239,31 +236,30 @@ func show_better(on: bool) -> void:
 
 
 func _show_rarity(rarity: ItemData.Rarity, selected: bool) -> void:
-	_rarity.visible = rarity != ItemData.Rarity.COMMON and not on_hud   # sull'HUD niente fondo: solo il filo colorato
 	for style in STYLES:
 		remove_theme_stylebox_override(style)
-	if rarity == ItemData.Rarity.COMMON:
-		return
-	var key: StringName = RARITY_KEYS[rarity]
-	if on_hud:
-		var hud_key := "hud:%s:%d" % [theme_type_variation, rarity]
-		if not _rarity_styles.has(hud_key):
-			var flat := get_theme_stylebox(&"normal").duplicate() as StyleBoxFlat
-			if not selected:
-				flat.border_color = get_theme_color(StringName(key + "_line"), &"Rarity")
-			_rarity_styles[hud_key] = flat
+	if rarity != ItemData.Rarity.COMMON:
 		for style in STYLES:
-			add_theme_stylebox_override(style, _rarity_styles[hud_key])
-		return
-	_rarity.color = get_theme_color(key, &"Rarity")
-	var cache_key := "%s:%d" % [theme_type_variation, rarity]
-	if not _rarity_styles.has(cache_key):
-		var box := get_theme_stylebox(&"frame_selected" if selected else &"frame", &"Rarity").duplicate() as StyleBoxTexture
-		if not selected:
-			box.modulate_color = get_theme_color(StringName(key + "_line"), &"Rarity")
-		_rarity_styles[cache_key] = box
-	for style in STYLES:
-		add_theme_stylebox_override(style, _rarity_styles[cache_key])
+			add_theme_stylebox_override(style, rarity_box(self, rarity, selected))
+
+
+## La casella di quella rarità (`Rarity` nel tema); scelta, la stessa col segno sopra.
+static func rarity_box(on: Control, rarity: ItemData.Rarity, selected: bool) -> StyleBox:
+	var box := on.get_theme_stylebox(RARITY_KEYS[rarity], &"Rarity")
+	if not selected:
+		return box
+	if not _chosen.has(rarity):
+		_chosen[rarity] = on.get_theme_stylebox(&"chosen", &"Rarity").duplicate()
+		_chosen[rarity].base = box
+	return _chosen[rarity]
+
+
+## Il solo bordo di quella rarità, per le caselle sul mondo (QuickSlots).
+static func rarity_line(on: Control, rarity: ItemData.Rarity) -> StyleBox:
+	if not _lines.has(rarity):
+		_lines[rarity] = on.get_theme_stylebox(&"hud_line", &"Rarity").duplicate()
+		_lines[rarity].modulate_color = on.get_theme_color(StringName(RARITY_KEYS[rarity] + "_line"), &"Rarity")
+	return _lines[rarity]
 
 
 ## Scheda dell'oggetto: tenendo premuto mezzo secondo uno slot con un oggetto, ovunque (Zaino, Crafting, Bottino,

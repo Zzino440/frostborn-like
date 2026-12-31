@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="246" viewBox="0 0 304 246">
+  <!-- Cornici dell'interfaccia «Intaglio» in punti dello schermo: si importa come DPITexture, quindi si ridisegna alla
+       risoluzione vera. Le ritaglia ui_theme.tres (region_rect): spostare un pezzo qui vuol dire spostarlo anche lì. -->
+  <defs>
+    <linearGradient id="on" gradientUnits="userSpaceOnUse" x1="0" y1="76" x2="0" y2="116"><stop offset="0" stop-color="#3c5463" stop-opacity=".68"/><stop offset="1" stop-color="#1c2a34" stop-opacity=".78"/></linearGradient>
+    <linearGradient id="strip" gradientUnits="userSpaceOnUse" x1="210" y1="0" x2="274" y2="0"><stop offset="0" stop-color="#0a1015" stop-opacity=".30"/><stop offset="1" stop-color="#0a1015" stop-opacity=".46"/></linearGradient>
+    <linearGradient id="name" gradientUnits="userSpaceOnUse" x1="0" y1="118" x2="0" y2="153"><stop offset="0" stop-color="#0e151c" stop-opacity="0"/><stop offset=".5" stop-color="#0e151c" stop-opacity=".58"/><stop offset="1" stop-color="#0e151c" stop-opacity=".82"/></linearGradient>
+    <radialGradient id="uncommon" gradientUnits="userSpaceOnUse" cx="42" cy="202" r="58"><stop offset=".14" stop-color="#1a2722"/><stop offset=".8" stop-color="#33594a"/><stop offset="1" stop-color="#3b6955"/></radialGradient>
+    <radialGradient id="rare" gradientUnits="userSpaceOnUse" cx="128" cy="202" r="58"><stop offset=".14" stop-color="#17222d"/><stop offset=".8" stop-color="#205a88"/><stop offset="1" stop-color="#2768a0"/></radialGradient>
+    <radialGradient id="epic" gradientUnits="userSpaceOnUse" cx="214" cy="202" r="58"><stop offset=".14" stop-color="#201b30"/><stop offset=".8" stop-color="#4a377c"/><stop offset="1" stop-color="#57408f"/></radialGradient>
+  </defs>
+  <!-- riga 1, 36 px, raggio 11: pulsante, sotto il dito, spento, principale (ghiaccio), principale sotto il dito, pericolo, pericolo sotto il dito, avviso (ambra) -->
+  <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="10.25" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.5"/>
+  <rect x="38.75" y="0.75" width="34.5" height="34.5" rx="10.25" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.48" stroke-width="1.5"/>
+  <rect x="76.75" y="0.75" width="34.5" height="34.5" rx="10.25" fill="#ffffff" fill-opacity="0.02" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.5"/>
+  <rect x="114" y="0" width="36" height="36" rx="11" fill="#8fd6f2" fill-opacity="1"/>
+  <rect x="152" y="0" width="36" height="36" rx="11" fill="#a9e1f7" fill-opacity="1"/>
+  <rect x="190" y="0" width="36" height="36" rx="11" fill="#b24a39" fill-opacity="1"/>
+  <rect x="228" y="0" width="36" height="36" rx="11" fill="#c45a48" fill-opacity="1"/>
+  <rect x="266.75" y="0.75" width="34.5" height="34.5" rx="10.25" fill="#efb760" fill-opacity="0.1" stroke="#efb760" stroke-opacity="0.55" stroke-width="1.5"/>
+  <!-- riga 2, 36 px, raggio 11: casella, vuota, sotto il dito, scelta, solo bordo della scelta, dove si può lasciare, scheda -->
+  <rect x="0.5" y="38.5" width="35" height="35" rx="10.5" fill="#1c2730" fill-opacity="0.74" stroke="#ffffff" stroke-opacity="0.11" stroke-width="1"/>
+  <rect x="38.5" y="38.5" width="35" height="35" rx="10.5" fill="#1c2730" fill-opacity="0.46" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1"/>
+  <rect x="76.5" y="38.5" width="35" height="35" rx="10.5" fill="#1c2730" fill-opacity="0.86" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1"/>
+  <rect x="115" y="39" width="34" height="34" rx="10" fill="#8fd6f2" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.78" stroke-width="2"/>
+  <rect x="153" y="39" width="34" height="34" rx="10" fill="#ffffff" fill-opacity="0" stroke="#ffffff" stroke-opacity="0.86" stroke-width="2"/>
+  <rect x="191" y="39" width="34" height="34" rx="10" fill="#8fd6f2" fill-opacity="0.12" stroke="#8fd6f2" stroke-opacity="0.9" stroke-width="2"/>
+  <rect x="228.5" y="38.5" width="35" height="35" rx="10.5" fill="#0e151c" fill-opacity="0.32" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+  <!-- riga 3, 40 px, raggio 13: casella sul mondo, vuota, scelta -->
+  <rect x="0.75" y="76.75" width="38.5" height="38.5" rx="12.25" fill="#090e13" fill-opacity="0.5" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5"/>
+  <rect x="42.75" y="76.75" width="38.5" height="38.5" rx="12.25" fill="#090e13" fill-opacity="0.32" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1.5"/>
+  <rect x="84.75" y="76.75" width="38.5" height="38.5" rx="12.25" fill="url(#on)" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>
+  <!-- riga 3, seguito: pillola (raggio 10), etichetta di ghiaccio e scura (raggio 9), barra (raggio 3), striscia di Chiudi -->
+  <rect x="126" y="76" width="30" height="30" rx="10" fill="#0a1015" fill-opacity="0.58"/>
+  <rect x="158" y="76" width="24" height="24" rx="9" fill="#8fd6f2" fill-opacity="1"/>
+  <rect x="184" y="76" width="24" height="24" rx="9" fill="#0a1015" fill-opacity="0.8"/>
+  <rect x="210" y="76" width="12" height="8" rx="3" fill="#070c10" fill-opacity="0.66"/>
+  <rect x="224" y="76" width="12" height="8" rx="3" fill="#8fd6f2" fill-opacity="1"/>
+  <rect x="238" y="76" width="12" height="5" rx="2.5" fill="#ffffff" fill-opacity="0.26"/>
+  <rect x="252" y="76" width="12" height="5" rx="2.5" fill="#f3f5f6" fill-opacity="0.95"/>
+  <rect x="210" y="88" width="64" height="24" fill="url(#strip)"/>
+  <!-- riga 4: pulsante che sta sul mondo, senza pannello sotto, e lo stesso sotto il dito (36 px, raggio 11); il solo bordo di un oggetto raro, da tingere, per le caselle sul mondo (40 px); l'ombra dietro un nome scritto in fondo a una casella (36 px); un riquadro bianco pieno, da tingere (raggio 9) -->
+  <rect x="0.75" y="118.75" width="34.5" height="34.5" rx="10.25" fill="#0c1319" fill-opacity="0.7" stroke="#ffffff" stroke-opacity="0.34" stroke-width="1.5"/>
+  <rect x="38.75" y="118.75" width="34.5" height="34.5" rx="10.25" fill="#22313c" fill-opacity="0.84" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5"/>
+  <rect x="88.75" y="118.75" width="38.5" height="38.5" rx="12.25" fill="#ffffff" fill-opacity="0" stroke="#ffffff" stroke-width="1.5"/>
+  <path d="M131.5 118 H164.5 V143 A9.5 9.5 0 0 1 155 152.5 H141 A9.5 9.5 0 0 1 131.5 143 Z" fill="url(#name)"/>
+  <rect x="168" y="118" width="36" height="36" rx="9" fill="#ffffff"/>
+  <!-- riga 5, 84 px: casella di un oggetto non comune, raro, epico -->
+  <rect x="0.75" y="160.75" width="82.5" height="82.5" rx="10.25" fill="url(#uncommon)" stroke="#6fa584" stroke-width="1.5"/>
+  <rect x="86.75" y="160.75" width="82.5" height="82.5" rx="10.25" fill="url(#rare)" stroke="#5798c9" stroke-width="1.5"/>
+  <rect x="172.75" y="160.75" width="82.5" height="82.5" rx="10.25" fill="url(#epic)" stroke="#9279cc" stroke-width="1.5"/>
+</svg>

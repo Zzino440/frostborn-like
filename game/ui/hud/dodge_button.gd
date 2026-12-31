@@ -4,7 +4,7 @@ extends Control
 ## Tastiera: Alt. Si accende insieme al lampo sul nemico (BlowSign) quando sta per arrivare un colpo che prenderebbe il PG, se
 ## può schivarlo.
 
-const ICON := preload("res://assets/third_party/game_icons/dodging.svg")
+const ICON := preload("res://assets/ui/icons/ui_ability_dodge.tres")
 
 var _player: Node
 var _button := SkillButton.new()

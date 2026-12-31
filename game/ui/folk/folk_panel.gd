@@ -2,8 +2,8 @@ extends ScreenPanel
 ## La scheda di chi vive al focolare e non commercia (docs/folk.md): a sinistra chi parla, a destra quello che fa per te. Hallbera
 ## il cesto, Odd il filo dell'arma, Ingunn i rimedi e le rune, Bersi la catasta (WoodcutterCard). Si apre parlando con loro (Person).
 
-const FORGE_ICON := preload("res://assets/third_party/game_icons/anvil_impact.svg")
-const RUNE_ICON := preload("res://assets/third_party/game_icons/rune_stone.svg")
+const FORGE_ICON := preload("res://assets/ui/icons/ui_anvil.tres")
+const RUNE_ICON := preload("res://assets/ui/icons/ui_runestone.tres")
 
 var _data: PersonData
 var _side := PersonSide.new()
@@ -103,7 +103,7 @@ func _blade() -> Control:
 		var now: float = weapon.attack.damage * _player.stats.factor(StatModifier.Stat.WEAPON_DAMAGE)
 		var bare: float = now - weapon.attack.damage * (Folk.SHARP if done else 0.0)
 		words.add_child(HomeParts.label("Danno %d" % roundi(now) if done else "Danno %d → %d" % [roundi(bare), roundi(bare + weapon.attack.damage * Folk.SHARP)],
-				&"TitleLabel", HomeParts.GREEN if done else Color.TRANSPARENT))
+				&"TitleLabel", Ink.ICE if done else Color.TRANSPARENT))
 		words.add_child(HomeParts.label("Affilata: +%d%%" % roundi(Folk.SHARP * 100.0) if done else "+%d%% per un viaggio" % roundi(Folk.SHARP * 100.0), &"DimLabel"))
 		if not done:
 			var have := Supplies.count(Folk.IRON, _player)

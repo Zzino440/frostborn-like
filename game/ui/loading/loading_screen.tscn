@@ -4,6 +4,30 @@
 [ext_resource type="Theme" path="res://game/ui/theme/ui_theme.tres" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/loading/ui_loading_art_base_v01.png" id="3"]
 
+[sub_resource type="Gradient" id="shade"]
+interpolation_mode = 2
+colors = PackedColorArray(0.027, 0.047, 0.067, 0, 0.027, 0.047, 0.067, 0.88)
+
+[sub_resource type="GradientTexture2D" id="shade_tex"]
+gradient = SubResource("shade")
+width = 4
+height = 128
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(1, 1, 1, 0.2)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="done"]
+bg_color = Color(0.561, 0.839, 0.949, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [node name="LoadingScreen" type="CanvasLayer"]
 layer = 90
 script = ExtResource("1")
@@ -27,6 +51,17 @@ texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="Shade" type="TextureRect" parent="Back"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -300.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = SubResource("shade_tex")
+expand_mode = 1
+
 [node name="Bottom" type="VBoxContainer" parent="Back"]
 anchors_preset = 12
 anchor_top = 1.0
@@ -38,36 +73,29 @@ offset_right = -160.0
 offset_bottom = -36.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 alignment = 2
 
 [node name="Tip" type="Label" parent="Back/Bottom"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0.043, 0.051, 0.059, 0.9)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Bar" type="ProgressBar" parent="Back/Bottom"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
-theme_type_variation = &"CraftProgress"
+theme_override_styles/background = SubResource("track")
+theme_override_styles/fill = SubResource("done")
 max_value = 1.0
 step = 0.001
 show_percentage = false
 
-[node name="Text" type="Label" parent="Back/Bottom/Bar"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"CraftProgressLabel"
-theme_override_font_sizes/font_size = 19
+[node name="Text" type="Label" parent="Back/Bottom"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
 text = "Caricamento…"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/ui/station/station_panel.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_arrow_base_icon_v01.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_arrow.tres" id="3"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="snd_open"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="snd_close"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_material_place.tres" id="snd_material_place"]
@@ -12,24 +12,8 @@
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_reject.tres" id="snd_reject"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 [ext_resource type="Script" path="res://game/ui/theme/roomy_button.gd" id="roomy"]
-
-[sub_resource type="StyleBoxLine" id="bronze_line"]
-color = Color(0.788, 0.671, 0.455, 0.35)
-vertical = true
-
-[sub_resource type="StyleBoxLine" id="bronze_line_h"]
-color = Color(0.788, 0.671, 0.455, 0.5)
-
-[sub_resource type="Gradient" id="veil_gradient"]
-colors = PackedColorArray(0.04, 0.055, 0.067, 0.55, 0.016, 0.024, 0.031, 0.9)
-
-[sub_resource type="GradientTexture2D" id="veil"]
-gradient = SubResource("veil_gradient")
-width = 128
-height = 72
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 1)
+[ext_resource type="Texture2D" path="res://game/ui/theme/screen_veil.tres" id="veil"]
+[ext_resource type="Script" path="res://game/ui/theme/close_button.gd" id="close_button"]
 
 [node name="StationPanel" type="Control"]
 layout_mode = 3
@@ -56,7 +40,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-texture = SubResource("veil")
+texture = ExtResource("veil")
 expand_mode = 1
 
 [node name="Panel" type="PanelContainer" parent="."]
@@ -109,7 +93,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
 text = "Zaino"
-uppercase = true
 
 [node name="Count" type="Label" parent="Panel/Content/Body/Bag/Head"]
 unique_name_in_owner = true
@@ -126,7 +109,6 @@ columns = 5
 
 [node name="Separator" type="VSeparator" parent="Panel/Content/Body"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("bronze_line")
 
 [node name="Station" type="VBoxContainer" parent="Panel/Content/Body"]
 unique_name_in_owner = true
@@ -143,7 +125,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
 text = "Fucina"
-uppercase = true
 
 [node name="Recipes" type="Button" parent="Panel/Content/Body/Station/Head"]
 unique_name_in_owner = true
@@ -190,7 +171,6 @@ theme_override_constants/separation = 6
 custom_minimum_size = Vector2(80, 12)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/separator = SubResource("bronze_line_h")
 
 [node name="FuelHolder" type="CenterContainer" parent="Panel/Content/Body/Station/Stage/Row/Inputs/FuelBox"]
 unique_name_in_owner = true
@@ -323,6 +303,7 @@ text = "Chiudi"
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
+script = ExtResource("close_button")
 
 [node name="RecipeList" type="Control" parent="."]
 unique_name_in_owner = true
@@ -355,7 +336,7 @@ mouse_filter = 2
 [node name="Box" type="PanelContainer" parent="RecipeList/Center"]
 custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
-theme_type_variation = &"DetailPanel"
+theme_type_variation = &"DialogPanel"
 
 [node name="List" type="VBoxContainer" parent="RecipeList/Center/Box"]
 layout_mode = 2
@@ -370,7 +351,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
 text = "Ricette"
-uppercase = true
 
 [node name="ListClose" type="Button" parent="RecipeList/Center/Box/List/Head"]
 unique_name_in_owner = true

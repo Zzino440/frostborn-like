@@ -5,7 +5,7 @@ extends Node
 ##   Seasons.wanderers.line(&"greet")      Seasons.wanderers.is_outlaw()
 
 const SCENE := "res://game/world/wanderers/wanderer.tscn"   ## caricata con la prima terra: qui sarebbe un giro (Wanderer usa Seasons)
-const ICON := preload("res://assets/third_party/game_icons/crossed_swords.svg")
+const ICON := preload("res://assets/ui/icons/ui_swords.tres")
 const ITEM := "res://data/items/%s.tres"
 const HAIR := "res://assets/characters/human/hair/char_hair_%s.glb"
 const BEARD := "res://assets/characters/human/beard/char_beard_%s.glb"

@@ -1,76 +1,62 @@
 class_name BuffChip
-extends Control
-## Un effetto a tempo nella BuffStrip: icona nel tondo scuro, anello che si consuma, secondi (minuti sopra il minuto e mezzo).
-## Se cresce (Furia, Isa) porta sopra quanto dà adesso («+12%»), e a ogni aumento sobbalza.
+extends RefCounted
+## Come si disegna un effetto a tempo, uguale nella fila sotto la vita (BuffStrip) e nella sua scheda (BuffCard): tondo scuro, segno
+## e anello. Azzurro che si consuma = ti aiuta; rosso con la freccia in giù = ti danneggia; spento, con l'anello bianco che si riempie
+## = si ricarica e adesso non protegge; anello azzurro pieno = pronto.
 
-const SIDE := 42.0
-const BACK := Color(0.11, 0.141, 0.169, 0.82)
-const LAST := 5.0                      ## negli ultimi secondi l'anello diventa ambra
-const AMBER := Color(0.93, 0.7, 0.35)
-const GOLD := Color(1.0, 0.8, 0.45)
-
-var _buff: PlayerStats.Buff
-var _icon := TextureRect.new()
-var _time := Label.new()
-var _badge := Label.new()
-
-
-func _init() -> void:
-	custom_minimum_size = Vector2(SIDE, SIDE + 14.0)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+const SIDE := 40.0
+const DISC := preload("res://assets/ui/kit/kit_chip.tres")
+const DISC_SHARE := 1.3                ## il pezzo dell'atlante ha il margine per l'ombra
+const WIDTH := 3.0
+const TRACK := Color(1.0, 1.0, 1.0, 0.2)
+const BAD := Color("ff6b52")
+const BAD_TEXT := Color("ff9a86")
+const GOOD_TEXT := Color("bfe4f4")
+const WAIT_TEXT := Color("aeb9c1")
 
 
-func _ready() -> void:
-	_icon.position = Vector2.ONE * 9.0
-	_icon.size = Vector2.ONE * (SIDE - 18.0)
-	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_icon)
-	_write(_time, SIDE - 7.0)
-	_write(_badge, -13.0)
-	_badge.add_theme_color_override(&"font_color", GOLD)
-	pivot_offset = Vector2.ONE * SIDE * 0.5
+## Tondo, anello e segno nell'inchiostro di chi chiama. Falso = l'icona è di un oggetto o di una runa, e va disegnata dopo con `icon`.
+static func ink(to: Ink, buff: PlayerStats.Buff, center: Vector2, side := SIDE) -> bool:
+	to.picture(DISC, _box(center, side * DISC_SHARE))
+	var radius := side * 0.5 + 0.5
+	to.arc(center, radius, WIDTH, 0.0, 1.0, TRACK)
+	var left := clampf(buff.time_left / maxf(buff.duration, 0.01), 0.0, 1.0)
+	match buff.kind:
+		PlayerStats.Kind.WAIT:
+			to.arc(center, radius, WIDTH, 0.0, 1.0 - left, Color(1.0, 1.0, 1.0, 0.6))
+		PlayerStats.Kind.READY:
+			to.arc(center, radius, WIDTH, 0.0, 1.0, Ink.ICE)
+		PlayerStats.Kind.BAD:
+			to.arc(center, radius, WIDTH, 0.0, left, BAD)
+		_:
+			to.arc(center, radius, WIDTH, 0.0, left, Ink.ICE)
+	var known := Ink.has(buff.icon)
+	if known:
+		to.picture(buff.icon, _box(center, side * 0.64), Color(1.0, 1.0, 1.0, 0.45 if buff.kind == PlayerStats.Kind.WAIT else 1.0))
+	if buff.kind == PlayerStats.Kind.BAD:
+		var at := center + Vector2(side * 0.21, side * 0.26)
+		to.shape([at + Vector2(-7.0, -2.0), at + Vector2(7.0, -2.0), at + Vector2(0.0, 8.0)], [Ink.NIGHT, Ink.NIGHT, Ink.NIGHT])
+		to.shape([at + Vector2(-5.0, -0.8), at + Vector2(5.0, -0.8), at + Vector2(0.0, 6.2)], [BAD, BAD, BAD])
+	return known
 
 
-func _write(label: Label, top: float) -> void:
-	label.position = Vector2(-8.0, top)
-	label.size = Vector2(SIDE + 16.0, 20.0)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_override(&"font", preload("res://assets/fonts/barlow/Barlow-SemiBold.ttf"))
-	label.add_theme_font_size_override(&"font_size", 19)
-	label.add_theme_color_override(&"font_outline_color", Color(0.04, 0.05, 0.07, 0.9))
-	label.add_theme_constant_override(&"outline_size", 6)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(label)
+## L'icona che non sta nell'atlante: il cibo che si è mangiato, il segno di una runa.
+static func icon(on: CanvasItem, buff: PlayerStats.Buff, center: Vector2, side := SIDE) -> void:
+	if buff.icon:
+		on.draw_texture_rect(buff.icon, _box(center, side * (0.86 if buff.id == &"food" else 0.6)), false)
 
 
-func put(buff: PlayerStats.Buff) -> void:
-	_buff = buff
-	visible = buff != null
-	if not buff:
-		_badge.text = ""
-		return
-	_icon.texture = buff.icon
-	if buff.badge != _badge.text:
-		_badge.text = buff.badge
-		if buff.badge != "":
-			create_tween().tween_property(self, ^"scale", Vector2.ONE, 0.3).from(Vector2.ONE * 1.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tick()
+static func time(buff: PlayerStats.Buff, words := false) -> String:
+	if buff.kind == PlayerStats.Kind.READY:
+		return "pronto" if words else ""
+	if buff.time_left > 90.0:
+		return ("%d min" if words else "%d m") % ceili(buff.time_left / 60.0)
+	return ("%d s" if words else "%d") % ceili(buff.time_left)
 
 
-func tick() -> void:
-	if not visible or not _buff:
-		return
-	_time.text = "%d m" % ceili(_buff.time_left / 60.0) if _buff.time_left > 90.0 else str(ceili(_buff.time_left))
-	queue_redraw()
+static func text_color(buff: PlayerStats.Buff) -> Color:
+	return {PlayerStats.Kind.BAD: BAD_TEXT, PlayerStats.Kind.WAIT: WAIT_TEXT}.get(buff.kind, GOOD_TEXT)
 
 
-func _draw() -> void:
-	var center := Vector2.ONE * SIDE * 0.5
-	draw_circle(center, SIDE * 0.5, BACK, true, -1.0, true)
-	if not _buff:
-		return
-	var left := clampf(_buff.time_left / maxf(_buff.duration, 0.01), 0.0, 1.0)
-	draw_arc(center, SIDE * 0.5 - 1.5, 0.0, TAU, 32, SkillButton.TRACK, 3.0, true)
-	draw_arc(center, SIDE * 0.5 - 1.5, -PI * 0.5, -PI * 0.5 + TAU * left, 32, AMBER if _buff.time_left <= LAST else SkillButton.ICE, 3.0, true)
+static func _box(center: Vector2, side: float) -> Rect2:
+	return Rect2(center - Vector2.ONE * side * 0.5, Vector2.ONE * side)

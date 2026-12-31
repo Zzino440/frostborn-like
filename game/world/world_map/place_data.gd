@@ -7,7 +7,7 @@ enum Difficulty { NONE, EASY, MEDIUM, HARD }   ## NONE = la base; poi verde, ara
 enum Kind { BASE, FOREST, ROCKY, BARROW }   ## in coda: i .tres salvano il numero
 
 const DIFFICULTY_NAMES := ["", "Facile", "Impegnativa", "Pericolosa"]
-const DIFFICULTY_COLORS := [Color(0.95, 0.93, 0.89), Color("7fae5a"), Color("e3a24a"), Color("d45a4a")]
+const DIFFICULTY_COLORS := [Color("f3f5f6"), Color("7fae5a"), Color("e3a24a"), Color("d45a4a")]
 const KIND_NAMES := ["Base", "Bosco", "Roccioso", "Tumulo"]
 
 @export var id: StringName

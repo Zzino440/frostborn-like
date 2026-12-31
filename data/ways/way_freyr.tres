@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://game/systems/progress/way_data.gd" id="1"]
 [ext_resource type="Script" path="res://game/systems/progress/way_step_data.gd" id="2"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/knapsack.svg" id="i1"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/crossed_axes.svg" id="i2"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/treasure_map.svg" id="i3"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_bag.tres" id="i1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_axes.tres" id="i2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_map.tres" id="i3"]
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
