@@ -5,6 +5,7 @@
 [ext_resource type="FontFile" uid="uid://fjpr11y0ra6b" path="res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf" id="semibold"]
 [ext_resource type="Texture2D" uid="uid://bogyy7axjb4v6" path="res://assets/ui/kit/ui_kit.svg" id="kit"]
 [ext_resource type="Texture2D" path="res://assets/ui/kit/kit_glow.tres" id="glow"]
+[ext_resource type="Texture2D" path="res://game/ui/theme/list_fade.tres" id="list_fade"]
 
 [sub_resource type="StyleBoxEmpty" id="screen"]
 content_margin_left = 48.0
@@ -81,6 +82,8 @@ AccentButton/font_sizes/font_size = 22
 AccentButton/fonts/font = ExtResource("semibold")
 Button/font_sizes/font_size = 20
 Button/fonts/font = ExtResource("medium")
+ChoiceButton/font_sizes/font_size = 20
+ChoiceButton/fonts/font = ExtResource("medium")
 CloseButton/base_type = &"Button"
 CloseButton/constants/h_separation = 2
 CloseButton/constants/icon_max_width = 40
@@ -107,6 +110,8 @@ DimLabel/colors/font_color = Color(0.812, 0.847, 0.871, 1)
 DimLabel/font_sizes/font_size = 19
 GlassPanel/base_type = &"PanelContainer"
 GlassPanel/styles/panel = SubResource("screen")
+IconButton/font_sizes/font_size = 20
+IconButton/fonts/font = ExtResource("medium")
 IconStage/base_type = &"PanelContainer"
 IconStage/styles/panel = SubResource("stage")
 NameLabel/base_type = &"Label"
@@ -116,6 +121,8 @@ ScreenTitle/base_type = &"Label"
 ScreenTitle/colors/font_color = Color(0.953, 0.961, 0.965, 1)
 ScreenTitle/font_sizes/font_size = 34
 ScreenTitle/fonts/font = ExtResource("medium")
+ScrollContainer/colors/scroll_hint_vertical_color = Color(0.204, 0.263, 0.318, 1)
+ScrollContainer/icons/scroll_hint_vertical = ExtResource("list_fade")
 SecondaryButton/font_sizes/font_size = 21
 SecondaryButton/fonts/font = ExtResource("medium")
 SectionLabel/font_sizes/font_size = 22
@@ -124,6 +131,8 @@ SheetPanel/base_type = &"PanelContainer"
 SheetPanel/styles/panel = SubResource("sheet")
 SidePanel/base_type = &"PanelContainer"
 SidePanel/styles/panel = SubResource("side")
+SlotSelected/font_sizes/font_size = 20
+SlotSelected/fonts/font = ExtResource("medium")
 StatLabel/font_sizes/font_size = 26
 StatLabel/fonts/font = ExtResource("semibold")
 TitleLabel/font_sizes/font_size = 30

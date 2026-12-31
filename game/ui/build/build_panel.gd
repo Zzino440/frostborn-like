@@ -161,6 +161,7 @@ func _build_ui() -> void:
 	_scroll = ScrollContainer.new()   # più di cinque arredi non stanno in altezza
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.scroll_deadzone = 12
+	_scroll.scroll_hint_mode = ScrollContainer.SCROLL_HINT_MODE_ALL
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	list.add_child(_scroll)
 	var pieces := VBoxContainer.new()

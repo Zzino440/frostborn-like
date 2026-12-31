@@ -94,6 +94,7 @@ custom_minimum_size = Vector2(584, 0)
 layout_mode = 2
 horizontal_scroll_mode = 0
 scroll_deadzone = 12
+scroll_hint_mode = 1
 
 [node name="Sections" type="VBoxContainer" parent="Panel/Content/Body/Scroll"]
 unique_name_in_owner = true

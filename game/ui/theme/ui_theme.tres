@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://bag1jwpk2apn0" path="res://assets/ui/kit/kit_joy_tip_on.tres" id="tip_on"]
 [ext_resource type="Texture2D" uid="uid://cfp7i023vh105" path="res://assets/ui/kit/ui_slider_knob.svg" id="knob"]
 [ext_resource type="Script" path="res://game/ui/theme/chosen_box.gd" id="chosen"]
+[ext_resource type="Texture2D" path="res://game/ui/theme/list_fade.tres" id="list_fade"]
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
@@ -111,6 +112,30 @@ texture_margin_right = 12.0
 texture_margin_bottom = 12.0
 region_rect = Rect2(76, 0, 36, 36)
 
+[sub_resource type="StyleBoxTexture" id="world_button"]
+content_margin_left = 16.0
+content_margin_top = 5.0
+content_margin_right = 16.0
+content_margin_bottom = 5.0
+texture = ExtResource("kit")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+region_rect = Rect2(0, 118, 36, 36)
+
+[sub_resource type="StyleBoxTexture" id="world_button_hover"]
+content_margin_left = 16.0
+content_margin_top = 5.0
+content_margin_right = 16.0
+content_margin_bottom = 5.0
+texture = ExtResource("kit")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+region_rect = Rect2(38, 118, 36, 36)
+
 [sub_resource type="StyleBoxTexture" id="slot"]
 content_margin_left = 2.0
 content_margin_top = 2.0
@@ -188,6 +213,18 @@ content_margin_top = 5.0
 content_margin_right = 16.0
 content_margin_bottom = 5.0
 
+[sub_resource type="StyleBoxTexture" id="uncommon"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+texture = ExtResource("kit")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+region_rect = Rect2(0, 160, 84, 84)
+
 [sub_resource type="StyleBoxTexture" id="rare"]
 content_margin_left = 2.0
 content_margin_top = 2.0
@@ -198,7 +235,19 @@ texture_margin_left = 14.0
 texture_margin_top = 14.0
 texture_margin_right = 14.0
 texture_margin_bottom = 14.0
-region_rect = Rect2(0, 118, 84, 84)
+region_rect = Rect2(86, 160, 84, 84)
+
+[sub_resource type="StyleBoxTexture" id="epic"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+texture = ExtResource("kit")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+region_rect = Rect2(172, 160, 84, 84)
 
 [sub_resource type="StyleBoxTexture" id="rare_line"]
 content_margin_left = 2.0
@@ -311,11 +360,11 @@ content_margin_top = 3.0
 content_margin_right = 18.0
 content_margin_bottom = 4.0
 texture = ExtResource("kit")
-texture_margin_left = 11.0
-texture_margin_top = 11.0
-texture_margin_right = 11.0
-texture_margin_bottom = 11.0
-region_rect = Rect2(126, 76, 30, 30)
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+region_rect = Rect2(184, 76, 24, 24)
 
 [sub_resource type="StyleBoxTexture" id="new_badge"]
 content_margin_left = 8.0
@@ -673,7 +722,7 @@ HudIcon/colors/icon_hover_color = Color(1, 1, 1, 1)
 HudIcon/colors/icon_hover_pressed_color = Color(0.561, 0.839, 0.949, 1)
 HudIcon/colors/icon_normal_color = Color(1, 1, 1, 1)
 HudIcon/colors/icon_pressed_color = Color(0.561, 0.839, 0.949, 1)
-HudIcon/constants/icon_max_width = 50
+HudIcon/constants/icon_max_width = 58
 HudIcon/styles/disabled = SubResource("empty")
 HudIcon/styles/focus = SubResource("empty")
 HudIcon/styles/hover = SubResource("empty")
@@ -735,10 +784,18 @@ Rarity/colors/rare = Color(0.122, 0.31, 0.459, 1)
 Rarity/colors/rare_line = Color(0.341, 0.596, 0.788, 1)
 Rarity/colors/uncommon = Color(0.2, 0.322, 0.247, 1)
 Rarity/colors/uncommon_line = Color(0.435, 0.647, 0.518, 1)
-Rarity/styles/frame = SubResource("rare")
-Rarity/styles/frame_selected = SubResource("rare_selected")
-Rarity/styles/hud_frame = SubResource("hud_line")
+Rarity/styles/chosen = SubResource("rare_selected")
+Rarity/styles/epic = SubResource("epic")
+Rarity/styles/hud_line = SubResource("hud_line")
+Rarity/styles/rare = SubResource("rare")
+Rarity/styles/uncommon = SubResource("uncommon")
 RoundAction/base_type = &"Button"
+RoundAction/colors/icon_disabled_color = Color(1.3, 1.3, 1.3, 1)
+RoundAction/colors/icon_focus_color = Color(1.3, 1.3, 1.3, 1)
+RoundAction/colors/icon_hover_color = Color(1.3, 1.3, 1.3, 1)
+RoundAction/colors/icon_hover_pressed_color = Color(1.3, 1.3, 1.3, 1)
+RoundAction/colors/icon_normal_color = Color(1.3, 1.3, 1.3, 1)
+RoundAction/colors/icon_pressed_color = Color(1.3, 1.3, 1.3, 1)
 RoundAction/font_sizes/font_size = 19
 RoundAction/fonts/font = ExtResource("medium")
 RoundAction/styles/disabled = SubResource("round")
@@ -746,12 +803,20 @@ RoundAction/styles/hover = SubResource("round")
 RoundAction/styles/normal = SubResource("round")
 RoundAction/styles/pressed = SubResource("round")
 RoundActionMain/base_type = &"Button"
+RoundActionMain/colors/icon_disabled_color = Color(1.3, 1.3, 1.3, 1)
+RoundActionMain/colors/icon_focus_color = Color(1.3, 1.3, 1.3, 1)
+RoundActionMain/colors/icon_hover_color = Color(1.3, 1.3, 1.3, 1)
+RoundActionMain/colors/icon_hover_pressed_color = Color(1.3, 1.3, 1.3, 1)
+RoundActionMain/colors/icon_normal_color = Color(1.3, 1.3, 1.3, 1)
+RoundActionMain/colors/icon_pressed_color = Color(1.3, 1.3, 1.3, 1)
 RoundActionMain/font_sizes/font_size = 19
 RoundActionMain/fonts/font = ExtResource("medium")
 RoundActionMain/styles/disabled = SubResource("round_main")
 RoundActionMain/styles/hover = SubResource("round_main")
 RoundActionMain/styles/normal = SubResource("round_main")
 RoundActionMain/styles/pressed = SubResource("round_main")
+ScrollContainer/colors/scroll_hint_vertical_color = Color(0.137, 0.192, 0.235, 1)
+ScrollContainer/icons/scroll_hint_vertical = ExtResource("list_fade")
 SecondaryButton/base_type = &"Button"
 SecondaryButton/colors/font_color = Color(0.914, 0.937, 0.949, 1)
 SecondaryButton/colors/font_disabled_color = Color(0.604, 0.659, 0.698, 1)
@@ -804,3 +869,8 @@ VirtualJoystick/styles/pressed_joystick = SubResource("joy_base_on")
 VirtualJoystick/styles/pressed_tip = SubResource("joy_tip_on")
 WarnPanel/base_type = &"PanelContainer"
 WarnPanel/styles/panel = SubResource("warn_panel")
+WorldButton/base_type = &"SecondaryButton"
+WorldButton/styles/disabled = SubResource("world_button")
+WorldButton/styles/hover = SubResource("world_button_hover")
+WorldButton/styles/normal = SubResource("world_button")
+WorldButton/styles/pressed = SubResource("world_button_hover")

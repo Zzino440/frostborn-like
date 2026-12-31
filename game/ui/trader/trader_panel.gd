@@ -119,6 +119,9 @@ func _button(text: String, on: bool) -> Button:
 	button.text = text
 	button.icon = Folk.SILVER.icon
 	button.expand_icon = true
+	button.add_theme_constant_override(&"icon_max_width", 48)
+	for state: StringName in [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color"]:
+		button.add_theme_color_override(state, Color.WHITE)          # è l'argento, non un segno: tiene i suoi colori
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	button.disabled = not on
 	return button

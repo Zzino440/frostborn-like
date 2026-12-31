@@ -90,7 +90,7 @@ func _ready() -> void:
 	for category in [-1] + RecipeData.Category.values():
 		var tab := RoomyButton.new()
 		tab.text = "Tutto" if category < 0 else RecipeData.CATEGORY_NAMES[category]
-		tab.custom_minimum_size = Vector2(76, 52)
+		tab.custom_minimum_size = Vector2(76 if tab.text.length() < 10 else 102, 52)   # «Cibo e cure», scelta, toccava il bordo
 		tab.focus_mode = Control.FOCUS_NONE
 		tab.pressed.connect(_on_tab.bind(category))
 		%Tabs.add_child(tab)

@@ -45,7 +45,7 @@ func _run() -> void:
 		await process_frame
 	await _frames(10)
 	_events.notice.connect(func(_icon: Texture2D, title: String, text: String) -> void: _notices.append("%s|%s" % [title, text]))
-	_events.announced.connect(func(title: String, text: String) -> void: _titles.append("%s|%s" % [title, text]))
+	_events.announced_with.connect(func(title: String, text: String, _icons: Array) -> void: _titles.append("%s|%s" % [title, text]))
 	_data()
 	await _ladder()
 	await _near()

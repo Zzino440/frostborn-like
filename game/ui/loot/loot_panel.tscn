@@ -12,6 +12,7 @@
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 [ext_resource type="Script" path="res://game/ui/theme/roomy_button.gd" id="roomy"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_select.tres" id="icon_select"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_sort.tres" id="icon_sort"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_trash.tres" id="icon_trash"]
 [ext_resource type="PackedScene" path="res://game/ui/inventory/destroy_dialog.tscn" id="destroy_dialog"]
 [ext_resource type="Texture2D" path="res://game/ui/theme/screen_veil.tres" id="veil"]
@@ -124,7 +125,10 @@ custom_minimum_size = Vector2(110, 44)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"ChoiceButton"
+theme_override_constants/h_separation = 8
+theme_override_constants/icon_max_width = 20
 text = "Ordina"
+icon = ExtResource("icon_sort")
 script = ExtResource("roomy")
 
 [node name="BagGrid" type="GridContainer" parent="Panel/Content/Body/Bag"]
@@ -242,7 +246,10 @@ custom_minimum_size = Vector2(110, 44)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"ChoiceButton"
+theme_override_constants/h_separation = 8
+theme_override_constants/icon_max_width = 20
 text = "Ordina"
+icon = ExtResource("icon_sort")
 script = ExtResource("roomy")
 
 [node name="LootGrid" type="GridContainer" parent="Panel/Content/Body/Loot"]

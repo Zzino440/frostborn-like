@@ -6,7 +6,7 @@ extends SceneTree
 ## --place=pine_forest      in quale terra (senza: la base)      --snow=0.8  --atmosphere=night
 ## --scene=combat|chest|map combat = un nemico accanto e due raccolte; chest = accanto a un baule; map = minimappa grande
 ## --fx                     cinque effetti attivi, uno di ogni tipo (buono, che torna, cattivo)
-## --wear=raven --weapon=weapon_sword_raven   cosa ha addosso e in mano     --items = zaino pieno
+## --wear=raven --weapon=weapon_sword_raven   cosa ha addosso e in mano     --items = zaino da 30 caselle, pieno (senza: quello della partita)
 ## --big                    2412×1080, come il telefono           --name=foto   nome del file della HUD
 ## Non tocca la partita: con --script SaveGame lavora su una copia.
 
@@ -130,7 +130,6 @@ func _run() -> void:
 
 ## Quello che ha addosso, in mano e nello zaino.
 func dress() -> void:
-	player.inventory.grow_to(30)
 	if a.wear:
 		for part in ["helmet", "coat", "bracers", "trousers", "boots"]:
 			var file := "res://data/items/wear/wear_%s_%s.tres" % [part, a.wear]
@@ -141,6 +140,7 @@ func dress() -> void:
 		player.inventory.add_item(load("res://data/items/weapons/%s.tres" % a.weapon), 1)
 		player.hold_item(load("res://data/items/weapons/%s.tres" % a.weapon))
 	if a.has("items"):
+		player.inventory.grow_to(30)
 		for id: String in ITEMS:
 			player.inventory.add_item(load("res://data/items/resources/%s.tres" % id), ITEMS[id])
 

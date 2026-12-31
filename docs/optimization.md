@@ -275,18 +275,18 @@ Sonda: `bash tools/godot/probe_android.sh vk` (base) o `… vk place_pine_forest
 
 Aspetto nuovo di HUD e pannelli (`art/style-guide.md` → «Interfaccia»), con la regola dell'utente: non deve pesare di più. Pesa meno.
 
-Chiamate di disegno della UI, 1608×720 (`tools/godot/ui_look.gd --what=cost`; pannelli con zaino pieno, `--items --fx --wear=raven`):
+Chiamate di disegno della UI, 1608×720 (`tools/godot/ui_look.gd --what=cost,panels`; pannelli con zaino pieno, `--items --fx --wear=raven`; rimisurate il 2026-12-31):
 
 | | Prima | Ora |
 |---|---|---|
 | HUD nella base | 141 | **34** (GPU 0,013 → 0,008 ms) |
-| HUD nello scontro, cinque effetti, un nemico, due raccolte | – | 39 (0,009 ms) |
-| Zaino | 225 | 126 |
-| Crafting | 307 | 162 |
-| Impostazioni | 215 | 74 |
+| HUD nello scontro, cinque effetti, un nemico, due raccolte | – | 37 (0,008 ms) |
+| Zaino | 225 | 124 |
+| Crafting | 307 | 163 |
+| Impostazioni | 215 | 70 |
 | Eroe | 278 | 117 |
-| Saga | 197 | 53 |
-| Cheat | 253 | 97 |
+| Saga | 197 | 54 |
+| Cheat | 253 | 87 |
 | Costruzione | 37 | 36 |
 
 **Perché prima erano tante.** Godot disegna in un colpo le cose di fila che usano la stessa texture e lo stesso materiale. La HUD vecchia cambiava di continuo: ogni icona il suo SVG, ogni riquadro uno `StyleBoxFlat`, un `draw_arc` per anello, il contorno del testo con una texture sua, un materiale per il filo di luce.

@@ -1,7 +1,8 @@
 extends Control
 ## Effetti attivi, sempre qui sotto la vita (cibo, riposo, galdr, rune, abilità dell'armatura, rallentato): prima quelli lunghi, che
 ## stanno fermi, poi quelli del momento. Uno nuovo (o lungo e rinnovato) dice per tre secondi come si chiama e cosa dà; toccandone uno, tenendoci il
-## dito o passandoci sopra si apre la scheda con tutti (BuffCard). Il gioco intanto va avanti.
+## dito o passandoci sopra si apre la scheda con tutti (BuffCard). Quelli lunghi lasciano una riga nel Diario della Saga. Il gioco intanto
+## va avanti.
 ## È un pezzo solo che disegna tutto: una chiamata per i segni, una per le scritte, più le icone degli oggetti.
 
 const MOST := 7
@@ -88,6 +89,8 @@ func _present(buff: PlayerStats.Buff) -> void:
 	_gives = buff.words() if gives.size() < 3 else "%s e altri %d vantaggi" % [gives[0], gives.size() - 1]
 	_name_left = NAMED
 	_pops[buff.id] = 1.0
+	if buff.duration >= LONG:
+		MessageLog.add(buff.icon, buff.title, "%s per %d minuti" % [_gives, roundi(buff.duration / 60.0)])
 
 
 func _process(delta: float) -> void:

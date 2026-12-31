@@ -114,7 +114,7 @@ func _draw() -> void:
 			continue
 		draw_style_box(get_theme_stylebox(&"normal" if slot.item else &"disabled", &"HudSlot"), box)
 		if slot.item and slot.item.rarity != ItemData.Rarity.COMMON:
-			draw_style_box(ItemSlot.rarity_style(self, &"hud_frame", slot.item.rarity), box)
+			draw_style_box(ItemSlot.rarity_line(self, slot.item.rarity), box)
 
 
 func _draw_over() -> void:

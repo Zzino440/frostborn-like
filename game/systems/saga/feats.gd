@@ -168,7 +168,7 @@ func _crown(feat: FeatData) -> void:
 		prize += " · %s" % feat.trophy.display_name
 	if feat.gives:
 		prize += " · %s" % feat.gives
-	GameEvents.announced.emit("%s, d'oro" % feat.title, prize)
+	GameEvents.announced_with.emit("%s, d'oro" % feat.title, prize, [feat.trophy if feat.trophy else feat.icon])
 
 
 func _save() -> Dictionary:

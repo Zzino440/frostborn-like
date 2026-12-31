@@ -231,7 +231,7 @@ func _set_selecting(on: bool, first := -1) -> void:
 		_slots[i].drag_index = -1 if on else i
 	for equip: ItemSlot in _take_off:
 		equip.drag_out = not on
-	%Right.modulate = Color(0.45, 0.45, 0.45) if on else Color.WHITE
+	%Right.modulate.a = 0.45 if on else 1.0
 	_refresh()
 
 

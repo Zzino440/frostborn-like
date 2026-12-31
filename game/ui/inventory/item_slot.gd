@@ -8,7 +8,8 @@ extends Button
 const RARITY_KEYS := { ItemData.Rarity.UNCOMMON: &"uncommon", ItemData.Rarity.RARE: &"rare", ItemData.Rarity.EPIC: &"epic" }
 const STYLES := [&"normal", &"hover", &"pressed"]
 
-static var _rarity_styles := {}         ## [stile di `Rarity`, rarità] → lo stile tinto, uno per tutte le caselle
+static var _chosen := {}                ## rarità → la sua casella col segno «scelto», una per tutte
+static var _lines := {}                 ## rarità → il suo solo bordo
 
 var item: ItemData
 var on_hud := false                    ## slot rapido: solo l'icona (QuickSlots)
@@ -39,9 +40,9 @@ const BETTER_SIZE := 24.0
 const ICON_SPILL := Vector4(2, 4, 2, 0)   ## icona un po' più grande dello slot: sporge di 2 px ai lati e 4 in alto (sinistra, alto, destra, basso)
 const ICON_STATES := [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color", &"icon_focus_color", &"icon_disabled_color"]
 
-const GHOST := Color(1, 1, 1, 0.2)     ## la sagoma di cosa ci va, in uno slot d'equipaggiamento vuoto
-const GHOST_INSET := 0.22
-const HUD_INSET := 3.0                 ## slot rapido: l'icona sta dentro la casella
+const GHOST := Color(20, 20, 20, 0.2)  ## la sagoma di cosa ci va, in uno slot d'equipaggiamento vuoto: l'icona schiarita fino al bianco, piatta
+const GHOST_INSET := 0.12
+const HUD_LIFT := Color(1.25, 1.25, 1.25)   ## slot rapido: sul vetro scuro il metallo si schiarisce, se no una lama si perde
 const WIDE := 1400.0                   ## larghezza dello schermo (punti) da cui uno zaino grande sta su 7 colonne
 
 const BUMP_SCALE := 1.1                ## rimbalzo quando un oggetto arriva nello slot
@@ -122,8 +123,6 @@ func _ready() -> void:
 
 
 func icon_rect() -> Rect2:
-	if on_hud:
-		return Rect2(Vector2.ZERO, size).grow(-HUD_INSET)
 	return Rect2(-ICON_SPILL.x, -ICON_SPILL.y, size.x + ICON_SPILL.x + ICON_SPILL.z, size.y + ICON_SPILL.y + ICON_SPILL.w)
 
 
@@ -131,7 +130,7 @@ func _draw() -> void:
 	if ghost and not item:
 		draw_texture_rect(ghost, Rect2(Vector2.ZERO, size).grow(-size.x * GHOST_INSET), false, GHOST)
 	if icon:
-		draw_texture_rect(icon, icon_rect(), false)
+		draw_texture_rect(icon, icon_rect(), false, HUD_LIFT if on_hud else Color.WHITE)
 	if item and condition < 0.995 and not on_hud:
 		var track := wear_track()
 		draw_rect(track, WEAR_TRACK)
@@ -241,20 +240,26 @@ func _show_rarity(rarity: ItemData.Rarity, selected: bool) -> void:
 		remove_theme_stylebox_override(style)
 	if rarity != ItemData.Rarity.COMMON:
 		for style in STYLES:
-			add_theme_stylebox_override(style, rarity_style(self, &"frame_selected" if selected else &"frame", rarity))
+			add_theme_stylebox_override(style, rarity_box(self, rarity, selected))
 
 
-## Uno stile di `Rarity` nel tema, tinto col colore di quella rarità.
-static func rarity_style(on: Control, style: StringName, rarity: ItemData.Rarity) -> StyleBox:
-	var key := [style, rarity]
-	if not _rarity_styles.has(key):
-		var box := on.get_theme_stylebox(style, &"Rarity").duplicate() as StyleBox
-		if box is ChosenBox:
-			box.base = box.base.duplicate()
-		var tinted: StyleBoxTexture = box.base if box is ChosenBox else box
-		tinted.modulate_color = on.get_theme_color(StringName(RARITY_KEYS[rarity] + "_line"), &"Rarity")
-		_rarity_styles[key] = box
-	return _rarity_styles[key]
+## La casella di quella rarità (`Rarity` nel tema); scelta, la stessa col segno sopra.
+static func rarity_box(on: Control, rarity: ItemData.Rarity, selected: bool) -> StyleBox:
+	var box := on.get_theme_stylebox(RARITY_KEYS[rarity], &"Rarity")
+	if not selected:
+		return box
+	if not _chosen.has(rarity):
+		_chosen[rarity] = on.get_theme_stylebox(&"chosen", &"Rarity").duplicate()
+		_chosen[rarity].base = box
+	return _chosen[rarity]
+
+
+## Il solo bordo di quella rarità, per le caselle sul mondo (QuickSlots).
+static func rarity_line(on: Control, rarity: ItemData.Rarity) -> StyleBox:
+	if not _lines.has(rarity):
+		_lines[rarity] = on.get_theme_stylebox(&"hud_line", &"Rarity").duplicate()
+		_lines[rarity].modulate_color = on.get_theme_color(StringName(RARITY_KEYS[rarity] + "_line"), &"Rarity")
+	return _lines[rarity]
 
 
 ## Scheda dell'oggetto: tenendo premuto mezzo secondo uno slot con un oggetto, ovunque (Zaino, Crafting, Bottino,

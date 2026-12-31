@@ -152,7 +152,7 @@ grow_vertical = 0
 tooltip_text = "Zaino [I]"
 focus_mode = 0
 theme_type_variation = &"HudIcon"
-theme_override_constants/icon_max_width = 55
+theme_override_constants/icon_max_width = 64
 icon = ExtResource("3")
 icon_alignment = 1
 
@@ -190,7 +190,7 @@ grow_vertical = 0
 tooltip_text = "Crafting [C]"
 focus_mode = 0
 theme_type_variation = &"HudIcon"
-theme_override_constants/icon_max_width = 55
+theme_override_constants/icon_max_width = 64
 icon = ExtResource("7")
 icon_alignment = 1
 
@@ -408,7 +408,7 @@ grow_vertical = 0
 tooltip_text = "Magazzino [M]"
 focus_mode = 0
 theme_type_variation = &"HudIcon"
-theme_override_constants/icon_max_width = 55
+theme_override_constants/icon_max_width = 64
 icon = ExtResource("chest_icon")
 icon_alignment = 1
 script = ExtResource("storehouse_button")

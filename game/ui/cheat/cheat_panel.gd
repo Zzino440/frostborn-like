@@ -97,9 +97,12 @@ func _process(_delta: float) -> void:
 func _items_page() -> void:
 	var tabs := _row(%Page)
 	for i in CATEGORIES.size():
-		_choice(tabs, CATEGORIES[i][0], i == _category, func() -> void:
+		var tab := _button(CATEGORIES[i][0], &"SlotSelected" if i == _category else &"IconButton")
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.pressed.connect(func() -> void:
 			_category = i
-			_show_section(_section)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_show_section(_section))
+		tabs.add_child(tab)
 	var amounts := _row(%Page)
 	var one := ButtonGroup.new()
 	for amount: Array in [["1", 1], ["10", 10], ["Pila", PILE]]:
@@ -388,6 +391,7 @@ func _scroll(inside: Control) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.scroll_deadzone = 12
+	scroll.scroll_hint_mode = ScrollContainer.SCROLL_HINT_MODE_ALL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	inside.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(inside)
