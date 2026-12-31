@@ -17,7 +17,7 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
 3. **Tre ali**, tre o quattro stanze in tutto, pescate dal mazzo del tumulo, mai due uguali nella stessa discesa e spesso specchiate:
    - *catacomba*: nicchie lungo i muri; chi corre li sveglia da 3 m, chi va piano da 1,5; svegliato uno, gli altri lo seguono uno alla volta, mai più di tre insieme;
    - *galleria*: stretta e a gomito, coi morti dietro l'angolo;
-   - *sala dei pilastri*: guardie, un arciere in fondo (dal secondo tumulo), chi porta l'ascia, posto per ripararsi;
+   - *sala dei pilastri*: guardie, un arciere in fondo (dal secondo tumulo), il capo del posto («Chi ci abita»), posto per ripararsi;
    - *corridoio delle trappole*: lastre che cedono, dardi dal muro, asce a pendolo; *corridoio del fuoco*: griglie che avvampano a turno. Tutto si vede prima di scattare, toglie il 17% della vita e colpisce anche i nemici: attirarli lì conviene;
    - *sala dell'enigma*: tre pilastri con lupo, corvo, serpente da girare; la risposta è incisa sui muri, e la sbarra della porta si ritira;
    - *stanza dei vasi*: urne che si rompono passandoci contro, e la giara sigillata in mezzo («I contenitori»);
@@ -89,7 +89,7 @@ Segnalazione dell'utente («bauli e contenitori più vari», più quello che chi
 | **Chi non è tornato** | camerette, dietro i muri crepati | si fruga nella sua bisaccia, in ginocchio | niente |
 | **Offerte ai morti** | in mezzo alle lastre a scatto | si prende dalla ciotola, e le candele si spengono una dopo l'altra | la luce della stanza, e si alza chi le custodisce |
 | **Giara sigillata** | stanza dei vasi; certe camerette | si rovescia, o si rompe con un colpo: si raccoglie fra i cocci | il rumore sveglia i due morti più vicini |
-| **Forziere** | camerette delle stanze con chi porta l'ascia; fonderia | è chiuso da una catena: **la chiave ce l'ha alla cintura il capo della stanza**, e si vede | abbatterlo |
+| **Forziere** | camerette delle stanze col capo del posto; fonderia | è chiuso da una catena: **la chiave ce l'ha alla cintura il capo della stanza**, e si vede | abbatterlo |
 | **Corredo** | dietro i muri crepati; in fondo alle cripte | uno scrigno di legno | niente |
 | **Corredo del re** | sale dal pavimento quando cade | quello di Vemund è un tronco scavato con la pelle sopra, quello di Ketill di ferro ancora rovente, quello di Skarde è chiuso nel ghiaccio e si spacca, quello del Senza Nome è una casa di pietra con le candele attorno | il re |
 
@@ -130,6 +130,37 @@ Richiesta dell'utente: «animazioni corrette ed effetti per tutti i boss, come p
 - **Come è fatto**: le ricette sono pose chiave in `tools/godot/bake_king_clips.gd`, il corpo che le esegue è `gesture_rig.gd`; una clip porta con sé quando colpisce (`impact`) e quando il corpo fa qualcosa che si vede (`cues`). `LordKing` disegna gli effetti. Chi ha un'arma non vuole clip: basta `blow` nella mossa (`EnemyMoveData.Blow`).
 - Prova: `test_king_moves.gd` → `KING MOVES ok` (colpo e gesto insieme entro 0,04 s). Filmati: `coffin_film.gd -- --place=smith --near --skip --fight=…`.
 - Suoni presi da quelli che c'erano: da giudicare a orecchio.
+
+## Chi ci abita (2026-12-31, da approvare e provare con F5)
+
+Richiesta dell'utente: «modelli nuovi per i nemici unici», dungeon più unici. Niente creature nuove: figure che il gioco aveva già, messe al posto giusto, e draugr che non sono più tutti uguali. Tutto da script, senza crediti.
+
+- **Un capo del posto per tumulo**, al posto del solito draugr con l'ascia o del Capitano. Sta dove stavano loro (sala dei pilastri, fonderia, forzieri), con lo stesso bottino e la stessa Fama:
+
+  | Tumulo | Capo | Figura | Vita | Cosa sa fare |
+  |---|---|---|---|---|
+  | Vemund | **Scarno delle radici** | Scarno, coperto di radici | 390 | a quattro zampe, salta addosso |
+  | Ketill | **Veglio di cenere** | Veglio con le braci | 400 | lancia le braci |
+  | Skarde | **Portachiusa di brina** | Portachiusa gelato | 740 | la porta ferma il 70% da davanti |
+  | Senza Nome | **Veglio di brina** | Veglio con la verga, gelato | 860 | tocco di verga doppio, striscia |
+
+  Quanto pesano: [balance.md](balance.md) → «Quanto costa uno scontro» → *I capi del posto*. Scene `guardian_<tumulo>.tscn`, che ereditano dalla figura delle cripte e cambiano solo `look`, dati e dove portano la chiave (`metadata/key` = osso, posto, gradi: al collo dello Scarno, all'anello della porta del Portachiusa).
+- **Caduti, non uomini vivi**: predoni e arcieri nel tumulo di Ketill erano vivi, in una tomba chiusa da secoli. Ora sono **Predone caduto** e **Arciere caduto**: stessi numeri, stesse mosse e stessa Fama, corpo, voce e ossa dei Guardiani caduti (`undead_raider.tscn`, `undead_archer.tscn`). Contano nell'impresa dei morti.
+
+### Draugr diversi l'uno dall'altro
+
+Un corpo solo, e addosso quello che si è portato nella tomba: **niente**, il **lenzuolo funebre** col cappuccio e la corda, l'**elmo con la maglia e mezzo scudo** sulla schiena, piantate dentro le frecce che l'hanno ammazzato, o le **radici** col muschio e i funghi. Si gira fra i corredi della scena (`Draugr.guises`), così due vicini non sono mai uguali; vale anche fuori, nelle terre e negli assalti.
+
+| Scena | Corredi |
+|---|---|
+| `draugr` | niente · lenzuolo · elmo e scudo |
+| `draugr_wood` (Vemund, cripte verdi, Bosco di pini) | radici · lenzuolo · niente |
+| `draugr_axe` | sempre elmo e scudo: chi picchia più forte si riconosce da lontano |
+| `draugr_frost` | niente: ha già il ghiaccio sulla schiena |
+
+- **Come sono fatti**: forme e colori in `tools/sculpt/draugr_kin.py`, scolpiti sulla distanza dal suo corpo; `build.py` ne fa mesh e texture (una sola da 512 per tutti), `draugr_guises.py` dà a ogni vertice le ossa del corpo che ha sotto, `bake_guises.gd` scrive le mesh con le versioni leggere per quando sono lontani. Elmo, scudo e frecce seguono un osso solo; la stoffa lascia 3 cm in più in alto sulla schiena, dove correndo il corpo si piega e i capelli la bucherebbero.
+- **Quanto costano**: un disegno in più e 560–1.260 triangoli a draugr; lo stesso shader del corpo, quindi niente da preparare al caricamento.
+- **Un corredo nuovo** vuole la sua voce in `PARTS` e `GUISES`, poi i tre comandi in testa a `draugr_kin.py`. Il corpo è una mesh sola: quello che si aggiunge lo copre, non lo toglie (provati e scartati costole e teschio scoperti: sembravano appoggiati sopra).
 
 ## Ricompense
 

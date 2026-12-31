@@ -428,6 +428,15 @@ Stima della pietra: da circa 7,7 a 1–1,5 ms, quindi un fotogramma da 10–12 m
 - **Sul filo principale**: i materiali si scrivono solo se cambia qualcosa, la mappa si ricuce su un altro filo (otto bracieri che prendono mentre il re si alza), il vento sotto terra sta fermo (`Wind.hold_still`).
 - **Regola**: chi aggiunge un effetto alla pietra lo pesa prima; sopra i 4 cicli o i 32 registri si cerca un'altra strada (vertice, mappa, texture).
 
+## Nemici: meno lavoro per il processore (2026-12-31, su PC, **da misurare sul telefono**)
+
+Uno scontro a 60 FPS non è mai stato misurato sul telefono. Quello che si poteva togliere senza che si veda:
+
+- **Chi non è inquadrato si muove a scatti**: oltre 5 m dal bordo dello schermo la clip avanza una volta ogni 10 passi (`Enemy.GLANCE_EVERY`, `UNSEEN`); torna intera un attimo prima di rientrare, quando colpisce, quando cade. In 25 s di giro, scheletri calcolati al secondo: Pietraia 480 → 227, Bosco di pini 360 → 157.
+- **La gobba dei draugr è cotta nelle clip** (`bake_enemy_clips.gd`, clip v02): prima un `SkeletonModifier3D` la rifaceva per ognuno a ogni fotogramma. `HunchModifier` resta ai soli signori.
+- **Chi fa spazio agli altri** lo ricalcola ogni 6 passi e non guarda chi sta in una stanza che dorme; chi gira attorno a un muro cerca la strada ogni 4 passi, con una prova d'urto riusata invece di una nuova ogni volta.
+- **Regola**: quello che un nemico fa a ogni passo si moltiplica per otto. Se il risultato cambia piano, si tiene per qualche passo.
+
 ## Tumuli sul telefono (sonda pronta il 2026-12-25, **misure da fare**)
 Tre serie, sempre con le stesse stanze (seme 8), da un personaggio nuovo che non tocca il salvataggio. Una terra al posto di un re (`dark_wood`) = la sua cripta.
 

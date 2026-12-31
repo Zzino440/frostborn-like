@@ -66,7 +66,7 @@ const ASLANT := Vector3(0.78, 0.0, 0.12)       ## dove si ferma la lastra caduta
 const ASLANT_DEG := Vector2(6.0, 62.0)
 const EXTRA_SHOW := 0.35               ## secondi in più quando dentro c'è un pezzo da portare addosso
 const CHIPS := 8
-const KEY_AT := Vector3(0.17, -0.04, 0.1)      ## la chiave alla cintura del capo, dall'osso del bacino
+const KEY_AT := [&"Hips", Vector3(0.17, -0.04, 0.1), Vector3.ZERO]    ## la chiave addosso al capo: osso, posto, gradi (`metadata/key` del nemico: dove si vede meglio)
 
 var shape := &"grave"
 var how: Dictionary = {}
@@ -169,16 +169,18 @@ func unlock() -> void:
 ## La chiave alla cintura di chi la porta. Ritorna il pezzo, che se ne va quando lui cade.
 static func hang_key(on: Node3D) -> Node3D:
 	var bodies := on.find_children("*", "Skeleton3D", true, false)
-	if bodies.is_empty() or (bodies[0] as Skeleton3D).find_bone(&"Hips") < 0:
+	var hook: Array = on.get_meta(&"key", KEY_AT)
+	if bodies.is_empty() or (bodies[0] as Skeleton3D).find_bone(hook[0]) < 0:
 		return null
 	var belt := BoneAttachment3D.new()
-	belt.bone_name = "Hips"
+	belt.bone_name = hook[0]
 	bodies[0].add_child(belt)
 	var key := BarrowKit.piece("loot_key")
 	key.layers = 2
 	key.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	belt.add_child(key)
-	key.position = KEY_AT
+	key.position = hook[1]
+	key.rotation_degrees = hook[2]
 	return belt
 
 

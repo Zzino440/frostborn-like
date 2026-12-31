@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/enemies/gaunt.tscn" id="1"]
+[ext_resource type="Resource" path="res://data/enemies/enemy_guardian_hunter.tres" id="2"]
+
+[node name="GuardianHunter" instance=ExtResource("1")]
+data = ExtResource("2")
+metadata/key = [&"Neck", Vector3(0, -0.02, 0.17), Vector3(-45, 0, 0)]

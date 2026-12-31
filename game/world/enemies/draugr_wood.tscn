@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/creatures/draugr/creature_draugr_roots_model_v01.res" id="roots"]
+[ext_resource type="ArrayMesh" path="res://assets/creatures/draugr/creature_draugr_shroud_model_v01.res" id="shroud"]
+
+[node name="Draugr" instance=ExtResource("1")]
+guises = Array[Mesh]([ExtResource("roots"), ExtResource("shroud"), null])

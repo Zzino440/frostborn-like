@@ -483,6 +483,14 @@ Due gradi sotto, nelle rosse: oltre il 110% a una mano normale, cioè non se ne 
 | **Rosse, media** | 89 → 113% | **38 · 17 → 41 · 21%** | **56 · 26 → 76 · 44%** |
 | Rosse, due gradi sotto | — | — | 96 · 50 → 133 · 67% |
 
+- **I capi del posto** (2026-12-31, `fight_cost.gd`, mano normale, 8–12 prove; [dungeon.md](dungeon.md) → «Chi ci abita»): valgono quanto chi sostituiscono, e un po' meno a lungo dove prima si girava attorno a una spugna.
+
+  | Terre | Capo nuovo | Vita persa · durata | Al posto di | Vita persa · durata |
+  |---|---|---|---|---|
+  | Verdi | Scarno delle radici | 14% · 9 s | draugr con l'ascia | 15% · 10 s |
+  | Arancioni | Veglio di cenere | 11% · 8 s | draugr con l'ascia | 10% · 7 s |
+  | Rosse | Portachiusa di brina | 13% · 10 s | Capitano della guardia | 17% · 14 s |
+  | Rosse | Veglio di brina | 17% · 11 s | Capitano della guardia | 17% · 14 s |
 - **Il 2026-12-27 il salto si sente** (l'utente: «voler chiaramente avere equipaggiamento migliore anche solo nelle zone»): col grado giusto si perde poco più di prima; con uno in meno una mano normale perde il 65–85% in più e una brava il doppio (prima la metà in più: a chi schivava bene il vestito serviva poco); con due in meno più del triplo. Vita dei nemici +10%, colpi +8% nelle terre verdi e circa +25% nelle altre. Niente spugne: col grado giusto un gruppetto cade in 5–21 s.
 - **Il ritmo che cambia e le serie di colpi** ([combat.md](combat.md) → «Nemici meno a memoria») pesano 2–3 punti a chi guarda il lampo, di più a chi conta i secondi.
 - **Le prime uscite non cambiano**: nemici più forti, quindi più bassa la quota delle prime quattro visite (`Seasons.FIRST_VISITS`) e dei primi due lupi (`FirstWolves.YOUNG`), così che vita e danni veri siano quelli di sempre; lì nessuno trattiene i colpi. Dalla quinta (o dal primo re) interi.

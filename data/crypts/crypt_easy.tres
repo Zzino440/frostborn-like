@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_catacomb.tscn" id="e3"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_gallery.tscn" id="e4"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="e5"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr_wood.tscn" id="wood"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr_axe.tscn" id="e6"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/gatekeeper.tscn" id="e7"]
 [ext_resource type="Resource" path="res://data/items/build/build_rug_fur.tres" id="e8"]
@@ -16,7 +17,7 @@
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_urns.tscn" id="e12"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_trap_corridor.tscn" id="e13"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_riddle.tscn" id="e14"]
-[ext_resource type="PackedScene" path="res://game/world/enemies/archer.tscn" id="e15"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/undead_archer.tscn" id="e15"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="e16"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ore_copper_base.tres" id="e17"]
 [ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="e18"]
@@ -88,8 +89,8 @@ dressing = Dictionary[StringName, float]({
 &"toadstools": 1.0,
 &"rubble_slope": 1.0
 })
-sleepers = Array[PackedScene]([ExtResource("e5")])
-guards = Array[PackedScene]([ExtResource("e5")])
+sleepers = Array[PackedScene]([ExtResource("wood")])
+guards = Array[PackedScene]([ExtResource("wood")])
 archer = ExtResource("e15")
 champion = ExtResource("e6")
 strength = 0.85

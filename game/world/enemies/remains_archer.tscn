@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/enemies/remains_bones.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_bow_base_model_v02.glb" id="bow"]
+
+[node name="Remains" instance=ExtResource("1")]
+
+[node name="Bow" parent="." instance=ExtResource("bow")]
+transform = Transform3D(0.9397, 0.342, 0, 0, 0, 1, 0.342, -0.9397, 0, 0.42, 0.045, 0.2)

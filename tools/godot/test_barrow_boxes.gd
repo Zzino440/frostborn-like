@@ -109,7 +109,9 @@ func _key(world: Node3D) -> void:
 	_player.choose_container(loot)
 	await _player._open_container(loot)
 	_check(loot.locked != "" and not loot.opened and "Chiuso a chiave" in _notices, "finché il capo sta in piedi il forziere non si apre, e il gioco dice perché %s" % [_notices])
-	_check(chief.find_children("*", "BoneAttachment3D", true, false).any(func(belt) -> bool: return belt.bone_name == "Hips"), "  la chiave si vede alla sua cintura")
+	var bone: StringName = chief.get_meta(&"key", [&"Hips"])[0]       # chi la porta dove si vede meglio lo dice lui
+	_check(chief.find_children("*", "BoneAttachment3D", true, false).any(func(hook) -> bool: return hook.bone_name == bone and hook.get_child_count() > 0),
+			"  la chiave si vede addosso a lui (%s, %s)" % [chief.data.display_name, bone])
 	chief.process_mode = Node.PROCESS_MODE_INHERIT
 	chief.health.damage(99999.0)
 	await _seconds(0.5)
