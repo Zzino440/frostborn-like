@@ -14,7 +14,6 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/ice_burst.tres" id="r13"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_fire.tscn" id="r15"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/fire_burst.tres" id="r16"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/war_horn.tres" id="r18"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/wolf_frost.tscn" id="r19"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_growl.tres" id="r20"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="r21"]
@@ -209,7 +208,7 @@ icy = true
 distance = Vector2(0.0, 5.0)
 recharge = 9.0
 song = &"galdr_shout"
-sound = ExtResource("r18")
+sound = ExtResource("r12")
 impact_sound = ExtResource("r12")
 
 [sub_resource type="Resource" id="m_song_wolf"]

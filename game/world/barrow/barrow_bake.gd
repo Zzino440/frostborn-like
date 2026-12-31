@@ -143,7 +143,8 @@ func dig(room: BarrowRoom) -> void:
 	_still.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
-## I pezzi in piedi di tutte le stanze (`BarrowRoom.casts`), uno per tipo: sono le mesh del kit, già sulla scheda.
+## I pezzi in piedi di tutte le stanze (`BarrowRoom.casts`), uno per tipo: sono le mesh del kit, già sulla scheda. Chi può cadere (il terzo
+## posto: BarrowPillar) sta per conto suo, e caduto resta alto quanto il suo moncone.
 func _stand(rooms: Array[BarrowRoom]) -> void:
 	var places: Dictionary[Mesh, Array] = {}
 	for room in rooms:
@@ -152,6 +153,14 @@ func _stand(rooms: Array[BarrowRoom]) -> void:
 			var place: Transform3D = room.global_transform * (cast[1] as Transform3D)
 			var box := place * mesh.get_aabb()
 			if box.position.y - room.global_position.y > HANGS or box.end.y - room.global_position.y < FLAT:
+				continue
+			if cast.size() > 2:
+				var alone := MeshInstance3D.new()
+				alone.mesh = mesh
+				alone.material_override = _paint
+				_solid.add_child(alone)
+				alone.global_transform = place
+				(cast[2] as BarrowPillar).fell.connect(alone.set_mesh.bind((cast[2] as BarrowPillar).stump()))
 				continue
 			if not places.has(mesh):
 				places[mesh] = []

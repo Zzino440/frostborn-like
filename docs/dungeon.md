@@ -26,7 +26,7 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
 
    In ognuna una scena racconta cosa è successo lì: «Le scene». A ogni segno trovato il re è più vicino, e fra uno scontro e l'altro lo si sente: «Il re che si avvicina».
 4. **La porta ad anelli**: tre anelli con lupo, corvo, serpente; da vicino si tocca un anello e gira. Il segno giusto di ognuno sta sulla lastra in fondo a un'ala: finché non la si è letta quell'anello è fermo, poi il segno resta acceso sulla porta. Niente da tenere a mente, niente da tentare a caso.
-5. **La sala del re**: rotonda, quattro pilastri. A metà sala i bracieri prendono uno a uno, il cerchio a terra si accende, da sotto il coperchio si sente bussare, il coperchio cade, il re si alza («Come si alza dal sarcofago»). Una grata cade alle spalle.
+5. **La sala del re**: rotonda, quattro pilastri, che a Vemund cadono addosso («La sala combatte anche lei»). A metà sala i bracieri prendono uno a uno, il cerchio a terra si accende, da sotto il coperchio si sente bussare, il coperchio cade, il re si alza («Come si alza dal sarcofago»). Una grata cade alle spalle.
 6. **Dopo**: dal pavimento sale lo scrigno del re e, la prima volta, la pietra del canto; il muro in fondo si abbassa, entra il giorno e la scala riporta fuori. Si riapre anche la grata alle spalle: si può tornare a prendere quello che si è lasciato.
 
 ## La sala di mezzo (2026-12-28, da approvare)
@@ -106,8 +106,8 @@ Morire dentro: si torna a casa, la porta resta aperta (niente sigillo nuovo). Ch
 
 | Re | Tumulo | Cosa insegna la battaglia | Le sue forze (una cadendo, le altre coi bracieri) |
 |---|---|---|---|
-| **Vemund il Cacciatore** | verde | schivare una carica in linea; chiama due cani | più danno al primo colpo · passo più svelto · un pezzo in più da ogni bestia |
-| **Ketill il Fabbro** | arancione | uscire dai cerchi: martello che scoppia, braci che restano a terra | armi che durano di più · più danno con ogni arma · stazioni più svelte |
+| **Vemund il Cacciatore** | verde | schivare una carica in linea, o fargli prendere un pilastro; chiama due cani | più danno al primo colpo · passo più svelto · un pezzo in più da ogni bestia |
+| **Ketill il Fabbro** | arancione | uscire dai cerchi: martello che scoppia, braci che restano a terra; da metà vita scegliere dove stare, il metallo prende un quarto di sala alla volta | armi che durano di più · più danno con ogni arma · stazioni più svelte |
 | **Skarde il Gelido** | rosso | muoversi sempre: strisce di ghiaccio, scudo da rompere | più vita · meno danni subiti · vita a ogni nemico abbattuto |
 | **Il Senza Nome** | senza segni | te stesso: usa le tue armi, la tua schivata, il tuo urlo | il nome |
 
@@ -266,6 +266,29 @@ Richiesta dell'utente: «forme molto squadrate, tutto molto artificiale… il pi
 ## La sala del Fabbro (2026-12-24, pilota)
 
 `BarrowForgeHall` (estende `BarrowHall`, scelta da `BarrowData.hall`). Al posto degli otto bracieri: una gola vuota ai piedi del muro, quattro forni a torre come pilastri, lo stampo di una spada lunga quattro metri in mezzo. Al primo colpo di maglio due teste di bestia versano il metallo, che corre lungo i muri e chiude la sala; prendono i forni, si riempie lo stampo, il re si alza. Caduto lui, si raffredda. Il pavimento dove si combatte resta libero e scuro: i segni a terra dei suoi colpi si leggono come prima. Prove con `king_arena.gd` (vestiti e spada del guardiano, tolti il 2026-12-28, livello 12, quattro semi): quattro vittorie in 72–89 s, nessuno incastrato.
+
+## La sala combatte anche lei (2026-12-31, da provare con F5)
+
+Su Notion: «boss più sfidanti», «combattimento più ricco». La sala del re era solo lo spazio attorno; ora è una cosa da usare, e a metà scontro cambia. Fatte due sale su quattro. Vita e colpi dei re non si toccano ([balance.md](balance.md) → «I re misurati»); prova: `test_king_halls.gd` → `HALLS ok`.
+
+### I pilastri che cadono
+
+Vemund carica in linea retta: chi si mette dietro a un pilastro glielo fa prendere in pieno.
+
+- **Si capisce prima**: mentre punta i piedi il pilastro sulla sua strada trema e perde polvere, e la striscia a terra finisce lì: dietro si è al sicuro. La prima carica a vuoto lo dice una volta («Le colonne ballano. Quando carica, mettine una fra te e lui»), e può dirlo anche una frase graffiata in una cameretta.
+- **Cosa succede**: i massi di sopra rotolano via, resta un moncone di un metro abbondante, la luce dei bracieri passa dov'era il pilastro (le ombre si ricuociono). Lui va giù con un ginocchio per 2,2 secondi, scoperto, e le cariche che restavano non partono. Quattro pilastri, quattro occasioni: buttati giù tutti non c'è più dove ripararsi.
+- Preso di striscio resta su. I massi che cadono non fanno danno: è la sala, non una trappola. Anche i suoi colpi a terra li fanno ballare.
+- **Come è fatto** (`BarrowPillar`, `barrow_pillar.gd`): ogni pilastro è un nodo suo, fuori dalla mesh cucita (una draw call l'uno), e si smonta da solo nei massi del suo pezzo del kit; uno d'un pezzo solo si spezza e lascia `pillar_broken`. Nelle sale di Skarde e del Senza Nome è lo stesso, ma nessuno ci carica contro.
+
+### Il metallo che trabocca
+
+Da metà vita Ketill non lancia più le braci: con due martellate fa uscire il metallo dalla gola.
+
+- **Si capisce prima**: 1,4 secondi di avviso a terra, un quarto di sala; i due forni ai lati si alzano e un'onda corre nella gola fin lì.
+- **Cosa succede**: la prima martellata prende lo spicchio in cui sta il giocatore; la seconda, 1,7 secondi dopo, quello in cui è andato, o quello di fronte se lì il metallo c'è già. Resta a terra sei secondi e poi si ritira; intanto lui attacca, spesso subito con la fiammata. **Accanto ai forni si passa sempre**: quattro strisce asciutte fra uno spicchio e l'altro.
+- **Come è fatto**: la mossa è `flood` in `enemy_king_smith.tres`, un cono che la sala sposta (`BarrowForgeHall.overflow`); le lingue sono già pronte e nascoste (`BarrowSpill`), l'altezza la decide lo shader del metallo. Quanto prende lo dice l'avviso a terra, non la lingua. La sa fare solo nella sua sala: nel tumulo senza fondo Ketill può stare altrove (`LordKing.can_make`).
+
+**Le altre due** (idee, non fatte): Skarde soffia via i bracieri e chi sta lontano da un fuoco rallenta; dal Senza Nome i fuochi muoiono uno a uno e alla fine restano solo i suoi occhi.
 
 ## Le scene (2026-12-24, approvate il 2026-12-25)
 
@@ -561,6 +584,7 @@ Segnalati dall'utente: porte ed enigmi troppo forti, lupi e vento a caso, il vec
 - **Ogni tumulo i suoi rumori** (`BarrowData` → «Suoni»: `near` attorno, `far` oltre i muri; `AmbiencePlayer.dress`), mai versi né folate: Cacciatore radici che cedono; Fabbro metallo che si raffredda; Gelido ghiaccio che lavora; Senza Nome acqua; cripte ossa che si assestano. Vuoti = i soliti. Una cosa nuova prende il suo gruppo in `build_barrow_sounds.py places`.
 - **Quello che si muove da solo** (porte, anelli, leve, grate, muri) passa da `BarrowKit.works`: 9 dB sotto colpi e voci (`WORKS`).
 - **Vento** solo vicino a una porta sul giorno (`outside_air`, entro 9 m).
+- **Niente più corno in bocca ai re** (2026-12-31, da ascoltare): Skarde che chiama i suoi morti e l'urlo del Senza Nome usano la voce dei re (`king_shout`). Il corno resta a chi ce l'ha davvero, i predoni. Restano da sentire insieme quelli dentro i suoni dei premi e del risveglio.
 - **Resta**: una sessione insieme su suoni e canzoni dei dungeon (proposta dell'utente) e la musica sua.
 
 ## Decisioni (di Claude, 2026-12-22, da confermare)

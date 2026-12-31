@@ -105,7 +105,7 @@ var spots: Dictionary[String, Array] = {}   ## carattere → caselle, per chi ri
 var drains: Array[Vector2i] = []       ## caselle con la griglia di ferro: niente ci corre sopra
 var pools: Array[Vector2i] = []        ## caselle con una pozza, il ghiaccio o la griglia: niente orme
 var runner := -1                       ## il fuoco che corre col metallo (BarrowForge): le luci vere non lo inseguono
-var casts: Array[Array] = []           ## quello che sta in piedi e ferma la luce: [mesh, posto nella stanza] (BarrowBake)
+var casts: Array[Array] = []           ## quello che sta in piedi e ferma la luce: [mesh, posto nella stanza], e il pilastro se può cadere (BarrowBake)
 var enemies: Array[Node3D] = []        ## vivi o addormentati
 var returning := 0                     ## caduti che si stanno rialzando (prova «Ritorno»): la stanza non è ancora vuota
 var secret: BarrowSecret               ## muro crepato, se la stanza ne ha uno

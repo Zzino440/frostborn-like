@@ -17,7 +17,7 @@ const HAND_ICON := preload("res://assets/ui/icons/ui_take.tres")
 const SCROLL := preload("res://assets/ui/icons/ui_saga.tres")
 ## Quello che ha inciso chi è rimasto chiuso qui: come combatte chi sta in fondo (docs/dungeon.md → «I re»).
 const CLUES: Dictionary[StringName, String] = {
-	&"place_barrow_hunter": "«Quando punta i piedi corre dritto. Fatti da parte, non indietro.»",
+	&"place_barrow_hunter": "«Quando punta i piedi corre dritto. Mettigli una colonna davanti.»",
 	&"place_barrow_smith": "«Il cerchio viene prima del martello. Esci dal cerchio.»",
 	&"place_barrow_frost": "«Chi si ferma, gela. Non fermarti mai.»",
 	&"place_barrow_nameless": "«Combatteva come me. Colpo per colpo.»",

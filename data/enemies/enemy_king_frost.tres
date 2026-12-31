@@ -11,7 +11,6 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_shout.tres" id="r12"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/ice_crack.tres" id="r13"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr_frost.tscn" id="r14"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/war_horn.tres" id="r15"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="r16"]
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="r17"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/king/king_death.ogg" id="snd_death_a"]
@@ -113,7 +112,7 @@ uses = 2
 phase = 2
 summon = ExtResource("r14")
 summon_max = 2
-sound = ExtResource("r15")
+sound = ExtResource("r12")
 
 [sub_resource type="Resource" id="m_ring"]
 script = ExtResource("r4")
