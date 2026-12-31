@@ -32,7 +32,7 @@ spark = Color(0.3, 0.7, 1, 0.9)
 [node name="tripo_node_c6bb9edc-dee8-44fd-9aa4-ea76abec0f98" parent="Model/Armature/GeneralSkeleton" index="0"]
 surface_material_override/0 = SubResource("rime")
 
-[node name="Back" type="BoneAttachment3D" parent="Model/Armature/GeneralSkeleton" index="2"]
+[node name="Back" type="BoneAttachment3D" parent="Model/Armature/GeneralSkeleton" index="1"]
 bone_name = "UpperChest"
 
 [node name="Shards" parent="Model/Armature/GeneralSkeleton/Back" index="0" instance=ExtResource("shards")]

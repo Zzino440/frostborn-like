@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/enemy_draugr_axe.tres" id="2"]
-[ext_resource type="AnimationLibrary" path="res://assets/creatures/draugr/creature_draugr_axe_clips_v01.tres" id="clips"]
+[ext_resource type="AnimationLibrary" path="res://assets/creatures/draugr/creature_draugr_axe_clips_v02.tres" id="clips"]
 [ext_resource type="PackedScene" path="res://assets/items/weapons/axe/weapon_axe_war_model_v01.glb" id="axe"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/remains_axe.tscn" id="remains"]
 
@@ -20,16 +20,7 @@ remains = ExtResource("remains")
 [node name="Model" parent="." index="1"]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0, 0)
 
-[node name="Hunch" parent="Model/Armature/GeneralSkeleton" index="1"]
-bend_deg = Dictionary[StringName, float]({
-&"Chest": 5.0,
-&"Head": -14.0,
-&"Neck": 8.0,
-&"Spine": 6.0,
-&"UpperChest": 4.0
-})
-
-[node name="HandR" type="BoneAttachment3D" parent="Model/Armature/GeneralSkeleton" index="2"]
+[node name="HandR" type="BoneAttachment3D" parent="Model/Armature/GeneralSkeleton" index="1"]
 bone_name = "RightHand"
 
 [node name="Weapon" parent="Model/Armature/GeneralSkeleton/HandR" index="0" instance=ExtResource("axe")]

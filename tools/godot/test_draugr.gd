@@ -56,8 +56,12 @@ func _run() -> void:
 	_check(anim.has_animation(draugr.clip_idle) and anim.has_animation(draugr.clip_dead) and anim.has_animation(&"enemy/attack"),
 			"clip dei pacchetti e pugni sul modello")
 	_check(anim.get_animation(draugr.clip_walk).loop_mode == Animation.LOOP_LINEAR, "camminata in loop")
-	var hunch: Node = draugr.get_node("Model/Armature/GeneralSkeleton/Hunch")
-	_check(hunch.active and hunch._bones.size() == 9, "postura ingobbita su 9 ossa (%d)" % hunch._bones.size())
+	var skeleton: Skeleton3D = draugr.get_node("Model/Armature/GeneralSkeleton")
+	anim.play(draugr.clip_idle, 0.0)
+	anim.seek(0.5, true)
+	var ahead: Vector3 = skeleton.get_bone_global_pose(skeleton.find_bone("Head")).origin - skeleton.get_bone_global_pose(skeleton.find_bone("Hips")).origin
+	_check(ahead.z > 0.25 and skeleton.find_children("*", "SkeletonModifier3D", false).is_empty(),
+			"postura ingobbita già nella clip: la testa %.0f cm davanti al bacino" % (ahead.z * 100.0))
 
 	# 2. Da solo vaga piano e resta vicino
 	var states := {}
