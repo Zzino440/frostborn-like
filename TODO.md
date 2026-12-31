@@ -279,7 +279,7 @@ Regola in `CLAUDE.md` → "Addon Godot: segnalali sempre".
   Perché: serve per il terreno della prima mappa (texture erba/terra/sottobosco/sentiero).
   Come aiuta: si dipingono i materiali a pennello nell'editor, si fondono in base alla height, LOD e scultura del terreno inclusi.
   Costo: GDExtension in C++, supporta il renderer Mobile, licenza MIT. Alternativa: mesh piana con shader di splatmap a 4 texture.
-- [ ] **Effekseer** (github.com/effekseer/EffekseerForGodot4, 1.80.5.1) — *proposto, provato il 2026-12-30 in una copia separata: per ora sconsigliato, decide l'utente*.
+- [x] **Effekseer** (github.com/effekseer/EffekseerForGodot4, 1.80.5.1) — *scartato (scelta dell'utente dopo la prova del 2026-12-30, in una copia separata): gli effetti li fa Claude da codice, l'editor visivo non serve*.
   Perché: effetti particellari fatti meglio, a partire dallo scoppio del Bastone di brace.
   Come aiuta: un editor visivo per comporre effetti a strati (fotogrammi, scie, forze) senza scrivere shader. Avrebbe senso se gli effetti li disegnasse una persona a mano, o per usare effetti già pronti.
   Esito: compilato dai sorgenti ufficiali, funziona col renderer Mobile (Vulkan software, senza scheda video). Lo stesso scoppio con le stesse texture viene simile, non migliore: 3 draw call al massimo contro 1 di `FireBlast`; l'effetto demo `ef_fire01` ne fa 6. Lavora in gamma: colori e forza vanno ritarati rispetto ai nostri shader.
