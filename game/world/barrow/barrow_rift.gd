@@ -45,11 +45,21 @@ static func dress() -> ShaderMaterial:
 
 ## Quello che non si è ancora visto (mondo XZ, al più quattro riquadri): lì c'è solo nebbia.
 static func shut(unseen: Array[Rect2]) -> void:
-	var dark := PackedVector4Array()
-	for i in DARK:
-		dark.append(Vector4(unseen[i].position.x, unseen[i].position.y, unseen[i].end.x, unseen[i].end.y) if i < unseen.size() else Vector4.ZERO)
-	for one in BarrowKit.waking():
-		one.set_shader_parameter(&"unseen", dark)
+	var x := Vector4.ZERO
+	var z := Vector4.ZERO
+	var wide := Vector4.ONE * -100000.0
+	var long := wide
+	for i in mini(unseen.size(), DARK):
+		var middle := unseen[i].get_center()
+		x[i] = middle.x
+		z[i] = middle.y
+		wide[i] = unseen[i].size.x * 0.5
+		long[i] = unseen[i].size.y * 0.5
+	for one in BarrowKit.lit():
+		one.set_shader_parameter(&"unseen_x", x)
+		one.set_shader_parameter(&"unseen_z", z)
+		one.set_shader_parameter(&"unseen_wide", wide)
+		one.set_shader_parameter(&"unseen_long", long)
 
 
 ## Quanto si vede della roccia attorno alla sala del re (1 = come altrove): finché lui dorme, poco.

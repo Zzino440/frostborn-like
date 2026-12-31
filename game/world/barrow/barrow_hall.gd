@@ -37,10 +37,8 @@ func build(seed_value: int, _mirrored := false) -> void:
 	corridor = true
 	add_child(air)
 	add_child(melt)
-	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_prop.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_drawn.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_wet.begin(Mesh.PRIMITIVE_TRIANGLES)
 	body.name = "Body"
 	body.set_meta(&"surface", &"stone")
 	add_child(body)
@@ -58,11 +56,9 @@ func build(seed_value: int, _mirrored := false) -> void:
 	_furnish_hall()
 	add_ascent(CENTER + Vector3(0.0, 0.0, -RADIUS))      # dietro il muro in fondo
 	melt.finish()
-	_sew_drawn()
 	_sew_bands()
-	_finish(_tool, BarrowKit.STONE, "Stone")
-	_finish(_iron, BarrowKit.IRON, "Iron")
-	_finish(_prop, BarrowKit.PROP, "Props")
+	_stitch()
+	_stitch_drawn()
 	_block(CENTER + Vector3.DOWN, Vector3(RADIUS * 2.0 + 8.0, 1.0, RADIUS * 2.0 + 14.0))
 	_block(Vector3(-2.0, 0.0, 0.0), Vector3(2.0, 3.0, 3.0))
 	_block(Vector3(2.0, 0.0, 0.0), Vector3(2.0, 3.0, 3.0))
@@ -73,21 +69,25 @@ func _ground(where: Vector3, cell: Vector2i, many: int) -> void:
 	if (where - CENTER).length() < RADIUS - 1.0:
 		super(where, cell, many)
 		return
-	var room_tool := _tool
-	_tool = SurfaceTool.new()
-	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var whole := _parts
+	_parts = {}
 	super(where, cell, many)
-	var arrays := _tool.commit_to_arrays()
-	_tool = room_tool
-	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	for i in points.size():
-		var out := points[i] - CENTER
-		if Vector2(out.x, out.z).length() > RADIUS + 0.7 and (absf(points[i].x) > 1.3 or out.z < 0.0):
-			points[i].y -= 3.0
-	arrays[Mesh.ARRAY_VERTEX] = points
-	var broken := ArrayMesh.new()
-	broken.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	_tool.append_from(broken, 0, Transform3D())
+	var cracked := _parts
+	_parts = whole
+	for list: Array in cracked.values():
+		for part: Array in list:
+			var place: Transform3D = part[2]
+			var arrays := (part[1] as Mesh).surface_get_arrays(0)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for i in points.size():
+				var spot := place * points[i]
+				var out := spot - CENTER
+				if Vector2(out.x, out.z).length() > RADIUS + 0.7 and (absf(spot.x) > 1.3 or out.z < 0.0):
+					points[i].y -= 3.0
+			arrays[Mesh.ARRAY_VERTEX] = points
+			var broken := ArrayMesh.new()
+			broken.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			_put(Made.GROUND, broken, place)
 
 
 ## Un lato del cerchio: muro pieno a nord, bordo basso verso la camera. `door` = il muro che si apre alla fine.
@@ -118,7 +118,9 @@ func _side(angle: float, door: bool) -> void:
 ## Un pezzo di muro del cerchio: resta intero. Il PG lo copre solo il lato appena a sud del centro, che si dissolve tutto insieme.
 func _stand(piece: String, where: Vector3, turn: float) -> void:
 	var pin := Vector2(where.x, where.z if _ducks(where) else STILL)       # −ALWAYS schiarirebbe la roccia (barrow_stone)
-	(_prop if BarrowKit.is_prop(piece) else _tool).append_from(pinned(BarrowKit.mesh(piece), pin), 0, Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), where))
+	var place := Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), where)
+	_put(Made.PROP if BarrowKit.is_prop(piece) else Made.STONE, pinned(BarrowKit.mesh(piece), pin), place)
+	casts.append([BarrowKit.mesh(piece), place])
 
 
 func _ducks(where: Vector3) -> bool:
@@ -180,6 +182,10 @@ func holds(point: Vector3) -> bool:
 
 func far_end() -> Vector3:
 	return CENTER + Vector3(0.0, 0.0, -RADIUS)
+
+
+func lit_plan() -> Array[Rect2]:
+	return [light_area()]
 
 
 func light_area() -> Rect2:

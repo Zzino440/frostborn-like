@@ -1,5 +1,5 @@
 class_name BarrowKit
-## I pezzi dell'interno dei tumuli (docs/dungeon.md → «Il kit»): mesh per nome dal modello unico, i tre materiali che leggono
+## I pezzi dell'interno dei tumuli (docs/dungeon.md → «Il kit»): mesh per nome dal modello unico, i materiali che leggono
 ## le torce, fiamme, incisioni e suoni. Solo funzioni statiche: le usano stanze, porte e trappole.
 
 ## Il kit, poi i pezzi che hanno un modello loro: a pari nome vale l'ultimo.
@@ -12,7 +12,10 @@ const MODELS: Array[PackedScene] = [
 	preload("res://assets/environment/barrow/barrow_ways_kit_model_v01.glb"),        ## le due porte sul mondo di fuori (BarrowDay)
 ]
 const PROP := preload("res://game/world/barrow/barrow_prop_material.tres")      ## arredi e porte: atlante di legno, ferro, osso…
-const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")
+const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")    ## muri, pilastri, massi
+const GROUND := preload("res://game/world/barrow/barrow_ground_material.tres")  ## il pavimento: riempie lo schermo, quindi è il più leggero
+const POOL := preload("res://game/world/barrow/barrow_pool_material.tres")      ## acqua ferma e ghiaccio
+const VEIL := preload("res://game/world/barrow/barrow_veil_material.tres")      ## la nebbia oltre una porta chiusa
 const IRON := preload("res://game/world/barrow/barrow_iron_material.tres")
 const TORCH := preload("res://game/world/barrow/barrow_torch_material.tres")    ## la torcia al muro: ferro e legna, texture sua
 const CHEST := preload("res://game/world/barrow/barrow_chest_material.tres")    ## il baule del gioco, letto dalle stesse torce
@@ -56,6 +59,7 @@ const BLAZE := preload("res://game/world/barrow/sounds/trap_fire.tres")         
 static var fire := Color(1.0, 0.62, 0.25)      ## il fuoco del re: la sua sala e i segni accesi in questo tumulo (`dress`)
 static var torch := Color(1.0, 0.62, 0.25)     ## il fuoco delle torce, dall'ingresso alla sua porta
 static var look := BarrowData.new()            ## l'aspetto di questo tumulo: lo leggono le stanze mentre si montano
+static var post := _post()                      ## uno stipite, per la mappa delle luci (BarrowBake)
 static var _meshes: Dictionary[String, Mesh] = {}
 static var _lit: Array[ShaderMaterial] = []
 static var _sign_mats: Dictionary[Texture2D, ShaderMaterial] = {}
@@ -66,6 +70,12 @@ static var _bones: Mesh
 static func has_piece(name: String) -> bool:
 	_load()
 	return _meshes.has(name) or name in POOLS
+
+
+static func _post() -> BoxMesh:
+	var box := BoxMesh.new()
+	box.size = Vector3(0.8, 2.8, 0.7)
+	return box
 
 
 static func mesh(piece: String) -> Mesh:
@@ -93,7 +103,7 @@ static func piece(name: String, material: Material = null) -> MeshInstance3D:
 ## I materiali che leggono la luce del tumulo.
 static func lit() -> Array[ShaderMaterial]:
 	if _lit.is_empty():
-		_lit = [STONE, IRON, CLAY, PROP, TORCH, CHEST, BarrowMelt.dress(), BarrowRift.dress()]
+		_lit = [GROUND, STONE, POOL, IRON, CLAY, PROP, TORCH, CHEST, BarrowMelt.dress(), BarrowRift.dress()]
 	return _lit
 
 
@@ -117,9 +127,12 @@ static func dress(data: BarrowData) -> void:
 	look = data
 	fire = data.fire
 	torch = data.torch if data.torch.a > 0.0 else data.fire
-	STONE.set_shader_parameter(&"tint_a", data.stone_dark)
-	STONE.set_shader_parameter(&"tint_b", data.stone_light)
-	STONE.set_shader_parameter(&"earth_color", Vector3(data.earth.r, data.earth.g, data.earth.b))
+	for material: ShaderMaterial in [GROUND, STONE, POOL]:
+		material.set_shader_parameter(&"tint_a", data.stone_dark)
+		material.set_shader_parameter(&"tint_b", data.stone_light)
+		material.set_shader_parameter(&"earth_color", Vector3(data.earth.r, data.earth.g, data.earth.b))
+	VEIL.set_shader_parameter(&"mist_tex", MIST)
+	VEIL.set_shader_parameter(&"deep_color", data.deep_color)
 	for material in lit():
 		material.set_shader_parameter(&"mist_tex", MIST)
 		material.set_shader_parameter(&"torch_color", torch)

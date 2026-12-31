@@ -8,7 +8,7 @@ render_mode unshaded, shadows_disabled, fog_disabled;
 #include "barrow_dark.gdshaderinc"
 #include "barrow_wake.gdshaderinc"
 
-const float STEP = 2.0 / 1023.0;       // mezzo scalino del buffer a 10 bit (barrow_stone.gdshader)
+const float STEP = 2.0 / 1023.0;       // mezzo scalino del buffer a 10 bit (barrow_lit)
 const float ROOM = 3.4;                // metri fra un lumino e l'altro
 
 uniform sampler2D stone_tex : source_color, filter_linear_mipmap, repeat_enable;

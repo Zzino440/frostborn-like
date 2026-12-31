@@ -24,6 +24,8 @@ signal fire_settled(i: int)            ## un fuoco acceso dopo ha preso del tutt
 signal fire_waking                     ## la stanza si sta accendendo (`light_up_from`) o si è spenta (`dim`)
 signal opened_up                       ## la stanza nascosta è entrata nella pianta
 
+enum Made { GROUND, STONE, PROP, IRON, TORCH }      ## di che cosa è fatto un pezzo cucito: ognuno ha il suo materiale (`_stitch`)
+
 const CELL := 2.0
 const SOLID := "#TSNnFKVqO"
 const HIDDEN := "H*$b"
@@ -54,6 +56,7 @@ const PATCH := Vector2(20.0, 12.0)     ## metri di un riquadro della sala di mez
 const CARPET := 7                      ## caselle per lato del tappeto di terra e lastre (tools/blender/barrow_kit/bedrock.py)
 const LOOSE := ["statue", "standing_stone", "carved_post", "weapon_rack", "great_hammer", "king_tusk", "chain_lamp", "chain_hook", "ladle"]     ## alti e staccati dai muri: restano interi come i pilastri (dietro c'è la sagoma del PG)
 const PROUD := 0.2                     ## quanto sporge un muro di pietra grezza (m)
+const GHOSTS: Array[String] = ["ground_", "floor_", "roots_", "banner", "cobweb", "grate", "chain", "torch"]     ## non fermano la luce: la fanno passare, o stanno contro il muro
 const HOOD := 3.25                     ## altezza della roccia che copre una stanza nascosta: appena sopra i suoi muri
 
 @export_multiline var plan := ""
@@ -84,6 +87,7 @@ var spots: Dictionary[String, Array] = {}   ## carattere → caselle, per chi ri
 var drains: Array[Vector2i] = []       ## caselle con la griglia di ferro: niente ci corre sopra
 var pools: Array[Vector2i] = []        ## caselle con una pozza, il ghiaccio o la griglia: niente orme
 var runner := -1                       ## il fuoco che corre col metallo (BarrowForge): le luci vere non lo inseguono
+var casts: Array[Array] = []           ## quello che sta in piedi e ferma la luce: [mesh, posto nella stanza] (BarrowBake)
 var enemies: Array[Node3D] = []        ## vivi o addormentati
 var returning := 0                     ## caduti che si stanno rialzando (prova «Ritorno»): la stanza non è ancora vuota
 var secret: BarrowSecret               ## muro crepato, se la stanza ne ha uno
@@ -111,12 +115,9 @@ var _covered := false
 var _sky := -1                         ## il fascio di luce in cima alla scala, spento finché la porta è chiusa
 var _waking: Tween
 var _unlit: Array[Node3D] = []         ## chi non legge la luce della stanza: compare quando ci arriva
-var _tool := SurfaceTool.new()
-var _iron := SurfaceTool.new()
-var _prop := SurfaceTool.new()         ## arredi dell'atlante
-var _drawn := SurfaceTool.new()        ## facce scritte a mano: pozze, ghiaccio, orme, pareti del canale
-var _patches: Dictionary[Vector3i, SurfaceTool] = {}       ## i riquadri della stanza (`_patch`); z = di che materiale
-var _patched := false                  ## si cuce a riquadri
+var _parts: Dictionary[Vector3i, Array] = {}       ## quello che si cuce (`_put`), a riquadri; z = di che cosa è (`Made`) → [quanto sta a sud, mesh, posto]
+var _drawn := SurfaceTool.new()        ## facce scritte a mano: orme, pareti del canale…
+var _wet := SurfaceTool.new()          ## …pozze e ghiaccio
 var _bands: Array[Transform3D] = []    ## fasce scolpite
 var _holds: Array[float] = []          ## e quando se ne vanno col loro muro (`hold`)
 var _roads: AStarGrid2D                ## le caselle dove si cammina, se c'è un canale di mezzo (`way`)
@@ -137,11 +138,8 @@ func build(seed_value: int, mirrored := false) -> void:
 	add_child(melt)
 	_read(mirrored)
 	_lay(seed_value)
-	_patched = true
-	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_prop.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_drawn.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_wet.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_bend()
 	for cell in cells:
 		if not is_solid(cell):
@@ -179,16 +177,11 @@ func build(seed_value: int, mirrored := false) -> void:
 	else:
 		melt.run_veins(self, seed_value)
 	melt.finish()
+	_stitch()
+	_stitch_drawn()
 	if way_up:
 		_way_to_light()
-	_sew_drawn()
 	_sew_bands()
-	_finish(_tool, BarrowKit.STONE, "Stone")
-	_finish(_iron, BarrowKit.IRON, "Iron")
-	_finish(_prop, BarrowKit.PROP, "Props")
-	for key in _patches:
-		_finish(_patches[key], [BarrowKit.STONE, BarrowKit.PROP, BarrowKit.TORCH][key.z], ["Stone", "Props", "Torches"][key.z])
-	_patches.clear()
 	_collide()
 	_trace()
 	for cell: Vector2i in doorways:
@@ -471,23 +464,47 @@ func _sew(piece: String, place: Transform3D, where: Vector3, turn: float, iron: 
 		mesh = pinned(mesh, Vector2(where.x, STILL))
 	elif piece == "coals":
 		mesh = _hot(mesh)
-	(_iron if iron else _patch(1, place.origin) if BarrowKit.is_prop(piece) else _patch(0, place.origin)).append_from(mesh, 0, place)
+	var made := Made.IRON if iron else Made.PROP if BarrowKit.is_prop(piece) else Made.GROUND if piece.begins_with("ground_") or piece.begins_with("floor_") else Made.STONE
+	_put(made, mesh, place)
+	if piece == "door_frame":              # vista dall'alto chiuderebbe il passaggio: contano i due stipiti
+		for side: float in [-1.0, 1.0]:
+			casts.append([BarrowKit.post, place.translated_local(Vector3(1.4 * side, 1.4, -0.1))])
+	elif not iron and not GHOSTS.any(func(ghost: String) -> bool: return piece.begins_with(ghost)):
+		casts.append([BarrowKit.mesh(piece), place])
 
 
-## Dove si cuce quello che sta in `where` (0 pietra, 1 arredi, 2 torce). In una mesh sola la stanza si disegnerebbe tutta anche vista da un
-## angolo: la pietra va a fasce da nord a sud, la sala di mezzo a riquadri. Quelli fuori dall'inquadratura il motore li salta.
-func _patch(kind: int, where: Vector3) -> SurfaceTool:
-	if not _patched:
-		return _prop if kind == 1 else _tool
-	var key := Vector3i(0, 0, kind)
-	if kind == 0 or is_hub():
+## Mette in lista un pezzo da cucire (`_stitch`). In una mesh sola la stanza si disegnerebbe tutta anche vista da un angolo: pietra e
+## pavimento vanno a fasce da nord a sud, la sala di mezzo a riquadri. Quelli fuori dall'inquadratura il motore li salta.
+func _put(made: Made, mesh: Mesh, place: Transform3D, where := place.origin) -> void:
+	var key := Vector3i(0, 0, made)
+	if made in [Made.STONE, Made.GROUND] or is_hub() and made == Made.PROP:
 		key.y = roundi((where.z - at(exit_cell).z) / PATCH.y)
-	if is_hub():
-		key.x = roundi(where.x / PATCH.x)
-	if not _patches.has(key):
-		_patches[key] = SurfaceTool.new()
-		_patches[key].begin(Mesh.PRIMITIVE_TRIANGLES)
-	return _patches[key]
+		if is_hub():
+			key.x = roundi(where.x / PATCH.x)
+	if not _parts.has(key):
+		_parts[key] = []
+	_parts[key].append([where.z, mesh, place])
+
+
+## Cuce tutto quello che è in lista, da sud a nord: la camera guarda da lì, e quello che sta davanti si disegna prima di quello che copre.
+func _stitch(parent: Node3D = self) -> void:
+	var keys := _parts.keys()
+	keys.sort_custom(func(a: Vector3i, b: Vector3i) -> bool: return a.y > b.y)
+	for key: Vector3i in keys:
+		var list := _parts[key]
+		list.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for part: Array in list:
+			tool.append_from(part[1], 0, part[2])
+		_finish(tool, [BarrowKit.GROUND, BarrowKit.STONE, BarrowKit.PROP, BarrowKit.IRON, BarrowKit.TORCH][key.z], ["Ground", "Stone", "Props", "Iron", "Torches"][key.z], parent)
+	_parts.clear()
+
+
+## Le facce scritte a mano.
+func _stitch_drawn() -> void:
+	_finish(_drawn, BarrowKit.STONE, "Drawn")
+	_finish(_wet, BarrowKit.POOL, "Pools")
 
 
 ## Le cose di un muro (a nord senza giro, di lato con 90°) si abbassano intere, col muro: mentre il PG passa la porta, vertice per vertice
@@ -724,14 +741,8 @@ func _new_beyond() -> void:
 ## Ultima stanza di una cripta: la scala verso la luce, in una mesh sua che si scopre con la porta.
 func _way_to_light() -> void:
 	_new_beyond()
-	var room_tool := _tool
-	_tool = SurfaceTool.new()
-	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_patched = false
 	add_ascent(at(exit_cell) + Vector3(0.0, 0.0, -1.0))
-	_finish(_tool, BarrowKit.STONE, "Stairs", beyond)
-	_patched = true
-	_tool = room_tool
+	_stitch(beyond)
 
 
 ## La scala che risale alla luce: due metri di passaggio da `from` verso nord, poi i gradini. Da chiamare mentre si costruisce.
@@ -881,7 +892,7 @@ func _ground(where: Vector3, cell: Vector2i, many: int) -> void:
 		from = Vector2i(-from.y, from.x)
 	var piece := "ground_%d_%d_%d" % [many, posmod(from.x + _laid.x, CARPET), posmod(from.y + _laid.y, CARPET)]
 	if cells.get(cell) == "v":
-		_patch(0, where).append_from(_dug(BarrowKit.mesh(piece)), 0, Transform3D(Basis(Vector3.UP, deg_to_rad(90.0 * _laid.z)), where))
+		_put(Made.GROUND, _dug(BarrowKit.mesh(piece)), Transform3D(Basis(Vector3.UP, deg_to_rad(90.0 * _laid.z)), where))
 	else:
 		add_piece(piece, where, 90.0 * _laid.z)
 
@@ -922,7 +933,7 @@ func _worn(cell: Vector2i, left: float) -> int:
 
 
 ## Acqua ferma in una conca, o ghiaccio dove c'è brina: una macchia di terra che verso il centro è sempre più fonda (UV.x, col meno). Dove
-## finisce l'acqua lo decide la trama (barrow_stone.gdshader), quindi il bordo è frastagliato, mai quello della mesh.
+## finisce l'acqua lo decide la trama (barrow_pool.gdshader), quindi il bordo è frastagliato, mai quello della mesh.
 func add_puddle(where: Vector3) -> void:
 	var chance := RandomNumberGenerator.new()
 	chance.seed = hash([where.snappedf(0.1), cells.size()])
@@ -930,8 +941,8 @@ func add_puddle(where: Vector3) -> void:
 	var wide := Vector2(chance.randf_range(0.85, 1.25), chance.randf_range(0.7, 1.0))
 	const SIDES := 20
 	const RINGS: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.72, 0.42), Vector2(0.36, 0.85), Vector2(0.0, 1.0)]       # raggio, quanto è fonda
-	_drawn.set_normal(Vector3.UP)
-	_drawn.set_color(Color(1.0, 0.3, 0.95, 0.5))
+	_wet.set_normal(Vector3.UP)
+	_wet.set_color(Color(1.0, 0.3, 0.95, 0.5))
 	for r in RINGS.size() - 1:
 		for k in SIDES:
 			var corners: Array[Vector3] = []
@@ -941,15 +952,15 @@ func add_puddle(where: Vector3) -> void:
 				var p := (Vector2(cos(a), sin(a)) * wide * far).rotated(phase)
 				corners.append(where + Vector3(p.x, 0.012 if q.y > 0 else -0.02, p.y))
 			for i: int in [0, 1, 2, 0, 2, 3]:
-				_drawn.set_uv(Vector2(-RINGS[r + (1 if i > 1 else 0)].y, 0.0))
-				_drawn.add_vertex(corners[i])
+				_wet.set_uv(Vector2(-RINGS[r + (1 if i > 1 else 0)].y, 0.0))
+				_wet.add_vertex(corners[i])
 
 
 ## Una vena di ghiaccio lungo `path`, larga `half` da ogni parte: lo stesso delle pozze gelate, dentro un solco di terra fra le lastre.
 func add_ice(path: PackedVector3Array, half: PackedFloat32Array) -> void:
 	const ACROSS: Array[Vector3] = [Vector3(-1.0, -0.02, 0.0), Vector3(-0.6, 0.022, 0.5), Vector3(0.0, 0.026, 1.0), Vector3(0.6, 0.022, 0.5), Vector3(1.0, -0.02, 0.0)]     # di lato, in alto, quanto è fonda
-	_drawn.set_normal(Vector3.UP)
-	_drawn.set_color(Color(1.0, 0.3, 0.95, 0.5))
+	_wet.set_normal(Vector3.UP)
+	_wet.set_color(Color(1.0, 0.3, 0.95, 0.5))
 	for i in path.size() - 1:
 		var side := _side_of(path, i) * half[i]
 		var ahead := _side_of(path, i + 1) * half[i + 1]
@@ -958,8 +969,8 @@ func add_ice(path: PackedVector3Array, half: PackedFloat32Array) -> void:
 			var b := ACROSS[k + 1]
 			for corner: Array in [[path[i] + side * a.x, a], [path[i + 1] + ahead * a.x, a], [path[i + 1] + ahead * b.x, b],
 					[path[i] + side * a.x, a], [path[i + 1] + ahead * b.x, b], [path[i] + side * b.x, b]]:      # orario visto da sopra
-				_drawn.set_uv(Vector2(-corner[1].z, 0.0))
-				_drawn.add_vertex(Vector3(corner[0].x, corner[1].y, corner[0].z))
+				_wet.set_uv(Vector2(-corner[1].z, 0.0))
+				_wet.add_vertex(Vector3(corner[0].x, corner[1].y, corner[0].z))
 
 
 ## L'orma di uno stivale che va verso `yaw` (radianti, 0 = nord): suola e tacco, scuri nella polvere.
@@ -997,7 +1008,7 @@ func add_root(path: PackedVector3Array, half: PackedFloat32Array) -> void:
 			var a := i * (ROUND + 1) + k
 			for corner: int in [a, a + ROUND + 1, a + ROUND + 2, a, a + ROUND + 2, a + 1]:
 				bark.add_index(corner)
-	_patch(1, path[0]).append_from(bark.commit(), 0, Transform3D())
+	_put(Made.PROP, bark.commit(), Transform3D(), path[0])
 
 
 ## A destra di chi cammina lungo `path`, nel suo punto `i`.
@@ -1058,7 +1069,7 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 			add_glim(wall * Vector3(-0.4, 0.12, -0.1), 0.55, 0.13)
 		"T":
 			var pin := pin_of(cell, side)
-			_patch(2, wall.origin).append_from(pinned(BarrowKit.mesh("torch"), pin), 0, wall)
+			_put(Made.TORCH, pinned(BarrowKit.mesh("torch"), pin), wall)
 			var stays := hold(pin, at(cell).z + side.y)
 			air.stain(wall * Vector3(0.0, 2.7, 0.27), wall.basis.z, Vector2(1.7, 1.5), 0.85, stays)
 			add_torch(wall * Vector3(0.0, TORCH_AT.x, TORCH_AT.y), 1.9, Vector2(0.82, 1.25), BarrowKit.torch, 0.0, stays)
@@ -1116,20 +1127,18 @@ func let_day_in() -> void:
 	create_tween().tween_method(func(level: float) -> void: air.set_level(_sky, level), 0.0, 0.32, DAWN)
 
 
-## Un tetto di nebbia (UV.y = 1, barrow_stone.gdshader): dalla camera non si vede cosa c'è sotto.
+## Un tetto di nebbia (barrow_veil.gdshader): dalla camera non si vede cosa c'è sotto.
 func _dark_box(low: Vector3, high: Vector3) -> MeshInstance3D:
 	var dark := SurfaceTool.new()
 	dark.begin(Mesh.PRIMITIVE_TRIANGLES)
 	dark.set_normal(Vector3.UP)
-	dark.set_color(Color(0, 0, 0, 0.5))
-	dark.set_uv(Vector2(0.0, 1.0))
 	var a := Vector3(low.x, high.y, low.z)
 	var b := Vector3(high.x, high.y, low.z)
 	var c := high
 	var d := Vector3(low.x, high.y, high.z)
 	for v: Vector3 in [a, b, c, a, c, d]:
 		dark.add_vertex(v)
-	return _finish(dark, BarrowKit.STONE, "Veil")
+	return _finish(dark, BarrowKit.VEIL, "Veil")
 
 
 ## Porta chiusa e, dietro, la cameretta al buio.
@@ -1330,6 +1339,39 @@ func light_area() -> Rect2:
 	return Rect2(from, Vector2(high * CELL + 1.0, 10.0 if way_in else 1.0) - from)
 
 
+## Una casella che per la luce è roccia piena, fino al soffitto: i muri, e quello che non si è ancora trovato.
+func blocks_light(cell: Vector2i) -> bool:
+	return _shut(cell)
+
+
+## I quattro spigoli di una casella, dove sono davvero (XZ locale; in senso orario visti da sopra).
+func ring_of(cell: Vector2i) -> PackedVector2Array:
+	return PackedVector2Array([knot(cell), knot(cell + EAST), knot(cell + Vector2i.ONE), knot(cell + SOUTH)])
+
+
+## Dove la mappa dei fuochi serve: il pavimento e una casella di roccia attorno, a strisce, più le scale (XZ locale).
+func lit_plan() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var need: Dictionary[Vector2i, bool] = {}
+	for cell in cells:
+		if not is_solid(cell):
+			for x in range(-1, 2):
+				for y in range(-1, 2):
+					need[cell + Vector2i(x, y)] = true
+	for cell in need:
+		if need.has(cell + WEST):
+			continue
+		var end := cell
+		while need.has(end + EAST):
+			end += EAST
+		out.append(Rect2(Vector2(cell) * CELL - Vector2.ONE, Vector2((end.x - cell.x + 1) * CELL, CELL)))
+	if way_in:
+		out.append(Rect2(-3.0, 1.0, 6.0, 9.0))
+	if way_up:
+		out.append(Rect2(at(exit_cell).x - 3.0, at(exit_cell).z - 12.0, 6.0, 11.0))
+	return out
+
+
 ## Metri dal muro più vicino (meno di zero = dentro la roccia) e dal bordo verso la camera, per chi cuoce la luce.
 func edges(p: Vector3) -> Vector2:
 	if (way_in and p.z > 1.0) or (way_up and p.z < exit_cell.y * CELL - 1.0):
@@ -1499,14 +1541,6 @@ func add_post(where: Vector3, radius: float, height: float, dark := true) -> voi
 	body.add_child(shape)
 	if dark:
 		shades.append(Vector4(where.x, where.z, radius, 1.0 if height > 2.0 else 0.0))
-
-
-## Le facce scritte a mano entrano nella mesh della stanza: `append_from` cuce solo quello che ha gli indici.
-func _sew_drawn() -> void:
-	_drawn.index()
-	var drawn := _drawn.commit()
-	if drawn.get_surface_count():
-		_tool.append_from(drawn, 0, Transform3D())
 
 
 func _finish(tool_used: SurfaceTool, material: Material, called: String, parent: Node3D = self) -> MeshInstance3D:

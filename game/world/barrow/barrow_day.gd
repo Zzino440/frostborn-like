@@ -5,7 +5,7 @@ extends MeshInstance3D
 ## da cui si è scesi, che sta fra la camera e il PG, resta a terra e non copre nessuno.
 
 const SHADER := preload("res://game/world/barrow/barrow_day.gdshader")
-const GROUND := preload("res://assets/environment/barrow/barrow_ground_base_albedo_v02.png")
+const GROUND := preload("res://assets/environment/barrow/barrow_ground_base_albedo_height_v03.png")
 const COLS := 10
 const ROWS := 9
 ## Dalla soglia in fuori: metri, quota, mezza larghezza, quanta luce.

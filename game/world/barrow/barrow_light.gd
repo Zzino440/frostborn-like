@@ -1,9 +1,10 @@
 class_name BarrowLight
 extends Node3D
-## La luce di un tumulo (docs/dungeon.md → «Come è fatta la luce»). Le torce ferme si cuociono in due mappe viste dall'alto, un punto
-## ogni mezzo metro, con l'ombra dei pilastri e dei muri e il buio negli angoli: la pietra le legge e basta, quindi le torce e le candele
-## non hanno un numero massimo e non costano. Restano vivi solo i fuochi che cambiano (tre al più), l'alone del PG, due luci vere per
-## chi cammina e un'ombra morbida sotto ogni piede. Sta dentro `Barrow`: `bake` dopo aver riempito le stanze, `follow` ogni tanto.
+## La luce di un tumulo (docs/dungeon.md → «Come è fatta la luce»). I fuochi stanno in due mappe viste dall'alto. Quella che si vede la
+## disegna la scheda grafica, fitta e con le ombre (BarrowBake): si ridisegna una stanza solo mentre un suo fuoco cambia. Quella che serve al
+## gioco si cuoce qui, un punto ogni mezzo metro: distanze dai muri, buio negli angoli, verso del fuoco, luna, umido. Così torce e candele non
+## hanno un numero massimo e non costano. Restano vivi solo i fuochi di un altro colore (tre al più), l'alone del PG, due luci vere per chi
+## cammina e un'ombra morbida sotto ogni piede. Sta dentro `Barrow`: `bake` dopo aver riempito le stanze, `follow` ogni tanto.
 
 const TEXEL := 0.5
 const REACH := 7.6                     ## fin dove arriva una torcia (m)
@@ -11,6 +12,7 @@ const LIVE := 3
 const LAMP_RANGE := 7.5
 const LAMP_FADE := 1.1                 ## quanto cala con la distanza (`light_energy` di Godot)
 const CHEST := 1.2                     ## da dove si guarda che luce arriva addosso al PG (m)
+const DRAWS := 30.0                    ## al più quante volte al secondo si ridisegna una stanza mentre un suo fuoco cambia
 const EASE := 9.0                      ## quanto in fretta la luce addosso e l'ombra ai piedi raggiungono quelle giuste (1/s)
 const POUR := 6                        ## punti della mappa in cui si spegne la luce che passa una porta (3 m)
 const HAND := Color(1.0, 0.88, 0.76)   ## quella che porta il PG: quasi bianca, il colore lo mettono i suoi vestiti
@@ -44,9 +46,16 @@ var _cut_goal := INF                   # il filo più vicino al PG, dove va a fe
 var _aside := Vector2.ZERO             # il PG è in una stanza di lato: z del passaggio, e quanto ci è entrato (−1 a ovest, 1 a est)
 var _rooms: Array[BarrowRoom] = []
 var _tasks: Array[Array] = []          ## [lavoro, stanza]: fuochi appena presi da aggiungere alla mappa
+var _bake := BarrowBake.new()          ## la mappa che si vede
+var _seen: Dictionary[BarrowRoom, bool] = {}       ## le stanze già aperte: solo da queste la luce passa nelle vicine
+var _drawn: Dictionary[BarrowRoom, PackedFloat32Array] = {}    ## quanto è forte ogni loro fuoco nella mappa
+var _stale: Array[BarrowRoom] = []     ## da ridisegnare
+var _rest := 0.0                       ## secondi prima di poter ridisegnare ancora
+var _was := []                         ## quello che i materiali hanno già (`_burn`)
 
 
 func _ready() -> void:
+	add_child(_bake)
 	for i in 2:
 		var lamp := BarrowKit.lamp(LAMP_RANGE)
 		add_child(lamp)
@@ -91,7 +100,7 @@ func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 		box = job.area if all.size() == 1 else box.merge(job.area)
 		if not room.fire_settled.is_connected(_settle):
 			room.fire_settled.connect(_settle.bind(room))
-			room.fire_waking.connect(_show_wake)
+			room.fire_waking.connect(_wake.bind(room))
 			room.opened_up.connect(_bake_again.bind(room))
 	var group := WorkerThreadPool.add_group_task(func(i: int) -> void: all[i].run(), all.size(), -1, true)
 	WorkerThreadPool.wait_for_group_task_completion(group)
@@ -122,10 +131,19 @@ func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 		_pour(job)
 	_light_tex = ImageTexture.create_from_image(_light_image)
 	_way_tex = ImageTexture.create_from_image(_way_image)
+	var place := Rect2(_origin, Vector2(_size) * TEXEL)
+	_bake.build(_rooms, place)
+	_seen = {rooms[0]: true}
+	_drawn.clear()
+	_stale.clear()
+	_was.clear()
+	_draw_fires(_rooms)
 	for material in BarrowKit.lit():
-		material.set_shader_parameter(&"light_map", _light_tex)
+		material.set_shader_parameter(&"light_map", _bake.map)
+		material.set_shader_parameter(&"map_rect", _bake.rect())
+		material.set_shader_parameter(&"edge_map", _light_tex)
 		material.set_shader_parameter(&"way_map", _way_tex)
-		material.set_shader_parameter(&"map_rect", Vector4(_origin.x, _origin.y, 1.0 / (_size.x * TEXEL), 1.0 / (_size.y * TEXEL)))
+		material.set_shader_parameter(&"edge_rect", Vector4(place.position.x, place.position.y, 1.0 / place.size.x, 1.0 / place.size.y))
 		material.set_shader_parameter(&"night", night)
 		material.set_shader_parameter(&"king_from", king)
 		material.set_shader_parameter(&"king_at", his)
@@ -207,6 +225,8 @@ func _bake_again(room: BarrowRoom) -> void:
 	var job := Bake.new(room)
 	bakes[room] = job
 	_tasks.append([WorkerThreadPool.add_task(job.run), job])
+	_bake.dig(room)
+	_mark_stale(bakes[room].area)
 
 
 func _finish_tasks() -> void:
@@ -227,6 +247,77 @@ func _finish_tasks() -> void:
 				_pour(job)
 		_light_tex.update(_light_image)
 		_way_tex.update(_way_image)
+
+
+# --- i fuochi nella mappa che si vede --------------------------------------------------------------------------------------------------------
+
+## Un fuoco di un altro colore (le trappole), o che si sposta: non sta nella mappa, lo legge ogni vertice (`_burn`).
+func _apart(room: BarrowRoom, k: int) -> bool:
+	return room.tints[k] == BarrowAir.TRAP or k == room.runner
+
+
+## Quanto è forte adesso nella mappa.
+func _strength(room: BarrowRoom, k: int) -> float:
+	return 0.0 if _apart(room, k) or room.covers(room.torches[k]) else room.powers[k]
+
+
+## Le stanze vicine a questo posto (mondo XZ) si ridisegnano.
+func _mark_stale(near: Rect2) -> void:
+	for room in _rooms:
+		if not room in _stale and is_instance_valid(room) and bakes[room].area.grow(REACH).intersects(near):
+			_stale.append(room)
+
+
+## Chi ha un fuoco che è cambiato si ridisegna, una o due stanze per volta.
+func _follow_fires(delta: float) -> void:
+	_rest -= delta
+	if _rest > 0.0:
+		return
+	for room: BarrowRoom in _seen:
+		if not is_instance_valid(room) or not room.visible:
+			continue
+		var known := _drawn[room]
+		for k in room.powers.size():
+			if k >= known.size() or absf(_strength(room, k) - known[k]) > 0.01:
+				_mark_stale(Rect2(room.global_position.x + room.torches[k].x, room.global_position.z + room.torches[k].z, 0.0, 0.0))
+	if not _stale.is_empty():
+		_draw_fires(_stale.slice(0, 2))
+		_stale = _stale.slice(2)
+		_rest = 1.0 / DRAWS
+
+
+## Ridisegna queste stanze: coi loro fuochi, e con quelli che ci arrivano dalle vicine già aperte.
+func _draw_fires(rooms: Array[BarrowRoom]) -> void:
+	var changed: Dictionary[BarrowRoom, PackedVector4Array] = {}
+	for room in rooms:
+		var place := bakes[room].area
+		var near: Array[Vector4] = []
+		for other in _rooms:
+			if not is_instance_valid(other) or other != room and not (_seen.has(other) and bakes[other].area.grow(REACH).intersects(place)):
+				continue
+			for k in other.torches.size():
+				var power := _strength(other, k)
+				var at := other.to_global(other.torches[k])
+				if power > 0.01 and place.grow(REACH).has_point(Vector2(at.x, at.z)):
+					near.append(Vector4(at.x, at.y, at.z, power))
+		if near.size() > BarrowBake.FIRES:             # restano quelli che pesano di più in questa stanza
+			var middle := place.get_center()
+			near.sort_custom(func(a: Vector4, b: Vector4) -> bool:
+				return Vector2(a.x, a.z).distance_squared_to(middle) < Vector2(b.x, b.z).distance_squared_to(middle))
+		changed[room] = PackedVector4Array(near)
+		var known := PackedFloat32Array()
+		for k in room.powers.size():
+			known.append(_strength(room, k))
+		_drawn[room] = known
+	_bake.light(changed)
+
+
+## La stanza si accende: da adesso la sua luce passa anche dalle porte.
+func _wake(room: BarrowRoom) -> void:
+	if not _seen.has(room):
+		_seen[room] = true
+		_mark_stale(bakes[room].area)
+	_show_wake()
 
 
 # --- la stanza che si accende ------------------------------------------------------------------------------------------------------------
@@ -261,6 +352,8 @@ func _follow_cut(delta: float) -> void:
 	if absf(z - _cut_goal) > 0.3:          # un filo dura un po' più di metà strada: sul confine esatto andava avanti e indietro
 		_cut_goal = snappedf(z - 0.25, 0.5) + 0.25
 	_cut = lerpf(_cut, _cut_goal, 1.0 - exp(-20.0 * delta))
+	if absf(_cut - _cut_goal) < 0.004:
+		_cut = _cut_goal
 
 
 ## La roccia davanti al passaggio di una stanza di lato si toglie quando il PG ci entra, e torna quando ne esce.
@@ -284,6 +377,7 @@ func _process(delta: float) -> void:
 	_cast_shades(1.0 - exp(-EASE * delta))
 	_follow_cut(delta)
 	_follow_aside(delta)
+	_follow_fires(delta)
 	_burn()
 	_wait -= delta
 	if _wait <= 0.0:
@@ -292,14 +386,14 @@ func _process(delta: float) -> void:
 	_move_lamps(delta)
 
 
-## I fuochi che cambiano adesso, i tre più vicini al PG.
+## I fuochi che non stanno nella mappa, i tre più vicini al PG; e fin dove i pezzi davanti a lui sono dissolti.
 func _burn() -> void:
 	var near: Array = []
 	for room in _rooms:
 		if not is_instance_valid(room) or not room.is_visible_in_tree():
 			continue
 		for k in room.torches.size():
-			if not room.settled[k] and room.powers[k] > 0.01 and not room.covers(room.torches[k]):
+			if room.powers[k] > 0.01 and _apart(room, k) and not room.covers(room.torches[k]):
 				var at := room.to_global(room.torches[k])
 				near.append([at.distance_squared_to(_player.global_position), at, room.powers[k], room.tints[k]])
 	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
@@ -313,10 +407,12 @@ func _burn() -> void:
 		else:
 			live.append(Vector4.ZERO)
 			colors.append(Vector4.ZERO)
-	for material in BarrowKit.lit():
-		material.set_shader_parameter(&"live", live)
-		material.set_shader_parameter(&"live_color", colors)
-		material.set_shader_parameter(&"cut_z", _cut)
+	if _was != [live, _cut]:               # da fermi, senza trappole accese, non cambia niente
+		_was = [live, _cut]
+		for material in BarrowKit.lit():
+			material.set_shader_parameter(&"live", live)
+			material.set_shader_parameter(&"live_color", colors)
+			material.set_shader_parameter(&"cut_z", _cut)
 
 
 ## Delle due luci vere una sta sul PG (la torcia che porta), l'altra dove stanno i fuochi vicini: la pietra non le vede. Conta che luce
