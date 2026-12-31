@@ -273,7 +273,7 @@ func _follow_fires(delta: float) -> void:
 	_rest -= delta
 	if _rest > 0.0:
 		return
-	for room: BarrowRoom in _seen:
+	for room in _rooms:
 		if not is_instance_valid(room) or not room.visible:
 			continue
 		var known := _drawn[room]
@@ -397,21 +397,23 @@ func _burn() -> void:
 				var at := room.to_global(room.torches[k])
 				near.append([at.distance_squared_to(_player.global_position), at, room.powers[k], room.tints[k]])
 	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	var live := PackedVector4Array()
-	var colors := PackedVector4Array()
-	for k in LIVE:
-		if k < near.size():
-			live.append(Vector4(near[k][1].x, near[k][1].y, near[k][1].z, near[k][2]))
-			var tint: Color = (near[k][3] as Color).srgb_to_linear()
-			colors.append(Vector4(tint.r, tint.g, tint.b, 1.0))
-		else:
-			live.append(Vector4.ZERO)
-			colors.append(Vector4.ZERO)
-	if _was != [live, _cut]:               # da fermi, senza trappole accese, non cambia niente
-		_was = [live, _cut]
+	var at := Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO)          # una colonna per fuoco
+	var tints := at
+	var power := Vector3.ZERO
+	for k in mini(LIVE, near.size()):
+		at[k] = near[k][1]
+		power[k] = near[k][2]
+		var tint: Color = (near[k][3] as Color).srgb_to_linear()
+		tints[k] = Vector3(tint.r, tint.g, tint.b)
+	if _was != [at, power, _cut]:          # da fermi, senza trappole accese, non cambia niente
+		_was = [at, power, _cut]
+		at = at.transposed()               # lo shader li vuole per componente
 		for material in BarrowKit.lit():
-			material.set_shader_parameter(&"live", live)
-			material.set_shader_parameter(&"live_color", colors)
+			material.set_shader_parameter(&"live_x", at.x)
+			material.set_shader_parameter(&"live_y", at.y)
+			material.set_shader_parameter(&"live_z", at.z)
+			material.set_shader_parameter(&"live_power", power)
+			material.set_shader_parameter(&"live_color", tints)
 			material.set_shader_parameter(&"cut_z", _cut)
 
 

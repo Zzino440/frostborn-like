@@ -12,7 +12,8 @@
 // quante che siano le torce. Tutto quello che cambia piano si fa per vertice: la luna, l'alone del PG, da che parte sta il fuoco, la foschia,
 // quanto si vede. Un conto in più nel pixel costa un quarto di millisecondo sul telefono, uno nel vertice quasi niente.
 // Colori dei vertici dal kit (make_barrow_kit.py): R luce nella fessura, G tinta del blocco, B terra,
-// A quando sta davanti al PG: 1 si abbassa, 0,5 resta com'è, 0 sparisce sotto il pavimento.
+// A quando sta davanti al PG: 1 si abbassa, 0,5 resta com'è, 0,2 sparisce sotto il pavimento, 0 è la cima di un muro (sparisce anche lei, e
+// dietro il ciglio frana nel vuoto).
 // UV: x quanto arde da sotto (canale), col meno quanto è fonda l'acqua. UV2: il perno del pezzo e i segni di BarrowRoom; x = -1000 per il
 // carbone dei bracieri.
 #include "barrow_dark.gdshaderinc"
@@ -22,7 +23,6 @@
 // Una grana di mezzo scalino li fonde, sfasata nei tre colori: insieme si vedrebbe un tratteggio.
 const float STEP = 2.0 / 1023.0;
 const float MOST = 1.6;                                // la luce che nella mappa vale 1 (barrow_bake_fire)
-const int LIVE = 3;
 const vec3 COLD = vec3(-0.41, 0.77, -0.49);            // da dove scende la luce fredda: la parte del sole di fuori
 const vec3 EYE = vec3(0.0, 0.766, 0.643);              // la camera, che guarda sempre così
 
@@ -68,8 +68,11 @@ uniform float night = 1.0;                             // prova «Buio»: meno d
 uniform float asleep = 0.1;
 uniform vec4 grow = vec4(0.0, 0.0, 1.0, 1.0);          // quello che ricopre la pietra cresce verso il re: z da cui comincia, 1/metri, quanto lì e quanto alla sua porta (BarrowRoom.grown)
 uniform float stir = 1.0;                              // un segno del re: i fuochi si alzano o calano tutti insieme (BarrowOmen)
-uniform vec4 live[3];                                  // fuochi di un altro colore (trappole dove il fuoco non è arancione): xyz posizione, w forza
-uniform vec4 live_color[3];
+uniform vec3 live_x = vec3(0.0);                       // tre fuochi di un altro colore (trappole dove il fuoco non è arancione), uno per componente:
+uniform vec3 live_y = vec3(0.0);                       // dove…
+uniform vec3 live_z = vec3(0.0);
+uniform vec3 live_power = vec3(0.0);                   // …quanto forti…
+uniform mat3 live_color = mat3(0.0);                   // …e di che colore: una colonna l'uno
 uniform float cut_height = 0.42;
 uniform float cut_z = -100000.0;                       // z del PG per la dissolvenza: a scatti di mezzo metro, così da fermo nessun pezzo resta a metà (BarrowLight)
 uniform vec2 aside = vec2(0.0);                        // il PG è entrato in una stanza di lato: z del passaggio, e quanto (−1 a ovest, 1 a est)
@@ -100,7 +103,7 @@ varying mediump vec3 v_mid;            // a metà fra il fuoco e la camera, lo s
 varying mediump vec4 v_dir;            // da che parte sta il fuoco nel mondo · w quanto ci guarda la faccia
 varying mediump vec4 v_mid;
 #endif
-varying mediump vec3 v_tint;
+varying mediump vec4 v_tint;           // w quanto manca la luce: lì i solchi della roccia si vedono di più, come nella spaccatura
 varying mediump vec4 v_skin;           // da dove cominciano: x terra, y muschio, z umido · w luce nella fessura
 #ifdef FROM_ABOVE
 varying mediump vec3 v_much;           // quanto sono: x muschio, y umido · z terra più o meno chiara
@@ -112,7 +115,7 @@ varying mediump vec4 v_fog;            // foschia bassa, e il banco su quello ch
 varying vec4 v_uv;                     // xy lastre, zw terra
 #else
 varying vec3 v_world;
-varying vec2 v_gone;                   // x quanto si è dissolto, y sotto quale altezza resta
+varying vec3 v_gone;                   // x quanto si è dissolto, y sotto quale altezza resta · z la cima di un muro, da 1 (il ciglio) a 0 (dietro)
 #ifdef ATLAS
 varying vec2 v_uv;
 varying mediump vec4 v_ember;          // quello che arde: colore, w quanto
@@ -142,7 +145,7 @@ void vertex() {
 	mediump float near = smoothstep(0.25, 0.75, round(pin.y * 2.0) * 0.5 - cut_z);                 // i perni stanno ogni mezzo metro, come le fermate di cut_z
 	near = cuts * (way_side == 0.0 ? near : smoothstep(0.1, 0.9, aside.y * way_side) * step(abs(pin.y - aside.x), 3.0));
 	// si dissolve a puntini (fragment) senza muoversi; la cima si abbassa solo quando ormai non si vede più: mai pietre schiacciate
-	v_gone = vec2(near, limit + 0.01);
+	v_gone = vec3(near, limit + 0.01, 1.0);
 	float y = near > 0.995 ? min(world.y, limit + max(world.y - limit, 0.0) * 0.003) : world.y;    // non proprio in piano: le facce schiacciate si litigavano a righe
 #ifdef HANGS
 	if (near > 0.995 && paint.a < 0.25) {                               // appeso al muro: non lascia niente. Schiacciato sulla roccia era un rametto nero
@@ -150,9 +153,9 @@ void vertex() {
 	}
 #endif
 #ifndef HANGS
-	if (paint.a < 0.25) {                                               // dietro, la cima dei muri frana a gobbe nel vuoto (BarrowRift): roccia spenta, che in fondo si perde nella nebbia
-		crest = clamp(paint.r * 1.5, 0.0, 1.0);
-		y -= (1.0 - crest) * (0.5 + 3.5 * textureLod(mist_tex, world.xz * 0.31, 0.0).r);
+	if (paint.a < 0.1) {                                                // dietro, la cima dei muri torna roccia spenta come quella della spaccatura (BarrowRift), e finisce a blocchi (fragment)
+		v_gone.z = paint.r;
+		crest = smoothstep(0.0, 0.85, paint.r);
 		paint.r = 0.9;
 	}
 #endif
@@ -172,47 +175,58 @@ void vertex() {
 	foot = UV2.y < -5500.0 || abs(UV2.y + 2000.0) < 300.0 ? 0.0 : 1.0;    // un masso si prendeva tutto il buio del suo stesso piede: una sagoma nera
 #endif
 	mediump float up = max(n.y, 0.0);
+
+	// Quello che non si conosce ancora, e quello che si illumina da vicino: qui in cima, dove i conti in sospeso sono pochi. In fondo, il telefono
+	// doveva posarli in memoria e riprenderli, e un vertice costava un terzo di più.
+	float reached = elsewhere(world.xz) ? 100.0 : wake.z - distance(world.xz, wake.xy);
+	mediump float known = smoothstep(0.0, 4.0, reached) * (1.0 - smoothstep(0.0, 1.6, unknown_in(world.xz)));     // nemmeno la luna: si comincia dal nero
+	mediump vec3 bank = vec3(0.0);
+	if (known < 1.0) {
+		bank = fog_bank(mist_tex, bank_point(world, CAMERA_POSITION_WORLD - world), deep_color) * (1.0 - known);
+	}
+	vec3 to_hand = player_pos + vec3(0.0, 1.6, 0.0) - world;
+	float h2 = dot(to_hand, to_hand);
+	mediump float hand = hand_light * pow(max(0.0, 1.0 - h2 / 42.0), 2.0) / (0.75 + h2 * 0.1);
+	mediump vec3 more = hand_color * hand * (0.4 + 0.6 * max(dot(n, to_hand) / sqrt(h2 + 0.01), 0.0));
+	if (live_power.x > 0.0) {
+		vec3 dx = live_x - world.x;
+		vec3 dy = live_y - world.y;
+		vec3 dz = live_z - world.z;
+		vec3 d2 = dx * dx + dy * dy + dz * dz;
+		vec3 near_by = max(1.0 - d2 / 56.0, 0.0);
+		more += live_color * (live_power * near_by * near_by / (0.7 + d2 * 0.3) * (0.35 + 0.65 * max((n.x * dx + n.y * dy + n.z * dz) / sqrt(d2 + 0.01), 0.0)));
+	}
+
 	vec2 spot = read + n.xz * (0.45 * (1.0 - sunk));                    // il muro legge la luce un passo dentro la stanza
 	v_map = (spot - map_rect.xy) * map_rect.zw;
 	vec2 rough = (spot - edge_rect.xy) * edge_rect.zw;
 	mediump vec4 way = textureLod(way_map, rough, 0.0);
 	mediump vec4 edge = textureLod(edge_map, rough, 0.0);
 	mediump float seen = smoothstep(0.04, 0.85, edge.a) * (1.0 - sunk * 0.45) * crest;   // verso la camera e fuori dai muri la pietra si perde nel buio
-	mediump float shown = exposure * seen;
+	mediump float shown = exposure * seen * (1.0 - 0.4 * sunk);
 
 	// i fuochi
 	mediump float king = in_his_hall(world.xz);
 	float place = world.x * 0.31 + world.z * 0.23;                         // le torce non tremano tutte insieme (stesso conto in barrow_air)
 	mediump float flicker = 1.0 + 0.07 * sin(TIME * 1.9 + place * 2.0) + 0.05 * sin(TIME * 7.3 + place) + 0.04 * sin(TIME * 12.1 - place * 1.7);
-	float reached = elsewhere(world.xz) ? 100.0 : wake.z - distance(world.xz, wake.xy);
 	flicker *= mix(asleep, 1.0, smoothstep(0.0, 3.5, reached)) * night * stir;
 	float drop = world.y - mix(2.3, 1.3, king);                             // a che altezza brucia
 	mediump float halo = 1.0 / (1.0 + 0.15 * edge.g * drop * drop);               // sul muro la luce è tonda attorno al fuoco…
 	halo *= 1.0 - smoothstep(2.3, 2.75, world.y) * (1.0 - up) * 0.8;       // …e la cima resta al buio
 	mediump vec3 fire = mix(torch_color, king_color, king) * flicker;
-	v_fire = fire * (mix(halo, 1.0, up) * shown);
+	mediump float low = up * (1.0 - smoothstep(1.0, 2.0, world.y));        // piano e in basso: la luce che c'è a terra. Le cime stanno sopra i fuochi, e prendono quella del muro
+	v_fire = fire * (mix(halo, 1.0, low) * shown);
 	// il colore del fuoco sta vicino al fuoco: più in là la luce si spegne verso il grigio della pietra, e il PG in cuoio stacca dal pavimento
 	v_faded = mix(v_fire, vec3(dot(v_fire, vec3(0.3, 0.59, 0.11))), 0.7) * vec3(0.76, 0.8, 0.87);
 	mediump vec3 dir = normalize(vec3(way.x, mix(clamp(-drop, -0.8, 0.8), 0.75, up), way.y) + n * (0.3 * (1.0 - up)) + vec3(0.0, 0.02, 0.0));    // radente sul muro
 	mediump vec3 middle = normalize(dir + EYE);
 
-	// le altre luci: l'alone del PG, la luna dalle crepe, i lumini, i fuochi di un altro colore, il freddo
-	vec3 to_hand = player_pos + vec3(0.0, 1.6, 0.0) - world;
-	float h2 = dot(to_hand, to_hand);
-	mediump float hand = hand_light * pow(max(0.0, 1.0 - h2 / 42.0), 2.0) / (0.75 + h2 * 0.1);
-	mediump vec3 more = hand_color * hand * (0.4 + 0.6 * max(dot(n, to_hand) / sqrt(h2 + 0.01), 0.0));
+	// le altre luci: l'alone del PG e i fuochi di un altro colore, la luna dalle crepe, i lumini, il freddo
 	more += (shaft_color * max(way.b, 0.0) + glim_color * (max(-way.b, 0.0) * flicker)) * (0.35 + 0.65 * up);
 	more += fire * (0.16 * edge.r / (1.0 + edge.r * 0.62));             // quella che rimbalza: attorno a un fuoco nemmeno le ombre sono nere
-	for (int i = 0; i < LIVE; i++) {
-		if (live[i].w > 0.0) {
-			vec3 to = live[i].xyz - world;
-			float d2 = dot(to, to);
-			more += live_color[i].rgb * (live[i].w * pow(max(0.0, 1.0 - d2 / 56.0), 2.0) / (0.7 + d2 * 0.3) * (0.35 + 0.65 * max(dot(n, to) / sqrt(d2 + 0.01), 0.0)));
-		}
-	}
 	mediump float away = mix(1.0, 0.5, smoothstep(30.0, 170.0, h2)) * tall_rock;       // lontano dal PG anche il buio è più buio
-	v_rest.rgb = (more + ambient_color * ((0.26 + 0.2 * n.y + 0.3 * max(n.z, 0.0)) * away)) * shown;
-	v_rest.rgb += mix(ambient_color, deep_color, 0.55) * (mix(1.0, king_dark, king) * (0.34 + 0.5 * max(dot(n, vec3(-0.32, 0.86, 0.4)), 0.0)) * exposure * (1.0 - seen));      // roccia che nessun fuoco raggiunge (unlit_rock)
+	v_rest.rgb = (more + ambient_color * ((0.34 + 0.26 * n.y + 0.3 * max(n.z, 0.0)) * away)) * shown;
+	mediump vec3 unlit = mix(ambient_color, deep_color, 0.55) * (mix(1.0, king_dark, king) * (0.34 + 0.5 * max(dot(n, vec3(-0.32, 0.86, 0.4)), 0.0)) * exposure * (1.0 - seen));      // roccia che nessun fuoco raggiunge: senza tinta, come quella della spaccatura (unlit_rock)
 	v_rest.w = max(dot(n, COLD), 0.0) * 0.8 * away * shown;
 
 #if !defined(FROM_ABOVE) && !defined(ATLAS)
@@ -223,14 +237,14 @@ void vertex() {
 	// la superficie: polvere, muschio e umido stanno dove non si passa, e crescono verso il re
 	mediump float his = mix(1.0, mix(grow.z, grow.w, clamp((grow.x - world.z) * grow.y, 0.0, 1.0)), max(smoothstep(0.0, 3.0, world.z - king_from), smoothstep(0.0, 2.0, abs(world.x - king_at.x) - king_at.y)));       // la sua sala è com'è
 	mediump float tint = mix(paint.g, 0.3, sunk);
-	v_tint = mix(tint_a, tint_b, tint);
-	v_skin.x = (paint.b * (1.0 - sunk) + 0.07) * 4.17;
-	v_skin.y = ((1.0 - way.a) * 0.55 + up * 0.2 + 0.405) * 3.3;
+	v_tint = vec4(mix(tint_a, tint_b, tint), 0.0);
+	v_skin.x = (paint.b * (1.0 - sunk) + 0.07) * 4.17 * seen;             // dove non arriva la luce è tutta roccia: la terra lì veniva più chiara della pietra
+	v_skin.y = ((1.0 - way.a) * 0.75 + up * 0.2 + 0.357 + (his - 1.0) * 0.14) * 3.3;
 	v_skin.z = (way.a - 0.4 + damp * 0.35) * 5.5;
 	v_skin.w = mix(0.9, paint.r, (1.0 - sunk) * seen);
-	v_much.x = min(cover * his, 1.0);
-	v_much.y = damp * (0.35 + 0.65 * up);
-	v_much.z = clamp(up * 1.6 - 0.4, 0.0, 1.0);
+	v_much.x = min(cover * his, 1.0) * seen;
+	v_much.y = damp * (0.35 + 0.65 * up) * seen;
+	v_much.z = clamp(low * 1.6 - 0.4, 0.0, 1.0);
 
 	// foschia bassa: due nuvole che scorrono, più fitta negli angoli, mai sopra il ginocchio
 	mediump float lit = textureLod(light_map, v_map, 0.0).r;
@@ -239,20 +253,18 @@ void vertex() {
 	mediump float puff = textureLod(mist_tex, drift + TIME * vec2(0.012, 0.007), 1.0).r * textureLod(mist_tex, drift * 1.5 - TIME * vec2(0.016, -0.009), 1.0).g;
 	mediump float haze = clamp(mist * exp(-max(world.y, 0.0) * 3.0) * (1.0 - sunk) * (0.35 + 0.5 * way.a + 0.7 * (1.0 - edge.b)) * puff * 3.2, 0.0, 0.7);
 	v_fog.rgb = mist_color * ((ambient_color * (0.9 * away) + more * 0.5) * shown + v_fire * (lit * 0.5)) * haze;
-	v_fog.w = (1.0 - haze) * (1.0 - 0.4 * sunk);
+	v_fog.w = 1.0 - haze;
 #if !defined(FROM_ABOVE) && !defined(ATLAS)
-	v_fog.rgb += ember * 0.55;
+	v_fog.rgb += ember * 0.7;
 #endif
-	float inside = unknown_in(world.xz);
-	mediump float known = min(crest * 4.0, 1.0) * smoothstep(0.0, 4.0, reached) * (inside < 0.1 ? 1.0 : 1.0 - smoothstep(0.0, 1.6, inside));     // nemmeno la luna: si comincia dal nero
-	if (known < 1.0) {
-		v_fog.rgb = mix(fog_bank(mist_tex, bank_point(world, CAMERA_POSITION_WORLD - world), deep_color), v_fog.rgb, known);
-		v_fog.w *= known;
-	}
+	v_fog.rgb = v_fog.rgb * known + bank;
+	v_fog.w *= known;
 
 #ifdef FROM_ABOVE
 	v_uv = vec4(world.xz * tile + vec2(paint.g * 3.7, paint.g * 1.9), world.xz * ground_tile);        // ogni lastra pesca un altro pezzo di trama
-	v_tint *= mix(1.5, 2.1, way.a);
+	v_tint.rgb *= mix(1.5, 2.1, way.a);
+	v_tint.w = 1.0 - seen;
+	v_rest.rgb += unlit / v_tint.rgb;
 	v_much.z = mix(0.82, 1.16, way.a);
 	v_dir = vec3(dir.x * 0.78, -dir.z * 0.78, 0.42 + 0.78 * max(dot(n, dir), 0.0));
 	v_mid = vec3(middle.x, -middle.z, middle.y);
@@ -262,9 +274,11 @@ void vertex() {
 #else
 	v_skin.w *= mix(1.0, mix(0.55, 1.0, smoothstep(0.0, 0.7, world.y)), (1.0 - up) * foot * (1.0 - sunk));        // il piede è scuro
 	v_much.w = max(max(smoothstep(0.1, 1.3, world.y), 1.0 - foot), max(sunk, 1.0 - seen));
+	v_skin.y -= max(edge.b, 0.6 - 0.6 * foot) * 1.5;                     // un muro ne prende per tutta l'altezza, quanto il suo piede
 #ifdef ATLAS
 	v_uv = UV;
-	v_tint *= 2.0;
+	v_tint.rgb *= 2.0;
+	v_rest.rgb += unlit;
 	v_much.x *= 0.35;
 	mediump vec3 along = normalize(vec3(n.z, 0.001, -n.x));
 	mediump vec3 above = cross(n, along);
@@ -284,7 +298,13 @@ void vertex() {
 	v_ember = vec4(0.0);
 #endif
 #else
-	v_tint *= mix(1.6, 2.0, way.a);
+	v_tint.rgb *= mix(1.6, 2.0, way.a);
+#ifdef GLOSSY
+	v_rest.rgb += unlit;                                                 // il ferro al buio resta scuro: schiarito come la roccia, nel riflesso faceva righe bianche
+#else
+	v_tint.w = 1.0 - seen;
+	v_rest.rgb += unlit / v_tint.rgb;
+#endif
 	v_dir = vec4(dir * 0.78, 0.42 + 0.78 * dot(n, dir));
 	v_mid = vec4(middle, dot(n, middle));
 #endif
@@ -343,8 +363,17 @@ void fragment() {
 	mediump float power = mix(lamp.g * lamp.g, lamp.r * lamp.r, v_much.z) * MOST;
 #endif
 	mediump vec4 stone = texture(stone_tex, on);
+#if !defined(FROM_ABOVE) && !defined(HANGS) && !defined(WHOLE)
+	if (v_gone.z < 0.46 - stone.a * 0.5) {                                // la cima dei muri finisce a blocchi, non dritta: dietro c'è il vuoto
+		discard;
+	}
+#endif
 	mediump vec2 bump = texture(stone_normal, on).xy * 2.0 - 1.0;
-	mediump vec3 color = stone.rgb * v_tint;
+#ifdef ATLAS
+	mediump vec3 color = stone.rgb * v_tint.rgb;
+#else
+	mediump vec3 color = stone.rgb * v_tint.rgb * mix(1.0, 0.3 + 1.2 * stone.a, v_tint.w);
+#endif
 	mediump float facing = v_dir.FACING;
 	mediump float mirror = v_mid.FACING;
 	mediump float soil = 0.0;
@@ -354,18 +383,24 @@ void fragment() {
 #ifdef FROM_ABOVE
 	mediump vec4 earth = texture(ground_tex, v_uv.zw);
 	color = mix(color, earth.rgb * earth_color * v_much.z, soil);
+	stone.a = mix(stone.a, earth.a, soil);                                // da qui in poi le conche sono quelle della terra: brina e muschio non disegnano le venature della lastra di sotto
 #ifdef GROUND
-	bump = mix(bump, texture(ground_normal, v_uv.zw).xy * 2.0 - 1.0, soil);
+	bump = mix(bump, texture(ground_normal, v_uv.zw).xy * 1.3 - 0.65, soil);
 #endif
 #else
 	color = mix(color, texture(ground_tex, uv * ground_tile).rgb * earth_color, soil);
 #endif
 #endif
 	// polvere, muschio, fuliggine, brina: nelle crepe e nei giunti prima che sulle facce, e sopra le cose più che di fianco
-	mediump float coat = clamp(v_skin.y - lamp.a * 1.5 - stone.a * 2.5 - soil * 0.4, 0.0, 1.0) * v_much.x;
+	mediump float coat = v_skin.y - stone.a * 2.5;
+#ifdef FROM_ABOVE
+	coat -= lamp.a * 1.5;
+#endif
+	coat = clamp(coat, 0.0, 1.0) * v_much.x * (1.0 - soil * 0.5);
 	color = mix(color, cover_color * (0.6 + stone.a * 0.8), coat);
 	// umido: macchie grandi, più scure e più lisce; il pavimento smette di essere la stessa lastra ripetuta
 	mediump float wet = clamp(v_skin.z - stone.a * 1.9, 0.0, 1.0) * v_much.y;
+	bump *= 0.9 - wet * 0.65;
 	mediump float shiny = wet * 0.22 + coat * glitter * 0.5;
 #ifdef POOL
 	// riempie prima le conche della terra: il bordo è suo, non della mesh
@@ -392,14 +427,24 @@ void fragment() {
 	// riflesso bagnato (e ferro): la torcia si specchia dove è umido
 	mediump float shine = clamp(mirror + dot(bump, to_mid), 0.0, 1.0);
 	shine *= shine; shine *= shine; shine *= shine; shine *= shine;       // ^16
+	mediump vec3 back = warm + v_rest.rgb;
 #ifdef GLOSSY
 	shiny += gloss;
+	back -= v_rest.rgb * 0.8;                                             // il ferro riflette i fuochi, non il freddo che c'è ovunque: in una sala buia gli spigoli brillavano
 #endif
 #ifdef POOL
 	shine = mix(shine, shine * shine * shine, still);
 	light += ambient_color * (still * 0.35);                              // lontano dai fuochi un velo, o sembra una buca
 #endif
-	mediump vec3 shown = (color * (1.0 - wet * 0.35) * light + (warm + v_rest.rgb) * (shine * shiny)) * v_skin.w;
+	mediump vec3 shown = (color * (1.0 - wet * 0.35) * light + back * (shine * shiny)) * v_skin.w;
+#ifdef GROUND
+	if (glitter > 0.0) {                                                  // brina: puntini che si accendono e si spengono camminando
+		vec2 cell = fract(floor(on * 90.0) * vec2(0.1031, 0.1369));
+		cell += dot(cell, cell.yx + 33.33);
+		mediump float spark = fract((cell.x + cell.y) * cell.y + dot(player_pos.xz, vec2(0.9, 0.7)));
+		shown += (warm + v_rest.rgb) * (max(spark - 0.985, 0.0) * 107.0 * coat * glitter);
+	}
+#endif
 #ifdef ATLAS
 #ifdef CHARRED
 	shown = shown * (1.0 - 0.9 * v_ember.w) + v_ember.rgb * (v_ember.w * v_ember.w * (0.1 + clamp(1.6 - stone.a * 2.6, 0.0, 1.0)));

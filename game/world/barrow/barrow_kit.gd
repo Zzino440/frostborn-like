@@ -89,6 +89,19 @@ static func _load() -> void:
 			for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 				_meshes[String(node.name)] = node.mesh
 			root.free()
+		_meshes["door_frame"] = _lintel(_meshes["door_frame"])
+
+
+## L'architrave di una porta se ne va col suo muro (A sotto 0,25), ma non è una cima che frana nel vuoto come quella dei muri (A zero, barrow_lit).
+static func _lintel(frame: Mesh) -> ArrayMesh:
+	var arrays := frame.surface_get_arrays(0)
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	for i in colors.size():
+		colors[i].a = maxf(colors[i].a, 0.2)
+	arrays[Mesh.ARRAY_COLOR] = colors
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
 
 
 ## Un pezzo sciolto (cose che si muovono o si rompono): il resto lo cuce la stanza in una mesh sola.

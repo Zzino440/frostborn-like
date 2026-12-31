@@ -36,7 +36,8 @@ void fragment() {
 		float far = sqrt(flat_two);
 		vec2 side = vec2(-to.y, to.x) / max(far, 0.01) * WIDE;
 		float start = min(0.12 / max(far, 0.01), 1.0);
-		float end = max(1.0 - 0.34 / max(far, 0.01), start);           // la cosa che regge il fuoco non gli fa ombra
+		float hold = mix(0.34, 0.95, smoothstep(0.5, 1.5, tall(fire.xz)));
+		float end = max(1.0 - hold / max(far, 0.01), start);           // la cosa che regge il fuoco non gli fa ombra: una coppa è stretta, le fornaci del Fabbro no
 		float open_low = 0.0;
 		float open_high = 0.0;
 		for (int lane = 0; lane < LANES; lane++) {

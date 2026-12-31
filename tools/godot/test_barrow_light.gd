@@ -115,7 +115,7 @@ func _doors_and_light(world: Node3D, player) -> void:
 	var chest: Array = secret_fires.filter(func(k: int) -> bool: return next.powers[k] > 0.01)
 	_check(next.secret != null and not chest.is_empty() and secret_fires.all(func(k: int) -> bool: return not next.settled[k]), "stanza nascosta: i suoi fuochi non sono nella mappa")
 	map._light._burn()
-	_check(kit.STONE.get_shader_parameter(&"live")[0].w == 0.0, "  e non passano il muro")
+	_check(kit.STONE.get_shader_parameter(&"live_power").x == 0.0, "  e non passano il muro")
 	_check(not _on_plan(map, next.to_global(next.at(next.spot("$")[0]))), "  la minimappa non la mostra")
 	next.secret.smash()
 	await create_timer(3.4).timeout
