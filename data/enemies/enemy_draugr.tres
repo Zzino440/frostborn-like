@@ -2,7 +2,11 @@
 
 [ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="1"]
 [ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="3"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
+[ext_resource type="Animation" path="res://assets/creatures/draugr/creature_draugr_base_lunge_v01.tres" id="lunge"]
+[ext_resource type="Animation" path="res://assets/creatures/draugr/creature_draugr_base_lunge_run_v01.tres" id="lunge_run"]
+[ext_resource type="Animation" path="res://assets/creatures/draugr/creature_draugr_base_lunge_brake_v01.tres" id="lunge_brake"]
 [ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="scrap"]
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="bone"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="rope"]
@@ -11,6 +15,7 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_hurt.tres" id="snd_hit"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_death.tres" id="snd_death"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_punches.tres" id="snd_attack_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_windup_slow.tres" id="snd_windup_slow"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_fist.tres" id="snd_bite_hit_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_idle.tres" id="snd_idle_a"]
@@ -18,11 +23,48 @@
 
 [sub_resource type="Resource" id="punch"]
 script = ExtResource("2")
-damage = 26.0
+damage = 20.0
 reach = 1.5
 arc_deg = 80.0
 lunge = 0.15
 hitstop = 0.0
+
+[sub_resource type="Resource" id="m_punches"]
+script = ExtResource("3")
+id = &"punches"
+windup = 0.39
+one_gesture = true
+recover = 0.6
+damage = 20.0
+reach = 1.5
+lunge = 0.15
+arc_deg = 80.0
+count = 2
+every = 1.0
+distance = Vector2(0.0, 1.5)
+then = Array[StringName]([&"lunge"])
+sound = ExtResource("snd_attack_a")
+impact_sound = ExtResource("snd_bite_hit_a")
+
+[sub_resource type="Resource" id="m_lunge"]
+script = ExtResource("3")
+id = &"lunge"
+shape = 5
+clip = ExtResource("lunge")
+dash_clip = ExtResource("lunge_run")
+brake_clip = ExtResource("lunge_brake")
+windup = 0.85
+recover = 0.9
+damage = 24.0
+reach = 4.6
+width = 1.2
+warning = 0.85
+speed = 11.0
+distance = Vector2(2.2, 4.4)
+recharge = 5.0
+then = Array[StringName]([&"punches"])
+sound = ExtResource("snd_windup_slow")
+impact_sound = ExtResource("snd_bite_hit_a")
 
 [resource]
 script = ExtResource("1")
@@ -36,9 +78,9 @@ speed = 2.6
 detect_range = 9.0
 leash_range = 25.0
 attack = SubResource("punch")
-attack_interval = 3.0
+attack_interval = 2.6
 windup = 0.39
-more_impacts = PackedFloat32Array(1.86)
+moves = Array[ExtResource("3")]([SubResource("m_punches"), SubResource("m_lunge")])
 drops = Dictionary[ExtResource("6"), int]({
 ExtResource("bone"): 1
 })

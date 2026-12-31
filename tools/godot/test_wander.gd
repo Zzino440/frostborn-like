@@ -9,6 +9,7 @@ const SAVE := "user://test_wander/character.json"
 ## Niente nomi di classe del gioco (Enemy…): con --script si compilano prima degli autoload (SaveGame).
 const IDLE := 0      ## Enemy.State
 const CHASE := 1
+const ATTACK := 2
 const WANDER := 5
 const RADIUS := 5.0
 
@@ -58,7 +59,7 @@ func _run() -> void:
 	_check(wolf._anim.current_animation == wolf.clip_walk, "vagando cammina (%s)" % wolf._anim.current_animation)
 	_player.global_position = wolf.global_position + Vector3(3.0, 0.0, 0.0)
 	await _frames(5)
-	_check(wolf.state == CHASE, "vagando ti vede e insegue (stato %d)" % wolf.state)
+	_check(wolf.state in [CHASE, ATTACK], "vagando ti vede: insegue, o balza già da lì (stato %d)" % wolf.state)
 
 	print("WANDER ok" if _fails == 0 else "WANDER %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)

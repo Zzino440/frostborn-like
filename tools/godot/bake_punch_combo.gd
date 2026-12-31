@@ -1,7 +1,7 @@
 extends SceneTree
 ## Cuoce i pugni alternati del draugr a mani nude (docs/gameplay.md → «Secondo nemico: draugr»): AttackPunch01_R poi
 ## AttackPunch01_L del pacchetto Melee in un'unica clip, rallentata di `lento` (colpi lenti e pesanti). Stampa i due
-## impatti (istante in cui il pugno è più veloce): il primo va in `EnemyData.windup`, il secondo in `more_impacts`.
+## impatti (istante in cui il pugno è più veloce): il primo va in `EnemyMoveData.windup`, la distanza fra i due in `every`.
 ## Le misure si prendono sul corpo del PG: stesso profilo umanoide del draugr, cambiano solo le proporzioni.
 ##
 ## Godot --headless --path . --script tools/godot/bake_punch_combo.gd -- <out.tres> [lento=1.3]

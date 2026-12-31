@@ -34,12 +34,10 @@ func _run() -> void:
 		await process_frame
 		e._model.basis = e._rest_basis
 		var ways: Array[Array] = []        # [nome, clip, secondo dell'impatto, portata nei dati]
-		for move in e.data.moves:
+		for move in e._moves._moves:
 			if move.shape == 0:            # MELEE
 				for way: Array in e._gestures[move]:
 					ways.append([move.id, way[0], way[1], move.reach])
-		if ways.is_empty():
-			ways.append(["morso", &"enemy/attack", e.data.windup, e.data.attack.reach])
 		for way in ways:
 			e._anim.play(way[1], 0.0)
 			e._anim.speed_scale = 0.0

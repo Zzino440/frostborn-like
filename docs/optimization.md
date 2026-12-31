@@ -527,6 +527,16 @@ Bosco di pini, 3216×1440, tre punti, due giri, tempi di GPU: coperto 0,79–0,8
 - Lampo: cambia solo luce ambiente, nebbia e tinta dell'aria; niente luce nuova né ombre.
 - Se sul telefono pesa: prima le pozze (sono a tutto schermo), poi il numero di gocce (`Rain.DROPS`).
 
+## Avvisi a terra «Crepe» (2026-12-31, **da misurare sul telefono**)
+
+La terra che si crepa al posto dei cerchi pieni (`docs/combat.md` → «Schianti»): un disegno trasparente per avviso, come prima.
+
+- **In più rispetto a prima**: una lettura di texture (512×512 senza compressione, 1,3 MB con le mipmap, una sola per tutti) e una decina di conti; niente cicli, niente profondità letta, niente luci. La compressione del telefono sfocherebbe le distanze, e le crepe diventerebbero a scalini.
+- **In meno**: il cono disegna solo la metà davanti a chi colpisce, prima un quadrato intero attorno a lui.
+- Il costo è nei pixel coperti: il caso peggiore è un capo che schianta addosso alla camera con qualcosa che resta a terra. La sonda lo misura con `place_<terra>` → «quattro avvisi a terra» (due cerchi, una carica, un ventaglio insieme).
+- **Se pesa**: prima via la seconda trama (le fessure), poi il chiarore sui fianchi delle crepe; il bordo e l'apertura restano, sono quelli che si leggono.
+- La trama e lo shader si scaldano sotto la schermata di caricamento, con gli altri effetti dello scontro.
+
 ## Alberi nuovi (2026-12-30, su PC, **da misurare sul telefono**)
 
 L'abete (`tools/trees/README.md`) contro il pino che ha sostituito: 40 alberi in campo, 3216×1440, MSAA 2×, RTX 5070, millisecondi di GPU (`bash tools/trees/shots/shots.sh cost <cartella>`), media di due giri all'asciutto e tre con la neve. Fra un giro e l'altro lo stesso albero varia fino a 0,08: si confrontano solo numeri dello stesso giro.

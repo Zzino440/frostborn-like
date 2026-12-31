@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_person.tres" id="mm_icon"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/hit_fx_cloth.tscn" id="fx"]
 [ext_resource type="Script" path="res://game/world/marks/breath.gd" id="breath"]
+[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_stumble.tres" id="stumble"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -20,6 +21,7 @@ clip_idle = &"idle"
 clip_run = &"run"
 clip_walk = &"walk"
 clip_dead = &"death"
+stumble = ExtResource("stumble")
 clip_idle_call = &""
 wake_range = 200.0
 run_clip_speed = 3.2

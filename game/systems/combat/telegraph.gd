@@ -1,6 +1,7 @@
 class_name Telegraph
 extends MeshInstance3D
-## Avviso a terra di un colpo pericoloso: cerchio, linea o cono che si riempie fino all'istante del colpo, poi sparisce.
+## Avviso a terra di un colpo pericoloso: la terra si crepa in un cerchio, una linea o un cono, e le crepe si aprono e si accendono dal
+## punto del colpo fino al bordo, dove arrivano nell'istante del colpo.
 ## Regola (docs/dungeon.md → «I re»): ogni colpo che si può evitare solo muovendosi si annuncia almeno 0,7 s prima.
 ##   var warning := Telegraph.circle(map, at, 3.0, 0.9)                 # attorno a un punto
 ##   var warning := Telegraph.line(map, from, direction, 9.0, 1.6, 0.8)  # striscia: carica, ghiaccio
@@ -19,6 +20,10 @@ const LIFT := 0.05
 const STEP := 0.75                     ## metri fra un vertice e l'altro della griglia piegata sul terreno
 const FADE := 0.18                     ## secondi per sparire dopo il colpo, quasi tutto nei primi 0,05: sotto c'è quello che ha fatto il colpo
 const DANGER := Color(0.95, 0.42, 0.28)
+const FIRE := Color(1.0, 0.8, 0.52)    ## le crepe che si stanno aprendo: brace…
+const ICE := Color(0.9, 0.98, 1.0)     ## …o ghiaccio, per chi ha il gelo
+const CRACKS := preload("res://assets/environment/ground/ground_cracks_v01.png")
+const MARGIN := 0.14                   ## metri di disegno in più attorno: il bordo rotto sta appena fuori da quello vero (shader: RAGGED)
 const WARNING := preload("res://assets/third_party/freesound/fight/warning.ogg")
 const WARNING_PAUSE := 350             ## millisecondi: avvisi che partono insieme fanno un suono solo
 const FROST := Color(0.56, 0.84, 0.96)
@@ -58,6 +63,9 @@ static func _make(parent: Node, shape: Shape, at: Vector3, direction: Vector3, s
 	me._material.set_shader_parameter(&"size", size)
 	me._material.set_shader_parameter(&"half_arc", me._half_arc)
 	me._material.set_shader_parameter(&"color", color)
+	me._material.set_shader_parameter(&"hot", ICE if color.b > color.r else FIRE)
+	me._material.set_shader_parameter(&"cracks", CRACKS)
+	me._material.set_shader_parameter(&"patch", Vector2(randf(), randf()))
 	me._material.set_shader_parameter(&"fade", 1.0)   # dato qui: il tween di `_vanish` parte da un valore che c'è
 	me.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(me)
@@ -127,11 +135,15 @@ func _vanish() -> void:
 ## Griglia piegata sul terreno: ogni vertice prende l'altezza che ha sotto.
 func _lay() -> void:
 	var plane := PlaneMesh.new()
-	plane.size = _size
-	plane.subdivide_width = ceili(_size.x / STEP) - 1
-	plane.subdivide_depth = ceili(_size.y / STEP) - 1
-	if _shape == Shape.LINE:
-		plane.center_offset = Vector3(0.0, 0.0, _size.y * 0.5)
+	var area := _size
+	if _shape == Shape.CONE and _half_arc < PI * 0.5:      # solo dove si apre: dietro non c'è niente da disegnare
+		area = Vector2(_size.x * sin(_half_arc), _size.y * 0.5)
+		plane.center_offset.z = area.y * 0.5
+	elif _shape == Shape.LINE:
+		plane.center_offset.z = area.y * 0.5
+	plane.size = area + Vector2.ONE * MARGIN * 2.0
+	plane.subdivide_width = ceili(area.x / STEP) - 1
+	plane.subdivide_depth = ceili(area.y / STEP) - 1
 	var arrays := plane.get_mesh_arrays()
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var map := get_tree().get_first_node_in_group(&"game_map")

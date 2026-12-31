@@ -86,10 +86,15 @@ L'utente ha fatto togliere guardiano e custode delle rune (armi e outfit, metodo
   9. [x] **Bastone epico, «Bastone del drago»** (`weapon_staff_cinder`, 2026-12-30): forma (rifatta: il primo drago «sembra un giocattolo»), icona, nome e terzo colpo approvati, nel gioco (pietra delle rune, livello 24, bauli; `STAFF ok`, `BALANCE ok`). Restano: prova con F5, ascolto e misura sul telefono (4.289 triangoli, drago di fuoco 1.400).
   10. [ ] **Scoppio del bastone rifatto** (`FireBlast`, 2026-12-31): aspetto approvato sul filmato. Restano: prova con F5, anche nella nebbia, nei tumuli e insieme al cervo e al drago di fuoco (mai visti insieme), e misura sul telefono.
 
-Trovato nel giro completo delle prove, c'era già prima di togliere il guardiano: `test_gather_walk` fallisce sempre sull'anello di `pickup_fiber` (0,90 m di raggio); `test_wanderers` (circa una volta su otto) e `test_enemy_detour` falliscono ogni tanto a caso.
+Trovato nel giro completo delle prove, c'era già prima di togliere il guardiano: `test_gather_walk` fallisce sempre sull'anello di `pickup_fiber` (0,90 m di raggio); `test_enemy_detour` fallisce ogni tanto a caso (lo faceva anche `test_wanderers`, corretta il 2026-12-31: le guardie della pietra dei canti arrivano un attimo dopo la mappa, quando la prova l'aveva già svuotata). Nel giro completo del 2026-12-31 `test_enemy_detour` si è proprio chiuso (signal 11, una volta sola in sei lanci): il thread del manto (`GroundCover._grow`) leggeva il terreno con `Terrain3DData.get_control` mentre la mappa si apriva. Può succedere anche caricando una mappa nel gioco: da guardare a parte.
 
 ## Urgente
 
+- [ ] **Combattimento: nemici svegli, colpo preso, terra che si crepa** (2026-12-31, scelte dell'utente dopo la «pensata» sul combattimento; su una branch di Claude da `develop`) → `docs/combat.md` → «Il colpo preso», «I colpi dei nemici», «Schianti»:
+  - **da provare con F5**: chi viene schivato barcolla; il secondo colpo di draugr, predoni e brina ti segue; tuffo del draugr e balzo del lupo già nelle terre verdi; colpo pesante che sposta e spezza la catena; terra che si crepa in un prato, sulla neve e in un tumulo; il PG che aspetta chi gli passa accanto di corsa prima di colpire; il Senza Nome con più vita (7600);
+  - **da ascoltare**: il tonfo del colpo pesante (`struck_heavy`), il fiato del draugr prima del tuffo;
+  - **da misurare sul telefono**: gli avvisi a terra (`probe_android.sh vk place_dark_wood` → «quattro avvisi a terra»);
+  - **dopo il suo ok, i passi 3 e 4 della pensata**: *rompere l'equilibrio* (una seconda barra, il nemico in ginocchio, un colpo di grazia) e *crescere cambia come combatti* (un effetto per arma sul colpo d'oro, le mosse dei 5 capi che crescono col grado).
 - [ ] **Alberi nuovi** (2026-12-30, richiesta dell'utente: «fatti al meglio») → `docs/world.md` → «Alberi: una famiglia per terra», `tools/trees/README.md`:
   1. [x] Abete approvato dall'utente e nel gioco, nella base e nel Bosco di pini, col suo ceppo (`TREES ok`). **Da provare con F5.**
   2. [x] Neve a cuscini su felci, cespugli e chiome di tutte le terre. **Da provare con F5.**

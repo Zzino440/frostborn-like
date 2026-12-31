@@ -93,7 +93,7 @@ func _run() -> void:
 		walked = walked or anim.current_animation == lord.clip_run
 		if began < 0 and lord.state == ATTACK:
 			began = i
-			due = lord._impacts[0]
+			due = lord._moves.lead
 		if began >= 0:
 			highest = maxf(highest, skeleton.get_bone_global_pose(skeleton.find_bone(&"RightHand")).origin.y)
 		if not hits.is_empty():

@@ -4,7 +4,7 @@ Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_draugr_sounds.
 Uscita: assets/third_party/freesound/draugr/ e randomizer in game/world/enemies/sounds/.
 Idea: un cadavere secco. Una gola sola per tutta la famiglia (il rantolo a scatti di 445995 e il canto di gola di 445981,
 stesso autore) sotto il respiro raschiato di 189281; ossa che schioccano e tonfi asciutti, niente umido.
-Tempi presi dalle clip (tools/godot, misurati il 2026-12-22): pugni all'impatto 0,39 e 1,86 s, colpo d'arma 0,39 s; nella clip
+Tempi presi dalle clip (tools/godot, misurati il 2026-12-22): pugni all'impatto 0,39 e 1,39 s (dal 2026-12-31), colpo d'arma 0,39 s; nella clip
 di morte le ginocchia toccano a 0,16 s e il busto a 0,46 s.
 Brina = la stessa voce con ghiaccio che scricchiola; guardia = la stessa voce dentro un elmo chiuso (risonanze + ferro).
 I lamenti sono solo voce, 0,05 s dopo il colpo: arma, osso e ferro li suona chi colpisce (build_blow_sounds.py, dal 2026-12-25).
@@ -159,8 +159,8 @@ def main():
             out("draugr_windup", i + 1, glue(place(swing(i), 1.0)), -18, "sforzo che sale, fendente all'impatto (0,39 s)", squeeze=True, lead=None)
             out("draugr_windup_slow", i + 1, glue(place(swing(i, 0.76), 1.3)), -18, "come draugr_windup, impatto a 0,76 s (arma pesante)", squeeze=True, lead=None)
         for i in range(2):
-            p = swing(i) + [(x, t + 1.47, g) for x, t, g in swing(i + 1)]
-            out("draugr_punches", i + 1, glue(place(p, 2.5)), -18, "due pugni: impatti a 0,39 e 1,86 s", squeeze=True, lead=None)
+            p = swing(i) + [(x, t + 1.0, g) for x, t, g in swing(i + 1)]
+            out("draugr_punches", i + 1, glue(place(p, 2.03)), -18, "due pugni: impatti a 0,39 e 1,39 s", squeeze=True, lead=None)
     if want("draugr_step"):
         for i, n in enumerate((2, 5, 8, 12)):
             p = [(level(fade(own(f"third_party/freesound/footstep_rock_{n:02d}.ogg", st=-3), 0.002, 0.15), -20), 0.0, 0),

@@ -73,11 +73,11 @@ draugr_windup_slow_02.ogg: come draugr_windup, impatto a 0,76 s (arma pesante)
   "Zombie gargles" di Breviceps - https://freesound.org/s/445983/
   "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
   "Zombie breathing" di Huminaatio - https://freesound.org/s/189281/
-draugr_punches_01.ogg: due pugni: impatti a 0,39 e 1,86 s
+draugr_punches_01.ogg: due pugni: impatti a 0,39 e 1,39 s
   "Zombie Attack" di soykevin - https://freesound.org/s/213509/
   "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
   "Zombie gargles" di Breviceps - https://freesound.org/s/445983/
-draugr_punches_02.ogg: due pugni: impatti a 0,39 e 1,86 s
+draugr_punches_02.ogg: due pugni: impatti a 0,39 e 1,39 s
   "Zombie gargles" di Breviceps - https://freesound.org/s/445983/
   "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
   "Monster Moan Groan Growl 2" di SnowFightStudios - https://freesound.org/s/683281/

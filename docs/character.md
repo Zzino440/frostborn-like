@@ -226,12 +226,13 @@ Una base che manca si costruisce prima del capo, in grigio, e si approva sulla f
 | Chi interrompe chi | nessuno: si sovrappone a fermo, passi e colpo in corso | prende tutto, ferma colpo e comandi |
 | Blocca il movimento | no | sì (`player.dead`) |
 | Ossa | busto, testa e braccia (`HIT_BONES`): le gambe restano di passi o colpo, niente piedi che scivolano | tutto il corpo |
-| Sposta il PG | no | no |
+| Sposta il PG | no, a meno che il colpo sia pesante (qui sotto) | no |
 | Stato che resta | no | sì, ultimo fotogramma finché la vita torna (`Health.reset`) |
 
 - Nell'`AnimationTree`, sopra il colpo: `OneShot` `hit` filtrato, poi `Transition` `life` (`alive` / `dead`, dissolvenza 0,15 s) in cima. `CharacterModel.hit()` e `set_dead(bool)`; il Player li collega ai segnali di `Health` (`damaged`, `died`, `health_changed`).
 - Scelto di restare nel `BlendTree` con due nodi in più, invece di passare a una macchina a stati dell'animazione (skill `godot-prompter:animation-system`): gli stati veri sono solo due (vivo, morto) e il resto sono strati che si sommano, cosa che il `BlendTree` fa già per fermo, trasporto, dita e colpo. La macchina a stati di gameplay del PG resta da fare col primo mostro (`TODO.md`).
-- Da decidere: cosa succede dopo la morte (ripartenza, oggetti persi: `ARCHITECTURE.md`); se il colpo subito deve anche interrompere il gesto o respingere il PG; variazioni (`CombatDamage01–02`, `Death02`, `CombatDeath01–06`). Oggi nessuno fa danni al PG: si prova solo nel sandbox.
+- **Spinto da un colpo pesante** (2026-12-31, da approvare a vista): sopra il colpo subito passa un gesto più grande, su gambe e busto (`REEL_BONES`: le mani restano sull'arma). Due clip nel `BodyProfile`: `reel` (preso di fronte: piegato indietro già dal primo fotogramma, scivola sui talloni, punta la gamba davanti e si raddrizza) e `reel_on` (preso da dietro: due passi in avanti per non cadere, la stessa con cui barcolla chi è stato schivato). Il corpo lo sposta il Player, la clip non ha strada sua. Nell'albero `OneShot` `reel` sopra `hit`, `CharacterModel.reel(indietro)`. Cotte da `bake_king_clips.gd -- --body=human --only=reel` (o `stumble`); vuote = il corpo scivola e basta. Regole e numeri: `docs/combat.md` → «Il colpo preso».
+- Da decidere: cosa succede dopo la morte (ripartenza, oggetti persi: `ARCHITECTURE.md`); variazioni (`CombatDamage01–02`, `Death02`, `CombatDeath01–06`). Oggi nessuno fa danni al PG: si prova solo nel sandbox.
 
 ## Fermo vivo
 
@@ -383,6 +384,7 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
 | `scene` | modello del corpo (retarget sul profilo umanoide) | `superhero_male.glb` |
 | `female` | quale mesh dei vestiti indossa (`wear_male` / `wear_female`) | no |
 | `hit`, `death` | colpo subito e morte (vedi "Colpo subito e morte"); vuote = il corpo non reagisce | corpo nuovo: `hit_damage01.tres`, `death_death01.tres` |
+| `reel`, `reel_on` | spinto via da un colpo pesante, di fronte e da dietro (vedi "Colpo subito e morte"); vuote = scivola e basta | corpo nuovo: `clip_reel.tres`, `clip_stumble.tres` in `assets/characters/human/poses/` |
 | `idle`, `walk`, `run`, `idle_fidgets`, `grip_hands` | clip di base del corpo: fermo, passi, variazioni del fermo, dita in presa (prima costanti in `CharacterModel`) | corpo nuovo: clip in `assets/third_party/human_pack/`; Quaternius: vuote (serve solo ai vecchi script di cottura) |
 | `walk_speed`, `jog_speed` | m/s a cui camminata e corsa non scivolano (`tools/godot/bake_gait.gd` li stampa) | 2,0 / 3,2 (la corsa è fatta per la velocità del PG) |
 | `hand_bone` | osso a cui si aggancia l'oggetto in mano | `RightHand`; corpo nuovo: `B-handProp.R` (allora `grip_center` zero, `grip_tilt_deg` 90) |

@@ -1,17 +1,20 @@
 class_name DamageNumber
 extends Label3D
 ## Numero del danno sopra il bersaglio: sale un po', sfuma e si toglie da solo. I colpi speciali (di sorpresa, il terzo di fila,
-## una mossa, dopo una schivata) sono più grandi e dorati, le cure verdi.
+## una mossa, dopo una schivata) sono più grandi e dorati, le cure verdi, quelli presi dal PG rossi col meno davanti.
 
 const DURATION := 0.7
 const RISE := 0.6
 const STRONG_COLOR := Color(1.0, 0.72, 0.3)
 const HEAL_COLOR := Color(0.62, 0.86, 0.55)
+const HURT_COLOR := Color("f0573c")   ## come la freccia di chi ti ha colpito da fuori schermo (FightFeedback.HIT)
+const LINE := 1.05                    ## due colpi presi insieme: il numero di prima sale di una riga (altezze del carattere)
 
 static var strong := false             ## acceso da Melee per il tempo di un colpo speciale
 
 var _color := Ink.TEXT
 var _big := false
+var _lift := 0.0                      ## di quanto l'hanno spinto in su quelli arrivati dopo (pixel del testo)
 
 
 static func spawn(parent: Node, at: Vector3, amount: float) -> void:
@@ -21,6 +24,19 @@ static func spawn(parent: Node, at: Vector3, amount: float) -> void:
 	if strong:
 		label._color = STRONG_COLOR
 	label._show(parent, at)
+
+
+## Quanto ha perso il PG; `heavy` = un colpo di quelli che lo spostano, grande. `parent` è lui: spinto via se lo porta dietro, se no
+## resterebbe sopra chi l'ha colpito.
+static func hurt(parent: Node, at: Vector3, amount: float, heavy: bool) -> void:
+	var label := DamageNumber.new()
+	label.text = "−%d" % maxi(roundi(amount), 1)
+	label._color = HURT_COLOR
+	label._big = heavy
+	label._show(parent, at)
+	for other in parent.get_children():    # uno sopra l'altro «−15» e «−14» si leggevano «−115»
+		if other is DamageNumber and other != label and other._color == HURT_COLOR:
+			other._make_room(label.font_size * LINE)
 
 
 static func heal(parent: Node, at: Vector3, amount: float) -> void:
@@ -36,6 +52,11 @@ static func word(parent: Node, at: Vector3, text_shown: String, color: Color) ->
 	label.text = text_shown
 	label._color = color
 	label._show(parent, at)
+
+
+func _make_room(height: float) -> void:
+	_lift += height
+	create_tween().set_ignore_time_scale().tween_property(self, ^"offset:y", _lift, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _show(parent: Node, at: Vector3) -> void:
