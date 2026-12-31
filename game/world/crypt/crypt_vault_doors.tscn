@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/crypt/crypt_vault.gd" id="1"]
+
+[node name="CryptVaultDoors" type="Node3D"]
+script = ExtResource("1")
+on_walls = Array[StringName]([&"wall_door"])
+dressing = Dictionary[StringName, float]({
+&"banner": 0.0,
+&"coffin_closed": 0.0,
+&"coffin_open": 0.0,
+&"weapon_rack": 0.0,
+&"bone_heap": 0.0
+})
+plan = "#T#TXT#T#
+#.W...W.#
+#...R...#
+#W.....W#
+T...4...T
+#W.....W#
+##5....##
+####E####"
+way_up = true
+tales = Array[String](["tomb_*", "waited"])

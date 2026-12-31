@@ -5,6 +5,13 @@ extends Barrow
 ## gioco e salvare seguono le sue regole. Resta la stessa per tutta la visita: chi risale e riscende trova quello che ha lasciato.
 
 const VAULT := preload("res://game/world/crypt/crypt_vault.tscn")
+## La stanza di chi non è un morto come gli altri: si capisce di chi è prima che la bara si apra.
+const VAULTS := {
+	CryptDeadData.Build.SHIELDED: preload("res://game/world/crypt/crypt_vault_doors.tscn"),
+	CryptDeadData.Build.GAUNT: preload("res://game/world/crypt/crypt_vault_den.tscn"),
+	CryptDeadData.Build.SWATHED: preload("res://game/world/crypt/crypt_vault_wake.tscn"),
+	CryptDeadData.Build.BOUND: preload("res://game/world/crypt/crypt_vault_chains.tscn"),
+}
 const BY_RING := {
 	PlaceData.Difficulty.EASY: preload("res://data/crypts/crypt_easy.tres"),
 	PlaceData.Difficulty.MEDIUM: preload("res://data/crypts/crypt_medium.tres"),
@@ -49,6 +56,7 @@ func _prepare() -> void:
 	data = BY_RING[land.difficulty]
 	if who == null:
 		who = CryptLog.pick(_rng)
+	(data as CryptData).tomb = (CryptDeadData.Attitude.find_key(who.attitude) as String).to_lower()
 
 
 func most_sides() -> int:
@@ -59,7 +67,8 @@ func _spreads() -> bool:
 	return false
 
 
-## Una stanza coi morti nelle nicchie c'è sempre; le altre a caso, prima o dopo.
+## Una stanza in cui ci si batte c'è sempre: morti nelle nicchie, anche fra le trappole, o due di guardia e un'ascia. Le altre a caso, prima
+## o dopo.
 func _pick_rooms() -> Array[PackedScene]:
 	var ring := data as CryptData
 	var middle: Array[PackedScene] = [ring.fights[_rng.randi_range(0, ring.fights.size() - 1)]]
@@ -72,7 +81,7 @@ func _pick_rooms() -> Array[PackedScene]:
 
 
 func _build_end(holder: Node3D, at: Vector3) -> void:
-	vault = VAULT.instantiate()
+	vault = VAULTS.get(who.build, VAULT).instantiate()
 	holder.add_child(vault)
 	vault.position = at
 	vault.prepare(who, data, might)
@@ -93,6 +102,12 @@ func _graves(room: BarrowRoom) -> Array:
 	while out.size() < (data as CryptData).niches and not all.is_empty():
 		out.append(all.pop_at(_rng.randi_range(0, all.size() - 1)))
 	return out
+
+
+## Chi è rimasto chiuso nella cameretta sapeva chi c'è in fondo: quello che ha graffiato nel muro dice come combatte.
+func _plan_side(side: BarrowSide, graves: Array) -> void:
+	side.clue = "«%s»" % who.line
+	super(side, graves)
 
 
 func _toughen(enemy: Node, own := data.strength) -> void:

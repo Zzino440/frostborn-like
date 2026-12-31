@@ -71,3 +71,8 @@ enum Vein { MELT, ICE, ROOT, STEPS }           ## metallo fuso, ghiaccio, radici
 @export var side_silver := Vector2i(1, 3)      ## e l'argento che ci sta accanto (minimo, massimo)
 @export var uniques: Array[ItemData] = []      ## i pezzi di questo re: uno garantito entro cinque discese, prima coi bracieri accesi (`BarrowLog.unique_due`)
 @export var trophy: ItemData                   ## la sua pietra da mettere in casa: solo la prima volta che cade
+
+
+## Le scene che si possono raccontare in un posto (BarrowRoom.tales): `*` = il re di questo tumulo. Una cripta ha le sue (CryptData).
+func scenes_for(option: String) -> Array[StringName]:
+	return [StringName(option.replace("*", tale))]
