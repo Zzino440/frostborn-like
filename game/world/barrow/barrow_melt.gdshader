@@ -4,7 +4,7 @@ shader_type spatial;
 // La crosta scorre in due copie sfasate che si danno il cambio: la corrente può girare gli angoli senza stirare la trama.
 // UV: x da sponda a sponda (0 in mezzo, 1 al bordo), y metri dalla sorgente. UV2: corrente sul piano (m/s), o il perno di un pezzo appeso.
 // Colore: R quanto è caldo, G 1 = cola a piombo (in mezzo: ci sta arrivando), B 1 = si ravviva quando il PG ci passa accanto, A 0 = appeso (occhi della fornace,
-// siviera): sparisce col suo pezzo quando il PG gli sta dietro.
+// siviera): sparisce col suo pezzo quando il PG gli sta dietro; 0,75 = trabocca (BarrowSpill).
 render_mode unshaded, shadows_disabled, fog_disabled;
 
 uniform sampler2D melt_tex : filter_linear_mipmap, repeat_enable, hint_default_black;     // R crosta (0,5 = metà della superficie), G nuvole, B rilievo delle scorie (tools/barrow_melt_tex.py)
@@ -30,6 +30,9 @@ void vertex() {
 	v_flow = COLOR.a < 0.5 ? vec2(0.0) : UV2;
 	if (COLOR.a < 0.5 && (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 1.0)).z - player_pos.z > 0.5) {
 		VERTEX.y -= 60.0;
+	}
+	if (COLOR.a > 0.5 && COLOR.a < 0.9) {                                      // quello che trabocca (BarrowSpill): dove non è ancora arrivato sta sotto le lastre
+		VERTEX.y -= 0.42 * (1.0 - smoothstep(-0.7, 0.3, flood - UV.y));
 	}
 	float near = 1.0 - smoothstep(0.5, 2.6, distance(v_world.xz, player_pos.xz));
 	v_heat = COLOR.r * heat * (1.0 + 0.3 * COLOR.b * near) * stir;

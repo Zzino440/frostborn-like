@@ -189,6 +189,27 @@ func lord() -> Dictionary:
 		[0.92, {rf = v(-0.03, 0.06, -0.14)}],
 		[1.18, {}]]}
 
+	# contro un pilastro, che crolla: rimbalza, barcolla indietro, va giù su un ginocchio con una mano a terra e l'altra sulla testa; la
+	# scrolla due volte, si tira su. Lungo quanto resta stordito (LordKing.STUNNED)
+	out.stun = {into = 0.0, hits = [[0.02, 1.6], [0.62, 0.7]], cues = [[0.60, &"knock", &"LeftHand"], [1.62, &"scrape", &"RightToes"]], keys = [
+		[0.0, {p = v(0, -0.26, 0.10), pr = v(0, 22, 0), c = v(0, 16, 0), h = v(0, 10, 0), rh = near(-0.42, 1.80, 0.62), lh = near(0.42, 1.80, 0.62), rc = 0.4, lc = 0.4, re = v(-0.9, -0.2, 0.0), le = v(0.9, -0.2, 0.0), rf = v(0, 0, 0.22), lf = v(0, 0, 0.26), rt = Vector2(0, 20)}],
+		[0.11, {p = v(0.03, -0.14, -0.24), pr = v(-4, -12, 4), c = v(12, -26, 9), h = v(-14, -30, 14), rh = arm(-98, 22, 0.90), lh = arm(106, 8, 0.86), rf = v(-0.02, 0.06, -0.06)}],
+		[0.24, {rf = v(-0.07, 0, -0.36), rt = Vector2(-14, 0), p = v(0.0, -0.26, -0.34), pr = v(-8, 4, -5), c = v(-6, 10, -6), h = v(12, 20, -12), rh = near(-0.30, 1.95, 0.40), rc = 0.3, lh = arm(66, -20, 0.80)}],
+		[0.36, {lf = v(0.03, 0.09, 0.04), lt = Vector2(6, 8), p = v(-0.03, -0.36, -0.38), c = v(-2, 16, -2)}],
+		[0.46, {lf = v(0.05, 0, -0.06), lt = Vector2(10, 0)}],
+		[0.62, {p = v(0.02, -0.74, -0.34), pr = v(4, 26, 3), c = v(4, 30, 6), h = v(-8, 42, 8), rh = near(-0.18, 2.04, 0.44), rg = Rig.turned(v(0.5, 0.8, 0.0), v(0.6, -0.2, -0.7)),
+				lh = fixed(0.52, 0.14, 0.42), lg = knuckles, rf = v(-0.07, 0.02, -0.66), rt = Vector2(-8, 58)}],
+		[0.80, {p = v(0.02, -0.70, -0.33), c = v(3, 27, 5), h = v(-4, 36, 4)}],
+		[0.98, {h = v(16, 34, -8), c = v(6, 28, 4)}],
+		[1.14, {h = v(-16, 36, 9), c = v(-1, 29, 6)}],
+		[1.28, {h = v(12, 30, -6), c = v(4, 27, 4)}],
+		[1.44, {p = v(0.02, -0.68, -0.30), h = v(-2, 26, 2), c = v(2, 26, 3), rh = near(-0.34, 1.84, 0.46)}],
+		[1.58, {p = v(0.01, -0.60, -0.22), pr = v(0, 28, 0), h = v(0, 12, 0), rh = arm(-24, -52, 0.80)}],
+		[1.74, {rf = v(-0.05, 0.10, -0.24), rt = Vector2(-6, 30), p = v(0, -0.42, -0.12), pr = v(0, 22, 0), c = v(0, 22, 0)}],
+		[1.88, {rf = v(-0.02, 0.0, 0.02), rt = Vector2(-2, 0), p = v(0, -0.24, -0.05), pr = v(0, 14, 0), c = v(0, 18, 0), h = v(0, 6, 0), lh = arm(22, -48, 0.82), rh = arm(-26, -46, 0.82)}],
+		[2.02, {lf = v(0.02, 0.05, -0.02), lt = Vector2(4, 0)}],
+		[2.25, {}]]}
+
 	# passa di fase: due pugni sul petto, poi le braccia aperte e il ruggito addosso a chi ha davanti
 	out.rage = {hits = [[0.30, 0.5], [0.52, 0.6]], tense = [[0.74, 1.10]],
 			cues = [[0.30, &"bang", &"RightHand"], [0.52, &"bang", &"LeftHand"], [0.80, &"burst", &"Head"], [0.94, &"roar", &"Head"], [1.08, &"roar", &"Head"]], keys = [

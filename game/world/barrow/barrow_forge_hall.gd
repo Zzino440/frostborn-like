@@ -3,7 +3,8 @@ extends BarrowHall
 ## La sala di Ketill il Fabbro (docs/dungeon.md → «La sala del Fabbro»): la sua officina più grande. Niente bracieri: ai piedi del muro
 ## gira una gola vuota, al posto dei pilastri stanno quattro forni a torre, sul pavimento c'è lo stampo di una spada lunga quattro metri.
 ## Al primo colpo di maglio due teste di bestia versano il metallo, che corre lungo i muri e chiude la sala alle spalle di chi è entrato;
-## intanto prendono i forni, si riempie lo stampo e il re si alza. Caduto lui, il metallo si raffredda.
+## intanto prendono i forni, si riempie lo stampo e il re si alza. Da metà della sua vita i forni si aprono ai suoi colpi e la gola trabocca
+## in due spicchi della sala, uno per martellata (`overflow`). Caduto lui, il metallo si raffredda.
 
 const MOULD := preload("res://assets/environment/barrow/barrow_ring_smith_v01.png")
 const SHORE := RADIUS - 1.05           ## dal centro alla riva della gola
@@ -15,10 +16,17 @@ const SPEED := 5.5                     ## m/s della colata
 const FLOW := 0.35                     ## m/s della corrente
 const LAMPS: Array[float] = [154.0, 120.0, 84.0, 48.0, 16.0]       ## gradi da sud: dove il metallo fa luce
 const TOWERS: Array[float] = [135.0, 225.0, 45.0, 315.0]
+const SLICES := 4                      ## spicchi in cui può traboccare: a sud, est, nord e ovest, fra un forno e l'altro
+const SLICE := 62.0                    ## gradi di ognuno: accanto ai forni si passa sempre
+const AHEAD := 0.35                    ## secondi prima del colpo in cui il metallo scavalca l'orlo: all'istante del colpo è già a metà
 
 var _warm: Array[Array] = []           ## [metri dalla bocca, fuoco, forza], dal primo che prende
 var _sparks: Array[Array] = []         ## [bagliore o scintilla in `air`, forza]
 var _hum := AudioStreamPlayer3D.new()
+var _ovens: Array[int] = []            ## il fuoco di ogni forno, nell'ordine di TOWERS
+var _spills: Array[BarrowSpill] = []   ## uno per spicchio, da sud in senso antiorario…
+var _pools: Array[int] = []            ## …la luce che fa…
+var _taken: Array[Telegraph] = [null, null, null, null]        ## …e l'avviso che lo tiene occupato
 
 
 func _wall_name(angle: float) -> String:
@@ -42,6 +50,14 @@ func _furnish_hall() -> void:
 		_spout(side)
 	for i in TOWERS.size():
 		_tower(CENTER + Vector3(sin(deg_to_rad(TOWERS[i])), 0.0, cos(deg_to_rad(TOWERS[i]))) * 4.9, 1.7 + 0.35 * i)
+		_ovens.append(torches.size() - 1)
+	for i in SLICES:
+		var spill := BarrowSpill.of(SHORE, SLICE, i)
+		spill.position = CENTER
+		spill.rotation.y = TAU * i / SLICES
+		add_child(spill)
+		_spills.append(spill)
+		_pools.append(add_heat(CENTER + spill.basis.z * 4.6 + Vector3.UP * 0.4))
 	for side: float in [-1.0, 1.0]:       # i magli del re, incrociati dietro la sua testa
 		add_piece("great_hammer", COFFIN + Vector3(0.78 * side, 0.0, -2.28 - 0.09 * side), 0.0 if side < 0.0 else 180.0)
 		_block(COFFIN + Vector3(0.78 * side, 0.0, -2.3), Vector3(1.15, 1.2, 0.8))
@@ -163,6 +179,55 @@ func _flood(front: float) -> void:
 	while _warm and front > _warm[0][0]:
 		var next: Array = _warm.pop_front()
 		light_flame(next[1], next[2])
+
+
+# --- la gola trabocca ---------------------------------------------------------------------------------------------------------------------
+
+## Una sua martellata (LordKing.aim), che cade fra `lead` secondi: `strike` prende lo spicchio in cui sta il PG o, se lì il metallo c'è già,
+## quello di fronte. I due forni ai lati si aprono, un'onda corre nella gola fin lì e scavalca l'orlo.
+func overflow(strike: EnemyMoves.Strike, prey: Vector3, lead: float) -> void:
+	var to := to_local(prey) - CENTER
+	var i := posmod(roundi(atan2(to.x, to.z) / TAU * SLICES), SLICES)
+	if is_instance_valid(_taken[i]):
+		i = (i + 2) % SLICES
+	strike.origin = to_global(CENTER)
+	strike.dir = _spills[i].global_basis.z
+	_hold_slice.call_deferred(i, strike)               # l'avviso nasce subito dopo
+	for k in TOWERS.size():
+		if absf(angle_difference(deg_to_rad(TOWERS[k]), TAU * i / SLICES)) < TAU / 6.0:
+			_open_oven(_ovens[k])
+	create_tween().tween_method(func(at: float) -> void: melt.set_instance_shader_parameter(&"surge", at), 0.0, _along(absf(wrapf(TAU * i / SLICES, -PI, PI))), lead)
+	BarrowKit.sound(self, BarrowKit.BLAZE, to_global(CENTER + _spills[i].basis.z * SHORE), 1.0, 0.7)
+
+
+## Il metallo sta a terra finché ci sta l'avviso: se il re cade o la mossa non arriva, se ne vanno insieme.
+func _hold_slice(i: int, strike: EnemyMoves.Strike) -> void:
+	var warning := strike.warning
+	if not is_instance_valid(warning):
+		return
+	_taken[i] = warning
+	var seconds := warning._seconds
+	var wait := warning.create_tween()
+	wait.tween_interval(maxf(seconds - AHEAD, 0.0))
+	wait.tween_callback(func() -> void:
+			_spills[i].pour()
+			_warm_to(_pools[i], 1.7, 0.7))
+	warning.tree_exiting.connect(func() -> void:
+			if is_inside_tree():
+				_spills[i].ebb()
+				_warm_to(_pools[i], 0.0, BarrowSpill.BACK))
+
+
+## La fiamma in cima si alza, poi torna com'era.
+func _open_oven(i: int) -> void:
+	var flare := create_tween()
+	flare.tween_method(func(v: float) -> void: air.set_level(flames[i], v), 1.0, 2.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	flare.tween_method(func(v: float) -> void: air.set_level(flames[i], v), 2.0, 1.0, 2.6).set_trans(Tween.TRANS_SINE)
+
+
+## La luce di una lingua, viva: non si cuoce, fra poco non c'è più.
+func _warm_to(i: int, power: float, seconds: float) -> void:
+	create_tween().tween_method(func(v: float) -> void: powers[i] = v, powers[i], power * night, seconds)
 
 
 ## La fucina muore con chi la teneva accesa: resta la brace.

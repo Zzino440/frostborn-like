@@ -7,7 +7,7 @@ extends SceneTree
 ## il Senza Nome la copia) [--z=5.5] (metri dal sarcofago a cui sta il PG).
 ## [--fight=shove,plant,charge,flank,hew,smash,sweep,kill] poi si battono: le mosse in quest'ordine, il PG le schiva; `flank` = lo prende
 ## di lato finché non cambia fase, `kill` = lo abbatte, `fury` = lo porta sotto la soglia, `stand` = la mossa dopo il PG non la
-## schiva, `run` = la evita correndo, `drop` = cade l'altro dei due (Legati). [--skip] = si filma solo lo scontro. [--rel=0,3.4,5.6] = camera che lo segue da lì.
+## schiva, `run` = la evita correndo, `drop` = cade l'altro dei due (Legati), `ram` = il PG si mette dietro un pilastro e si fa caricare. [--skip] = si filma solo lo scontro. [--rel=0,3.4,5.6] = camera che lo segue da lì.
 ## [--foe=raider_chief] = al posto del re, nella sua sala, questo nemico già in piedi.
 ## Con l'audio del gioco: `--write-movie <file>.avi` fra le opzioni di Godot; l'audio del filmato comincia al secondo scritto in `VIA`.
 
@@ -95,11 +95,18 @@ func _run() -> void:
 	if _asked.has("fight"):
 		_duel(player, foe if foe else room.dead.bodies[0] if crypt else room.king)
 	if _asked.has("skip"):
+		RenderingServer.render_loop_enabled = false        # quello che non si filma non si disegna nemmeno: minuti risparmiati senza scheda video
 		while not _on:
 			await process_frame
 	var last: int = only.max() if only else roundi(float(_asked.seconds) * fps)
+	var warm: int = only.min() - roundi(1.6 * fps) if only else 0      # polvere e faville vanno avanti solo coi fotogrammi disegnati
 	print("VIA %.3f" % (Engine.get_frames_drawn() / fps))
+	_first = Engine.get_process_frames()
+	for pillar: Node in get_nodes_in_group(&"pillars"):
+		pillar.fell.connect(func() -> void: print("CADE un pilastro a %.2f s" % _now()))
 	for frame in last + 1:
+		if frame >= warm:
+			RenderingServer.render_loop_enabled = true
 		if DisplayServer.get_name() != "headless" and (only.is_empty() or frame in only):      # senza schermo: solo la prova della scena
 			root.get_texture().get_image().save_jpg("%s/%04d.jpg" % [_asked.out, frame], 0.93)
 		await process_frame
@@ -112,6 +119,7 @@ func _run() -> void:
 
 # --- lo scontro ---------------------------------------------------------------------------------------------------------------------------
 
+var _first := 0                        ## fotogramma da cui parte il filmato
 var _on := false                       ## si battono
 var _over := false                     ## è finita
 var _pg: Node3D
@@ -119,6 +127,12 @@ var _foe: Node3D
 var _middle := Vector3.ZERO            ## il mezzo della sala
 var _stands := false                   ## la prossima non la schiva
 var _runs := false                     ## …la evita correndo
+var _behind: Node3D                    ## il pilastro dietro cui aspetta la carica
+
+
+## Secondi di filmato: le righe che dicono quando succede una cosa servono a scegliere `--at`.
+func _now() -> float:
+	return (Engine.get_process_frames() - _first) / float(_asked.fps)
 
 
 func _duel(player: Node3D, foe: Node3D) -> void:
@@ -140,6 +154,8 @@ func _duel(player: Node3D, foe: Node3D) -> void:
 			_foe.twin.health.damage(1.0e6, _pg.global_position, _pg)
 			for i in 60 * 2:
 				await physics_frame
+		elif beat == "ram":
+			await _ram()
 		elif beat not in ["stand", "run"]:
 			await _dodge(StringName(beat))
 		_stands = beat in ["stand", "run"]
@@ -161,6 +177,24 @@ func _enrage() -> void:
 		await physics_frame
 		if _foe._held <= 0.0 and i > 5:
 			break
+
+
+## Dietro il pilastro in piedi più vicino a lui, e lì aspetta la carica.
+func _ram() -> void:
+	var standing: Array = get_nodes_in_group(&"pillars").filter(func(one: Node) -> bool: return one.stands)
+	standing.sort_custom(func(a: Node3D, b: Node3D) -> bool: return _far(a) < _far(b))
+	_behind = standing[0] if standing else null
+	_stands = true
+	await _dodge(&"charge" if _foe._moves.phase == 1 else &"charges")
+	_behind = null
+	while _foe._held > 0.0:
+		await physics_frame
+
+
+## Un pilastro addosso a lui non gli lascia la corsa.
+func _far(pillar: Node3D) -> float:
+	var away: float = (pillar.global_position - _foe.global_position).length()
+	return away if away > 2.6 else 99.0
 
 
 ## Una mossa sola pronta: gliela fa fare, e si scansa quando sta per arrivare.
@@ -191,6 +225,8 @@ func _dodge(id: StringName, and_go := false) -> void:
 		var both: bool = id in [&"snap", &"yank", &"mow", &"whirl"]
 		if both:                                   # in due: dove c'è posto, poi ci si mettono loro
 			spot = _foe._the_stage() + Vector3(0.0, 0.0, 1.6)
+		if _behind:
+			spot = _behind.global_position + ((_behind.global_position - _foe.global_position) * Vector3(1, 0, 1)).normalized() * 1.5
 		var to := (spot - _pg.global_position) * Vector3(1, 0, 1)
 		_steer(to.normalized() if to.length() > 0.35 else Vector3.ZERO)
 		if to.length() < 0.5 or i > 220:           # parte solo quando il PG è al suo posto: prima lo aspetta fermo
@@ -210,6 +246,7 @@ func _dodge(id: StringName, and_go := false) -> void:
 				_foe._anim.play(_foe.clip_idle, 0.2)
 		await physics_frame
 	_steer(Vector3.ZERO)
+	print("MOSSA %s a %.2f s, il colpo dopo %.2f" % [id, _now(), moves.lead])
 	while moves.current == wanted and (not moves.has_hit() or moves._dash_left > 0.0 or moves._sweep_left > 0.0):
 		if not _stands and moves.blow_left(true) < 0.27:
 			var out: Vector3 = _foe.global_basis.x

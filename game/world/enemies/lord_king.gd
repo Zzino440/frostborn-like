@@ -12,19 +12,24 @@ const BREATH := {Soul.WIND: Color(0.95, 1.0, 1.05, 0.4), Soul.EMBERS: Color(0.3,
 const SPARKS := {Soul.WIND: {size = 0.05, seconds = 0.7, fall = -0.5, drag = 1.6}, Soul.EMBERS: {size = 0.04, seconds = 0.7, fall = -5.0, drag = 0.8},
 		Soul.FROST: {size = 0.065, seconds = 0.6, fall = -5.0, drag = 0.8}}
 const PUSHES := 3.2                    ## m/s con cui scivola ancora quando frena
+const STUNNED := 2.2                   ## secondi a terra dopo aver preso in pieno un pilastro: è il momento per colpirlo
+const BUTTS := 0.5                     ## finita la corsa a mezzo metro da un pilastro, ci sbatte lo stesso
+const SHAKES := 2.4                    ## un suo colpo a terra fa ballare i pilastri fino a tanti metri oltre il segno
 const DIM := 0.1                       ## occhi e crepe mentre si raccoglie, prima della furia…
 const FLARE := 3.0                     ## …quando esplode…
 const FURIOUS := 1.6                   ## …e da lì in poi
 const GRAVEL := preload("res://game/player/footstep_gravel.tres")
 const FIRE := preload("res://game/world/enemies/sounds/fire_burst.tres")
 const ICE := preload("res://game/world/enemies/sounds/ice_crack.tres")
+const PILLAR_ICON := preload("res://assets/ui/icons/ui_rock.tres")
 
 @export var soul := Soul.WIND
-@export var dashes: Dictionary[StringName, Animation] = {}     ## la corsa di chi carica: `run`, `brake`, `crash`
+@export var dashes: Dictionary[StringName, Animation] = {}     ## la corsa di chi carica: `run`, `brake`, `crash`, `stun` (contro un pilastro)
 
 var _eyes: Array[BaseMaterial3D] = []  ## quello che in lui fa luce, su copie sue
 var _lit := 1.0
 var _dust_in := 0.0
+var _rammed: BarrowPillar              ## il pilastro contro cui sta finendo la corsa
 
 
 func _ready() -> void:
@@ -68,13 +73,45 @@ func _shine(much: float) -> void:
 		eye.emission_energy_multiplier = _lit * much
 
 
-# --- la carica ----------------------------------------------------------------------------------------------------------------------------
+# --- la sala combatte con lui -------------------------------------------------------------------------------------------------------------
+
+## Quello che fa fare alla sala lo sa fare solo nella sua (nel tumulo senza fondo può stare in un'altra).
+func can_make(move: EnemyMoveData) -> bool:
+	return super(move) and (move.id != &"flood" or get_parent() is BarrowForgeHall)
+
+
+## Ketill: a ogni martellata la gola trabocca dove dice la sala. Vemund: il pilastro che ha sulla strada trema già mentre punta i piedi,
+## e la striscia a terra arriva fin lì: dietro non passa.
+func aim(move: EnemyMoveData, strike: EnemyMoves.Strike) -> void:
+	super(move, strike)
+	if move.id == &"flood":
+		(get_parent() as BarrowForgeHall).overflow(strike, prey_position(), _moves.lead)
+	if move.shape == EnemyMoveData.Shape.CHARGE:
+		var pillar := BarrowPillar.on_the_way(self, strike.origin, strike.dir, strike.reach, _girth)
+		if pillar:
+			strike.reach = maxf(_flat(pillar.global_position - strike.origin).dot(strike.dir), 1.0)
+			pillar.tremble(_moves.lead)
+
+
+## Un pilastro è tondo: preso non proprio in mezzo ci scivolava attorno. Qui la corsa finisce lì.
+func slide(at_speed: Vector3) -> void:
+	_rammed = BarrowPillar.on_the_way(self, global_position, at_speed.normalized(), at_speed.length() * get_physics_process_delta_time(), _girth)
+	super(at_speed)
+	if _rammed:
+		_moves._dash_left = 0.0
+
 
 ## Finita la corsa: contro un muro ci sbatte la testa, all'aperto pianta mani e piedi e scivola.
 func end_dash() -> void:
 	super()
 	if not health.is_alive():
 		return
+	var pillar := _rammed if _rammed else BarrowPillar.on_the_way(self, global_position, _ahead(), BUTTS, _girth)
+	_rammed = null
+	if pillar:
+		_ram(pillar)
+		return
+	_tell_pillars()
 	var wall := _against_wall()
 	_anim.play(&"dash/crash" if wall else &"dash/brake", 0.06)
 	_anim.queue(clip_idle)
@@ -88,6 +125,29 @@ func end_dash() -> void:
 			spread = Vector3(0.5, 0.7, 0.5), bits = 0.35})
 
 
+## Un pilastro preso di testa: crolla lui, e il re va giù con un ginocchio a terra. Le cariche che restavano non partono (`hold`).
+func _ram(pillar: BarrowPillar) -> void:
+	Progress.first("pillars")              # l'ha visto coi suoi occhi: non serve più dirlo
+	voice(_moves.current.impact_sound)
+	pillar.topple(_ahead())
+	hold(STUNNED)
+	_cooldown = _held                      # la pausa dopo la carica è questa: appena in piedi ricomincia
+	_anim.speed_scale = 1.0
+	_anim.play(&"dash/stun", 0.06)
+	_anim.queue(clip_idle)
+	_open_left = _held
+	HoldMark.put(self, _held, OPEN)
+	_voice.cry(EnemyVoice.ROAR, data.hit_sound, 0.8)
+	shake(1.1)
+	BarrowKit.rattle(self, global_position, 0.0, 6)
+
+
+## La prima carica che gli va a vuoto: una volta sola si dice cosa può fare la sala.
+func _tell_pillars() -> void:
+	if get_tree().get_first_node_in_group(BarrowPillar.GROUP) and Progress.first("pillars"):
+		GameEvents.notice.emit(PILLAR_ICON, "Le colonne ballano", "Quando carica, mettine una fra te e lui")
+
+
 # --- i colpi arrivano ---------------------------------------------------------------------------------------------------------------------
 
 func speed_up_gesture() -> void:
@@ -99,7 +159,7 @@ func speed_up_gesture() -> void:
 			Passing.stir(self, global_position + _ahead() * 1.8, 10, _ahead() * 1.4, 0.7)
 			_sparks(hand, 10, 2.6)
 			shake(0.18)
-		&"slam", &"slams", &"ring":
+		&"slam", &"slams", &"ring", &"flood":
 			_sparks(global_position + _ahead() * move.ahead + Vector3.UP * 0.15, 20, 4.5)
 			if soul == Soul.FROST:         # il ghiaccio non alza polvere da sé (EnemyMoves.impact)
 				pound(global_position, move.reach)
@@ -190,10 +250,15 @@ func _burst_out() -> void:
 	eyes.tween_method(_shine, FLARE, FURIOUS, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
-## Nella sua sala qualcosa cade anche dal soffitto.
+## Nella sua sala qualcosa cade anche dal soffitto; se è uno che carica, i pilastri lì vicino ballano.
 func pound(at: Vector3, reach: float) -> void:
 	super(at, reach)
 	BarrowKit.rattle(self, at, 0.0, 3)
+	if dashes.is_empty():
+		return
+	for pillar: BarrowPillar in get_tree().get_nodes_in_group(BarrowPillar.GROUP):
+		if pillar.global_position.distance_to(at) < reach + SHAKES:
+			pillar.tremble(0.7)
 
 
 func _sparks(at: Vector3, many: int, at_speed: float) -> void:

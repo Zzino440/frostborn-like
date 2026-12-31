@@ -1,7 +1,7 @@
 class_name BarrowHall
 extends BarrowRoom
-## La sala del re (docs/dungeon.md → «La sala del re»): rotonda, quattro pilastri dietro cui ripararsi, otto bracieri spenti e un
-## sarcofago in fondo. Chi arriva in mezzo la accende: i bracieri prendono uno dopo l'altro, il coperchio cade, il re si alza.
+## La sala del re (docs/dungeon.md → «La sala del re»): rotonda, quattro pilastri dietro cui ripararsi (e che cadono: BarrowPillar), otto
+## bracieri spenti e un sarcofago in fondo. Chi arriva in mezzo la accende: i bracieri prendono uno dopo l'altro, il coperchio cade, il re si alza.
 ## Caduto lui, dal pavimento sale il suo baule, si illumina la pietra del canto e il muro in fondo lascia passare la luce di fuori.
 
 signal king_rose(king: Node3D)
@@ -163,6 +163,28 @@ func _furnish_hall() -> void:
 		add_piece("statue", c, rad_to_deg(angle) + 180.0)
 		_block(c, Vector3(1.2, 2.8, 1.2))
 	_tomb(BarrowKit.CIRCLE)
+
+
+## I suoi pilastri non si cuciono con la sala: possono cadere (BarrowPillar), e allora la luce passa dov'erano.
+func add_pillar(where: Vector3) -> void:
+	var piece := BarrowKit.look.pillars[_rng.randi_range(0, BarrowKit.look.pillars.size() - 1)]
+	var pillar := BarrowPillar.of(piece, 0.0 if piece == &"pillar_stone" else _rng.randf_range(0.0, 360.0))
+	pillar.position = where
+	add_child(pillar)
+	if piece == &"pillar_stone":           # la fascia scolpita se ne va con lui
+		var band := BarrowKit.carving(BarrowKit.BAND, Vector2(0.62, 0.155))
+		band.set_instance_shader_parameter(&"stays", 1.0)
+		band.position = Vector3(0.0, 1.78, 0.34)
+		pillar.add_child(band)
+		pillar.fell.connect(band.queue_free)
+	shades.append(Vector4(where.x, where.z, BarrowPillar.RADIUS, 1.0))
+	pillar.fell.connect(_on_pillar_fell.bind(shades.size() - 1))
+
+
+## `i` = il suo posto in `shades`: il moncone ha ancora il suo buio al piede, ma la luce gli passa sopra.
+func _on_pillar_fell(i: int) -> void:
+	shades[i].w = 0.0
+	opened_up.emit()
 
 
 ## Il sarcofago col suo coperchio e il cerchio scolpito in mezzo alla sala.
