@@ -76,13 +76,9 @@ func _open(i: int) -> void:
 func _on_fell() -> void:
 	fell.emit()
 	await _wait(1.4)
-	var lamp := BarrowKit.lamp(6.0)        # quelle che seguono il PG non arrivano fin lì
-	add_child(lamp)
 	var where := Vector3(0.0, 0.0, _coffins[0].position.z + 2.4)
-	lamp.position = where + Vector3(0.0, 2.6, 1.0)
-	create_tween().tween_property(lamp, ^"light_energy", 2.0, 1.5)
-	var chest := CHEST.instantiate()
-	BarrowKit.dress_chest(chest)
+	_shine(where + Vector3(0.0, 2.6, 1.0))
+	var chest := BarrowContainer.new(&"grave")
 	_raise(chest, where, 0.0)
 	chest.fill(loot, worn)
 	await _wait(1.0)

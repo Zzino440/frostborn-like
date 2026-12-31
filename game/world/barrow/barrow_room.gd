@@ -6,7 +6,7 @@ extends Node3D
 ##   #  roccia piena          E  ingresso (sud)       X  uscita (nord)          .  pavimento        spazio  vuoto
 ##   T  muro con la torcia    S  loculi coi morti     N  nicchia con un draugr che dorme   n  nicchia vuota   F  fregio
 ##   K  lastra con un segno   V  muso che sputa dardi H  muro crepato           P  pilastro  p  spezzato       l  mozzato
-##   B  braciere              D  sarcofago chiuso     C  contenitore            u  urne      o  macerie        t  stele
+##   B  braciere              D  sarcofago            C  contenitore (`keeps`)  u  urne      o  macerie        t  stele
 ##   g  guardiano  a  arciere  w  chi porta l'ascia   v  sfiato del fuoco       d  lastra a scatto  A  ascia a pendolo
 ##   1 2 3  pilastri da girare  *  stanza nascosta dietro H, col baule in $ e un braciere in b (coperta finché non si sfonda)
 ##   G  porta di una cameretta (muro est o ovest), + il suo pavimento, & il suo centro: coperta finché non la si apre, e non c'è a ogni
@@ -15,7 +15,7 @@ extends Node3D
 ##   Y  porta di un'ala (muro nord)   J  passaggio a sud da cui un'ala ritorna   f  braciere spento   (la sala di mezzo: BarrowCross)
 ##   4 5  il posto di una scena (BarrowTale): la prima voce di `tales`, la seconda. Più caselle con lo stesso numero = quanto spazio prende
 ##   OO bocca della fornace (muro nord, due caselle)   ~  canale col metallo fuso: non ci si cammina   -  ponte di pietra   =  ponte di grate, con le
-##      vampate   m  letto degli stampi   i  incudine   c  baule con roba tolta da quello del re   (la fonderia: BarrowForge)
+##      vampate   m  letto degli stampi   i  incudine   c  forziere con roba tolta da quello del re   (la fonderia: BarrowForge)
 ## Una riga vuota di roccia attorno la mette `build` da sé. I muri non seguono la griglia: ogni spigolo fra pavimento e roccia si sposta un
 ## po' (`_bend`), e con lui muri, collisioni, luce e quello che ci sta appeso (`wall_at`).
 
@@ -67,13 +67,13 @@ const WICKS: Dictionary[StringName, Array] = {
 	&"offering_table": [Vector4(-0.95, 1.028, -0.24, 0.1), Vector4(0.95, 0.968, -0.22, 0.09), Vector4(0.86, 1.068, -0.28, 0.1)],
 	&"feast_table": [Vector4(-0.02, 0.879, 0.21, 0.09), Vector4(0.72, 0.908, -0.02, 0.09)],
 }
-const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const FIXED := "EXYJGHqO*$b+&~-="       ## accanto a porte, stanze chiuse e canale i muri restano sulla griglia
 const PATCH := Vector2(20.0, 12.0)     ## metri di un riquadro della sala di mezzo, da ovest a est e da nord a sud (`_put`)
 const CARPET := 7                      ## caselle per lato del tappeto di terra e lastre (tools/blender/barrow_kit/bedrock.py)
 const LOOSE := ["statue", "standing_stone", "carved_post", "weapon_rack", "great_hammer", "king_tusk", "chain_lamp", "chain_hook", "ladle"]     ## alti e staccati dai muri: restano interi come i pilastri (dietro c'è la sagoma del PG)
 const PROUD := 0.2                     ## quanto sporge un muro di pietra grezza (m)
 const GHOSTS: Array[String] = ["ground_", "floor_", "roots_", "banner", "cobweb", "grate", "chain", "torch", "litter_"]     ## non fermano la luce: la fanno passare, o stanno contro il muro
+const RISING := 1.5                    ## secondi in cui qualcosa sale dal pavimento (`_raise`)
 const HOOD := 3.25                     ## altezza della roccia che copre una stanza nascosta: appena sopra i suoi muri
 
 @export_multiline var plan := ""
@@ -82,6 +82,7 @@ const HOOD := 3.25                     ## altezza della roccia che copre una sta
 @export var way_in := false            ## prima stanza: l'ingresso è la scala che scende da fuori
 @export var ring_door := false         ## l'uscita è la porta ad anelli: niente portale
 @export var way_up := false            ## ultima stanza di una cripta: oltre l'uscita la scala risale alla luce
+@export var keeps := &"altar"         ## C: in che cosa sta il bottino (BarrowContainer.SHAPES)
 @export var tales: Array[String] = []  ## le scene dei posti 4, 5…: una fra quelle divise da `|` (BarrowTale.TALES; `*` = il re di questo tumulo)
 
 var cells: Dictionary[Vector2i, String] = {}
@@ -843,7 +844,16 @@ func _raise(node: Node3D, where: Vector3, turn: float) -> void:
 	node.rotation_degrees.y = turn
 	BarrowKit.dust(to_global(where) + Vector3.UP * 0.1, Vector3(0.6, 0.05, 0.5), 20)
 	BarrowKit.works(self, BarrowKit.SLIDE, to_global(where), 1.0, 0.92)
-	create_tween().tween_property(node, ^"position:y", 0.0, 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	create_tween().tween_property(node, ^"position:y", 0.0, RISING).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Una luce su quello che sale: per la pietra e per chi ci cammina, che quella dietro al PG non arriva fin lì.
+func _shine(where: Vector3, power := 2.2) -> void:
+	var lamp := BarrowKit.lamp(6.5)
+	add_child(lamp)
+	lamp.position = where
+	create_tween().tween_property(lamp, ^"light_energy", power, RISING)
+	light_flame(add_heat(where), power)
 
 
 func _wait(seconds: float) -> Signal:
@@ -1248,6 +1258,9 @@ func _close_side(cell: Vector2i, way: Vector2i) -> void:
 	side.name = "Side"
 	side.room = self
 	side.heart = at(spot("&")[0])
+	var all := spot("+") + spot("&")
+	for inside: Vector2i in all:
+		side.middle += at(inside) / all.size()
 	add_child(side)
 	var where := at(cell) + Vector3(way.x, 0.0, way.y)
 	var turn := 90.0 if way == WEST else -90.0
@@ -1389,12 +1402,12 @@ func light_up_from(point: Vector3, seconds: float) -> void:
 					BarrowKit.sound(get_parent(), BarrowKit.IGNITE, point, -6.0 - 3.0 * n, 0.9 + 0.12 * n))
 
 
-## Corpi, bauli, fili di luce sotto le porte e quello che sta nel gruppo «unlit» non passano dallo shader della pietra: nel buio
+## Corpi, fili di luce sotto le porte e quello che sta nel gruppo «unlit» non passano dallo shader della pietra: nel buio
 ## pieno galleggerebbero.
 func _hide_unlit() -> void:
 	for node in get_children():
 		var shown := (node.gleaming() if node is BarrowDoor else node) as Node3D
-		if is_instance_valid(shown) and shown.visible and (node is BarrowDoor or node is CharacterBody3D or node.has_method(&"open_lid") or node.is_in_group(&"unlit")):
+		if is_instance_valid(shown) and shown.visible and (node is BarrowDoor or node is CharacterBody3D or node.is_in_group(&"unlit")):
 			shown.visible = false
 			_unlit.append(shown)
 
@@ -1547,10 +1560,8 @@ func _furnish(cell: Vector2i) -> void:
 			add_post(c, 0.5, 1.4)
 		"B":
 			add_brazier(c, 2.5)
-		"D":
-			add_piece("sarcophagus", c)
-			add_piece("lid", c + Vector3(0.0, 0.85, 0.0), _rng.randf_range(-4.0, 4.0))
-			_block(c, Vector3(1.4, 1.6, 2.6))
+		"D":                               # lo mette `Barrow._fill`: si apre
+			_rng.randf()
 		"v":
 			add_piece("vent", c)
 			add_piece("vent_coals", c, 90.0 * posmod(cell.x * 7 + cell.y * 3, 4))

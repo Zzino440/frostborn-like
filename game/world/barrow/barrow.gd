@@ -9,8 +9,8 @@ extends GameMap
 signal plan_changed                    ## una stanza nuova vista: la minimappa la aggiunge
 
 const ENTRANCE := preload("res://game/world/barrow/rooms/room_entrance.tscn")
-const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const GATE_ICON := preload("res://assets/ui/icons/ui_gate.tres")
+const KEY_ICON := preload("res://assets/ui/icons/ui_key.tres")
 const PLASH := preload("res://game/world/barrow/sounds/puddle_step_sound.tres")
 const BANDAGE := preload("res://data/items/consumables/con_bandage_base.tres")
 const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
@@ -38,6 +38,12 @@ const SIDE_SHARE := 0.34               ## quota di una pila del baule del re che
 const REVEAL := 2.2                    ## secondi in cui si accendono i fuochi della stanza nuova
 const CHASERS := 2                     ## morti che dormono lungo un corridoio, al più: la porta in fondo non aspetta che cadano, e vengono dietro
 const CHASE_HEARS := 3.7               ## metri a cui sentono chi corre: anche in mezzo al corridoio
+const NOISE := 9.5                     ## metri a cui si sentono una lastra che cade e una giara che va in pezzi…
+const ROUSED := 2                      ## …e quanti morti sveglia, i più vicini
+const HIDDEN: Array[StringName] = [&"fallen", &"grave"]      ## dietro un muro crepato: chi ci è morto, o quello che ci avevano nascosto
+const LONELY: Array[StringName] = [&"tomb", &"tomb", &"fallen", &"jar"]        ## in una cameretta senza nessuno
+const CROWDED: Array[StringName] = [&"fallen", &"jar"]
+const NOOKS: Dictionary[StringName, Vector2] = {&"tomb": Vector2.ZERO, &"fallen": Vector2(0.5, 1.2), &"jar": Vector2(0.9, 0.8), &"coffer": Vector2(0.3, 0.9)}      ## metri dal centro della cameretta: via dalla porta, verso nord
 
 
 ## Un'ala della sala di mezzo. Chi le ha giurato aspetta in una nicchia accanto alla porta del re, e si alza quando il PG torna col suo segno.
@@ -470,6 +476,7 @@ func _build_end(holder: Node3D, at: Vector3) -> void:
 		return
 	hall = BarrowKit.look.hall.new() if BarrowKit.look.hall else BarrowHall.new()
 	hall.coffin_size = (depths.king() if depths else data).king_coffin
+	hall.chest = (depths.king() if depths else data).chest
 	holder.add_child(hall)
 	hall.position = at
 	hall.build(_rng.randi())
@@ -504,19 +511,25 @@ func _fill(i: int) -> void:
 		_enemy(room, data.guards[_rng.randi_range(0, data.guards.size() - 1)], room.at(cell))
 	for cell: Vector2i in room.spot("a"):
 		_enemy(room, data.archer, room.at(cell))
+	var chief: Node3D
 	for cell: Vector2i in room.spot("w"):
-		var chief := _enemy(room, data.champion, room.at(cell))
+		chief = _enemy(room, data.champion, room.at(cell))
 		if chief:                              # ferito, chiama chi dorme nelle nicchie
 			Health.of(chief).damaged.connect(func(_amount: float, _from: Vector3) -> void: _call_room(room), CONNECT_ONE_SHOT)
 	for cell: Vector2i in room.spot("C"):
-		var chest := _chest(room, room.at(cell))
-		LootContainer.of(chest).changed.connect(_call_room.bind(room), CONNECT_ONE_SHOT)        # aprirlo sveglia chi lo custodisce
+		var kept := _box(room, room.keeps, room.at(cell), _room_loot())
+		LootContainer.of(kept).changed.connect(_call_room.bind(room), CONNECT_ONE_SHOT)        # aprirlo sveglia chi lo custodisce
 	for cell: Vector2i in room.spot("c"):
-		_leftover = _set_aside(room)
-		if not _leftover.is_empty():
-			_chest(room, room.at(cell))
+		var taken := _set_aside(room)
+		if not taken.is_empty():
+			_box(room, &"coffer", room.at(cell), taken)
+	for cell: Vector2i in room.spot("D"):      # in più dei bauli di sempre: roba tolta da quello in fondo, e niente Fama
+		_box(room, &"tomb", room.at(cell), {} if depths else _set_aside(room, true)).announced = false
+	if chief:
+		_entrust(chief, room)
 	for cell: Vector2i in room.spot("$"):
-		var hidden := _chest(room, room.at(cell))
+		var shape := HIDDEN[hash([seed_value, cell]) % HIDDEN.size()]
+		var hidden := _box(room, shape, room.at(cell) + Vector3(0.0, 0.0, -0.5 if shape == &"fallen" else -0.2), _room_loot())
 		hidden.visible = false                 # nemmeno sulla minimappa, né da toccare attraverso il muro
 		hidden.remove_from_group(LootContainer.GROUP)
 		room.secret.found.connect(func() -> void:
@@ -574,13 +587,24 @@ func _plan_side(side: BarrowSide, graves: Array) -> void:
 					side.heart + Vector3(1.1 * (i - (many - 1) * 0.5), 0.0, -0.5 + 0.6 * i), side)
 			side.foes.append(foe)
 	if side.has_bounty():
-		_chest(side.room, side.heart + Vector3(0.0, 0.0, -0.8 if not side.has_foes() else 0.6), side)
+		var shape := _side_shape(side)
+		_box(side.room, shape, side.nook(NOOKS[shape]), side.bounty, side)
 	side.found.connect(plan_changed.emit)
 	side.close_up(_rng, data.place)
 
 
-## Un terzo di una pila di materiali e un po' d'argento, tolti dal baule di chi sta in fondo.
-func _set_aside(room: BarrowRoom) -> Dictionary:
+## In che cosa sta il bottino di una cameretta: un forziere se nella stanza c'è chi ne porta la chiave; dove aspettano i morti, qualcosa che ci
+## stia con loro. Non pesca da `_rng`: cambierebbe il resto della discesa.
+func _side_shape(side: BarrowSide) -> StringName:
+	if data.champion and not side.room.spot("w").is_empty():
+		return &"coffer"
+	var shapes := CROWDED if side.has_foes() else LONELY
+	return shapes[hash([seed_value, side.room.name]) % shapes.size()]
+
+
+## Un terzo di una pila di materiali e un po' d'argento, tolti dal baule di chi sta in fondo. `sparing` (il sarcofago, che trovano tutti):
+## mai l'ultimo pezzo di una cosa, e senza pescare da `_rng`, così la discesa non cambia per colpa sua.
+func _set_aside(room: BarrowRoom, sparing := false) -> Dictionary:
 	var out := {}
 	if depths and not depths.is_king_floor():
 		if room.spot("C").is_empty() and room.spot("$").is_empty():
@@ -589,10 +613,12 @@ func _set_aside(room: BarrowRoom) -> Dictionary:
 		_leftover = {BANDAGE: out[BANDAGE]}
 		out.erase(BANDAGE)
 		return out
-	var kinds := data.king_loot.keys().filter(func(item: ItemData) -> bool: return _aside.get(item, 0) < data.king_loot[item])
+	var share := func(item: ItemData) -> int: return maxi(roundi(data.king_loot[item] * SIDE_SHARE), 1)
+	var kinds := data.king_loot.keys().filter(func(item: ItemData) -> bool:
+			return _aside.get(item, 0) + (share.call(item) if sparing else 0) < data.king_loot[item])
 	if not kinds.is_empty():
-		var item: ItemData = kinds[_rng.randi_range(0, kinds.size() - 1)]
-		out[item] = maxi(roundi(data.king_loot[item] * SIDE_SHARE), 1)
+		var item: ItemData = kinds[hash([seed_value, room.name]) % kinds.size() if sparing else _rng.randi_range(0, kinds.size() - 1)]
+		out[item] = share.call(item)
 	var silver := roundi(data.silver.x * 0.2)
 	if silver > 0:
 		out[SILVER] = silver
@@ -796,27 +822,58 @@ func _asleep(room: BarrowRoom) -> int:
 		return is_instance_valid(e) and e.has_node(^"Sleeper") and not e.get_node(^"Sleeper").awake).size()
 
 
-func _chest(room: BarrowRoom, where: Vector3, inside: BarrowSide = null) -> Node3D:
-	var chest: Node3D = CHEST.instantiate()
-	var parent: Node3D = inside if inside else room
-	parent.add_child(chest)
-	BarrowKit.dress_chest(chest)
-	chest.position = where
-	chest.fill(inside.bounty if inside else _leftover if _leftover else _chest_loot())
-	if not inside:
-		_leftover = {}
+## Qualcosa da aprire (`shape`: BarrowContainer.SHAPES), col suo lume accanto. `side` = sta nella cameretta. Con niente dentro resta chiuso, e
+## non si tocca.
+func _box(room: BarrowRoom, shape: StringName, where: Vector3, loot: Dictionary, side: BarrowSide = null) -> BarrowContainer:
+	var box := BarrowContainer.new(shape)
+	var parent: Node3D = side if side else room
+	parent.add_child(box)
+	box.position = where
+	box.rotation_degrees.y = hash(where.snappedf(0.1)) % 15 - 7
+	box.settle(room)
+	if not loot.is_empty():
+		box.fill(loot)
+	box.loud.connect(_call_near.bind(room, box))
+	if not box.how.has("lamp"):
+		return box
 	var lamp := BarrowKit.piece("lamp_clay")      # un lume accanto: il bottino si vede da lontano
 	lamp.layers = 2
 	parent.add_child(lamp)
-	lamp.position = where + Vector3(0.95, 0.0, 0.1)
+	lamp.position = where + box.how.lamp
 	lamp.scale = Vector3.ONE * 1.25
 	var flame := lamp.position + Vector3(0.0, 0.1, 0.117)
-	if inside:
-		inside.add_fire(flame, 1.3, Vector2(0.16, 0.24))
+	if side:
+		side.add_fire(flame, 1.3, Vector2(0.16, 0.24))
 	else:
 		room.add_torch(flame, 1.3, Vector2(0.16, 0.24))
-	room.torches[-1] = where + Vector3(0.95, 0.637, 0.14)      # la luce resta quella: più alta della fiammella
-	return chest
+	room.torches[-1] = lamp.position + Vector3(0.0, 0.637, 0.04)      # la luce resta quella: più alta della fiammella
+	return box
+
+
+## Il bottino di una stanza, o quello che ne resta quando la sua cameretta se n'è preso una parte.
+func _room_loot() -> Dictionary:
+	var out := _leftover if _leftover else _chest_loot()
+	_leftover = {}
+	return out
+
+
+## Il capo della stanza ha alla cintura la chiave dei suoi forzieri: caduto lui si aprono.
+func _entrust(chief: Node3D, room: BarrowRoom) -> void:
+	var boxes := room.find_children("*", "BarrowContainer", true, false).filter(func(box: BarrowContainer) -> bool: return box.shape == &"coffer")
+	if boxes.is_empty():
+		return
+	for box: BarrowContainer in boxes:
+		box.lock("La chiave ce l'ha alla cintura chi comanda in questa stanza.")
+	var key := BarrowContainer.hang_key(chief)
+	Health.of(chief).died.connect(func() -> void:
+			if is_instance_valid(key):
+				key.queue_free()
+			for box: Variant in boxes:
+				if is_instance_valid(box):
+					box.unlock()
+			GameEvents.notice.emit(KEY_ICON, "La chiave del forziere", "L'aveva alla cintura.")
+			if _player:
+				_player.target_changed.emit(_player.target), CONNECT_ONE_SHOT)      # accanto al forziere il pulsante non è più un lucchetto
 
 
 func _chest_loot() -> Dictionary:
@@ -1137,6 +1194,14 @@ func _greet() -> void:
 func _call_room(room: BarrowRoom) -> void:
 	_call_all(room.enemies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.has_node(^"Sleeper")) \
 			.map(func(e: Node3D) -> Node: return e.get_node(^"Sleeper")))
+
+
+## Un sarcofago che si apre, una giara in pezzi: chi dorme più vicino l'ha sentito.
+func _call_near(room: BarrowRoom, from: Node3D) -> void:
+	var away := func(e: Node3D) -> float: return BarrowTrap.flat(e.global_position, from.global_position)
+	var near := room.enemies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.has_node(^"Sleeper") and away.call(e) < NOISE)
+	near.sort_custom(func(a: Node3D, b: Node3D) -> bool: return away.call(a) < away.call(b))
+	_call_all(near.slice(0, ROUSED).map(func(e: Node3D) -> Node: return e.get_node(^"Sleeper")))
 
 
 ## Uno dopo l'altro.

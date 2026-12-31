@@ -107,6 +107,7 @@ archer = ExtResource("13")
 champion = ExtResource("14")
 dwellers = 0.8
 strength = 1.25
+chest = &"smith"
 silver = Vector2i(6, 8)
 king_loot = Dictionary[ExtResource("2"), int]({
 ExtResource("18"): 6,

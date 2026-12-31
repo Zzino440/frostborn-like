@@ -20,6 +20,7 @@ const GLOOM := 0.3                     ## quanto si vede la roccia attorno finch
 
 var king: Node3D
 var loot := {}                         ## oggetto → quantità del baule del re
+var chest := &"grave"                  ## in che cosa sta (BarrowContainer.SHAPES)
 var song: GaldrData
 
 var coffin_size := Vector3.ONE         ## prima di `build`: quella di chi ci dorme (`BarrowData.king_coffin`)
@@ -245,17 +246,13 @@ func _on_king_died() -> void:
 	_open_back()
 
 
-## Il baule sale dal pavimento a sinistra del sarcofago, la pietra del canto a destra: fra i pilastri, dove si vedono subito.
-## Hanno una luce loro: quelle che seguono il PG non ci arrivano.
+## Il corredo sale dal pavimento a sinistra del sarcofago, la pietra del canto a destra: fra i pilastri, dove si vedono subito.
 func _reward() -> void:
-	var lamp := BarrowKit.lamp(6.5)
-	add_child(lamp)
-	lamp.position = COFFIN + Vector3(0.0, 2.6, 3.2)
-	create_tween().tween_property(lamp, ^"light_energy", 2.2, 1.5)
-	var chest := CHEST.instantiate()
-	BarrowKit.dress_chest(chest)
-	_raise(chest, COFFIN + Vector3(-2.2, 0.0, 1.3), 18.0)
-	chest.fill(loot)
+	_shine(COFFIN + Vector3(0.0, 2.6, 3.2))
+	var box := BarrowContainer.new(chest)
+	_raise(box, COFFIN + Vector3(-2.2, 0.0, 1.3), 18.0)
+	box.fill(loot)
+	get_tree().create_timer(RISING, false).timeout.connect(box.settle.bind(self, false))
 	if song:
 		var stone := SONG_STONE.instantiate()
 		stone.galdr = song

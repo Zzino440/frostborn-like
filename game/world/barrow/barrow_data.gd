@@ -70,5 +70,6 @@ enum Vein { MELT, ICE, ROOT, STEPS }           ## metallo fuso, ghiaccio, radici
 @export var king_loot: Dictionary[ItemData, int] = {}    ## materiali del gradino dopo, sempre nel baule del re
 @export var side_loot: Dictionary[ItemData, int] = {}    ## quello che si trova nei bauli delle stanze (uno per volta)
 @export var side_silver := Vector2i(1, 3)      ## e l'argento che ci sta accanto (minimo, massimo)
+@export var chest := &"grave"                  ## in che cosa sta il corredo del re (BarrowContainer.SHAPES)
 @export var uniques: Array[ItemData] = []      ## i pezzi di questo re: uno garantito entro cinque discese, prima coi bracieri accesi (`BarrowLog.unique_due`)
 @export var trophy: ItemData                   ## la sua pietra da mettere in casa: solo la prima volta che cade

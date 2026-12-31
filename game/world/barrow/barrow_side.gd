@@ -26,7 +26,8 @@ const CLUES: Dictionary[StringName, String] = {
 var kind := Kind.BONES
 var door := BarrowDoor.new()
 var room: BarrowRoom
-var heart := Vector3.ZERO              ## centro della cameretta (stanza)
+var heart := Vector3.ZERO              ## la casella `&` (stanza)
+var middle := Vector3.ZERO             ## il centro di tutte le sue caselle (stanza)
 var cover: MeshInstance3D              ## tetto nero finché è chiusa
 var foes: Array[Node3D] = []
 var bounty := {}                       ## oggetto → quantità del suo baule (tolti dagli altri bauli: `Barrow._set_aside`)
@@ -48,6 +49,11 @@ static func draw_kind(rng: RandomNumberGenerator) -> Kind:
 		if roll <= 0:
 			return k
 	return Kind.BONES
+
+
+## Un posto nella cameretta: `from` = metri dal centro, via dalla porta e verso nord.
+func nook(from: Vector2) -> Vector3:
+	return middle + Vector3(signf(middle.x - door.position.x) * from.x, 0.0, -from.y)
 
 
 func has_foes() -> bool:

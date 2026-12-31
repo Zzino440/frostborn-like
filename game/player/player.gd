@@ -31,6 +31,7 @@ const STATION_USE: ActionData = preload("res://data/actions/action_station_use.t
 const DOOR_PUSH: ActionData = preload("res://data/actions/action_door_push.tres")   ## porte: le mani sul legno, finché non cede (Interactable.DOOR_WORK)
 const WORK_HIGH: ActionData = preload("res://data/actions/action_work_high.tres")   ## bauli chiusi: in piedi, mani sul fermo
 const WORK_LOW: ActionData = preload("res://data/actions/action_work_low.tres")   ## sacchi: in ginocchio
+const LOCKED: Texture2D = preload("res://assets/ui/icons/ui_lock.tres")
 const HANDS_ON := 0.4        ## secondi in cui chi tocca il pulsante camminando può ancora tenere il joystick (_work_on)
 const STATION_GAP := 0.3     ## dal bordo della stazione al PG quando la apre: le mani (0,4–0,6 m avanti) arrivano sul piano
 const TARGET_SWITCH_GAP := 0.5         ## metri: di quanto un altro nemico (o nodo risorsa) dev'essere più vicino per prendere il bersaglio
@@ -1465,6 +1466,13 @@ func _ready_weapon(fading: bool) -> void:
 ## ancora chiuso, un sacco o una porta prima vogliono un po' di lavoro (`_work_on`).
 ## Da lì, su un cadavere, un baule o una porta, il joystick lascia il gesto; una stazione lo finisce.
 func _open_container(loot: LootContainer) -> void:
+	if loot.locked:
+		_chosen_container = null
+		gathering = false
+		_gather_pressed = false
+		loot.refused.emit()
+		GameEvents.notice.emit(LOCKED, "Chiuso a chiave", loot.locked)
+		return
 	var work := loot.work_left()
 	var direct := loot is Interactable and (loot as Interactable).direct   # sgabello, scala: niente gesto, il movimento lo fa chi risponde
 	if direct and work <= 0.0:
@@ -1486,7 +1494,7 @@ func _open_container(loot: LootContainer) -> void:
 	var station := loot.get_parent() is CraftingStation and not (loot.get_parent() as CraftingStation).kneel
 	var pickup := STATION_USE if station else (PICKUP_LEFT if held else PICKUP_RIGHT)
 	if work > 0.0:
-		pickup = DOOR_PUSH if loot is Interactable else (WORK_LOW if loot.low else WORK_HIGH)
+		pickup = loot.gesture if loot.gesture else DOOR_PUSH if loot is Interactable else (WORK_LOW if loot.low else WORK_HIGH)
 	if direct:
 		_chosen_container = null
 		if await _work_on(loot, work, null):
@@ -1526,6 +1534,7 @@ func _open_container(loot: LootContainer) -> void:
 func _work_on(loot: LootContainer, seconds: float, gesture: ActionData) -> bool:
 	_struck = false
 	work_started.emit(loot, seconds)
+	loot.strained.emit(seconds)
 	var loops := gesture != null and gesture.chain_at > 0.0   # senza, la clip va avanti da sola (porta)
 	var spent := 0.0
 	var clip := 0.0

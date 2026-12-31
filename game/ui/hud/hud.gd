@@ -16,6 +16,7 @@ extends CanvasLayer
 ## Minimappa in alto a destra (game/ui/minimap/), Impostazioni alla sua sinistra, Costruisci sotto.
 
 const HAND_ICON := preload("res://assets/ui/icons/ui_take.tres")  ## raccolta a mano (rami, sassi)
+const LOCK_ICON := preload("res://assets/ui/icons/ui_lock.tres")  ## contenitore di cui non si ha la chiave
 const BLUR_SIZE := Vector2i(200, 90)       ## il mondo sfocato dietro i pannelli: piccolo, tanto è sfocato
 const READY_PAUSE := 10000                ## ms: una stazione che finisce di nuovo entro questi non dà un altro avviso
 const PANEL_KEYS := {KEY_K: &"HeroPanel", KEY_J: &"SagaPanel"}   ## M (Magazzino, solo da casa) la tiene storehouse_button.gd
@@ -483,6 +484,7 @@ func _refresh() -> void:
 		var item: ItemData = tool if tool else weak
 		var use := _player.container as Interactable
 		%GatherVerb.text = use.verb if use and by_hand else ""
-		_gather.icon = use.icon if use and use.icon and (_player.target == null or _player.target.tool == null) else HAND_ICON if by_hand else (item.icon if item.icon else _player.target.tool.icon)   # oggetto senza icona ancora: quella della famiglia
+		var hand: Texture2D = LOCK_ICON if _player.container and _player.container.locked else HAND_ICON
+		_gather.icon = use.icon if use and use.icon and (_player.target == null or _player.target.tool == null) else hand if by_hand else (item.icon if item.icon else _player.target.tool.icon)   # oggetto senza icona ancora: quella della famiglia
 	if not _gather.visible:
 		_player.gathering = false  # il bersaglio è sparito sotto il dito: button_up potrebbe non arrivare
