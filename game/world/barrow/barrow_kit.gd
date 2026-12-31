@@ -4,7 +4,7 @@ class_name BarrowKit
 
 ## Il kit, poi i pezzi che hanno un modello loro: a pari nome vale l'ultimo.
 const MODELS: Array[PackedScene] = [
-	preload("res://assets/environment/barrow/barrow_kit_model_v04.glb"),
+	preload("res://assets/environment/barrow/barrow_kit_model_v05.glb"),
 	preload("res://assets/environment/barrow/barrow_torch_base_model_v01.glb"),
 	preload("res://assets/environment/barrow/barrow_statue_base_model_v01.glb"),
 	preload("res://assets/environment/barrow/barrow_smith_kit_model_v01.glb"),       ## la fonderia, e le scorie rifatte

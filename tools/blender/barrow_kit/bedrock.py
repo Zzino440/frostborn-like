@@ -159,7 +159,11 @@ def scree(p, count, x=0.95, deep=0.42, size=(0.16, 0.5)):
     for _ in range(count):
         s = rng.uniform(*size)
         d = rng.uniform(0.0, deep) * (1.0 - 0.45 * s / size[1])
-        p.crag((rng.uniform(-x, x), -d, s * 0.2), (s * rng.uniform(1.0, 1.5), s, s * rng.uniform(0.7, 1.0)), rot=rng.uniform(0, 3), cuts=1, planes=6, keep=SEEN, earth=rng.choice((0, 0, 0.3)))
+        at, way = (rng.uniform(-x, x), -d, s * 0.2), (s * rng.uniform(1.0, 1.5), s, s * rng.uniform(0.7, 1.0))
+        if s < 0.24:
+            p.rock(at, way, cuts=0, rough=0.15, rot=rng.uniform(0, 3), keep=SEEN, earth=rng.choice((0, 0, 0.3)))
+        else:
+            p.chunk(at, way, planes=7, rot=rng.uniform(0, 3), lean=(rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2)), keep=SEEN, ground=-0.04, earth=rng.choice((0, 0, 0.3)))
 
 
 def backing(p, light=0.55):
@@ -175,13 +179,13 @@ def verges():
         while x < 0.9:
             w = rng.uniform(0.28, 0.9)
             h = min(w * rng.uniform(0.4, 0.7), 0.42)
-            p.crag((x + w / 2, 0.2 + rng.uniform(-0.1, 0.08), h * 0.26), (w * 1.12, rng.uniform(0.44, 0.7), h), rot=rng.uniform(-0.35, 0.35), lean=(rng.uniform(-0.1, 0.1), rng.uniform(-0.12, 0.12)),
-                   cuts=2 if w > 0.6 else 1, planes=9, keep=(UP, FRONT, BACK), light=0.95, earth=rng.choice((0, 0, 0.3)))
+            p.chunk((x + w / 2, 0.2 + rng.uniform(-0.1, 0.08), h * 0.26), (w * 1.12, rng.uniform(0.44, 0.7), h), rot=rng.uniform(-0.35, 0.35), lean=(rng.uniform(-0.1, 0.1), rng.uniform(-0.12, 0.12)),
+                    planes=9 if w > 0.6 else 7, light=0.95, earth=rng.choice((0, 0, 0.3)), ground=-0.04)
             x += w * rng.uniform(0.85, 1.05)
         apron(p, -1, 1, 0.16, 1.5, 0.2)
         for y in (0.6, 0.85, -0.16, -0.3):
             s = rng.uniform(0.12, 0.3)
-            p.crag((rng.uniform(-0.85, 0.85), y + rng.uniform(-0.1, 0.1), s * 0.2 + (0.04 if y > 0 else 0.0)), (s * 1.3, s, s * 0.8), rot=rng.uniform(0, 3), cuts=1, planes=6, keep=(UP, FRONT, BACK),
+            p.rock((rng.uniform(-0.85, 0.85), y + rng.uniform(-0.1, 0.1), s * 0.2 + (0.04 if y > 0 else 0.0)), (s * 1.4, s, s * 0.85), rot=rng.uniform(0, 3), cuts=0, rough=0.16, keep=SEEN + (BACK,),
                    light=1.0 if y < 0 else 0.6)
         p.done(sharp=0.62)
 
@@ -199,8 +203,8 @@ def spurs():
                 z = 0.0
                 while z < h - 0.2:                    # uno o più massi, uno sull'altro
                     t = min(rng.uniform(0.55, 1.0), h - z)
-                    p.crag((x + rng.uniform(-0.05, 0.05), y + z * 0.06, z + t / 2 - 0.03), (w * rng.uniform(0.92, 1.12), rng.uniform(0.78, 0.98), t * 1.2), rot=rng.uniform(-0.5, 0.5),
-                           lean=(rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12)), cuts=2, planes=12, bite=0.3, square=0.62, keep=SEEN + (BACK,), light=far, earth=rng.choice((0, 0, 0.2)))
+                    p.chunk((x + rng.uniform(-0.05, 0.05), y + z * 0.06, z + t / 2 - 0.03), (w * rng.uniform(0.96, 1.16), rng.uniform(0.82, 1.02), t * 1.2), rot=rng.uniform(-0.5, 0.5),
+                            lean=(rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12)), planes=11, bite=0.28, square=0.5, light=far, earth=rng.choice((0, 0, 0.2)), ground=-0.04)
                     z += t
             foot(p, -1, 1)
             scree(p, 4)
@@ -214,14 +218,14 @@ def uprights():
                              ((-0.4, 1.34, 1.78, 0.03), (0.68, 0.86, 2.0, -0.05)))):
         p = Piece(f"wall_upright_{k}")
         for x, w, h, lean in row:
-            p.crag((x, 0.17 + rng.uniform(-0.05, 0.03), h / 2 - 0.06), (w * 1.05, rng.uniform(0.6, 0.76), h + 0.14), rot=rng.uniform(-0.08, 0.08), lean=(rng.uniform(-0.05, 0.02), lean), cuts=3, planes=11,
-                 bite=0.17, square=0.74, earth=rng.choice((0, 0, 0.15)))
+            p.chunk((x, 0.17 + rng.uniform(-0.05, 0.03), h / 2 - 0.06), (w * 1.06, rng.uniform(0.62, 0.78), h + 0.14), rot=rng.uniform(-0.08, 0.08), lean=(rng.uniform(-0.05, 0.02), lean), planes=12,
+                    bite=0.2, square=0.58, worn=0.1, keep=SEEN, ground=-0.04, earth=rng.choice((0, 0, 0.15)))
         masonry(p, -1, 1, 1.72, WALL_H, base=False, size=0.3)
         for a, b in zip(row, row[1:]):                # zeppe fra una pietra e l'altra
             x = (a[0] + a[1] / 2 + b[0] - b[1] / 2) / 2
             for z in (0.24, 0.62, 1.0, 1.38):
-                s = rng.uniform(0.2, 0.32)
-                p.crag((x + rng.uniform(-0.05, 0.05), 0.06, z), (s * 1.2, s, s), rot=rng.uniform(0, 3), cuts=1, planes=5, keep=SEEN)
+                s = rng.uniform(0.22, 0.34)
+                p.rock((x + rng.uniform(-0.05, 0.05), 0.06, z), (s * 1.3, s, s * 1.1), rot=rng.uniform(0, 3), cuts=0, rough=0.15, keep=SEEN)
         backing(p)
         foot(p, -1, 1)
         scree(p, 3, size=(0.14, 0.34))
@@ -236,8 +240,8 @@ def outcrops():
                                ((-0.2, 0.66, 1.25, 1.65, 0.02), (0.8, 0.45, 0.95, 1.15, -0.14), (-0.95, 0.4, 0.8, 1.0, 0.12), (0.45, 1.75, 1.45, 1.15, 0.08), (-0.6, 1.95, 1.3, 1.1, -0.06)))):
         p = Piece(f"wall_rock_{k}")
         for x, z, w, h, tilt in banks:
-            p.crag((x, 0.26 - lean_out(z) * 0.7 + rng.uniform(-0.1, 0.06), z), (w, rng.uniform(0.8, 1.05), h), rot=rng.uniform(-0.18, 0.18), lean=(rng.uniform(-0.1, 0.1), tilt), cuts=3, planes=13, bite=0.3,
-                 square=0.62, earth=rng.choice((0, 0, 0.2)))
+            p.chunk((x, 0.26 - lean_out(z) * 0.7 + rng.uniform(-0.1, 0.06), z), (w * 1.04, rng.uniform(0.84, 1.1), h * 1.04), rot=rng.uniform(-0.18, 0.18), lean=(rng.uniform(-0.1, 0.1), tilt), planes=14, bite=0.28,
+                    square=0.5, worn=0.1, keep=SEEN, ground=-0.04, earth=rng.choice((0, 0, 0.2)))
         backing(p)
         foot(p, -1, 1)
         scree(p, 4)
@@ -247,66 +251,84 @@ def outcrops():
 
 # --- pilastri ----------------------------------------------------------------------------------------------------------------------------
 
-def fade(c, z0=1.5, z1=2.6):
-    """Verso l'alto la luce dei fuochi arriva meno. Mai nero: contro il pavimento chiaro una cima nera sembra un buco."""
-    return 1.0 - 0.6 * min(max((c.z - z0) / (z1 - z0), 0.0), 1.0)
+def fallen(p, spots):
+    """Pietre cadute al piede, tutte dalla parte dove è venuto giù qualcosa: (angolo, distanza, grandezza)."""
+    for a, r, s in spots:
+        p.chunk((math.cos(a) * r, math.sin(a) * r, s * 0.2), (s * rng.uniform(1.15, 1.5), s, s * rng.uniform(0.6, 0.85)), rot=rng.uniform(0, 3), lean=(rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25)),
+                planes=7, ground=-0.04, earth=rng.choice((0, 0, 0.3)))
+
+
+def pile(p, height, wide, lean, single=()):
+    """Pila a secco fino a `height`, larga `wide` (piede, cima): una pietra per corso, o due affiancate, mai alte uguali e mai a piombo: ogni
+    corso lascia un gradino dove la luce si ferma. `lean(t)` = quanto è fuori piombo, da 0 al piede a 1 in cima. Ritorna dove sta la cima."""
+    z, i, way = -0.06, 0, rng.uniform(0, TAU)
+    while z < height - 0.12:
+        t = max(z, 0.0) / height
+        h = rng.uniform(0.46, 0.58) if not i else rng.uniform(0.27, 0.5) * (1.15 - 0.35 * t)
+        w = (wide[0] + (wide[1] - wide[0]) * t ** 0.8) * rng.uniform(0.94, 1.08)
+        way += rng.uniform(1.9, 2.9)
+        off = 0.0 if not i else rng.uniform(0.04, 0.1) * w
+        at = Vector((lean(t)[0] + math.cos(way) * off, lean(t)[1] + math.sin(way) * off, 0))
+        turn = rng.uniform(0, TAU)
+        if i % 3 == 1 and i not in single:
+            for s in (-1, 1):
+                tall = h * (1.0 if s < 0 else rng.uniform(0.72, 0.9))
+                p.laid(at + Vector((math.cos(turn) * s * w * 0.27, math.sin(turn) * s * w * 0.27, z + tall / 2)), (w * rng.uniform(0.54, 0.62), w * rng.uniform(0.86, 1.04), tall), turn, sides=6,
+                       tilt=(rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05)))
+        else:
+            p.laid(at + UP * (z + h / 2), (w * rng.uniform(1.0, 1.12), w * rng.uniform(0.82, 0.96), h), turn, sides=rng.choice((6, 7, 7, 8)), tilt=(rng.uniform(-0.07, 0.07), rng.uniform(-0.07, 0.07)))
+        z += h * 0.96
+        i += 1
+    return Vector((*lean(1.0), z))
 
 
 def columns():
-    # colonna di roccia rimasta in piedi quando hanno scavato la stanza: larga al piede, spezzata in cima
-    for k in range(2):
+    # colonna di roccia rimasta in piedi quando hanno scavato la stanza: speroni spaccati uno addosso all'altro, larga al piede
+    # `0` pende, `1` ha perso una scheggia lunga
+    for k, spurs in enumerate((((0.0, 0.02, 0.84, 0.74, 2.78, 0.1), (0.26, -0.16, 0.7, 0.62, 1.86, -0.08), (-0.3, -0.08, 0.62, 0.6, 1.3, 0.16), (-0.06, 0.3, 0.8, 0.52, 1.6, 0.0), (0.1, -0.34, 0.66, 0.44, 0.78, 0.0)),
+                               ((-0.08, 0.02, 0.74, 0.78, 2.72, -0.03), (0.3, 0.08, 0.56, 0.7, 1.52, 0.05), (-0.36, -0.14, 0.5, 0.58, 1.02, 0.1), (0.04, -0.3, 0.72, 0.5, 2.02, -0.05), (0.02, 0.34, 0.7, 0.46, 1.2, 0.0)))):
         p = Piece(f"pillar_rock_{k}")
-        a = rng.uniform(0, TAU)
-        for z, w, h in ((0.32, 1.2, 0.95), (0.92, 0.94, 0.98), (1.5, 0.8, 0.92), (2.02, 0.74, 0.86), (2.42, 0.58, 0.6)):
-            a += rng.uniform(0.6, 1.5)
-            p.crag((rng.uniform(-0.06, 0.06), rng.uniform(-0.06, 0.06), z), (w * rng.uniform(0.94, 1.1), w * rng.uniform(0.86, 1.0), h), rot=a, lean=(rng.uniform(-0.09, 0.09), rng.uniform(-0.09, 0.09)),
-                 cuts=2, planes=12, bite=0.3, square=0.6, keep=SEEN + (BACK,), light=fade)
-        for i in range(5):
-            b, s = i * 1.3 + rng.uniform(-0.3, 0.3), rng.uniform(0.18, 0.42)
-            p.crag((math.cos(b) * 0.62, math.sin(b) * 0.62, s * 0.18), (s * 1.3, s, s * 0.85), rot=b, cuts=1, planes=6, keep=SEEN + (BACK,), earth=rng.choice((0, 0.3)))
-        p.done(sharp=0.62)
+        for x, y, w, d, h, lean in spurs:
+            p.chunk((x, y, h / 2 - 0.05), (w, d, h + 0.1), rot=rng.uniform(-0.25, 0.25), lean=(rng.uniform(-0.05, 0.05), lean), planes=11, bite=0.34, square=0.42, ground=-0.04)
+        p.berm(around(0.5), 0.3, 0.17)
+        fallen(p, ((0.6, 0.72, 0.32), (1.15, 0.7, 0.2), (3.9, 0.74, 0.24)) if k else ((2.6, 0.74, 0.3), (5.1, 0.74, 0.22)))
+        p.done(sharp=0.7)
 
-    # pila di massi, come i pilastri dei tumuli veri: a secco, uno sull'altro
-    for k in range(2):
-        p = Piece(f"pillar_stack_{k}")
-        z, i = 0.0, 0
-        while z < 2.35:
-            h = rng.uniform(0.34, 0.56)
-            w = 1.02 - 0.42 * min(z / 2.6, 1.0) + rng.uniform(-0.05, 0.08)
-            turn = rng.uniform(0, 3)
-            if i % 3 == 1:                            # ogni tanto due pietre affiancate
-                for s in (-1, 1):
-                    p.crag((math.cos(turn) * s * w * 0.27, math.sin(turn) * s * w * 0.27, z + h / 2), (w * 0.56, w * 0.88, h * 1.12), rot=turn, cuts=1, planes=8, square=0.72, bite=0.2,
-                         keep=SEEN + (BACK,), light=fade)
-            else:
-                p.crag((rng.uniform(-0.04, 0.04), rng.uniform(-0.04, 0.04), z + h / 2), (w, w * 0.92, h * 1.14), rot=turn, cuts=2, planes=10, square=0.72, bite=0.2, keep=SEEN + (BACK,), light=fade)
-            z += h
-            i += 1
-        for i in range(4):
-            b, s = i * 1.6 + rng.uniform(-0.3, 0.3), rng.uniform(0.16, 0.34)
-            p.crag((math.cos(b) * 0.6, math.sin(b) * 0.6, s * 0.18), (s * 1.3, s, s * 0.85), rot=b, cuts=1, planes=6, keep=SEEN + (BACK,), earth=rng.choice((0, 0.3)))
-        p.done(sharp=0.62)
-
-    # pietra fitta: un lastrone solo, alto fino al buio, rincalzato di sassi; davanti è spianato, ci sta la fascia scolpita
-    p = Piece("pillar_stone")
-    p.crag((0, 0, 1.28), (0.86, 0.6, 2.86), lean=(-0.03, 0.03), cuts=3, planes=9, bite=0.14, square=0.82, tint=0.75, keep=SEEN + (BACK,), light=fade)
-    for i in range(8):
-        b, s = i * TAU / 8 + rng.uniform(-0.2, 0.2), rng.uniform(0.22, 0.42)
-        p.crag((math.cos(b) * 0.5, math.sin(b) * 0.4, s * 0.2), (s * 1.3, s, s * 0.9), rot=b, cuts=1, planes=6, keep=SEEN + (BACK,), earth=rng.choice((0, 0.3)))
+    # pila a secco, come i pilastri dei tumuli veri. `0` è storta: dal mezzo in su è scivolata, e la lastra in cima sta per cadere
+    p = Piece("pillar_stack_0")
+    top = pile(p, 2.35, (1.08, 0.76), lambda t: (0.3 * max(t - 0.35, 0.0) ** 1.2 - 0.05, 0.07 * math.sin(t * 5)))
+    p.laid(top + Vector((0.1, 0.02, 0.1)), (0.98, 0.74, 0.24), 0.4, sides=7, tilt=(0.06, 0.14))
+    p.berm(around(0.46), 0.3, 0.17)
+    fallen(p, ((3.4, 0.72, 0.24), (5.6, 0.72, 0.32)))
+    p.done(sharp=0.62)
+    # `1` è scheggiata: in alto ne manca metà, e quella metà sta ai suoi piedi
+    p = Piece("pillar_stack_1")
+    top = pile(p, 1.7, (1.12, 0.92), lambda t: (0.03 * math.sin(t * 7), -0.04 * t))
+    z = top.z
+    for h, w, d, x in ((0.36, 0.64, 0.86, -0.14), (0.3, 0.62, 0.76, -0.08), (0.3, 0.6, 0.7, -0.15)):
+        p.laid((x, 0.02, z + h / 2), (w, d, h), rng.uniform(-0.3, 0.3), sides=6, tilt=(rng.uniform(-0.05, 0.05), 0.05))
+        z += h * 0.96
+    p.chunk((0.27, -0.04, top.z + 0.06), (0.36, 0.52, 0.26), rot=0.3, lean=(0.0, 0.34), planes=7)
+    p.berm(around(0.48), 0.32, 0.19)
+    fallen(p, ((-0.25, 0.7, 0.42), (0.4, 0.78, 0.28), (-0.85, 0.76, 0.24), (2.7, 0.72, 0.2)))
     p.done(sharp=0.62)
 
-    # rotti: il moncone e quello che ne è caduto
-    for name, height in (("pillar_broken", 0.95), ("pillar_low", 1.25)):
+    # pietra fitta: un lastrone solo con la spalla rotta, rincalzato di sassi; davanti è spianato, ci sta la fascia scolpita
+    p = Piece("pillar_stone")
+    p.chunk((0, 0, 1.3), (0.92, 0.64, 2.8), planes=12, bite=0.2, square=0.62, tint=0.75, flat=(FRONT,), ground=-0.04, cuts=(((0.42, 0.1, 0.9), 1.0), ((-0.8, 0, 0.6), 1.24), ((-1.0, -0.12, 0.0), 0.94)))
+    p.berm(around(0.42, oval=(1.0, 0.8)), 0.3, 0.19)
+    fallen(p, ((3.7, 0.5, 0.36), (4.5, 0.46, 0.26), (5.3, 0.52, 0.4), (6.1, 0.58, 0.24), (1.2, 0.5, 0.34), (2.4, 0.54, 0.28)))
+    p.done(sharp=0.7)
+
+    # rotti: il moncone e quello che ne è caduto, tutto da una parte
+    for name, height, way in (("pillar_broken", 0.82, 0.5), ("pillar_low", 1.1, 3.9)):
         p = Piece(name)
-        z, i = 0.0, 0
-        while z < height:
-            h = rng.uniform(0.36, 0.52)
-            w = 0.98 - 0.1 * z
-            p.crag((rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05), z + h / 2), (w, w * 0.92, h * 1.14), rot=rng.uniform(0, 3), cuts=2, planes=11, square=0.68, bite=0.26, keep=SEEN + (BACK,))
-            z += h
-        p.crag((0.12, 0.06, z + 0.06), (0.5, 0.42, 0.3), rot=0.7, lean=(0.2, 0.1), cuts=1, planes=7, keep=SEEN + (BACK,))
-        for a, r, s in ((0.4, 0.82, 0.44), (2.1, 0.76, 0.3), (4.0, 0.84, 0.5), (5.2, 0.72, 0.26)):
-            p.crag((math.cos(a) * r, math.sin(a) * r, s * 0.24), (s * 1.35, s, s * 0.85), rot=a * 1.7, cuts=1, planes=7, keep=SEEN + (BACK,), earth=rng.choice((0, 0.25)))
+        top = pile(p, height, (1.04, 0.86), lambda t: (0.0, 0.0), single=(1,))
+        out = Vector((math.cos(way), math.sin(way), 0))
+        p.chunk(top - out * 0.12 + UP * 0.1, (0.62, 0.66, 0.42), rot=way, lean=(0.0, 0.32), planes=9)
+        p.berm(around(0.48), 0.3, 0.17)
+        p.laid(out * 0.76 + UP * 0.12, (0.6, 0.5, 0.34), way + 0.4, sides=7, tilt=(0.5, 0.2))            # il rocchio di sopra, rotolato giù
+        fallen(p, ((way + 0.62, 0.8, 0.32), (way - 0.62, 0.76, 0.28), (way - 0.15, 1.0, 0.18), (way + 2.8, 0.7, 0.18)))
         p.done(sharp=0.62)
 
 
@@ -314,11 +336,15 @@ def boulders():
     # massi sparsi, per rompere la riga fra pavimento e parete (origine al centro)
     for k, (s, more) in enumerate(((0.95, 4), (0.7, 5), (1.2, 3))):
         p = Piece(f"boulder_{k}")
-        p.crag((0, 0, s * 0.22), (s * 1.15, s * 0.9, s * 0.82), rot=rng.uniform(0, 3), lean=(rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2)), cuts=3, planes=14, bite=0.32, keep=SEEN + (BACK,))
+        p.chunk((0, 0, s * 0.22), (s * 1.18, s * 0.94, s * 0.84), rot=rng.uniform(0, 3), lean=(rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2)), planes=13, bite=0.3, square=0.36, ground=-0.04)
         for i in range(more):
             a, t = i * TAU / more + rng.uniform(-0.4, 0.4), rng.uniform(0.14, 0.36)
             r = s * 0.5 + t * 0.4
-            p.crag((math.cos(a) * r, math.sin(a) * r, t * 0.16), (t * 1.3, t, t * 0.8), rot=a, cuts=1, planes=6, keep=SEEN + (BACK,), earth=rng.choice((0, 0.3)))
+            if t < 0.2:
+                p.rock((math.cos(a) * r, math.sin(a) * r, t * 0.16), (t * 1.4, t, t * 0.85), rot=a, cuts=0, rough=0.16, keep=SEEN + (BACK,), earth=rng.choice((0, 0.3)))
+            else:
+                p.chunk((math.cos(a) * r, math.sin(a) * r, t * 0.16), (t * 1.3, t, t * 0.85), rot=a, planes=6, ground=-0.04, earth=rng.choice((0, 0.3)))
+        p.berm(around(s * 0.44, 9), s * 0.26, s * 0.12)
         p.done(sharp=0.62)
 
 

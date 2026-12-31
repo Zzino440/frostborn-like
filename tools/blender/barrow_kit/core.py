@@ -26,6 +26,7 @@ CELLS = {"oak": (0, 0.6, 1.5), "old_oak": (1, 0.6, 1.5), "carved": (2, 0.3, 0.6)
          "bronze": (15, 0.5, 0.5)}
 MARGIN = 0.05
 STATS = []
+LIGHT_TOPS = False      # cime chiare (`Piece._crown`): lo accende chi rifà il kit dei tumuli, gli altri restano com'erano
 
 
 def rand_dir():
@@ -204,6 +205,78 @@ class Piece:
         self._add(tmp, lambda p, n: (light(p) if callable(light) else light, shade, earth), cut)
         tmp.free()
 
+    def chunk(self, center, size, rot=0.0, lean=(0.0, 0.0), planes=9, bite=0.3, square=0.35, tint=None, earth=0.0, light=1.0, keep=SEEN + (BACK,), cut=None,
+              worn=0.13, flat=(), ground=None, cuts=(), matrix=None):
+        """Pietra spaccata di soli piani veri: un blocco a cui ne tolgono via un pezzo `planes` piani a caso, e niente facce sprecate su una faccia
+        già piana (`crag` ne ha tre volte tante). `bite` = quanto entrano; `square` = quanto restano dritte le facce del blocco; `worn` = gli
+        spigoli più corti di così spariscono; `flat` = le direzioni in cui la faccia resta piana e intera; `ground` = sotto quest'altezza non
+        c'è niente (il piede sta nella terra); `cuts` = piani voluti, (normale, distanza) nel blocco fra −1 e 1."""
+        tmp = bmesh.new()
+        bmesh.ops.create_cube(tmp, size=2.0)
+        turn = rng.uniform(0, TAU)
+        chops = [(Vector(n).normalized(), d) for n, d in cuts]
+        for i in range(planes):                    # sparsi attorno, mai due quasi uguali: prima gli spigoli in alto, che si vedono
+            a = turn + i * 2.39996 + rng.uniform(-0.35, 0.35)
+            up = 0.75 - 1.35 * (i + 0.5) / planes + rng.uniform(-0.12, 0.12)
+            side = math.sqrt(max(1 - up * up, 0.05))
+            n = Vector((math.cos(a) * side, math.sin(a) * side, up)).normalized()
+            if any(n.dot(d) > 0.55 for d in flat):
+                continue
+            corner = abs(n.x) + abs(n.y) + abs(n.z)          # quanto il blocco arriva lontano da quella parte
+            chops.append((n, 1.0 + (corner - 1.0) * square - rng.uniform(0.25, 1.0) * bite * (corner - 0.55)))
+        for n, d in chops:
+            got = bmesh.ops.bisect_plane(tmp, geom=tmp.verts[:] + tmp.edges[:] + tmp.faces[:], dist=1e-5, plane_co=n * d, plane_no=n, clear_outer=True)
+            rim = [e for e in got["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+            if len(rim) > 2:
+                bmesh.ops.contextual_create(tmp, geom=rim)
+        for v in tmp.verts:
+            v.co = Vector((v.co.x * size[0] / 2, v.co.y * size[1] / 2, v.co.z * size[2] / 2))
+        bmesh.ops.remove_doubles(tmp, verts=tmp.verts[:], dist=worn * min(size))
+        tmp.transform(matrix or Matrix.Translation(center) @ Matrix.Rotation(rot, 4, "Z") @ Matrix.Rotation(lean[0], 4, "X") @ Matrix.Rotation(lean[1], 4, "Y"))
+        self._hull(tmp, keep, ground)
+        shade = rng.random() if tint is None else tint
+        self._add(tmp, lambda p, n: (light(p) if callable(light) else light, shade, earth), cut)
+        tmp.free()
+
+    @staticmethod
+    def _hull(tmp, keep, ground=None):
+        """Toglie quello che non si vede: sotto `ground`, e le facce che non guardano da nessuna parte di `keep`."""
+        if ground is not None:
+            bmesh.ops.bisect_plane(tmp, geom=tmp.verts[:] + tmp.edges[:] + tmp.faces[:], dist=1e-5, plane_co=(0, 0, ground), plane_no=(0, 0, -1), clear_outer=True)
+        bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces[:])
+        tmp.normal_update()
+        if keep is not None:
+            bmesh.ops.delete(tmp, geom=[f for f in tmp.faces if all(f.normal.dot(k) < 0.12 for k in keep)], context="FACES")
+
+    def laid(self, center, size, turn=0.0, sides=7, tilt=(0.0, 0.0), worn=0.06, belly=0.86, tint=None, earth=0.0, light=1.0, cut=None, ragged=0.2, dip=0.0):
+        """Pietra posata di piatto, come nei muri a secco: contorno storto, fianchi pieni, spigolo consumato, dorso piano dove la luce si ferma. Il
+        fondo non c'è: poggia sempre su qualcosa. `belly` = quanto è più stretta al piede; `dip` = quanto il dorso è incavato."""
+        w, d, h = size
+        turns = [(i + rng.uniform(-0.28, 0.28)) / sides * TAU for i in range(sides)]
+        ways = [rng.uniform(1 - ragged, 1 + ragged * 0.4) for _ in range(sides)]
+        def ring(k, z, off=0.0, wob=0.0):
+            return [Vector((math.cos(a) * (w / 2 * r * k - off), math.sin(a) * (d / 2 * r * k - off), z + rng.uniform(-wob, wob))) for a, r in zip(turns, ways)]
+        rings = [ring(belly, -h / 2), ring(1.0, h * 0.5 - worn - h * rng.uniform(0.0, 0.18), 0.0, h * 0.06), ring(1.0, h / 2, worn * 1.2, h * 0.05), [Vector((0, 0, h / 2 - dip))] * sides]
+        m = Matrix.Translation(center) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(tilt[0], 4, "X") @ Matrix.Rotation(tilt[1], 4, "Y")
+        shade = rng.random() if tint is None else tint
+        self.loft(rings, lambda p, n: (light(p) if callable(light) else light, shade, earth), matrix=m, cut=cut)
+
+    def berm(self, outline, out, high, ragged=0.35):
+        """Terra che si è ammucchiata al piede di una cosa: dal contorno (antiorario) della pietra, alta `high`, scende storta fin sotto il
+        pavimento, larga `out`. È la stessa terra del suolo, con la luce dipinta: l'ombra a raggi ne anneriva l'orlo, che sta sotto terra."""
+        a, b, n = rng.uniform(0, TAU), rng.uniform(0, TAU), len(outline)
+        rows = [[], [], []]
+        for i in range(n):
+            t = i / n * TAU
+            before, here, after = (Vector(outline[(i + k) % n]) for k in (-1, 0, 1))
+            away = (after - before).normalized()
+            away = Vector((away.y, -away.x))
+            k = 1 + ragged * (0.6 * math.sin(2 * t + a) + 0.4 * math.sin(3 * t + b)) + rng.uniform(-0.12, 0.12)
+            h = high * (1 + 0.45 * math.sin(2 * t + b) + rng.uniform(-0.15, 0.15))
+            for row, d, z in zip(rows, (0.0, out * 0.42 * k, out * k), (h, h * 0.42, -0.045)):
+                row.append(Vector((here.x + away.x * d, here.y + away.y * d, z)))
+        self.loft(rows[::-1], lambda p, n: (1.0 if p.z < high * 0.2 else 0.62 + 0.3 * max(0.0, 1 - p.z / high), 0.35, 0.95), raw=True)
+
     def flag(self, outline, top, light=1.0, tint=None, earth=0.0, bevel=0.03, sag=0.0, tilt=(0.0, 0.0), foot=-0.045, rim=0.42, side=0.8):
         """Lastra di pavimento: contorno (antiorario) visto da sopra, dorso consumato, orlo che scende nella terra. Sotto non c'è niente.
         `rim` = quanta terra c'è sull'orlo (lo shader la sfrangia con la trama), `side` = luce del fianco."""
@@ -276,7 +349,7 @@ class Piece:
         self._add(tmp, value, None, [[self.cell_uv(mat, 0.5 + v.co.x / big / 2, 0.5 - v.co.y / big / 2) for v in f.verts] for f in tmp.faces])
         tmp.free()
 
-    def loft(self, rings, value, mat=None, matrix=None, cut=None, long=None, closed=True):
+    def loft(self, rings, value, mat=None, matrix=None, cut=None, long=None, closed=True, raw=False):
         """Pelle fra anelli di punti (antiorari visti dalla cima). `long` = metri lungo il pezzo per ogni anello."""
         tmp = bmesh.new()
         n = len(rings[0])
@@ -308,7 +381,7 @@ class Piece:
         if matrix:
             tmp.transform(matrix)
         tmp.normal_update()
-        self._add(tmp, value, cut, uvs)
+        self._add(tmp, value, cut, uvs, raw=raw)
         tmp.free()
 
     def tube(self, path, radii, segments, value, mat=None, matrix=None, cut=None, flat=1.0, cap=True):
@@ -327,8 +400,9 @@ class Piece:
             rings = [[path[0]] * segments] + rings + [[path[-1]] * segments]
         self.loft(rings, value, mat, matrix, cut)
 
-    def ribbon(self, path, width, thick, normal, value, mat=None, matrix=None, cut=None, tip=1.0):
-        """Fascia in rilievo su una faccia: dorso smussato e due fianchi. `normal` = da che parte sporge; `thick` anche per punto."""
+    def ribbon(self, path, width, thick, normal, value, mat=None, matrix=None, cut=None, tip=1.0, ridge=False):
+        """Fascia in rilievo su una faccia: dorso smussato e due fianchi. `normal` = da che parte sporge; `thick` anche per punto;
+        `ridge` = a schiena d'asino, due sole facce: da lontano è lo stesso rilievo."""
         path = [Vector(p) for p in path]
         normal = Vector(normal)
         last = len(path) - 1
@@ -338,7 +412,7 @@ class Piece:
             side = t.cross(normal).normalized()
             w = (width[i] if isinstance(width, (list, tuple)) else width) / 2 * (tip if i in (0, last) else 1.0)
             h = thick[i] if isinstance(thick, (list, tuple)) else thick
-            rings.append([p - side * w, p - side * w * 0.62 + normal * h, p + side * w * 0.62 + normal * h, p + side * w])
+            rings.append([p - side * w, p + normal * h, p + side * w] if ridge else [p - side * w, p - side * w * 0.62 + normal * h, p + side * w * 0.62 + normal * h, p + side * w])
         self.loft(rings, value, mat, matrix, cut, closed=False)
 
     # --- finitura ---
@@ -380,10 +454,32 @@ class Piece:
                 c = loop[self.color]
                 loop[self.color] = (c[0] * done[key], c[1], c[2], c[3])
 
+    def _crown(self, painted, least=0.9, above=0.25):
+        """Cime chiare: dall'alto si vedono soprattutto quelle, e la luce ci arriva. L'ombra d'angolo lì non scende sotto `least` di com'era dipinto;
+        le cime dei muri (A = 0) no, devono perdersi nel buio."""
+        for f in self.bm.faces:
+            if f.tag:
+                continue
+            for loop in f.loops:
+                c = loop[self.color]
+                if c[3] < 0.25:
+                    continue
+                n = (f.normal + loop.vert.normal * 0.6).normalized()
+                up = min(max((n.z - 0.35) / 0.3, 0.0), 1.0) * min(max((loop.vert.co.z - above + 0.1) / 0.1, 0.0), 1.0)
+                loop[self.color] = (max(c[0], painted[loop.index] * least * up), c[1], c[2], c[3])
+
     def done(self, sharp=0.9, shade=1.25, reach=0.55, rays=28):
         if shade:
             self.bm.verts.index_update()
+            k = 0
+            for f in self.bm.faces:
+                for loop in f.loops:
+                    loop.index = k
+                    k += 1
+            painted = [loop[self.color][0] for f in self.bm.faces for loop in f.loops]
             self._shade(shade, reach, rays)
+            if LIGHT_TOPS:
+                self._crown(painted)
         mesh = bpy.data.meshes.new(self.name)
         flat = [f for f in self.bm.faces if f.calc_area() < 1e-7]
         bmesh.ops.delete(self.bm, geom=flat, context="FACES")
@@ -397,6 +493,11 @@ class Piece:
         mesh.calc_loop_triangles()
         STATS.append((self.name, len(mesh.loop_triangles), self.atlas, tuple(round(d, 2) for d in obj.dimensions)))
         return obj
+
+
+def around(r, sides=11, oval=(1.0, 1.0)):
+    """Contorno tondo, antiorario (`berm`)."""
+    return [(math.cos(i / sides * TAU) * r * oval[0], math.sin(i / sides * TAU) * r * oval[1]) for i in range(sides)]
 
 
 def plain(light=1.0, tint=0.5, earth=0.0):
