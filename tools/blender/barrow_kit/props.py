@@ -84,7 +84,7 @@ def common():
         a, r = i * 2.4 + 0.6, 0.56 + 0.05 * i
         s = rng.uniform(0.12, 0.22)
         p.rock((math.cos(a) * r, math.sin(a) * r * 0.78, s * 0.16), (s * 1.4, s, s * 0.7), cuts=0, rough=0.16, rot=rng.uniform(0, 3), keep=SEEN + (BACK,))
-    p.berm(around(0.52, oval=(1.0, 0.72)), 0.34, 0.1)
+    p.berm(around(0.52, oval=(1.0, 0.72)), 0.24, 0.1)
     p.done(sharp=0.62, shade=0.8, reach=0.35)
 
     # frana contro il muro: la terra è scesa a ventaglio e si è portata dietro i massi, i più grossi in fondo
@@ -238,7 +238,7 @@ def common():
     braid(p, (0, -0.2, 0.42), (0, -0.2, 1.5), FRONT, 0.16, 0.115, 0.06, 1.5, plain(1.0, 1.0))
     for a, s in ((-2.3, 0.36), (-1.3, 0.24), (-0.6, 0.4), (0.7, 0.3), (2.5, 0.34)):
         p.chunk((math.cos(a) * 0.46, math.sin(a) * 0.3, s * 0.2), (s * 1.3, s, s * 0.8), rot=a, lean=(rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3)), planes=6, ground=-0.04)
-    p.berm(around(0.42, oval=(1.0, 0.72)), 0.32, 0.16)
+    p.berm(around(0.42, oval=(1.0, 0.72)), 0.2, 0.17)
     p.done(sharp=0.7)
     # caduta: spezzata in due nel cadere
     p = Piece("standing_stone_fallen", 0.5)
@@ -441,31 +441,52 @@ def nameless():
         candle(p, x, y, 0.01, h, r)
     p.done(1.2, shade=0.7, reach=0.2)
 
-    # guardiano: guerriero incappucciato, le mani sul pomo della spada
+    guardian()
+
+
+def guardian():
+    """Statua: un re seduto, tozzo come i pezzi da scacchi d'avorio del Nord, cavato a metà da un masso ritto e mangiato dal tempo: una punta
+    della corona non c'è più, della spada resta mezza lama. Dall'alto si leggono la corona, le spalle, il grembo e la spada; il dietro è roccia."""
     p = Piece("statue", 1.0)
-    p.rock((0, -0.04, 0.14), (1.3, 1.3, 0.36), cuts=1, rough=0.04, square=0.88, tint=0.35)
-    p.block((0, -0.04, 0.36), (1.1, 1.1, 0.12), bevel=0.03, jitter=0.01, tint=0.6)
-    n = 16
-    def body(z, rx, ry, y=0.0, fold=0.0):
-        return [Vector((math.cos(a) * rx * (1 + fold * math.cos(a * 8)), y + math.sin(a) * ry * (1 + fold * math.cos(a * 8)), z)) for a in [k / n * TAU for k in range(n)]]
-    # mantello a pieghe, largo ai piedi
-    p.loft([body(0.4, 0.5, 0.42, 0.06, 0.1), body(0.8, 0.43, 0.35, 0.05, 0.09), body(1.25, 0.37, 0.28, 0.04, 0.05), body(1.6, 0.4, 0.27, 0.03, 0.02), body(1.88, 0.47, 0.28, 0.03),
-            body(2.04, 0.4, 0.26, 0.02), body(2.16, 0.2, 0.18, 0.0)], plain(1.0, 0.7))
-    # cappuccio con la punta, e dentro il buio
-    p.loft([body(2.02, 0.29, 0.26, 0.02), body(2.18, 0.25, 0.25, 0.0), body(2.4, 0.235, 0.25, 0.0), body(2.58, 0.15, 0.17, 0.05), body(2.72, 0.0, 0.0, 0.12)], plain(1.0, 0.85))
-    oval = [Vector((math.sin(a) * 0.125, -0.262 + 0.07 * max(0, math.cos(a)), 2.3 + math.cos(a) * 0.17)) for a in [k / 10 * TAU for k in range(10)]]
-    p.loft([oval[::-1], [Vector((0, -0.265, 2.3))] * 10], plain(0.02, 0.0))
-    p.ribbon([(math.sin(a) * 0.15, -0.195 + 0.07 * max(0, math.cos(a)), 2.3 + math.cos(a) * 0.2) for a in [k / 12 * TAU for k in range(13)]], 0.1, 0.085, FRONT, plain(1.0, 1.0))
-    p.block((0, -0.27, 2.03), (0.19, 0.13, 0.42), taper=(1.15, 1.0), bevel=0.045, jitter=0.015, tint=1.0)      # barba
-    for side in (-1, 1):                                    # spalle e braccia verso il pomo
-        p.rock((side * 0.42, 0.02, 1.86), (0.36, 0.46, 0.34), cuts=2, rough=0.03, square=0.2, tint=0.9)
-        p.tube([(side * 0.45, -0.04, 1.8), (side * 0.43, -0.26, 1.5), (side * 0.2, -0.42, 1.47), (side * 0.07, -0.47, 1.52)], [0.13, 0.13, 0.12, 0.07], 7, plain(1.0, 0.75))
-        p.rock((side * 0.06, -0.49, 1.54), (0.15, 0.17, 0.13), cuts=1, rough=0.02, square=0.4, tint=1.0)
-    p.lathe([(0.001, 1.59), (0.07, 1.61), (0.085, 1.67), (0.06, 1.73), (0.001, 1.74)], 8, plain(1.0, 1.0), at=(0, -0.5, 0))
-    p.block((0, -0.5, 1.36), (0.56, 0.1, 0.1), bevel=0.025, jitter=0.004, tint=1.0)
-    p.block((0, -0.5, 0.88), (0.17, 0.06, 0.94), bevel=0.022, jitter=0.004, tint=1.0, taper=(1.2, 1.0))
-    p.ribbon([(0, -0.53, 1.28), (0, -0.53, 0.55)], 0.05, 0.02, FRONT, plain(0.6, 0.3))
-    p.done(0.8)
+    p.chunk((0, -0.02, 0.1), (1.24, 1.16, 0.36), planes=9, bite=0.2, square=0.55, worn=0.1, tint=0.35, ground=-0.04, earth=climbs)
+    p.chunk((0.02, 0.32, 0.92), (1.12, 0.5, 1.9), planes=12, bite=0.24, square=0.55, tint=0.4, cuts=(((0.5, 0.1, 0.86), 1.04), ((-0.62, 0, 0.8), 1.14)))
+    n = 14
+    def ring(z, rx, ry, y=0.0, knees=0.0, folds=0.0):
+        out = []
+        for i in range(n):
+            a = -math.pi / 2 + i / n * TAU                 # il primo punto guarda avanti
+            front = max(0.0, -math.sin(a))
+            k = 1 + folds * front * (1 if i % 2 else -1) + rng.uniform(-0.015, 0.015)
+            out.append(Vector((math.cos(a) * rx * k, y + math.sin(a) * ry * k - knees * front * abs(math.cos(a)) * 2, z + rng.uniform(-0.012, 0.012))))
+        return out
+    # veste a pieghe, grembo piano, busto a tronco, spalle larghe
+    p.loft([ring(0.2, 0.5, 0.46, -0.06, 0.02, 0.08), ring(0.6, 0.46, 0.42, -0.06, 0.05, 0.07), ring(0.92, 0.47, 0.42, -0.06, 0.08, 0.02), ring(1.03, 0.42, 0.36, -0.06, 0.07), ring(1.05, 0.33, 0.2, 0.09),
+            ring(1.4, 0.4, 0.25, 0.08), ring(1.64, 0.5, 0.27, 0.09), ring(1.77, 0.41, 0.22, 0.09), ring(1.85, 0.17, 0.13, 0.07)], plain(1.0, 0.75))
+    # testa grossa, appena china: corona bassa, a punte consumate
+    head = place((0, 0.0, 1.78), rx=0.18)
+    m, spikes = 10, (0.0, 0.1, 0.0, 0.115, 0.0, 0.105, 0.0, 0.02, 0.0, 0.11)
+    def round_(z, r, deep=1.0, up=None):
+        return [Vector((math.cos((k + 0.5) / m * TAU) * r, math.sin((k + 0.5) / m * TAU) * r * deep, z + (up[k] if up else 0.0))) for k in range(m)]
+    p.loft([round_(0.0, 0.17), round_(0.12, 0.235), round_(0.38, 0.245), round_(0.385, 0.285), round_(0.5, 0.285, up=spikes), round_(0.5, 0.225, up=[u * 0.8 for u in spikes]), round_(0.46, 0.19), [Vector((0, 0.0, 0.53))] * m],
+           plain(1.0, 1.0), matrix=head)
+    p.loft([[head @ Vector(v) for v in ((-w, y0, z), (-w * 0.8, y1, z), (w * 0.8, y1, z), (w, y0, z))] for w, y0, y1, z in ((0.05, -0.14, -0.22, -0.36), (0.16, -0.12, -0.35, -0.16), (0.2, -0.1, -0.33, 0.04), (0.16, -0.12, -0.25, 0.12))], plain(1.0, 0.85))      # barba
+    p.loft([[head @ Vector(v) for v in ((-w, -0.2, z), (0, -0.2 - d, z), (w, -0.2, z))] for w, d, z in ((0.06, 0.13, 0.13), (0.045, 0.075, 0.36))], plain(1.0, 1.0))                       # naso
+    for side in (-1, 1):
+        eye = head @ place((side * 0.1, -0.243, 0.25), rz=side * 0.42)
+        p.grid([[eye @ Vector((x * w, 0, z)) for x in (-1, 1)] for w, z in ((0.03, -0.045), (0.05, 0.0), (0.035, 0.04))], plain(0.1, 0.0), raw=True)          # occhi: due buchi
+        p.tube([(side * 0.42, 0.1, 1.62), (side * 0.47, 0.0, 1.28), (side * 0.24, -0.4, 1.17)], [0.17, 0.15, 0.12], 6, plain(1.0, 0.85))
+        p.chunk((side * 0.21, -0.45, 1.17), (0.2, 0.2, 0.17), planes=5, bite=0.2, square=0.5, tint=0.95)
+    # la spada sulle ginocchia: da una parte l'elsa, dall'altra la punta che manca
+    blade = place((0.02, -0.46, 1.16), rz=-0.07, ry=0.03)
+    p.loft([[blade @ Vector((x, y, z)) for y, z in ((-0.095, 0.0), (0.0, 0.055), (0.095, 0.0), (0.0, -0.04))][::-1] for x in (0.66, -0.36)], plain(1.0, 1.0))
+    p.block((0, 0, 0), (0.1, 0.38, 0.12), matrix=blade @ place((-0.38, 0, 0.01)), bevel=0, jitter=0.01, tint=1.0)
+    p.loft([[blade @ Vector((x, math.cos(k / 6 * TAU) * 0.06, 0.01 + math.sin(k / 6 * TAU) * 0.06)) for k in range(6)] for x in (-0.6, -0.4)],
+           lambda q, nn: (0.6 + 0.4 * max(nn.z, 0.0), 0.9, 0.0), raw=True)            # chiusa fra guardia e pomo, l'ombra d'angolo la faceva nera
+    p.chunk((0, 0, 0), (0.15, 0.18, 0.15), matrix=blade @ place((-0.62, 0, 0.0)), planes=5, bite=0.2, tint=1.0)
+    p.berm(around(0.58, 12), 0.18, 0.14)
+    for a, r, s in ((-0.7, 0.68, 0.24), (-2.4, 0.7, 0.18), (0.6, 0.68, 0.28)):
+        p.chunk((math.cos(a) * r, math.sin(a) * r, s * 0.2), (s * 1.3, s, s * 0.7), rot=a, planes=6, ground=-0.04)
+    p.done(sharp=0.8)
 
 
 # --- la sala del re --------------------------------------------------------------------------------------------------------------
@@ -538,7 +559,7 @@ def king():
     for side in (-1, 1):
         snake(p, side)
     braid(p, (-0.36, -L / 2, 0.54), (0.36, -L / 2, 0.54), FRONT, 0.13, 0.095, 0.05, 1.0, plain(1.0, 1.0), steps=5)
-    p.berm(rough_rect(0.86, 1.48, 0.7), 0.24, 0.1)
+    p.berm(rough_rect(0.86, 1.48, 0.7), 0.15, 0.1)
     p.done(sharp=0.8)
 
     # coperchio: il re disteso, consumato, le mani sull'elsa (da chiuso la testa sta a nord). Si è crepato da parte a parte, all'altezza
@@ -548,7 +569,7 @@ def king():
     crack = [(-hw, -0.7), (-0.44, -0.54), (-0.2, -0.66), (0.1, -0.44), (0.38, -0.52), (hw, -0.3)]
     south = [(-hw + 0.05, -hl), (0.0, -hl + 0.02), (hw - 0.2, -hl), (hw - 0.05, -hl + 0.13), (hw, -0.9)] + crack[::-1]
     north = crack + [(hw - 0.01, 0.4), (hw, hl - 0.06), (hw - 0.07, hl), (-0.1, hl - 0.015), (-hw + 0.06, hl), (-hw, hl - 0.05), (-hw + 0.012, 0.3)]
-    for poly, tint in ((south, 0.62), (north, 0.9)):
+    for poly, tint in ((south, 0.3), (north, 0.42)):
         c = Vector((sum(q[0] for q in poly) / len(poly), sum(q[1] for q in poly) / len(poly), 0))
         def ring(k, z):
             out = []
@@ -557,10 +578,12 @@ def king():
                 out.append(c + away * (1 - k / away.length) + UP * (z + (rng.uniform(-0.01, 0.01) if 0 < z < 0.16 else 0.0)))
             return out
         p.loft([[c] * len(poly), ring(0.05, 0.0), ring(0.012, 0.05), ring(0.012, 0.115), ring(0.065, 0.17), [c + UP * 0.18] * len(poly)], lambda q, n, t=tint: (0.75 if q.z < 0.02 else 1.0, t, 0.0))
-    # la figura: dalla crepa in giù e dalla crepa in su
+    # la figura: dalla crepa in giù e dalla crepa in su. Attorno il solco, o dall'alto si perde nella lastra
+    p.groove([(-0.26, -0.68), (-0.25, -0.98), (-0.19, -1.14), (0.19, -1.14), (0.25, -0.98), (0.26, -0.52)], 0.186, 0.075, 0.4)
+    p.groove([(0.28, -0.36), (0.3, 0.1), (0.43, 0.32), (0.43, 0.6), (0.25, 0.71), (0.23, 0.92), (0.14, 1.07), (-0.14, 1.07), (-0.23, 0.92), (-0.25, 0.71), (-0.43, 0.6), (-0.43, 0.32), (-0.3, 0.1), (-0.28, -0.56)], 0.186, 0.075, 0.4)
     def lying(y, wide, high, skew=0.0):
         return [Vector((-math.cos(k / 6 * math.pi) * wide, y - skew * math.cos(k / 6 * math.pi) * wide, 0.165 + math.sin(k / 6 * math.pi) ** 0.8 * high)) for k in range(7)]
-    robe, bright = plain(0.94, 0.5), plain(1.0, 1.0)
+    robe, bright = plain(1.0, 0.85), plain(1.0, 1.0)
     p.loft([lying(-1.13, 0.17, 0.02), lying(-1.09, 0.21, 0.21), lying(-0.97, 0.23, 0.17), lying(-0.66, 0.24, 0.13, 0.35), lying(-0.6, 0.23, 0.02, 0.35)], robe, closed=False)
     p.loft([lying(-0.5, 0.24, 0.02, 0.35), lying(-0.46, 0.25, 0.14, 0.35), lying(-0.1, 0.27, 0.17), lying(0.2, 0.28, 0.17), lying(0.5, 0.4, 0.21), lying(0.62, 0.4, 0.17), lying(0.7, 0.2, 0.05)], robe, closed=False)
     # testa grossa, barba larga sul petto, la corona a cinque punte: è quello che si riconosce dall'alto
@@ -568,8 +591,8 @@ def king():
     p.ribbon([(0, 0.8, 0.4), (0, 0.64, 0.41), (0, 0.4, 0.385)], [0.24, 0.27, 0.04], [0.03, 0.05, 0.01], UP, bright, ridge=True)
     for a in (-1.3, -0.65, 0.0, 0.65, 1.3):
         d = Vector((math.sin(a), math.cos(a), 0))
-        at, side = Vector((0, 0.9, 0.17)) + d * 0.17, Vector((d.y, -d.x, 0)) * 0.085
-        p.loft([[at + side, at - side, at - side + UP * 0.2, at + side + UP * 0.2], [at + d * 0.24 + UP * 0.1] * 4], bright)
+        at, side = Vector((0, 0.9, 0.17)) + d * 0.16, Vector((d.y, -d.x, 0)) * 0.095
+        p.loft([[at + side, at - side, at - side + UP * 0.17, at + side + UP * 0.17], [at + d * 0.25 + UP * 0.07] * 4], bright)
     p.ribbon([(0, 0.2, 0.33), (0, -0.4, 0.31)], [0.13, 0.12], 0.055, UP, bright, ridge=True)          # la spada, spezzata anche lei
     p.ribbon([(0.02, -0.68, 0.29), (0.02, -1.0, 0.31)], [0.12, 0.05], 0.05, UP, bright, ridge=True)
     p.block((0, 0.23, 0.37), (0.4, 0.1, 0.07), bevel=0, jitter=0.01, tint=1.0, keep=SEEN + (BACK,))

@@ -276,7 +276,7 @@ def pile(p, height, wide, lean, single=()):
                 p.laid(at + Vector((math.cos(turn) * s * w * 0.27, math.sin(turn) * s * w * 0.27, z + tall / 2)), (w * rng.uniform(0.54, 0.62), w * rng.uniform(0.86, 1.04), tall), turn, sides=6,
                        tilt=(rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05)))
         else:
-            p.laid(at + UP * (z + h / 2), (w * rng.uniform(1.0, 1.12), w * rng.uniform(0.82, 0.96), h), turn, sides=rng.choice((6, 7, 7, 8)), tilt=(rng.uniform(-0.07, 0.07), rng.uniform(-0.07, 0.07)))
+            p.laid(at + UP * (z + h / 2), (w * rng.uniform(1.0, 1.12), w * rng.uniform(0.82, 0.96), h), turn, sides=rng.choice((6, 7, 7, 8)), tilt=(rng.uniform(-0.07, 0.07), rng.uniform(-0.07, 0.07)), earth=0.0 if i else climbs)
         z += h * 0.96
         i += 1
     return Vector((*lean(1.0), z))
@@ -290,7 +290,7 @@ def columns():
         p = Piece(f"pillar_rock_{k}")
         for x, y, w, d, h, lean in spurs:
             p.chunk((x, y, h / 2 - 0.05), (w, d, h + 0.1), rot=rng.uniform(-0.25, 0.25), lean=(rng.uniform(-0.05, 0.05), lean), planes=11, bite=0.34, square=0.42, ground=-0.04)
-        p.berm(around(0.5), 0.3, 0.17)
+        p.berm(around(0.5), 0.15, 0.17)
         fallen(p, ((0.6, 0.72, 0.32), (1.15, 0.7, 0.2), (3.9, 0.74, 0.24)) if k else ((2.6, 0.74, 0.3), (5.1, 0.74, 0.22)))
         p.done(sharp=0.7)
 
@@ -298,7 +298,7 @@ def columns():
     p = Piece("pillar_stack_0")
     top = pile(p, 2.35, (1.08, 0.76), lambda t: (0.3 * max(t - 0.35, 0.0) ** 1.2 - 0.05, 0.07 * math.sin(t * 5)))
     p.laid(top + Vector((0.1, 0.02, 0.1)), (0.98, 0.74, 0.24), 0.4, sides=7, tilt=(0.06, 0.14))
-    p.berm(around(0.46), 0.3, 0.17)
+    p.berm(around(0.46), 0.15, 0.17)
     fallen(p, ((3.4, 0.72, 0.24), (5.6, 0.72, 0.32)))
     p.done(sharp=0.62)
     # `1` è scheggiata: in alto ne manca metà, e quella metà sta ai suoi piedi
@@ -309,14 +309,14 @@ def columns():
         p.laid((x, 0.02, z + h / 2), (w, d, h), rng.uniform(-0.3, 0.3), sides=6, tilt=(rng.uniform(-0.05, 0.05), 0.05))
         z += h * 0.96
     p.chunk((0.27, -0.04, top.z + 0.06), (0.36, 0.52, 0.26), rot=0.3, lean=(0.0, 0.34), planes=7)
-    p.berm(around(0.48), 0.32, 0.19)
+    p.berm(around(0.48), 0.15, 0.17)
     fallen(p, ((-0.25, 0.7, 0.42), (0.4, 0.78, 0.28), (-0.85, 0.76, 0.24), (2.7, 0.72, 0.2)))
     p.done(sharp=0.62)
 
     # pietra fitta: un lastrone solo con la spalla rotta, rincalzato di sassi; davanti è spianato, ci sta la fascia scolpita
     p = Piece("pillar_stone")
     p.chunk((0, 0, 1.3), (0.92, 0.64, 2.8), planes=12, bite=0.2, square=0.62, tint=0.75, flat=(FRONT,), ground=-0.04, cuts=(((0.42, 0.1, 0.9), 1.0), ((-0.8, 0, 0.6), 1.24), ((-1.0, -0.12, 0.0), 0.94)))
-    p.berm(around(0.42, oval=(1.0, 0.8)), 0.3, 0.19)
+    p.berm(around(0.42, oval=(1.0, 0.8)), 0.16, 0.2)
     fallen(p, ((3.7, 0.5, 0.36), (4.5, 0.46, 0.26), (5.3, 0.52, 0.4), (6.1, 0.58, 0.24), (1.2, 0.5, 0.34), (2.4, 0.54, 0.28)))
     p.done(sharp=0.7)
 
@@ -326,7 +326,7 @@ def columns():
         top = pile(p, height, (1.04, 0.86), lambda t: (0.0, 0.0), single=(1,))
         out = Vector((math.cos(way), math.sin(way), 0))
         p.chunk(top - out * 0.12 + UP * 0.1, (0.62, 0.66, 0.42), rot=way, lean=(0.0, 0.32), planes=9)
-        p.berm(around(0.48), 0.3, 0.17)
+        p.berm(around(0.48), 0.15, 0.17)
         p.laid(out * 0.76 + UP * 0.12, (0.6, 0.5, 0.34), way + 0.4, sides=7, tilt=(0.5, 0.2))            # il rocchio di sopra, rotolato giù
         fallen(p, ((way + 0.62, 0.8, 0.32), (way - 0.62, 0.76, 0.28), (way - 0.15, 1.0, 0.18), (way + 2.8, 0.7, 0.18)))
         p.done(sharp=0.62)
@@ -344,7 +344,6 @@ def boulders():
                 p.rock((math.cos(a) * r, math.sin(a) * r, t * 0.16), (t * 1.4, t, t * 0.85), rot=a, cuts=0, rough=0.16, keep=SEEN + (BACK,), earth=rng.choice((0, 0.3)))
             else:
                 p.chunk((math.cos(a) * r, math.sin(a) * r, t * 0.16), (t * 1.3, t, t * 0.85), rot=a, planes=6, ground=-0.04, earth=rng.choice((0, 0.3)))
-        p.berm(around(s * 0.44, 9), s * 0.26, s * 0.12)
         p.done(sharp=0.62)
 
 

@@ -6,7 +6,6 @@ class_name BarrowKit
 const MODELS: Array[PackedScene] = [
 	preload("res://assets/environment/barrow/barrow_kit_model_v05.glb"),
 	preload("res://assets/environment/barrow/barrow_torch_base_model_v01.glb"),
-	preload("res://assets/environment/barrow/barrow_statue_base_model_v01.glb"),
 	preload("res://assets/environment/barrow/barrow_smith_kit_model_v01.glb"),       ## la fonderia, e le scorie rifatte
 	preload("res://assets/environment/barrow/barrow_tale_kit_model_v01.glb"),        ## i morti e la roba delle scene (BarrowTale)
 	preload("res://assets/environment/barrow/barrow_ways_kit_model_v01.glb"),        ## le due porte sul mondo di fuori (BarrowDay)

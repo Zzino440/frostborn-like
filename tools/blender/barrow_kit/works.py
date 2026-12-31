@@ -84,7 +84,7 @@ def fire():
            lambda c, nn: (1.0 if math.hypot(c.x, c.y) > 0.36 or c.z < 0.8 else 0.3, 0.6, 0.0))
     for a, s in ((2.2, 0.22), (5.0, 0.17)):
         p.rock((math.cos(a) * 0.5, math.sin(a) * 0.5, s * 0.18), (s * 1.4, s, s * 0.8), cuts=0, rough=0.15, rot=a, keep=SEEN + (BACK,))
-    p.berm(around(0.38), 0.26, 0.12)
+    p.berm(around(0.38), 0.16, 0.13)
     p.done(sharp=0.8)
     p = Piece("coals", 0.5, atlas=True, ground=False)
     for i in range(13):

@@ -235,7 +235,7 @@ class Piece:
         tmp.transform(matrix or Matrix.Translation(center) @ Matrix.Rotation(rot, 4, "Z") @ Matrix.Rotation(lean[0], 4, "X") @ Matrix.Rotation(lean[1], 4, "Y"))
         self._hull(tmp, keep, ground)
         shade = rng.random() if tint is None else tint
-        self._add(tmp, lambda p, n: (light(p) if callable(light) else light, shade, earth), cut)
+        self._add(tmp, lambda p, n: (light(p) if callable(light) else light, shade, earth(p) if callable(earth) else earth), cut)
         tmp.free()
 
     @staticmethod
@@ -259,7 +259,7 @@ class Piece:
         rings = [ring(belly, -h / 2), ring(1.0, h * 0.5 - worn - h * rng.uniform(0.0, 0.18), 0.0, h * 0.06), ring(1.0, h / 2, worn * 1.2, h * 0.05), [Vector((0, 0, h / 2 - dip))] * sides]
         m = Matrix.Translation(center) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(tilt[0], 4, "X") @ Matrix.Rotation(tilt[1], 4, "Y")
         shade = rng.random() if tint is None else tint
-        self.loft(rings, lambda p, n: (light(p) if callable(light) else light, shade, earth), matrix=m, cut=cut)
+        self.loft(rings, lambda p, n: (light(p) if callable(light) else light, shade, earth(p) if callable(earth) else earth), matrix=m, cut=cut)
 
     def berm(self, outline, out, high, ragged=0.35):
         """Terra che si è ammucchiata al piede di una cosa: dal contorno (antiorario) della pietra, alta `high`, scende storta fin sotto il
@@ -276,6 +276,17 @@ class Piece:
             for row, d, z in zip(rows, (0.0, out * 0.42 * k, out * k), (h, h * 0.42, -0.045)):
                 row.append(Vector((here.x + away.x * d, here.y + away.y * d, z)))
         self.loft(rows[::-1], lambda p, n: (1.0 if p.z < high * 0.2 else 0.62 + 0.3 * max(0.0, 1 - p.z / high), 0.35, 0.95), raw=True)
+
+    def groove(self, line, z, wide, tint, matrix=None):
+        """Il solco dello scalpello attorno a una figura in rilievo: nero contro la figura, si perde nella lastra. `line` in senso antiorario."""
+        line, rows, dark = [Vector((x, y, z)) for x, y in line], ([], []), set()
+        for i, here in enumerate(line):
+            t = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+            out = Vector((t.y, -t.x, 0))
+            rows[0].append(here + out * wide)
+            rows[1].append(here - out * wide * 0.5)
+            dark.add(tuple(round(c, 4) for c in rows[1][-1]))
+        self.loft(rows, lambda p, n: (0.12 if tuple(round(c, 4) for c in p) in dark else 0.9, tint, 0.0), matrix=matrix, closed=False, raw=True)
 
     def flag(self, outline, top, light=1.0, tint=None, earth=0.0, bevel=0.03, sag=0.0, tilt=(0.0, 0.0), foot=-0.045, rim=0.42, side=0.8):
         """Lastra di pavimento: contorno (antiorario) visto da sopra, dorso consumato, orlo che scende nella terra. Sotto non c'è niente.
@@ -502,6 +513,11 @@ def around(r, sides=11, oval=(1.0, 1.0)):
 
 def plain(light=1.0, tint=0.5, earth=0.0):
     return lambda p, n: (light, tint, earth)
+
+
+def climbs(p):
+    """Terra che è salita sul piede di una pietra: lo shader ne sfrangia l'orlo con la trama."""
+    return 0.95 * min(max(1.0 - p.z / 0.34, 0.0), 1.0)
 
 
 def grow(z0, z1, tint=0.5, low=0.55, earth=0.0):
