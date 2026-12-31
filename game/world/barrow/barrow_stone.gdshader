@@ -132,7 +132,7 @@ void vertex() {
 	v_light = hand_color * hand * (0.4 + 0.6 * max(dot(n, hl), 0.0));
 	v_dir = hl * hand;
 	blend.z = mix(1.0, 0.4, smoothstep(30.0, 170.0, h2));               // lontano dal PG anche il buio è più buio
-	blend.z *= UV2.y < -4000.0 || way_side != 0.0 ? mix(1.0, 2.2, smoothstep(0.1, 0.8, world.y)) : 1.0;          // roccia alta che resta sempre intera: senza foschia davanti era una sagoma nera. Il piede no: la terra ammucchiata lì sbiancava
+	blend.z *= UV2.y < -4000.0 || way_side != 0.0 ? 2.2 : 1.0;          // roccia alta che resta sempre intera: senza foschia davanti era una sagoma nera
 	for (int i = 0; i < LIVE; i++) {
 		if (live[i].w > 0.0) {
 			vec3 to = live[i].xyz - world;
