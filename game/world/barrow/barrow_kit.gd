@@ -21,6 +21,7 @@ const TORCH := preload("res://game/world/barrow/barrow_torch_material.tres")    
 const CHEST := preload("res://game/world/barrow/barrow_chest_material.tres")    ## il baule del gioco, letto dalle stesse torce
 const CLAY := preload("res://game/world/barrow/barrow_clay_material.tres")
 const SIGN_SHADER := preload("res://game/world/barrow/barrow_sign.gdshader")
+const SIGN_READS: Array[StringName] = [&"light_map", &"map_rect", &"torch_color", &"king_color", &"ambient_color", &"king_from", &"stir", &"aside", &"wake", &"wake_box"]
 const BAND := preload("res://assets/environment/barrow/barrow_band_v01.png")
 const CIRCLE := preload("res://assets/environment/barrow/barrow_ring_v01.png")
 ## I tre segni dei tumuli: lupo, corvo, serpente (l'ordine è quello in cui girano pilastri e anelli).
@@ -120,9 +121,14 @@ static func lit() -> Array[ShaderMaterial]:
 	return _lit
 
 
+## Quelli che leggono la mappa dei fuochi: la pietra e gli arredi, e i segni scolpiti.
+static func reading() -> Array[ShaderMaterial]:
+	return lit() + _sign_mats.values()
+
+
 ## Tutti i materiali che aspettano la luce quando una stanza si apre (`wake` negli shader).
 static func waking() -> Array[ShaderMaterial]:
-	return lit() + _sign_mats.values() + ([BarrowAir.dress()] as Array[ShaderMaterial])
+	return reading() + ([BarrowAir.dress()] as Array[ShaderMaterial])
 
 
 ## Il pezzo pesca dall'atlante degli arredi? (la pietra non ha UV: la trama la proietta lo shader)
@@ -146,11 +152,12 @@ static func dress(data: BarrowData) -> void:
 		material.set_shader_parameter(&"earth_color", Vector3(data.earth.r, data.earth.g, data.earth.b))
 	VEIL.set_shader_parameter(&"mist_tex", MIST)
 	VEIL.set_shader_parameter(&"deep_color", data.deep_color)
-	for material in lit():
-		material.set_shader_parameter(&"mist_tex", MIST)
+	for material in reading():
 		material.set_shader_parameter(&"torch_color", torch)
 		material.set_shader_parameter(&"king_color", fire)
 		material.set_shader_parameter(&"ambient_color", data.ambient)
+	for material in lit():
+		material.set_shader_parameter(&"mist_tex", MIST)
 		material.set_shader_parameter(&"shaft_color", data.shaft_color)
 		material.set_shader_parameter(&"glim_color", data.glim)
 		material.set_shader_parameter(&"mist_color", data.mist_color)
@@ -198,6 +205,8 @@ static func carving(texture: Texture2D, size: Vector2) -> MeshInstance3D:
 		var material := ShaderMaterial.new()
 		material.shader = SIGN_SHADER
 		material.set_shader_parameter(&"sign_tex", texture)
+		for value in SIGN_READS:           # uno nuovo può nascere a tumulo già montato
+			material.set_shader_parameter(value, STONE.get_shader_parameter(value))
 		_sign_mats[texture] = material
 	var node := MeshInstance3D.new()
 	var quad := QuadMesh.new()

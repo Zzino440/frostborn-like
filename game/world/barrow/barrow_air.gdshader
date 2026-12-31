@@ -104,7 +104,7 @@ void vertex() {
 	if (kind == FLAME || kind == PYRE) {
 		force *= lowered ? 0.0 : woken;
 		force *= 1.0 + 1.3 * (woken - asleep) * (1.0 - woken);               // quando prende divampa, poi si calma
-		float place = at.x * 0.31 + at.z * 0.23;                             // trema con la luce che fa (barrow_stone)
+		float place = at.x * 0.31 + at.z * 0.23;                             // trema con la luce che fa (barrow_lit)
 		float beat = 0.09 * sin(TIME * 1.9 + place * 2.0) + 0.07 * sin(TIME * 7.3 + place) + 0.05 * sin(TIME * 12.1 - place * 1.7);
 		force *= (1.0 + beat) * stir.x;
 		// un fuoco piccolo è più svelto; se la grandezza cambia, TIME per una velocità che cambia farebbe scorrere i fotogrammi all'impazzata

@@ -82,6 +82,16 @@ func _ready() -> void:
 		_particles.add_child(_air)
 
 
+## Sotto terra: niente che voli, e un filo d'aria sempre uguale (lo leggono il fumo e lo scoppio del bastone). Non resta niente da rifare a
+## ogni fotogramma; tornati fuori, il vento di quella terra riscrive i suoi.
+func hold_still() -> void:
+	_particles.visible = false
+	RenderingServer.global_shader_parameter_set(&"wind_dir", Vector2.from_angle(deg_to_rad(direction_deg)))
+	RenderingServer.global_shader_parameter_set(&"wind_strength", base_strength * 0.3)
+	RenderingServer.global_shader_parameter_set(&"wind_gust", 0.0)
+	set_process(false)
+
+
 ## Sotto la neve e la pioggia niente aghi né foglie in giro.
 func _settle_air() -> void:
 	if _air:

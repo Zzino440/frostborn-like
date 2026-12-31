@@ -46,6 +46,8 @@ var _cut_goal := INF                   # il filo più vicino al PG, dove va a fe
 var _aside := Vector2.ZERO             # il PG è in una stanza di lato: z del passaggio, e quanto ci è entrato (−1 a ovest, 1 a est)
 var _rooms: Array[BarrowRoom] = []
 var _tasks: Array[Array] = []          ## [lavoro, stanza]: fuochi appena presi da aggiungere alla mappa
+var _paste := -1                       ## il lavoro che riporta nella mappa le stanze appena ricotte (−1 = nessuno)…
+var _pasted: Array[Bake] = []          ## …e quali
 var _bake := BarrowBake.new()          ## la mappa che si vede
 var _seen: Dictionary[BarrowRoom, bool] = {}       ## le stanze già aperte: solo da queste la luce passa nelle vicine
 var _drawn: Dictionary[BarrowRoom, PackedFloat32Array] = {}    ## quanto è forte ogni loro fuoco nella mappa
@@ -79,6 +81,9 @@ func _exit_tree() -> void:
 	for task in _tasks:
 		WorkerThreadPool.wait_for_task_completion(task[0])
 	_tasks.clear()
+	if _paste >= 0:
+		WorkerThreadPool.wait_for_task_completion(_paste)
+		_paste = -1
 
 
 ## Cuoce le torce accese di tutte le stanze, una stanza per filo. `night` = quanto fanno luce i fuochi (prova «Buio»).
@@ -138,14 +143,15 @@ func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 	_stale.clear()
 	_was.clear()
 	_draw_fires(_rooms)
-	for material in BarrowKit.lit():
+	for material in BarrowKit.reading():
 		material.set_shader_parameter(&"light_map", _bake.map)
 		material.set_shader_parameter(&"map_rect", _bake.rect())
+		material.set_shader_parameter(&"king_from", king)
+	for material in BarrowKit.lit():
 		material.set_shader_parameter(&"edge_map", _light_tex)
 		material.set_shader_parameter(&"way_map", _way_tex)
 		material.set_shader_parameter(&"edge_rect", Vector4(place.position.x, place.position.y, 1.0 / place.size.x, 1.0 / place.size.y))
 		material.set_shader_parameter(&"night", night)
-		material.set_shader_parameter(&"king_from", king)
 		material.set_shader_parameter(&"king_at", his)
 		material.set_shader_parameter(&"grow", grow)
 	stir(Vector2(1.0, 0.0))
@@ -162,15 +168,13 @@ func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 ## Tutti i fuochi insieme: `how.x` la loro forza, `how.y` quanto si piegano (i segni del re, BarrowOmen).
 func stir(how: Vector2) -> void:
 	stirred = how
-	for material in BarrowKit.lit():
+	for material in BarrowKit.reading():
 		material.set_shader_parameter(&"stir", how.x)
 	BarrowAir.dress().set_shader_parameter(&"stir", how)
 
 
 func _place(job: Bake) -> void:
-	var at := _corner(job)
-	_light_image.blit_rect(job.light, Rect2i(Vector2i.ZERO, job.light.get_size()), at)
-	_way_image.blit_rect(job.way, Rect2i(Vector2i.ZERO, job.way.get_size()), at)
+	job.copy_into(_light_image, _way_image, _corner(job))
 
 
 func _corner(job: Bake) -> Vector2i:
@@ -229,24 +233,43 @@ func _bake_again(room: BarrowRoom) -> void:
 	_mark_stale(bakes[room].area)
 
 
+## Anche riportarle nella mappa si fa su un altro filo, una volta per volta: sono migliaia di punti, e i bracieri di un re prendono uno dietro
+## l'altro proprio mentre si alza.
 func _finish_tasks() -> void:
+	if _paste >= 0:
+		if not WorkerThreadPool.is_task_completed(_paste):
+			return
+		WorkerThreadPool.wait_for_task_completion(_paste)
+		_paste = -1
+		_light_tex.update(_light_image)
+		_way_tex.update(_way_image)
+		for job in _pasted:
+			if not _busy(job):
+				job.settle()
 	var changed: Array[Bake] = []
 	while not _tasks.is_empty() and WorkerThreadPool.is_task_completed(_tasks[0][0]):
 		var task: Array = _tasks.pop_front()
 		WorkerThreadPool.wait_for_task_completion(task[0])
-		var job: Bake = task[1]
-		if not _tasks.any(func(other: Array) -> bool: return other[1] == job):   # un altro fuoco della stanza sta ancora scrivendo
-			_place(job)
-			job.settle()
-			changed.append(job)
-	if not changed.is_empty():
-		for room in _rooms:                            # la luce che passa le porte: della stanza cambiata e di quelle dopo
-			var job := bakes[room]
-			if room.before and (job in changed or bakes[room.before] in changed) and not _tasks.any(func(other: Array) -> bool: return other[1] == job):
+		if not _busy(task[1]):
+			changed.append(task[1])
+	if changed.is_empty():
+		return
+	var again: Array[Bake] = []                        # la luce che passa le porte: della stanza cambiata e di quelle dopo
+	for room in _rooms:
+		if room.before and (bakes[room] in changed or bakes[room.before] in changed) and not _busy(bakes[room]):
+			again.append(bakes[room])
+	_pasted = changed
+	_paste = WorkerThreadPool.add_task(func() -> void:
+			for job in changed:
+				_place(job)
+			for job in again:
 				_place(job)                            # di nuovo: la mappa della sala di mezzo passa sopra all'ala bassa
-				_pour(job)
-		_light_tex.update(_light_image)
-		_way_tex.update(_way_image)
+				_pour(job))
+
+
+## Un altro fuoco di questa stanza sta ancora scrivendo.
+func _busy(job: Bake) -> bool:
+	return _tasks.any(func(other: Array) -> bool: return other[1] == job)
 
 
 # --- i fuochi nella mappa che si vede --------------------------------------------------------------------------------------------------------
@@ -345,7 +368,7 @@ func follow(player: Node3D) -> void:
 	_follow_cut(INF)
 
 
-## I pezzi davanti al PG si dissolvono in mezzo metro, dal loro perno, e i perni stanno ogni mezzo metro (barrow_stone): andando a
+## I pezzi davanti al PG si dissolvono in mezzo metro, dal loro perno, e i perni stanno ogni mezzo metro (barrow_lit): andando a
 ## scatti da un filo all'altro la dissolvenza finisce sempre. Seguendo il PG passo passo, da fermo restavano muri a puntini.
 func _follow_cut(delta: float) -> void:
 	var z := _player.global_position.z
@@ -370,7 +393,7 @@ func _follow_aside(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if not _tasks.is_empty():
+	if _paste >= 0 or not _tasks.is_empty():
 		_finish_tasks()
 	if not is_instance_valid(_player):
 		return
@@ -475,28 +498,29 @@ func _move_lamps(delta: float) -> void:
 ## Un'ombra morbida per chi sta in piedi, spinta dalla parte opposta al fuoco: al posto di quelle vere, che ridisegnavano ogni corpo.
 func _cast_shades(ease: float) -> void:
 	var mesh := _shades.multimesh
-	var n := 0
-	n = _shade_of(_player, null, n, ease)
+	var here := _shades.global_transform.affine_inverse()
+	var stands: BarrowRoom = null
+	var at := Vector2(_player.global_position.x, _player.global_position.z)
+	for i in range(_rooms.size() - 1, -1, -1):         # dalla fine: dove due mappe si accavallano vale quella messa sopra
+		if is_instance_valid(_rooms[i]) and bakes[_rooms[i]].area.has_point(at):
+			stands = _rooms[i]
+			break
+	var n := _shade_of(_player, stands, 0, ease, here)
 	for room in _rooms:
 		if is_instance_valid(room) and room.is_visible_in_tree():
 			for enemy in room.enemies:
 				if is_instance_valid(enemy) and enemy.is_visible_in_tree() and n < MAX_SHADES - 1:
-					n = _shade_of(enemy, room, n, ease)
+					n = _shade_of(enemy, room, n, ease, here)
 	mesh.visible_instance_count = n
 
 
-func _shade_of(who: Node3D, room: BarrowRoom, n: int, ease: float) -> int:
-	if room == null:
-		for other in _rooms:
-			if is_instance_valid(other) and bakes.has(other) and bakes[other].area.has_point(Vector2(who.global_position.x, who.global_position.z)):
-				room = other
+func _shade_of(who: Node3D, room: BarrowRoom, n: int, ease: float, here: Transform3D) -> int:
 	var away := bakes[room].away(who.global_position) if room and bakes.has(room) else Vector2.ZERO
 	away = _leans.get(who.get_instance_id(), away).lerp(away, ease)      # gira piano: passando da una stanza all'altra saltava di lato
 	_leans[who.get_instance_id()] = away
 	var long := 1.15 + away.length() * 0.9
 	var ahead := Vector3(away.x, 0.0, away.y) * 0.5
 	var turn := atan2(away.x, away.y) if away.length() > 0.02 else 0.0
-	var here := _shades.global_transform.affine_inverse()
 	_shades.multimesh.set_instance_transform(n, here
 			* Transform3D(Basis(Vector3.UP, turn).scaled_local(Vector3(1.0, 1.0, long)), who.global_position + ahead + Vector3.UP * 0.035))
 	_shades.multimesh.set_instance_transform(n + 1, here * Transform3D(Basis.from_scale(Vector3.ONE * FEET), who.global_position + Vector3.UP * 0.04))
@@ -609,6 +633,15 @@ class Bake:
 			for x in range(maxi(int(at.x) - reach, 0), mini(int(at.x) + reach + 1, _w)):
 				var far := Vector2(x + 0.5, y + 0.5).distance_to(at) * TEXEL / shaft.z
 				_moon[y * _w + x] += shaft.w * exp(-far * far * 1.4)
+
+
+	## Porta la stanza nelle due mappe grandi, col suo angolo in `at`.
+	func copy_into(lights: Image, ways: Image, at: Vector2i) -> void:
+		_lock.lock()                       # un fuoco che prende proprio adesso rifà le due immagini
+		var whole := Rect2i(Vector2i.ZERO, light.get_size())
+		lights.blit_rect(light, whole, at)
+		ways.blit_rect(way, whole, at)
+		_lock.unlock()
 
 
 	## Un fuoco in più (nel mondo), dopo la prima cottura.

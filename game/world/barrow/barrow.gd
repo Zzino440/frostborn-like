@@ -91,7 +91,7 @@ var _air := AudioStreamPlayer.new()    ## l'aria di fuori, dalle porte da cui si
 
 func _ready() -> void:
 	super()
-	$Ambience.get_node(^"Wind/WindParticles").visible = false        # sotto terra niente aghi di pino
+	$Ambience/Wind.hold_still()            # sotto terra niente aghi di pino
 	seed_value = next_seed if next_seed else randi()
 	next_seed = 0
 	_rng.seed = seed_value

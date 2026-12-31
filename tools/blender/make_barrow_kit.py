@@ -2,7 +2,7 @@
 colonne, arredi dei quattro tumuli, sala del re, trappole. Tutto fatto qui, senza modelli generati; i pezzi stanno in
 tools/blender/barrow_kit/: `core` gli attrezzi, `doors` la porta, `shell` i muri a secco, `bedrock` la roccia, le lastre e i pilastri,
 `works` ciò che serve al gioco, `props` gli arredi.
-La pietra non ha UV: la trama la proietta lo shader (game/world/barrow/barrow_stone.gdshader). Gli arredi hanno le UV
+La pietra non ha UV: la trama la proietta lo shader (game/world/barrow/barrow_lit.gdshaderinc). Gli arredi hanno le UV
 sull'atlante dipinto da tools/barrow_props_atlas.py: è da quello che il gioco capisce che materiale dare (BarrowKit.material_for).
 Colori dei vertici:
   R = luce che arriva lì: giunti, angoli, sotto le cose (l'ombra d'angolo è cotta a raggi, 0 in fondo e 1 in faccia) ·

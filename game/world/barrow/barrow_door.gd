@@ -278,7 +278,7 @@ static func _half(i: int) -> ArrayMesh:
 	return _halves[i]
 
 
-## Pezzo del kit; finché il kit non ce l'ha, assi e fasce montate qui (colori dei vertici come nel kit: barrow_stone.gdshader).
+## Pezzo del kit; finché il kit non ce l'ha, assi e fasce montate qui (colori dei vertici come nel kit: barrow_lit.gdshaderinc).
 static func _part(piece: String) -> MeshInstance3D:
 	if BarrowKit.has_piece(piece):
 		var own := BarrowKit.piece(piece)

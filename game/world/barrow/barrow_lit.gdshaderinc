@@ -50,7 +50,7 @@ uniform mediump vec3 cover_color : source_color = vec3(0.16, 0.19, 0.10);   // m
 uniform float cover = 0.3;
 uniform mediump float glitter = 0.0;
 #ifdef GLOSSY
-uniform mediump float gloss = 0.35;                    // quanto riflette anche asciutto
+uniform mediump float gloss = 0.03;                    // quanto riflette anche asciutto: ferro vecchio, non lucidato
 #endif
 uniform float damp = 0.4;
 
@@ -425,7 +425,7 @@ void fragment() {
 	mediump vec3 light = v_rest.rgb + ambient_color * (v_rest.w * lamp.b * (1.0 + 1.3 * dot(bump, to_cold)));
 	light = light * lamp.a + warm * (max(facing + dot(bump, to_fire), 0.3) * (0.55 + 0.45 * lamp.a));
 	// riflesso bagnato (e ferro): la torcia si specchia dove è umido
-	mediump float shine = clamp(mirror + dot(bump, to_mid), 0.0, 1.0);
+	mediump float shine = clamp((mirror + dot(bump, to_mid)) * (1.0 - 0.45 * dot(bump, bump)), 0.0, 1.0);        // la normale piegata resta lunga uno: senza, una grata a terra era tutta bianca
 	shine *= shine; shine *= shine; shine *= shine; shine *= shine;       // ^16
 	mediump vec3 back = warm + v_rest.rgb;
 #ifdef GLOSSY

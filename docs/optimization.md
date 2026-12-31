@@ -400,8 +400,33 @@ Obiettivo per fotogramma, senza HUD: ≤ 110 draw call e ≤ 260.000 primitive n
   Montare un tumulo costa 37–55 ms in più (`BarrowRift.dig`), sotto la schermata di caricamento. Da misurare sul telefono: la nebbia della spaccatura la fa lo shader, su tutto quello che non è stanza.
   Ingressi delle cripte, visti da fuori: Bosco di pini da 117 / 176 a 98 / 155 mila, Pietraia da 82 / 161 a 93 / 187, Bosco cupo da 135 / 188 a 137 / 185, Gola da 124 / 217 a 98 / 222, Foresta morta da 114 / 191 a 91–105 / 157–170, Picchi da 136 / 220 a 97 / 201; di notte coi fuochi accesi il peggiore è il Bosco cupo, 162 / 221.
 - **Il metallo fuso è opaco** (una draw call per stanza, una texture letta tre volte): niente strati trasparenti sovrapposti, la cosa che al telefono costa di più.
-- **Grana negli scuri**: due righe in fondo a `barrow_stone` e `barrow_melt`, col rumore che la dissolvenza calcolava già.
+- **Grana negli scuri**: due righe in fondo a `barrow_lit` e `barrow_melt`, col rumore che la dissolvenza calcolava già.
 - **Camminare lungo i muri** (`player.gd`, `_along`): al massimo sei prove di spostamento ogni 0,12 s, e solo mentre si è contro qualcosa.
+
+## Tumuli: la luce rifatta (2026-12-31, richiesta dell'utente: 60 FPS anche nei dungeon; **da misurare sul telefono**)
+
+**Perché andavano peggio di fuori**, in ordine di peso:
+1. uno shader solo e caro per tutto: pietra, terra, ferro, arredi, torce e veli leggevano anche i conti degli altri;
+2. disegnato circa due volte per punto: il `discard` dei muri davanti al PG spegneva lo scarto dei pixel coperti, e il pavimento si disegnava prima delle cose che lo coprono;
+3. sottoterra il limite passa da 30 a 60 FPS: lo stesso ritardo che fuori non si vede, lì è uno scatto. Per confrontarli davvero, «Limite FPS» a 60 anche fuori;
+4. piccole cose rifatte a ogni fotogramma senza motivo: 24 scritture nei materiali, vento, ombre ai piedi, segni del re.
+
+**Cicli a pixel sulla Mali-G68** (malioc, il più alto fra calcolo, varying e texture; un ciclo su tutto lo schermo è circa 0,25 ms):
+
+| Che cosa | Prima | Dopo |
+|---|---|---|
+| Terra e lastre | 18–19 | 3,0–3,6 |
+| Pietra, ferro | 18–19 | 3,5 |
+| Arredi, torce, baule | 14–19 | 2,8–3,5 |
+| Pozza, ghiaccio | circa 20 | 4,5 |
+| Nebbia sopra una porta chiusa | 18–19 | 1,1 |
+| Spaccatura | 11,0 | 9,0 (4,7 dove non ci sono lumini né fondo) |
+| Cerchio del re e segni scolpiti | 9–10 (luci vere) | circa 2 |
+
+Stima della pietra: da circa 7,7 a 1–1,5 ms, quindi un fotogramma da 10–12 ms contro i 13,3–13,8 di fuori. La mappa delle luci costa solo mentre un fuoco cambia. Conferma: le tre serie qui sotto.
+
+- **Sul filo principale**: i materiali si scrivono solo se cambia qualcosa, la mappa si ricuce su un altro filo (otto bracieri che prendono mentre il re si alza), il vento sotto terra sta fermo (`Wind.hold_still`).
+- **Regola**: chi aggiunge un effetto alla pietra lo pesa prima; sopra i 4 cicli o i 32 registri si cerca un'altra strada (vertice, mappa, texture).
 
 ## Tumuli sul telefono (sonda pronta il 2026-12-25, **misure da fare**)
 Tre serie, sempre con le stesse stanze (seme 8), da un personaggio nuovo che non tocca il salvataggio. Una terra al posto di un re (`dark_wood`) = la sua cripta.
@@ -409,13 +434,13 @@ Tre serie, sempre con le stesse stanze (seme 8), da un personaggio nuovo che non
 | Comando (`bash tools/godot/probe_android.sh vk …`) | Cosa dice |
 |---|---|
 | `"barrow smith nameless"` | quanto dura il caricamento e quanto sta ferma la barra; poi, stanza per stanza, costo vero e foto dal telefono |
-| `"barrow_off smith foundry hall"` | in quelle stanze, una cosa spenta alla volta: qualità, risoluzione, pietra (texture e `discard`), aria, metallo, PG e nemici, luci, colori, interfaccia |
+| `"barrow_off smith foundry hall catacomb pillar_hall"` | in quelle stanze, una cosa spenta alla volta: qualità, risoluzione, pietra (texture e `discard`), mappa delle luci ridisegnata sempre, aria, metallo, PG e nemici, luci, colori, interfaccia |
 | `"barrow_play smith"` | la discesa come la si gioca, al limite di 60 FPS: cammino, porte che si aprono, segno del re, scontri, re che si alza. Con `FRESCO=1` si vedono gli scatti della prima volta |
 
 - Dopo la prima serie `PRONTO=1` davanti salta l'export (l'APK è lo stesso); lo script scrive la temperatura della batteria all'inizio e alla fine.
 - **Obiettivo**: ogni stanza sotto i 15 ms di GPU (60 FPS); nella discesa nessun fotogramma oltre 50 ms.
 - **Contate sul PC con l'interfaccia** (1608×720): Fabbro 96–139 draw call e 122–168 mila primitive, la fonderia è la peggiore; cripta del bosco cupo 88–124 e 95–151 mila. **Più di metà delle draw call è l'interfaccia** (82 su 139 nella fonderia), non il tumulo.
-- **Da verificare per prima cosa**: `discard` nello shader della pietra (serve a diradare quello che copre il PG) sul Mali spegne lo scarto dei pixel coperti. Se la prova «pietra senza discard» guadagna molto, pavimento e rocce, che non si diradano mai, passano a un materiale senza: stesso aspetto, una draw call in più per stanza.
+- **Da verificare per prima cosa**: dal 2026-12-31 il pavimento non ha più `discard` (materiale suo) e muri e arredi si disegnano dal più vicino. Se «pietra senza discard» guadagna ancora più di 1 ms, si danno due materiali anche ai muri: quello che si dirada solo ai pezzi accanto al PG.
 
 ## Terre e pannelli sul telefono (sonda pronta il 2026-12-25, **misure da fare**)
 Anche qui da un personaggio nuovo che non tocca il salvataggio, con gli stessi comandi dei tumuli (`PRONTO=1` salta l'export, `FRESCO=1` mostra la prima volta):

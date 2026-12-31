@@ -10,6 +10,7 @@ const REST := 12.0                     ## …e mai più vicini di così
 const ON_START := 6.0
 const ON_ENTER := 3.5                  ## entrati in una stanza nuova
 const ON_CLEAR := 2.0                  ## caduto l'ultimo
+const LOOK := 0.4                      ## passato il tempo, ogni quanto si guarda se è il momento
 const AT_DOOR := 1.2                   ## tornati alla sua porta coi tre segni: l'ultimo richiamo, il più forte…
 const LAST_WORD := 3.0                 ## …e dopo tanti secondi il silenzio
 const DOOR := 7.0                      ## metri dalla sua porta
@@ -79,9 +80,11 @@ func _process(delta: float) -> void:
 		_soon(AT_DOOR)
 	_hush(_at_his_door(player))
 	_wait -= delta
-	if _wait <= 0.0 and _alone(player):
-		_wait = randf_range(PAUSE.x, PAUSE.y)
-		give(player)
+	if _wait <= 0.0:
+		_wait = LOOK                       # c'è qualcuno sveglio, o non è il momento: si riguarda fra poco, non a ogni fotogramma
+		if _alone(player):
+			_wait = randf_range(PAUSE.x, PAUSE.y)
+			give(player)
 
 
 ## Il prossimo segno fra tanti secondi, se non ce n'è appena stato uno.

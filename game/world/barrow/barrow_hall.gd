@@ -117,7 +117,7 @@ func _side(angle: float, door: bool) -> void:
 
 ## Un pezzo di muro del cerchio: resta intero. Il PG lo copre solo il lato appena a sud del centro, che si dissolve tutto insieme.
 func _stand(piece: String, where: Vector3, turn: float) -> void:
-	var pin := Vector2(where.x, where.z if _ducks(where) else STILL)       # −ALWAYS schiarirebbe la roccia (barrow_stone)
+	var pin := Vector2(where.x, where.z if _ducks(where) else STILL)       # −ALWAYS schiarirebbe la roccia (barrow_lit)
 	var place := Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), where)
 	_put(Made.PROP if BarrowKit.is_prop(piece) else Made.STONE, pinned(BarrowKit.mesh(piece), pin), place)
 	casts.append([BarrowKit.mesh(piece), place])
