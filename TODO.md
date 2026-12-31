@@ -86,7 +86,7 @@ L'utente ha fatto togliere guardiano e custode delle rune (armi e outfit, metodo
   9. [x] **Bastone epico, «Bastone del drago»** (`weapon_staff_cinder`, 2026-12-30): forma (rifatta: il primo drago «sembra un giocattolo»), icona, nome e terzo colpo approvati, nel gioco (pietra delle rune, livello 24, bauli; `STAFF ok`, `BALANCE ok`). Restano: prova con F5, ascolto e misura sul telefono (4.289 triangoli, drago di fuoco 1.400).
   10. [ ] **Scoppio del bastone rifatto** (`FireBlast`, 2026-12-31): aspetto approvato sul filmato. Restano: prova con F5, anche nella nebbia, nei tumuli e insieme al cervo e al drago di fuoco (mai visti insieme), e misura sul telefono.
 
-Trovato nel giro completo delle prove, c'era già prima di togliere il guardiano: `test_gather_walk` fallisce sempre sull'anello di `pickup_fiber` (0,90 m di raggio); `test_wanderers` (circa una volta su otto) e `test_enemy_detour` falliscono ogni tanto a caso.
+Trovato nel giro completo delle prove, c'era già prima di togliere il guardiano: `test_gather_walk` fallisce sempre sull'anello di `pickup_fiber` (0,90 m di raggio); `test_wanderers` (circa una volta su otto) e `test_enemy_detour` falliscono ogni tanto a caso. `test_zones` dispone le terre a caso: il 2026-12-31, una volta in circa 500 visite ai Picchi, un lupo del gelo è nato in un posto chiuso (attorno a −23,7 · −6,8); se si ripete, si guarda `ZoneProps._place_enemies`.
 
 ## Urgente
 
@@ -97,6 +97,7 @@ Trovato nel giro completo delle prove, c'era già prima di togliere il guardiano
   4. [ ] **Da confermare** (cambia come si gioca): le porte dei corridoi si aprono anche coi morti vivi alle spalle; il rumore di un sarcofago o di una giara sveglia due morti; la chiave del forziere sta addosso al capo; un pilastro che cade stordisce Vemund; Ketill riprende fiato di meno nella seconda metà, e nella sua sala combattono caduti, non vivi.
   5. [ ] **Idee non fatte**, in ordine: ripresa dal re dopo la morte invece che dall'ingresso; un'ultima mossa dei re sotto il 25% di vita; un nemico col nome e un tratto suo; un evento inatteso per discesa; tesoro in vista nella sala di mezzo; stanze uniche (tana, lago, cisterna); altri segreti ed enigmi; una pietra che promette di più in cambio di un rischio; un braciere che dà forza; luce «raro» su ogni baule dei tumuli. Gli avvisi a terra in forma di crepe, braci o brina aspettano la scelta dell'utente sul combattimento.
   6. [ ] Dieci suoni dei tumuli non li usa più nessuno (`assets/audio/barrow/`, `tools/audio/barrow_sounds.py`): toglierli o riusarli.
+  7. [ ] Quando la branch entra in `develop`: icona della chiave (`art/ui/icons/key.svg`) anche sul canvas, scheda «Icone».
 - [ ] **Alberi nuovi** (2026-12-30, richiesta dell'utente: «fatti al meglio») → `docs/world.md` → «Alberi: una famiglia per terra», `tools/trees/README.md`:
   1. [x] Abete approvato dall'utente e nel gioco, nella base e nel Bosco di pini, col suo ceppo (`TREES ok`). **Da provare con F5.**
   2. [x] Neve a cuscini su felci, cespugli e chiome di tutte le terre. **Da provare con F5.**

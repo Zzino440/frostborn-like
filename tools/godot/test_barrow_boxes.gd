@@ -12,6 +12,7 @@ var _notices := []
 
 func _checks(world: Node3D) -> void:
 	load("res://game/systems/events/game_events.gd").notice.connect(func(_icon: Texture2D, title: String, _text: String) -> void: _notices.append(title))
+	load("res://game/systems/crafting/recipe_book.gd").all()      # in gioco le ha già lette la HUD: qui le leggerebbe il livello che sale al settimo baule, mentre se ne misura il tempo
 	Engine.time_scale = 4.0
 	await _shapes(world)
 	await _moved(world)

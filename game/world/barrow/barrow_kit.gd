@@ -18,7 +18,6 @@ const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")    
 const GROUND := preload("res://game/world/barrow/barrow_ground_material.tres")  ## il pavimento: riempie lo schermo, quindi è il più leggero
 const POOL := preload("res://game/world/barrow/barrow_pool_material.tres")      ## acqua ferma e ghiaccio
 const IRON := preload("res://game/world/barrow/barrow_iron_material.tres")
-const CHEST := preload("res://game/world/barrow/barrow_chest_material.tres")    ## il baule del gioco, letto dalle stesse torce
 const CLAY := preload("res://game/world/barrow/barrow_clay_material.tres")
 const SIGN_SHADER := preload("res://game/world/barrow/barrow_sign.gdshader")
 const SIGN_READS: Array[StringName] = [&"light_map", &"map_rect", &"torch_color", &"king_color", &"ambient_color", &"king_from", &"stir", &"aside", &"wake", &"wake_box"]
@@ -117,7 +116,7 @@ static func piece(name: String, material: Material = null) -> MeshInstance3D:
 ## I materiali che leggono la luce del tumulo.
 static func lit() -> Array[ShaderMaterial]:
 	if _lit.is_empty():
-		_lit = [GROUND, STONE, POOL, IRON, CLAY, PROP, CHEST, BarrowMelt.dress(), BarrowRift.dress()]
+		_lit = [GROUND, STONE, POOL, IRON, CLAY, PROP, BarrowMelt.dress(), BarrowRift.dress()]
 	return _lit
 
 
@@ -171,14 +170,7 @@ static func dress(data: BarrowData) -> void:
 		BarrowRift.dress().set_shader_parameter(value, data.get(value))
 
 
-## Il baule del gioco dentro un tumulo: stesso modello e stesse texture, ma legge le torce cotte come la pietra attorno.
-static func dress_chest(chest: Node3D) -> void:
-	for node: MeshInstance3D in chest.get_node(^"Model").find_children("*", "MeshInstance3D", true, false):
-		node.set_surface_override_material(0, CHEST)       # l'altra superficie è il fondo buio, resta com'è
-		node.layers = 2
-
-
-## Luce vera, spenta e senza ombre, per chi cammina e per i bauli: la pietra (livello 2) ha già la sua nello shader.
+## Luce vera, spenta e senza ombre, per chi cammina: la pietra (livello 2) ha già la sua nello shader.
 static func lamp(reach: float) -> OmniLight3D:
 	var light := OmniLight3D.new()
 	light.omni_range = reach

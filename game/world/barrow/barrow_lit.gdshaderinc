@@ -4,7 +4,6 @@
 //   POOL     acqua ferma o ghiaccio, in una conca di terra (BarrowRoom.add_puddle)
 //   ATLAS    arredi: le UV sono sull'atlante (barrow_props_*), e B è brace invece che terra
 //   GLOSSY   ferro: riflette anche asciutto
-//   BARE     modello del gioco senza colori nei vertici (il baule)
 //   HANGS    pezzi appesi (ferro, arredi): davanti al PG spariscono senza lasciare il piede
 //   PLAIN, WHOLE   per la sonda delle prestazioni (PerfProbe): un colore solo, e senza `discard`
 // La luce dei fuochi, le ombre e il contatto sono già disegnati in una mappa vista dall'alto (BarrowBake): il pixel ne legge una sola,
@@ -129,9 +128,6 @@ varying mediump float v_deep;
 
 void vertex() {
 	mediump vec4 paint = COLOR;
-#ifdef BARE
-	paint = vec4(1.0, 0.5, 0.0, 0.5);
-#endif
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	mediump vec3 n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec2 read = world.xz;
@@ -267,7 +263,7 @@ void vertex() {
 #ifndef FROM_ABOVE
 	dark *= mix(1.0, mix(0.55, 1.0, smoothstep(0.0, 0.7, world.y)), (1.0 - up) * foot * (1.0 - sunk));        // il piede è scuro
 #endif
-#if defined(ATLAS) && !defined(BARE)
+#ifdef ATLAS
 	mediump float coal = UV2.x < -700.0 ? 1.0 : 0.0;
 	dark *= 1.0 - 0.9 * coal;
 #endif
@@ -304,13 +300,9 @@ void vertex() {
 	mediump vec3 above = cross(n, along);
 	v_dir = vec3(dot(along, dir) * 0.78, dot(above, dir) * 0.78, 0.42 + 0.78 * dot(n, dir));
 	v_mid = vec3(dot(along, middle), dot(above, middle), dot(n, middle));
-#ifndef BARE
 	mediump float hot = mix(paint.b, (0.3 + 0.7 * paint.g) * clamp(lit * 0.8 - 0.45, 0.0, 1.0) * 2.0, coal);       // un braciere spento non brilla
 	fire = UV2.x < -300.0 && UV2.x > -700.0 ? vec3(1.0, 0.24, 0.04) * flicker : fire;        // la brace degli sfiati: rosso cupo, che l'avviso si distingua
 	v_ember = vec4(fire * fire * (exposure * (0.85 + 0.2 * sin(TIME * 1.3 + world.x * 0.9 + world.z * 1.7))), hot);      // brace che cova sotto la crosta, più rossa della fiamma, e respira piano
-#else
-	v_ember = vec4(0.0);
-#endif
 #else
 	v_tint.rgb *= mix(1.6, 2.0, way.a);
 #ifdef GLOSSY
@@ -468,9 +460,7 @@ void fragment() {
 	}
 #endif
 #ifdef ATLAS
-#ifndef BARE
 	shown = shown * (1.0 - 0.75 * v_ember.w) + v_ember.rgb * (v_ember.w * (0.35 + 0.5 * stone.a));
-#endif
 #endif
 	ALBEDO = shown * v_fog.w + v_fog.rgb + (fract(speck + vec3(0.0, 0.33, 0.67)) - 0.5) * STEP;
 #endif

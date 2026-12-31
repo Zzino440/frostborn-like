@@ -83,6 +83,7 @@ const INWARD: Dictionary[StringName, float] = {       ## metri verso il mezzo de
 	&"buried": 0.55, &"feast": 0.45,
 	&"trace_shield": 0.6, &"trace_leaps": 0.9, &"trace_drinks": 0.9, &"trace_calls": 0.9, &"trace_embers": 1.0, &"trace_twins": 1.1,      ## …e chi scende li deve vedere
 }
+const OFF_WALL: Dictionary[StringName, float] = {&"king_frost": 0.55, &"cinders": 0.55}     ## e dal muro da cui si entra: in mezzo hanno un fuoco, e fra lui e il muro ci si incastrava
 const FLIPPED: Dictionary[StringName, float] = {&"fled": 126.0, &"pierced": 180.0}     ## gradi in più nelle stanze specchiate: chi guarda da una parte precisa
 const STEADY: Array[StringName] = [&"feast_table", &"bench", &"dead_slumped_0", &"dead_slumped_1", &"urn_0", &"dead_thief", &"blow_ring"]    ## combaciano con gli altri pezzi: non si girano a caso
 
@@ -159,6 +160,8 @@ static func _lay_out(room: BarrowRoom, tale: StringName, cells: Array, rng: Rand
 		for one: Vector2i in cells:
 			place.origin += room.at(one) / cells.size()
 		place.origin.x -= signf(place.origin.x) * INWARD.get(tale, 0.0)
+		if room.is_solid(cells[0] + BarrowRoom.SOUTH):
+			place.origin.z -= OFF_WALL.get(tale, 0.0)
 		if room.flipped:
 			place.basis = Basis(Vector3.UP, deg_to_rad(FLIPPED.get(tale, 0.0)))
 	room.shown[tale] = place

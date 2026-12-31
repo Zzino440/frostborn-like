@@ -499,7 +499,7 @@ func _fill(i: int) -> void:
 		while wing.owed > 0 and room in wing.rooms and graves.size() >= 4:
 			graves.remove_at(_rng.randi_range(0, graves.size() - 1))
 			wing.owed -= 1
-	while room.corridor and graves.size() > mini(data.awake - 1, CHASERS):
+	while room.corridor and graves.size() > clampi(data.awake - 1, 0, CHASERS):
 		graves.remove_at(_rng.randi_range(0, graves.size() - 1))
 	if room.side:
 		_plan_side(room.side, graves)
@@ -836,17 +836,17 @@ func _box(room: BarrowRoom, shape: StringName, where: Vector3, loot: Dictionary,
 	box.loud.connect(_call_near.bind(room, box))
 	if not box.how.has("lamp"):
 		return box
-	var lamp := BarrowKit.piece("lamp_clay")      # un lume accanto: il bottino si vede da lontano
+	var lamp := BarrowKit.piece(BarrowContainer.LAMP)      # un lume accanto: il bottino si vede da lontano
 	lamp.layers = 2
 	parent.add_child(lamp)
 	lamp.position = where + box.how.lamp
-	lamp.scale = Vector3.ONE * 1.25
-	var flame := lamp.position + Vector3(0.0, 0.1, 0.117)
+	lamp.scale = Vector3.ONE * BarrowContainer.LAMP_SIZE
+	var flame := lamp.position + BarrowContainer.LAMP_WICK
 	if side:
-		side.add_fire(flame, 1.3, Vector2(0.16, 0.24))
+		side.add_fire(flame, BarrowContainer.LAMP_POWER, BarrowContainer.LAMP_FLAME)
 	else:
-		room.add_torch(flame, 1.3, Vector2(0.16, 0.24))
-	room.torches[-1] = lamp.position + Vector3(0.0, 0.637, 0.04)      # la luce resta quella: più alta della fiammella
+		room.add_torch(flame, BarrowContainer.LAMP_POWER, BarrowContainer.LAMP_FLAME)
+	room.torches[-1] = lamp.position + BarrowContainer.LAMP_GLOW
 	return box
 
 

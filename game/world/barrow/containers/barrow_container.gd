@@ -54,11 +54,12 @@ const SHAPES: Dictionary[StringName, Dictionary] = {
 		wicks = [Vector4(-0.44, 0.31, 0.5, 0.07), Vector4(-0.36, 0.24, 0.54, 0.06), Vector4(0.32, 0.35, 0.54, 0.07), Vector4(-0.74, 0.41, 0.18, 0.08),
 			Vector4(-0.74, 0.28, 0.06, 0.06), Vector4(0.76, 0.45, 0.1, 0.08), Vector4(0.74, 0.3, -0.04, 0.06)], surface = &"stone"},
 }
-const LAMP := &"lamp_clay"
+const LAMP := &"lamp_clay"             ## il lume accanto (Barrow._box)…
 const LAMP_SIZE := 1.25
+const LAMP_WICK := Vector3(0.0, 0.1, 0.117)    ## …dove sta la fiammella…
 const LAMP_FLAME := Vector2(0.16, 0.24)
 const LAMP_POWER := 1.3
-const LAMP_GLOW := Vector3(0.0, 0.637, 0.04)   ## da dove illumina il lume: più in alto della fiammella
+const LAMP_GLOW := Vector3(0.0, 0.637, 0.04)   ## …e da dove illumina: più in alto
 const CANDLES := 1.5                   ## la luce di una tavola piena di candele
 const CANDLES_GLOW := Vector3(0.0, 1.3, 0.35)
 const SLIPS := 0.13                    ## metri che la lastra cede mentre la si spinge

@@ -55,6 +55,7 @@ const WHIRL_STOP := 0.03               ## secondi di fermo immagine per ognuno c
 const GLANCE := Vector2(0.1, 0.55)     ## quota di joystick lungo il muro: sotto la prima è dritto contro e si ferma, sopra la seconda tiene il passo pieno (_along)
 const ROUND: Array[float] = [0.45, 0.9, 1.3]   ## metri di lato in cui cerca da dove passare attorno a un ingombro…
 const ROUND_EVERY := 0.12              ## …ogni tanti secondi: nel mezzo tiene la parte scelta
+const UNPIN := 0.01                    ## metri: a filo di un muro Godot a volte sente solo il pavimento e lascia il PG fermo lì. Staccato da terra per un tick, riparte
 const PUSH_OFF := 0.6                  ## quota del passo con cui riparte chi lascia un gesto: niente avvio da fermo
 const DODGE: ActionData = preload("res://data/actions/action_dodge.tres")
 const DODGE_SPEED := 6.6               ## m/s mentre rotola
@@ -2331,6 +2332,8 @@ func _physics_process(delta: float) -> void:
 	_pace = Vector2(velocity.x, velocity.z).length()
 	move_and_slide()
 	_step = global_position - before
+	if is_on_floor_only() and _pace > 0.5 and _step.length() < _pace * delta * 0.05:
+		position.y += UNPIN
 	model.set_move_speed(maxf(Vector2(velocity.x, velocity.z).length(), _glide_speed))
 
 	if dir.length_squared() > 0.01:

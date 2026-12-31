@@ -131,16 +131,25 @@ def tomb():
         p.rock((x, y, s * 0.2), (s * 1.3, s, s * 0.75), cuts=1, rough=0.14, square=0.4, rot=rng.uniform(0, 3), keep=SEEN + (BACK,), earth=0.2)
     p.done(sharp=0.8)
 
-    p = Piece("loot_tomb_lid", 0.5, ground=False)         # lastra con lo scudo e la spada di chi ci riposa: un re ha sé stesso, lui le sue armi
-    p.rock((0, 0, 0.085), (w + 0.16, long + 0.14, 0.18), cuts=3, rough=0.026, square=0.93, tint=0.85)
-    top = 0.158
-    p.lathe([(0.285, top), (0.28, top + 0.03), (0.235, top + 0.036), (0.225, top + 0.026), (0.1, top + 0.032), (0.085, top + 0.07), (0.001, top + 0.085)], 14, plain(1.0, 1.0), at=(0, 0.46, 0))
+    p = Piece("loot_tomb_lid", 0.5, ground=False)         # lastra con lo scudo e l'ascia di chi ci riposa: un re ha sé stesso, lui le sue armi
+    p.rock((0, 0, 0.085), (w + 0.16, long + 0.14, 0.18), cuts=3, rough=0.026, square=0.93, tint=0.7)
+    top = 0.158                                           # un dito sotto il filo della lastra. Tutto sporge di un palmo ed è più chiaro: basso, da lontano
+    y = 0.47                                              # lo scudo spariva, e la spada che c'era sotto restava una croce
+    p.lathe([(0.355, top), (0.35, top + 0.06), (0.33, top + 0.072), (0.295, top + 0.072), (0.28, top + 0.05), (0.125, top + 0.078), (0.105, top + 0.13), (0.06, top + 0.155), (0.001, top + 0.16)],
+            14, plain(1.0, 1.0), at=(0, y, 0))
     for k in range(6):
         a = k / 6 * TAU + 0.3
-        p.ribbon([(math.cos(a) * 0.11, 0.46 + math.sin(a) * 0.11, top + 0.03), (math.cos(a) * 0.22, 0.46 + math.sin(a) * 0.22, top + 0.028)], 0.03, 0.016, UP, plain(1.0, 1.0))
-    p.ribbon([(0, 0.0, top), (0, -0.55, top), (0, -0.88, top)], [0.105, 0.09, 0.02], 0.045, UP, plain(1.0, 1.0))
-    p.ribbon([(-0.17, 0.02, top), (0.17, 0.02, top)], 0.065, 0.05, UP, plain(1.0, 1.0))
-    p.ribbon([(0, 0.02, top), (0, 0.17, top)], 0.05, 0.045, UP, plain(1.0, 0.9))
+        p.ribbon([(math.cos(a) * 0.13, y + math.sin(a) * 0.13, top + 0.076), (math.cos(a) * 0.285, y + math.sin(a) * 0.285, top + 0.052)], 0.035, 0.018, UP, plain(1.0, 1.0))
+    foot, head = Vector((-0.24, 0.16, 0)), Vector((0.22, -0.92, 0))           # l'ascia di traverso, col manico che esce da sotto lo scudo
+    way = (head - foot).normalized()
+    out = Vector((way.y, -way.x, 0))
+    eye = head - way * 0.15
+    blade = [(-0.07, 0.0, 0.13), (0.05, 0.0, 0.15), (0.17, 0.01, 0.19), (0.28, 0.03, 0.32), (0.36, 0.045, 0.48)]      # verso il taglio, lungo il manico, largo
+    for z, grown, high, value in ((0.172, 0.06, 0.009, plain(0.62, 0.62)), (top, 0.0, 0.085, plain(1.0, 1.0))):      # prima il buio che ha attorno, poi lei
+        up = UP * z
+        p.ribbon([foot + up, foot.lerp(head, 0.5) + up, head + way * grown * 0.5 + up], 0.085 + grown, high * 0.88, UP, value)
+        p.ribbon([eye + out * (o + (0.5 * grown if o > 0.3 else 0.0)) + way * l + up for o, l, _ in blade], [wide + grown for _, _, wide in blade],
+                 [high * k for k in (0.95, 1.0, 0.9, 0.8, 0.7)], UP, value)
     for s in (-1, 1):
         p.ribbon([(s * 0.43, -0.94, top - 0.004), (s * 0.44, 0.0, top), (s * 0.43, 0.94, top - 0.004)], 0.05, 0.024, UP, plain(0.95, 0.95))
     p.done(sharp=0.8, shade=0.8, reach=0.2)
