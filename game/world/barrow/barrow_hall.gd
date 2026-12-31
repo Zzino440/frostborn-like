@@ -154,10 +154,7 @@ func _furnish_hall() -> void:
 		add_pillar(c)
 	for degrees in BRAZIERS:
 		var c := CENTER + Vector3(sin(deg_to_rad(degrees)), 0.0, cos(deg_to_rad(degrees))) * (RADIUS - 1.35)
-		add_piece("brazier", c)
-		add_piece("coals", c)
-		add_post(c, 0.4, 1.2)
-		add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(1.35, 1.5), BarrowKit.fire)
+		add_brazier(c, 0.0, Vector2(0.92, 0.90), BarrowKit.fire, 1.385)
 	for side: float in [-1.0, 1.0]:       # due zanne attorno alla testa del re, due figure di pietra ai lati del muro scolpito
 		add_piece("king_tusk", COFFIN + Vector3(1.5 * side, 0.0, -2.0), 0.0 if side < 0.0 else 180.0)
 		var angle := PI + side * 0.3

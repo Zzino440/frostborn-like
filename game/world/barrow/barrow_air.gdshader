@@ -106,9 +106,13 @@ void vertex() {
 		force *= 1.0 + 1.3 * (woken - asleep) * (1.0 - woken);               // quando prende divampa, poi si calma
 		float place = at.x * 0.31 + at.z * 0.23;                             // trema con la luce che fa (barrow_lit)
 		float beat = 0.09 * sin(TIME * 1.9 + place * 2.0) + 0.07 * sin(TIME * 7.3 + place) + 0.05 * sin(TIME * 12.1 - place * 1.7);
+		beat += open_air ? 0.0 : 0.04 * sin(TIME * 27.0 + place * 2.3) - 0.03 * sin(TIME * 1.9 + place * 2.0);      // una testa di 11 cm sbuffa quattro volte al secondo
 		force *= (1.0 + beat) * stir.x;
-		// un fuoco piccolo è più svelto; se la grandezza cambia, TIME per una velocità che cambia farebbe scorrere i fotogrammi all'impazzata
-		float seconds = resized ? TIME + drift : TIME * clamp(sqrt(1.2 / size.y), 0.8, 1.6);
+		// un fuoco piccolo è più svelto, e lento sembra un fuoco grande visto da lontano: sotto terra, dove sono tutti a misura d'uomo, di più
+		// se la grandezza cambia, TIME per una velocità che cambia farebbe scorrere i fotogrammi all'impazzata
+		float swift = 1.2 / size.y;
+		swift = open_air || swift < 1.0 ? clamp(sqrt(swift), 0.8, 1.6) : min(pow(swift, 0.75), 2.2);
+		float seconds = resized ? TIME + drift : TIME * swift;
 		v_beat = vec4(seconds * FPS * (0.92 + 0.16 * fract(seed * 13.7)) + seed * 320.0, fract(seed * 57.3) < 0.5 ? -1.0 : 1.0,
 				0.16 * (fract(seed * 91.1) - 0.5) + 0.07 * sin(TIME * 0.8 + seed * 40.0) + 0.04 * sin(TIME * 2.3 + seed * 17.0) + stir.y * (1.0 + 0.3 * sin(TIME * 9.0 + place * 3.0)), min(force, 1.3));
 		size *= (0.5 + 0.5 * min(force, 1.25)) * vec2(1.0 + 0.2 * (fract(seed * 23.9) - 0.5), 1.0 + 0.24 * (fract(seed * 71.3) - 0.5));
@@ -134,6 +138,9 @@ void vertex() {
 		float t = fract(TIME * pace + seed * 7.0) * 2.2;
 		vec3 path = spark(t, seed);
 		vec3 dash = (spark(t + 0.05, seed) - path) * (pace * 0.4);
+		float climb = open_air ? 1.0 : clamp(room * 4.0, 0.45, 1.0);         // da una torcia non salgono due metri
+		path *= climb;
+		dash *= climb;
 		at += path + (vec3(fract(seed * 17.0), 0.0, fract(seed * 31.0)) - vec3(0.5, 0.0, 0.5)) * room;
 		vec2 along = vec2(dot(dash, right), dot(dash, up));
 		vec3 r0 = right;

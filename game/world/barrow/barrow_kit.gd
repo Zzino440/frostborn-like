@@ -5,7 +5,7 @@ class_name BarrowKit
 ## Il kit, poi i pezzi che hanno un modello loro: a pari nome vale l'ultimo.
 const MODELS: Array[PackedScene] = [
 	preload("res://assets/environment/barrow/barrow_kit_model_v04.glb"),
-	preload("res://assets/environment/barrow/barrow_torch_base_model_v01.glb"),
+	preload("res://assets/environment/barrow/barrow_lights_kit_model_v01.glb"),      ## torce, cesta, lampade e candele a misura d'uomo
 	preload("res://assets/environment/barrow/barrow_statue_base_model_v01.glb"),
 	preload("res://assets/environment/barrow/barrow_smith_kit_model_v01.glb"),       ## la fonderia, e le scorie rifatte
 	preload("res://assets/environment/barrow/barrow_tale_kit_model_v01.glb"),        ## i morti e la roba delle scene (BarrowTale)
@@ -17,7 +17,6 @@ const GROUND := preload("res://game/world/barrow/barrow_ground_material.tres")  
 const POOL := preload("res://game/world/barrow/barrow_pool_material.tres")      ## acqua ferma e ghiaccio
 const VEIL := preload("res://game/world/barrow/barrow_veil_material.tres")      ## la nebbia oltre una porta chiusa
 const IRON := preload("res://game/world/barrow/barrow_iron_material.tres")
-const TORCH := preload("res://game/world/barrow/barrow_torch_material.tres")    ## la torcia al muro: ferro e legna, texture sua
 const CHEST := preload("res://game/world/barrow/barrow_chest_material.tres")    ## il baule del gioco, letto dalle stesse torce
 const CLAY := preload("res://game/world/barrow/barrow_clay_material.tres")
 const SIGN_SHADER := preload("res://game/world/barrow/barrow_sign.gdshader")
@@ -117,7 +116,7 @@ static func piece(name: String, material: Material = null) -> MeshInstance3D:
 ## I materiali che leggono la luce del tumulo.
 static func lit() -> Array[ShaderMaterial]:
 	if _lit.is_empty():
-		_lit = [GROUND, STONE, POOL, IRON, CLAY, PROP, TORCH, CHEST, BarrowMelt.dress(), BarrowRift.dress()]
+		_lit = [GROUND, STONE, POOL, IRON, CLAY, PROP, CHEST, BarrowMelt.dress(), BarrowRift.dress()]
 	return _lit
 
 

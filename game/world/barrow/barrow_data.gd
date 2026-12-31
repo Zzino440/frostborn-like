@@ -20,6 +20,7 @@ enum Vein { MELT, ICE, ROOT, STEPS }           ## metallo fuso, ghiaccio, radici
 @export var earth := Color(0.799, 0.867, 0.942)            ## tinta della terra battuta e della ghiaia fra le lastre (moltiplica la texture)
 @export var fire := Color(1.0, 0.56, 0.24)     ## torce, bracieri, segni accesi: ogni re ha il suo fuoco (le trappole restano arancioni)
 @export var torch := Color(0, 0, 0, 0)          ## le torce fino alla sala del re, se bruciano diverse dal suo fuoco (alfa 0 = uguali)
+@export var sconce := &"torch"                  ## che cosa regge il fuoco ai muri: una torcia di resina, o la cesta di ferro (BarrowRoom.SCONCES)
 @export var glim := Color(1.0, 0.68, 0.34)     ## candele e lumini: di solito caldi, staccano dal fuoco del re
 @export var ambient := Color(0.30, 0.36, 0.46)        ## il freddo che resta lontano dai fuochi: basso, ma ci si vede
 @export_range(0.0, 1.0, 0.05) var mist := 0.35        ## foschia a terra, più fitta negli angoli

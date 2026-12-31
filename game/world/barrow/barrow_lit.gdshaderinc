@@ -3,7 +3,6 @@
 //   GROUND   il pavimento: si guarda sempre da sopra e non sparisce mai
 //   POOL     acqua ferma o ghiaccio, in una conca di terra (BarrowRoom.add_puddle)
 //   ATLAS    arredi: le UV sono sull'atlante (barrow_props_*), e B è brace invece che terra
-//   CHARRED  una torcia: la brace è legna annerita con le crepe accese
 //   GLOSSY   ferro: riflette anche asciutto
 //   BARE     modello del gioco senza colori nei vertici (il baule)
 //   HANGS    pezzi appesi (ferro, arredi): davanti al PG spariscono senza lasciare il piede
@@ -287,12 +286,7 @@ void vertex() {
 #ifndef BARE
 	mediump float coal = UV2.x < -500.0 ? 1.0 : 0.0;
 	mediump float hot = mix(paint.b, (0.3 + 0.7 * paint.g) * clamp(lit * 0.8 - 0.45, 0.0, 1.0) * 2.0, coal);       // un braciere spento non brilla
-#ifdef CHARRED
-	float breath = 0.5 + 0.5 * sin(TIME * 1.3 + dot(world, vec3(11.0, 17.0, 13.0))) * sin(TIME * 0.47 + dot(world, vec3(5.0, -9.0, 7.0)));
-	v_ember = vec4(fire * fire * (exposure * (0.35 + 1.1 * breath)), hot);           // la testa della torcia: crepe più rosse della fiamma, che si accendono e si spengono a chiazze
-#else
 	v_ember = vec4(fire * fire * (exposure * (0.85 + 0.2 * sin(TIME * 1.3 + world.x * 0.9 + world.z * 1.7))), hot);      // brace che cova sotto la crosta, più rossa della fiamma, e respira piano
-#endif
 	v_skin.w *= 1.0 - 0.9 * coal;
 #else
 	v_ember = vec4(0.0);
@@ -446,12 +440,8 @@ void fragment() {
 	}
 #endif
 #ifdef ATLAS
-#ifdef CHARRED
-	shown = shown * (1.0 - 0.9 * v_ember.w) + v_ember.rgb * (v_ember.w * v_ember.w * (0.1 + clamp(1.6 - stone.a * 2.6, 0.0, 1.0)));
-#else
 #ifndef BARE
 	shown = shown * (1.0 - 0.75 * v_ember.w) + v_ember.rgb * (v_ember.w * (0.35 + 0.5 * stone.a));
-#endif
 #endif
 #endif
 	ALBEDO = shown * v_fog.w + v_fog.rgb + (fract(speck + vec3(0.0, 0.33, 0.67)) - 0.5) * STEP;

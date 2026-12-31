@@ -30,6 +30,7 @@ Regole per tenerla coerente in ogni luogo (2026-12-22):
 - **Ogni cosa tocca terra**: felci e piante si scuriscono al piede (`foot` in `wind_sway.gdshaderinc`), gli oggetti bassi seguono la pendenza e affondano di quanto sporgono (`Ground.lie`, `Ground.overhang_box`).
 - **La neve ricopre, non colora**: si posa a strati sopra il suolo, dove ha un motivo per stare (contro le rocce, sottovento, poca sotto le chiome).
 - **Il caldo sta vicino al fuoco**: anche nei tumuli la luce delle torce si spegne verso il grigio della pietra; mai una stanza tutta arancione, il PG in cuoio ci si perde. Nessuno è una sagoma nera: i vestiti scuri si schiariscono con la tinta (`wear_tint` sopra 1).
+- **Ogni fuoco è grande quanto quello che brucia** (2026-12-31, richiesta dell'utente sulle torce dei tumuli): 45 cm su una torcia, 55 su una cesta di ferro, 9 su una candela. A riempire la stanza è la luce sulla pietra, non la fiamma.
 - **Tinte di zona leggere**: `ground_tint` corregge il suolo, non lo colora (la Gola era arancione acceso).
 - **Alberi naturali, mai a blocchi** (2026-12-30): chioma e neve senza sagome squadrate, ogni fronda esce da un ramo e ogni ramo dal tronco, il piede si perde nel suolo, il ceppo è quello dello stesso albero. Si giudicano accanto a foto di alberi veri, da vicino, in movimento e con la neve.
 - **La neve sta in mezzo alla foglia, le punte restano verdi** (2026-12-30): cuscini con l'ombra sotto il bordo, mai un velo uguale su tutta la pianta. Vale per alberi, felci e cespugli.

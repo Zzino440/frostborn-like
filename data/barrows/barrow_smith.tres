@@ -46,6 +46,7 @@ hall = ExtResource("hall")
 stone_dark = Color(0.330, 0.293, 0.272, 1)
 stone_light = Color(0.367, 0.326, 0.302, 1)
 fire = Color(1.0, 0.46, 0.17, 1)
+sconce = &"torch_basket"
 torch = Color(1, 0.55, 0.22, 1)
 ambient = Color(0.30, 0.30, 0.35, 1)
 mist = 0.22

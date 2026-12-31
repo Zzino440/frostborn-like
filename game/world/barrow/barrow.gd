@@ -771,16 +771,17 @@ func _chest(room: BarrowRoom, where: Vector3, inside: BarrowSide = null) -> Node
 	chest.fill(inside.bounty if inside else _leftover if _leftover else _chest_loot())
 	if not inside:
 		_leftover = {}
-	var lamp := BarrowKit.piece("urn_2", BarrowKit.CLAY)      # un lume accanto: il bottino si vede da lontano
+	var lamp := BarrowKit.piece("lamp_clay")      # un lume accanto: il bottino si vede da lontano
 	lamp.layers = 2
 	parent.add_child(lamp)
 	lamp.position = where + Vector3(0.95, 0.0, 0.1)
-	lamp.scale = Vector3.ONE * 0.8
-	var flame := where + Vector3(0.95, 0.42, 0.14)
+	lamp.scale = Vector3.ONE * 1.25
+	var flame := lamp.position + Vector3(0.0, 0.1, 0.117)
 	if inside:
-		inside.add_fire(flame, 1.3, Vector2(0.34, 0.62), 0.26)
+		inside.add_fire(flame, 1.3, Vector2(0.16, 0.24))
 	else:
-		room.add_torch(flame, 1.3, Vector2(0.34, 0.62), BarrowKit.torch, 0.26)
+		room.add_torch(flame, 1.3, Vector2(0.16, 0.24))
+	room.torches[-1] = where + Vector3(0.95, 0.637, 0.14)      # la luce resta quella: più alta della fiammella
 	return chest
 
 
