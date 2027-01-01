@@ -27,6 +27,8 @@ WHO = {
     "enemy_undead_guard": GUARD, "enemy_guard_chief": GUARD,
     "enemy_raider": MAN, "enemy_raider_chief": MAN,
     "enemy_archer": ("raider_alert", {0.85: "bow_draw"}, "arrow_body") + MAN[3:],
+    "enemy_undead_archer": ("draugr_alert", {0.85: "bow_draw"}, "arrow_body") + DEAD[3:],
+    "enemy_undead_raider": ("guard_alert", GUARD[1], "blow_blade", "guard_hurt", "body_bone", "guard_death", "draugr_step", "guard_idle"),
     "enemy_bear": ("bear_alert", {0.5: "bear_attack", 0.98: "bear_attack_slow"}, "blow_claw", "bear_hurt", "body_flesh", "bear_death", "bear_step", "bear_idle"),
     "enemy_wolf_alpha": WOLF, "enemy_wolf_frost": WOLF,
     "enemy_lord": ("king_shout", {1.35: "king_windup_slow"}, "blow_fist", "draugr_hurt", "body_iron", "king_death", "guard_step", "draugr_frost_idle"),

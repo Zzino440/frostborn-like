@@ -11,4 +11,4 @@ T..t..S
 ###E###"
 corridor = true
 way_in = true
-tales = Array[String](["fled", "camp"])
+tales = Array[String](["trace_*|fled", "camp"])

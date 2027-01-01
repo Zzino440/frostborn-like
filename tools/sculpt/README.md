@@ -27,6 +27,7 @@ Serve Python con `pip install bpy numpy scipy scikit-image xatlas pillow` (bpy 5
 
 ## Oggetti che si portano addosso
 Gli zaini (`packs.py`, `pack_base.py`) usano solo il passo 2, coi volumi della loro icona (`bags.py`); poi `tools/blender/make_pack.py` → `docs/character.md` → «Lo zaino addosso».
+I corredi dei draugr (`draugr_kin.py`, `draugr_guises.py`) anche, sulla distanza da un corpo che esiste già, col suo stesso scheletro; poi `tools/godot/bake_guises.gd` → `docs/dungeon.md` → «Draugr diversi l'uno dall'altro».
 
 **Bastoni del mago** (2026-12-28): `staves.py` (legno, corteccia, nodi, spago, penne, brace, crepe che ardono) e una figura per bastone, `staff_base.py`, `staff_seer.py`, `staff_stag.py` e `staff_cinder.py` (drago: collo su una curva, testa a sezioni, zanne e spine fatte a mano in `MADE`):
 `python tools/sculpt/build.py staff_seer <cartella> 512`, poi `tools/blender/make_staff.py -- <out.glb> staff_seer <cartella>` → skill `asset-3d` → 2c. Chi ha un davanti (cervo, drago) dice `FACING`, i gradi perché in mano guardi avanti.

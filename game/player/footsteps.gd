@@ -5,6 +5,9 @@ extends Node3D
 ## Materiale: prima il meta "surface" del collider sotto il piede (rocce, pavimenti, ponti…), poi la neve se copre il
 ## terreno, poi la texture di Terrain3D.
 ## Lo stesso istante lascia l'orma e alza un po' di neve (GroundMarks, Flurry); nella neve alta i piedi affondano.
+## Nei tumuli `trod` fa alzare la polvere e schizzare le pozze (Barrow).
+
+signal trod(sole: Vector3, yaw: float, force: float)     ## un piede si è posato, o un pezzo di capriola
 
 const SNOW_FROM := 0.45                  ## neve mostrata (`snow_shown` di Seasons) da cui il passo affonda: sotto è una spolverata
 const SINK := 0.075                      ## metri di stivale che spariscono nella neve alta
@@ -79,6 +82,7 @@ func _physics_process(delta: float) -> void:
 		_roll_left -= delta
 		if _roll_from.distance_to(pos) > ROLL_MARK or (_roll_left <= 0.0 and _roll_from != pos):
 			GroundMarks.drag(GroundMarks.Kind.FURROW, _roll_from, pos, _rolling_on == 0, _roll_left <= 0.0)
+			trod.emit(pos, atan2(pos.x - _roll_from.x, pos.z - _roll_from.z), 2.5)
 			if in_snow:
 				Flurry.kick(pos, atan2(_roll_from.x - pos.x, _roll_from.z - pos.z), 2.5)
 			_roll_from = pos
@@ -100,6 +104,7 @@ func _leave_print(ankle: Vector3, toes: Vector3) -> void:
 	var yaw := atan2(way.x, way.y)
 	var sole := Vector3((ankle.x + toes.x) * 0.5, global_position.y, (ankle.z + toes.z) * 0.5)
 	GroundMarks.leave(GroundMarks.Kind.BOOT, sole, yaw)
+	trod.emit(sole, yaw, 1.0)
 	if in_snow:
 		Flurry.kick(sole, yaw)
 	elif _raining():

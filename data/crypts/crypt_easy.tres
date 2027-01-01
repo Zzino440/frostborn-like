@@ -6,7 +6,11 @@
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="e2"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_catacomb.tscn" id="e3"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_gallery.tscn" id="e4"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_crypt_guard.tscn" id="room_guard"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_crypt_darts.tscn" id="room_darts"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_crypt_axe.tscn" id="room_axe"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="e5"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr_wood.tscn" id="wood"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr_axe.tscn" id="e6"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/gatekeeper.tscn" id="e7"]
 [ext_resource type="Resource" path="res://data/items/build/build_rug_fur.tres" id="e8"]
@@ -16,7 +20,7 @@
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_urns.tscn" id="e12"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_trap_corridor.tscn" id="e13"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_riddle.tscn" id="e14"]
-[ext_resource type="PackedScene" path="res://game/world/enemies/archer.tscn" id="e15"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/undead_archer.tscn" id="e15"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="e16"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ore_copper_base.tres" id="e17"]
 [ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="e18"]
@@ -37,8 +41,9 @@
 
 [resource]
 script = ExtResource("e1")
-fights = Array[PackedScene]([ExtResource("e3"), ExtResource("e4")])
+fights = Array[PackedScene]([ExtResource("e3"), ExtResource("e4"), ExtResource("room_guard"), ExtResource("room_darts"), ExtResource("room_axe")])
 niches = 3
+scenes = Array[StringName]([&"rooted", &"drowned"])
 bodies = Array[PackedScene]([ExtResource("e5"), ExtResource("e6"), ExtResource("e7"), ExtResource("gaunt"), ExtResource("swathed"), ExtResource("bound")])
 called = ExtResource("e5")
 dead_health = 900.0
@@ -48,14 +53,14 @@ homely = Array[ExtResource("e2")]([ExtResource("e8"), ExtResource("e9"), ExtReso
 place = &""
 deck = Array[PackedScene]([ExtResource("e12"), ExtResource("e13"), ExtResource("e14")])
 rooms = 2
-stone_dark = Color(0.407, 0.42, 0.378, 1)
-stone_light = Color(0.452, 0.465, 0.42, 1)
+stone_dark = Color(0.546, 0.557, 0.501, 1)
+stone_light = Color(0.602, 0.613, 0.557, 1)
 fire = Color(1, 0.66, 0.3, 1)
 ambient = Color(0.26, 0.30, 0.33, 1)
 mist = 0.3
 mist_color = Color(0.52, 0.58, 0.56, 1)
 damp = 0.45
-earth = Color(0.793, 0.911, 0.96, 1)
+earth = Color(0.429, 0.496, 0.518, 1)
 cover_color = Color(0.25, 0.3, 0.18, 1)
 cover = 0.5
 shafts = 1.2
@@ -88,8 +93,8 @@ dressing = Dictionary[StringName, float]({
 &"toadstools": 1.0,
 &"rubble_slope": 1.0
 })
-sleepers = Array[PackedScene]([ExtResource("e5")])
-guards = Array[PackedScene]([ExtResource("e5")])
+sleepers = Array[PackedScene]([ExtResource("wood")])
+guards = Array[PackedScene]([ExtResource("wood")])
 archer = ExtResource("e15")
 champion = ExtResource("e6")
 strength = 0.85

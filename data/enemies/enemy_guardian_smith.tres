@@ -1,0 +1,155 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_alert.tres" id="r1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_jab.tres" id="r3"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_slap.tres" id="r4"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_bone.tres" id="r5"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="r6"]
+[ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="r8"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_death.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="r11"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_hurt.tres" id="r12"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_idle.tres" id="r13"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r14"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_burn.tres" id="r15"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_palms.tres" id="r16"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_fire.tscn" id="r17"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/fire_burst.tres" id="r18"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_fling.tres" id="r19"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_ash.tres" id="r20"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_drag.tres" id="r21"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_rip.tres" id="r22"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="r23"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_step.tres" id="r24"]
+
+[sub_resource type="Resource" id="blow"]
+script = ExtResource("r2")
+damage = 37.0
+reach = 2.3
+arc_deg = 80.0
+lunge = 0.6
+hitstop = 0.0
+
+[sub_resource type="Resource" id="m_palms"]
+script = ExtResource("r14")
+id = &"palms"
+clip_name = &"palms"
+windup = 0.48
+one_gesture = true
+recover = 0.9
+damage = 30.0
+reach = 2.0
+lunge = 0.8
+arc_deg = 100.0
+count = 2
+every = 0.42
+distance = Vector2(0, 2.6)
+weight = 2.0
+then = Array[StringName]([&"ash"])
+then_chance = 0.3
+sound = ExtResource("r16")
+impact_sound = ExtResource("r15")
+
+[sub_resource type="Resource" id="m_fling"]
+script = ExtResource("r14")
+id = &"fling"
+shape = 1
+clip_name = &"fling"
+windup = 1.15
+one_gesture = true
+trail = false
+recover = 0.9
+damage = 38.0
+reach = 1.7
+warning = 1.15
+at_player = true
+scatter = 2.2
+thrown = true
+count = 3
+every = 0.55
+stays = 4.5
+stay_damage = 8.0
+fx = ExtResource("r17")
+distance = Vector2(0, 16)
+recharge = 7.0
+weight = 1.6
+sound = ExtResource("r19")
+impact_sound = ExtResource("r18")
+
+[sub_resource type="Resource" id="m_ash"]
+script = ExtResource("r14")
+id = &"ash"
+shape = 3
+clip_name = &"ash"
+windup = 1.1
+trail = false
+recover = 1.2
+damage = 48.0
+reach = 5.5
+arc_deg = 70.0
+warning = 1.1
+stays = 2.5
+stay_damage = 5.0
+fx = ExtResource("r17")
+distance = Vector2(0, 5)
+recharge = 7.0
+weight = 2.2
+then = Array[StringName]([&"palms"])
+then_chance = 0.25
+sound = ExtResource("r20")
+impact_sound = ExtResource("r18")
+
+[sub_resource type="Resource" id="m_drag"]
+script = ExtResource("r14")
+id = &"drag"
+shape = 8
+clip_name = &""
+windup = 0.08
+recover = 0.15
+damage = 0.0
+reach = 3.4
+speed = 8.5
+distance = Vector2(0, 3)
+recharge = 8.0
+on_threat = true
+then = Array[StringName]([&"fling", &"ash"])
+then_chance = 0.6
+sound = ExtResource("r21")
+
+[resource]
+script = ExtResource("r23")
+id = &"enemy_guardian_smith"
+display_name = "Veglio di cenere"
+rank = 1
+fame = 70
+biped = true
+max_health = 400.0
+bar_height = 2.4
+speed = 2.6
+detect_range = 11.0
+leash_range = 25.0
+attack = SubResource("blow")
+attack_interval = 2.1
+windup = 0.52
+moves = Array[ExtResource("r14")]([SubResource("m_palms"), SubResource("m_fling"), SubResource("m_ash"), SubResource("m_drag")])
+drops = Dictionary[ExtResource("r6"), int]({
+ExtResource("r10"): 3,
+ExtResource("r11"): 2
+})
+chance_drops = Dictionary[ExtResource("r6"), float]({
+ExtResource("r7"): 0.6,
+ExtResource("r8"): 0.5
+})
+alert_sound = ExtResource("r1")
+attack_sound = ExtResource("r3")
+bite_hit_sound = ExtResource("r4")
+hit_sound = ExtResource("r12")
+body_sound = ExtResource("r5")
+death_sound = ExtResource("r9")
+step_sound = ExtResource("r24")
+idle_sound = ExtResource("r13")
+phase_sound = ExtResource("r22")
+idle_sound_every = Vector2(7, 16)

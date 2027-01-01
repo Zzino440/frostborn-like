@@ -20,6 +20,7 @@ enum Vein { MELT, ICE, ROOT, STEPS }           ## metallo fuso, ghiaccio, radici
 @export var earth := Color(0.799, 0.867, 0.942)            ## tinta della terra battuta e della ghiaia fra le lastre (moltiplica la texture)
 @export var fire := Color(1.0, 0.56, 0.24)     ## torce, bracieri, segni accesi: ogni re ha il suo fuoco (le trappole restano arancioni)
 @export var torch := Color(0, 0, 0, 0)          ## le torce fino alla sala del re, se bruciano diverse dal suo fuoco (alfa 0 = uguali)
+@export var sconce := &"torch"                  ## che cosa regge il fuoco ai muri: una torcia di resina, o la cesta di ferro (BarrowRoom.SCONCES)
 @export var glim := Color(1.0, 0.68, 0.34)     ## candele e lumini: di solito caldi, staccano dal fuoco del re
 @export var ambient := Color(0.30, 0.36, 0.46)        ## il freddo che resta lontano dai fuochi: basso, ma ci si vede
 @export_range(0.0, 1.0, 0.05) var mist := 0.35        ## foschia a terra, più fitta negli angoli
@@ -60,7 +61,7 @@ enum Vein { MELT, ICE, ROOT, STEPS }           ## metallo fuso, ghiaccio, radici
 @export var sleepers: Array[PackedScene] = []  ## nelle nicchie
 @export var guards: Array[PackedScene] = []
 @export var archer: PackedScene
-@export var champion: PackedScene              ## chi porta l'ascia: uno per sala dei pilastri
+@export var champion: PackedScene              ## il guardiano: uno per sala dei pilastri
 @export_range(0.2, 1.0, 0.05) var dwellers := 1.0   ## quota di nicchie e posti di guardia abitati (il primo tumulo è più vuoto)
 @export var awake := 3                         ## quanti morti delle nicchie si svegliano insieme al più
 @export var strength := 1.0                    ## moltiplica vita e colpi di tutti tranne il re, che ha già i numeri del suo anello
@@ -69,5 +70,11 @@ enum Vein { MELT, ICE, ROOT, STEPS }           ## metallo fuso, ghiaccio, radici
 @export var king_loot: Dictionary[ItemData, int] = {}    ## materiali del gradino dopo, sempre nel baule del re
 @export var side_loot: Dictionary[ItemData, int] = {}    ## quello che si trova nei bauli delle stanze (uno per volta)
 @export var side_silver := Vector2i(1, 3)      ## e l'argento che ci sta accanto (minimo, massimo)
+@export var chest := &"grave"                  ## in che cosa sta il corredo del re (BarrowContainer.SHAPES)
 @export var uniques: Array[ItemData] = []      ## i pezzi di questo re: uno garantito entro cinque discese, prima coi bracieri accesi (`BarrowLog.unique_due`)
 @export var trophy: ItemData                   ## la sua pietra da mettere in casa: solo la prima volta che cade
+
+
+## Le scene che si possono raccontare in un posto (BarrowRoom.tales): `*` = il re di questo tumulo. Una cripta ha le sue (CryptData).
+func scenes_for(option: String) -> Array[StringName]:
+	return [StringName(option.replace("*", tale))]

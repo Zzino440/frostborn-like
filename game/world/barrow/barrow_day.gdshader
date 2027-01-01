@@ -25,7 +25,7 @@ void fragment() {
 	float side = abs(UV.x);
 	float shown = smoothstep(0.0, 0.07, UV.y) * (1.0 - smoothstep(0.5, 1.0, out_by + (b - 0.5) * 0.3)) * (1.0 - smoothstep(0.15, 0.95, side + (b - 0.5) * 0.6));
 	shown *= (1.0 - smoothstep(0.7, 1.0, side)) * (1.0 - smoothstep(0.85, 1.0, UV.y));        // il foglio finisce prima del suo orlo
-	vec3 ground = texture(ground_tex, v_world.xz * 0.3).rgb * ground_color * 1.5;
+	vec3 ground = texture(ground_tex, v_world.xz * 0.21).rgb * ground_color * 1.5;
 	vec3 color = day_color * COLOR.r * mix(ground, vec3(0.42 + 0.62 * cloud), smoothstep(0.0, 0.17, out_by));
 	shown = clamp(shown, 0.0, 1.0) * level;
 	ALBEDO = color * shown;

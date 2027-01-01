@@ -10,6 +10,6 @@ title = "Di nuovo sottoterra"
 text = "Morti rimessi a dormire"
 icon = ExtResource("2")
 event = &"killed"
-targets = Array[StringName]([&"enemy_draugr", &"enemy_draugr_axe", &"enemy_draugr_frost", &"enemy_undead_guard", &"enemy_guard_chief"])
+targets = Array[StringName]([&"enemy_draugr", &"enemy_draugr_axe", &"enemy_draugr_frost", &"enemy_undead_guard", &"enemy_guard_chief", &"enemy_undead_archer", &"enemy_undead_raider", &"enemy_guardian_hunter", &"enemy_guardian_smith", &"enemy_guardian_frost", &"enemy_guardian_nameless"])
 goals = Array[int]([15, 60, 180])
 rune = true

@@ -2,6 +2,18 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## v0.18.0 (2027-01-01, `develop`)
+
+Tumuli e cripte più fluidi, più naturali e con più cose da fare; da provare con F5, ascoltare e misurare sul telefono.
+- Prestazioni: la pietra costa circa un quinto di prima (da 18 a 3–4 cicli a pixel), per stare a 60 FPS anche sottoterra; stima, da misurare sul telefono. `docs/optimization.md` → «Tumuli: la luce rifatta».
+- Aspetto: torce, bracieri e fuochi rifatti, con fiamme grandi quanto quello che brucia; pavimenti di terra e lastre, detriti, ombre vere di chi cammina, fasci di luna, polvere e schizzi sotto i passi. I muri davanti al personaggio restano come prima. `docs/dungeon.md` → «Come è fatta la luce», «Forme naturali».
+- Stanze: quattro nuove nei tumuli e tre nelle cripte, con trappole che colpiscono anche i nemici; una tomba diversa per ogni figura delle cripte.
+- Contenitori: sarcofagi, giare, offerte, forzieri con la chiave addosso al capo, corredi e uno scrigno per ogni re, al posto dei bauli tutti uguali; sarcofagi e giare fanno rumore e svegliano i morti.
+- Nemici: un capo diverso per ogni tumulo, draugr con corredi diversi anche fuori e negli assalti, caduti al posto dei vivi da Ketill.
+- Re: i pilastri cadono e stordiscono Vemund se ci finisce contro, da Ketill trabocca il metallo; Skarde e il Senza Nome chiamano con la voce e non più col corno.
+- Il personaggio non si incastra più camminando a filo dei muri, in tutto il gioco.
+- Unita alla v0.17.0 senza rifare le prove: le due cose insieme sono da provare.
+
 ## v0.17.0 (2027-01-01, `develop`)
 
 Nemici svegli e colpi presi che si sentono, interfaccia «Intaglio», una famiglia di alberi per terra; da provare con F5, ascoltare e misurare sul telefono.

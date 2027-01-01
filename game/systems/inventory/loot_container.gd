@@ -6,6 +6,8 @@ extends Node
 
 signal changed
 signal emptied
+signal strained(seconds: float)        ## il PG ci si è messo, la prima volta: chi lo possiede può cedere con lui (la lastra di un sarcofago)
+signal refused                         ## toccato mentre è chiuso a chiave (`locked`)
 
 const GROUP := &"containers"           ## i corpi con un LootContainer chiamato "Loot"
 const SIZE := 12
@@ -14,11 +16,13 @@ const SIZE := 12
 @export var on_map := true             ## no: sedili, muri che nascondono qualcosa
 @export var work := 0.0                ## secondi di lavoro prima che si apra la prima volta, con l'anello lì accanto (WorkRing); 0 = subito
 @export var low := false               ## ci si lavora in ginocchio (un sacco), non in piedi
+@export var gesture: ActionData        ## come ci si lavora, se non basta `low` (una lastra si spinge)
 
 var inventory := Inventory.new()
 var opened := false                    ## il PG ci ha già guardato dentro (minimappa: baule aperto); si salva
 var keep := false                      ## baule della base: si deposita anche, e vuoto non chiude il pannello
 var own := false                       ## roba già del giocatore (il suo sacco): riprenderla non è bottino
+var locked := ""                       ## chiuso a chiave, e chi ce l'ha: finché c'è scritto qualcosa il PG non lo apre e lo legge nell'avviso
 
 
 ## Il PG si è chinato a guardare dentro.

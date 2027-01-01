@@ -533,17 +533,25 @@ func _room_steps(map: Node3D, room: Node3D) -> Array:
 	var main := get_tree().current_scene
 	var vpn := get_viewport()
 	var name := _called(room)
-	var stone: Array = load("res://game/world/barrow/barrow_kit.gd").lit().filter(func(m: ShaderMaterial) -> bool:
-		return m.shader.resource_path.ends_with("barrow_stone.gdshader"))
-	var real: Shader = stone[0].shader
-	var flat := Shader.new()                 # stessi vertici, un colore solo: quanto pesano i pixel della pietra
-	flat.code = real.code.replace("void fragment() {\n", "void fragment() {\n\tif (UV.x > -1e9) { ALBEDO = vec3(0.05); } else {\n").strip_edges() + "\n}\n"
-	var whole := Shader.new()                # senza `discard`: quanto costa non sapere prima quali pixel restano
-	whole.code = real.code.replace("discard;", "")
-	assert(flat.code != real.code and whole.code != real.code)
-	var dressed := func(shader: Shader, on: bool) -> void:
-		for material: ShaderMaterial in stone:
-			material.shader = shader if on else real
+	var kit: GDScript = load("res://game/world/barrow/barrow_kit.gd")
+	var stone: Array = kit.lit().filter(func(m: ShaderMaterial) -> bool: return "barrow_lit.gdshaderinc" in m.shader.code)
+	var real := stone.map(func(m: ShaderMaterial) -> Shader: return m.shader)
+	var variant := func(word: String) -> Array:         # gli stessi shader con una parola in più (barrow_lit → «per la sonda»)
+		return real.map(func(shader: Shader) -> Shader:
+			var other := Shader.new()
+			other.code = shader.code.replace("#include \"", "#define %s\n#include \"%s/" % [word, shader.resource_path.get_base_dir()])
+			return other)
+	var plain: Array = variant.call("PLAIN")            # stessi vertici, un colore solo: quanto pesano i pixel della pietra
+	var whole: Array = variant.call("WHOLE")            # senza `discard`: quanto costa non sapere prima quali pixel restano
+	var dressed := func(shaders: Array, on: bool) -> void:
+		for i in stone.size():
+			stone[i].shader = shaders[i] if on else real[i]
+	var again := func() -> void: map._light._draw_fires([room] as Array[BarrowRoom])
+	var redraw := func(on: bool) -> void:
+		if on:
+			get_tree().process_frame.connect(again)
+		elif get_tree().process_frame.is_connected(again):
+			get_tree().process_frame.disconnect(again)
 	var hide := func(nodes: Array, on: bool) -> void:
 		for node in nodes:
 			node.visible = not on
@@ -551,7 +559,7 @@ func _room_steps(map: Node3D, room: Node3D) -> Array:
 	var tuned := env.adjustment_enabled
 	var air := room.find_children("*", "MultiMeshInstance3D", true, false)
 	var melts := room.find_children("Melt", "MeshInstance3D", true, false)
-	var moving := room.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.visible and n.name != &"Melt" and n.material_override != load("res://game/world/barrow/barrow_kit.gd").STONE)
+	var moving := room.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.visible and n.name != &"Melt" and not n.material_override in [kit.STONE, kit.GROUND])
 	var bodies: Array = [main.get_node("Player")] + room.enemies + ([room.king] if room == map.hall else [])
 	var lamps := map.find_children("*", "OmniLight3D", true, false).filter(func(l: Node) -> bool: return l.visible)
 	var layers := get_tree().root.find_children("*", "CanvasLayer", true, false).filter(func(l: Node) -> bool: return l.visible)
@@ -561,8 +569,9 @@ func _room_steps(map: Node3D, room: Node3D) -> Array:
 		[name + ": MSAA spento", func(on: bool) -> void: vpn.msaa_3d = Viewport.MSAA_DISABLED if on else Viewport.MSAA_2X],
 		[name + ": FXAA acceso", func(on: bool) -> void: vpn.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if on else Viewport.SCREEN_SPACE_AA_DISABLED],
 		[name + ": scala 3D 0.5", func(on: bool) -> void: vpn.scaling_3d_scale = 0.5 if on else Settings.get_render_scale()],
-		[name + ": pietra a colore fisso", func(on: bool) -> void: dressed.call(flat, on)],
+		[name + ": pietra a colore fisso", func(on: bool) -> void: dressed.call(plain, on)],
 		[name + ": pietra senza discard", func(on: bool) -> void: dressed.call(whole, on)],
+		[name + ": luce ridisegnata sempre", redraw],
 		[name + ": aria spenta", func(on: bool) -> void: hide.call(air, on)],
 		[name + ": metallo o pozze spenti", func(on: bool) -> void: hide.call(melts, on)],
 		[name + ": solo pietra e aria", func(on: bool) -> void: hide.call(moving, on)],

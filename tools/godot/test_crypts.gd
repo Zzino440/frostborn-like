@@ -175,6 +175,27 @@ func _same(before: Dictionary, after: Dictionary) -> bool:
 	return changed.is_empty() and added.is_empty()
 
 
+## Quello della terra che da sotto si vede, si muove o si trova ancora. La musica no: sfuma, poi tace.
+func _left_over(map: Node) -> Array:
+	var out := []
+	for node in map.find_children("*", "", true, false):
+		if map.get_node("Below").is_ancestor_of(node) or node == map.get_node("Below") or map.get_node("Music").is_ancestor_of(node) or node == map.get_node("Music"):
+			continue
+		if (node is VisualInstance3D and node.is_visible_in_tree()) or (node.can_process() and (node.is_processing() or node.is_physics_processing())):
+			out.append(node.name)
+	return out + _crowds(map).keys()
+
+
+## Chi, della terra, sta nei gruppi che il giocatore, i nemici e la minimappa passano in rassegna: il posto nell'albero e quanti gruppi.
+func _crowds(map: Node) -> Dictionary:
+	var out := {}
+	for group in map.find_children("*", "CryptEntrance", true, false)[0].CROWDS:
+		for node in get_nodes_in_group(group):
+			if map.is_ancestor_of(node) and not map.get_node("Below").is_ancestor_of(node):
+				out["%s %s" % [group, map.get_path_to(node)]] = true
+	return out
+
+
 ## La musica di sottofondo di questa mappa si sente (non è in pausa).
 func _sounds(map: Node) -> bool:
 	return map.get_node("Music").get_children().any(func(p: AudioStreamPlayer) -> bool: return p.playing and not p.stream_paused)
@@ -201,17 +222,21 @@ func _whole_run() -> void:
 	var hud: Node = _main.get_node("Hud")
 	_check(hud.get_node("%GatherVerb").text == "Scendi", "e dice «Scendi»")
 	var before := _portrait(map)
+	var crowds := _crowds(map)
 	await door.go_down(_player)
 	var crypt: Node = door.crypt
 	_check(crypt != null and _player.global_position.z > 390.0 and _player.global_position.y > 2.0, "si scende in cima alla scala")
 	_check(get_first_node_in_group(&"game_map") == crypt and not map.get_node("Props").visible, "la terra dorme, la mappa è la cripta")
 	_check(root.get_camera_3d().environment != null, "la camera ha il buio di sotto")
+	var left := _left_over(map)
+	_check(left.is_empty() and get_first_node_in_group(&"ambience") == crypt.get_node("Ambience"), "della terra non resta niente: né in vista, né in moto, né da agganciare, né il suo cielo %s" % [left])
 	_check(crypt.rooms.size() == 4, "ingresso, due stanze e la sala: %d" % crypt.rooms.size())
 	await door.come_up()
 	await _drawn()
 	_check(_same(before, _portrait(map)), "si risale: la terra è com'era")
 	_check(_flat(_player.global_position - way) < 3.0 and get_first_node_in_group(&"game_map") == map, "davanti alla porta")
 	_check(root.get_camera_3d().environment == null and not crypt.visible, "con la luce di fuori")
+	_check(crowds == _crowds(map), "e chi si aggancia o sta sulla minimappa è di nuovo quello di prima")
 	await door.go_down(_player)
 	_player.shield(INF)
 	_check(door.crypt == crypt and crypt.here == 0, "si riscende nella stessa cripta")
@@ -294,6 +319,8 @@ func _every_dead() -> void:
 		_player.shield(INF)
 		var crypt = door.crypt
 		_check(crypt.who == who, "%s tocca a lui, l'unico mai visto" % who.id)
+		var told := func(room: Node3D, how: String) -> bool: return room.shown.keys().any(func(tale: String) -> bool: return tale.begins_with(how))
+		_check(told.call(crypt.vault, "tomb_") and told.call(crypt.rooms[0], "trace_") and not who.line.is_empty(), "  la tomba è la sua, e un segno di lui c'è già all'ingresso")
 		if at <= 3:
 			_ready_gear(crypt)
 		_bars.clear()

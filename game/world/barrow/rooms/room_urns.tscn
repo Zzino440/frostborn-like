@@ -4,6 +4,7 @@
 
 [node name="RoomUrns" type="Node3D"]
 script = ExtResource("1")
+keeps = &"jar"
 plan = "   ###TXT#
    ##u..u#
    Su.C.4S

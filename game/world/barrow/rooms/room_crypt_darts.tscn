@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/barrow/barrow_room.gd" id="1"]
+
+[node name="RoomCryptDarts" type="Node3D"]
+script = ExtResource("1")
+plan = "##TXT##
+N.....N
+#.d.d.V
+T..4..T
+V..d..#
+N...5.N
+###E###"
+tales = Array[String](["pierced", "king_*|fallen"])

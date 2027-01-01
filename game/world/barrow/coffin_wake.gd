@@ -217,7 +217,7 @@ func _bare() -> void:
 	if is_instance_valid(_who):
 		for mesh: MeshInstance3D in _who.find_children("*", "MeshInstance3D", true, false):
 			if mesh.material_overlay in _coats.values():
-				mesh.material_overlay = null
+				mesh.material_overlay = _who.shade if _who is Enemy else null
 		for light in _lights:
 			(light[0] as MeshInstance3D).set_surface_override_material(light[1], light[2])
 	_lights.clear()

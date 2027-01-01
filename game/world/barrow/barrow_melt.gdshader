@@ -4,12 +4,12 @@ shader_type spatial;
 // La crosta scorre in due copie sfasate che si danno il cambio: la corrente può girare gli angoli senza stirare la trama.
 // UV: x da sponda a sponda (0 in mezzo, 1 al bordo), y metri dalla sorgente. UV2: corrente sul piano (m/s), o il perno di un pezzo appeso.
 // Colore: R quanto è caldo, G 1 = cola a piombo (in mezzo: ci sta arrivando), B 1 = si ravviva quando il PG ci passa accanto, A 0 = appeso (occhi della fornace,
-// siviera): sparisce col suo pezzo quando il PG gli sta dietro.
+// siviera): sparisce col suo pezzo quando il PG gli sta dietro; 0,75 = trabocca (BarrowSpill).
 render_mode unshaded, shadows_disabled, fog_disabled;
 
 uniform sampler2D melt_tex : filter_linear_mipmap, repeat_enable, hint_default_black;     // R crosta (0,5 = metà della superficie), G nuvole, B rilievo delle scorie (tools/barrow_melt_tex.py)
-uniform sampler2D light_map : filter_linear, repeat_disable, hint_default_white;           // R luce a terra, A quanto si vede (BarrowLight)
-uniform vec4 map_rect = vec4(0.0, 0.0, 1.0, 1.0);
+uniform sampler2D edge_map : filter_linear, repeat_disable, hint_default_white;            // R luce a terra, A quanto si vede (BarrowLight)
+uniform vec4 edge_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec3 king_color : source_color = vec3(1.0, 0.46, 0.17);
 #include "barrow_wake.gdshaderinc"
 uniform float asleep = 0.1;
@@ -30,6 +30,9 @@ void vertex() {
 	v_flow = COLOR.a < 0.5 ? vec2(0.0) : UV2;
 	if (COLOR.a < 0.5 && (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 1.0)).z - player_pos.z > 0.5) {
 		VERTEX.y -= 60.0;
+	}
+	if (COLOR.a > 0.5 && COLOR.a < 0.9) {                                      // quello che trabocca (BarrowSpill): dove non è ancora arrivato sta sotto le lastre
+		VERTEX.y -= 0.42 * (1.0 - smoothstep(-0.7, 0.3, flood - UV.y));
 	}
 	float near = 1.0 - smoothstep(0.5, 2.6, distance(v_world.xz, player_pos.xz));
 	v_heat = COLOR.r * heat * (1.0 + 0.3 * COLOR.b * near) * stir;
@@ -57,7 +60,7 @@ void fragment() {
 	float gap = 1.0 - smoothstep(hot * 0.75 - 0.12, hot * 0.75 + 0.04, skin.r);        // più è caldo, meno crosta ci sta sopra
 	float glow = gap * clamp(hot * 1.15 - skin.r * 0.55, 0.0, 1.5);
 	vec3 deep = king_color * king_color * king_color;
-	vec4 lamp = texture(light_map, (v_world.xz - map_rect.xy) * map_rect.zw);
+	vec4 lamp = texture(edge_map, (v_world.xz - edge_rect.xy) * edge_rect.zw);
 	vec3 slag = vec3(0.062, 0.054, 0.052) * (0.1 + 1.6 * skin.b * skin.b) * (0.12 + 0.28 * smoothstep(0.0, 0.5, lamp.r) + king_color * min(lamp.r, 1.0) * 0.3);      // carbone, non mattone: il rosso lo fanno le vene
 	vec3 shown = mix(slag, deep * 0.5, smoothstep(0.02, 0.3, glow));
 	shown = mix(shown, king_color * vec3(1.0, 0.85, 0.7), smoothstep(0.25, 0.65, glow));
@@ -65,5 +68,5 @@ void fragment() {
 	shown += deep * 0.05 * hot * (1.0 - gap);                                    // la crosta sottile lascia passare un po' di rosso
 	float seen = smoothstep(0.04, 0.85, lamp.a);
 	float speck = 52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)));
-	ALBEDO = shown * seen * v_lit + (fract(speck + vec3(0.0, 0.33, 0.67)) - 0.5) * 2.0 / 1023.0;    // la grana di barrow_stone
+	ALBEDO = shown * seen * v_lit + (fract(speck + vec3(0.0, 0.33, 0.67)) - 0.5) * 2.0 / 1023.0;    // la grana di barrow_lit
 }

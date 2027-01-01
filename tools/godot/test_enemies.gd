@@ -8,12 +8,14 @@ extends SceneTree
 const SAVE := "user://test_enemies/character.json"
 const FOLDER := "res://game/world/enemies/"
 const NAMES: Array[String] = ["wolf_alpha", "draugr_axe", "raider", "archer", "bear", "raider_chief", "wolf_black", "wolf_frost", "draugr_frost",
-	"undead_guard", "guard_chief", "gatekeeper", "king_hunter", "king_smith", "king_frost", "king_nameless"]
+	"undead_guard", "undead_archer", "undead_raider", "guard_chief", "gatekeeper", "guardian_hunter", "guardian_smith",
+	"guardian_frost", "guardian_nameless", "king_hunter", "king_smith", "king_frost", "king_nameless"]
 const KINGS := 4                       ## gli ultimi della lista
 const PATIENCE := 60 * 12              ## passi entro cui deve aver colpito
 const SPEAR: ItemData = preload("res://data/items/weapons/weapon_spear_base.tres")
 ## Niente nomi di classe del gioco (Enemy…): con --script si compilano prima degli autoload (SaveGame).
 const DEAD := 4                        ## Enemy.State
+const STEP := 8                        ## EnemyMoveData.Shape
 
 var _fails := 0
 var _main: Node
@@ -58,7 +60,8 @@ func _run() -> void:
 		var data: Resource = enemy.data
 		for move in data.moves:
 			for way: Array in enemy._gestures[move]:
-				clips.append(way[0])
+				if move.shape != STEP or way[0]:      # lo scarto di chi ha il corpo suo: la clip la sceglie lui, da che parte va
+					clips.append(way[0])
 		var missing := clips.filter(func(clip: StringName) -> bool: return not anim.has_animation(clip))
 		_check(missing.is_empty() and data.id == StringName("enemy_" + one) and not data.moves.is_empty(),
 				"%s: dati suoi, %d mosse, clip tutte presenti %s" % [one, data.moves.size(), missing])

@@ -10,8 +10,12 @@
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_trap_corridor.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_riddle.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_urns.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="10"]
-[ext_resource type="PackedScene" path="res://game/world/enemies/draugr_axe.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_guard_fire.tscn" id="rguard"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_axe_gallery.tscn" id="raxes"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_ambush_hall.tscn" id="rambush"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_offering.tscn" id="roffer"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr_wood.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/guardian_hunter.tscn" id="11"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="12"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ore_copper_base.tres" id="13"]
 [ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="14"]
@@ -35,10 +39,13 @@ script = ExtResource("1")
 place = &"place_barrow_hunter"
 king = ExtResource("3")
 tale = &"hunter"
-deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
+deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("rguard"), ExtResource("raxes"), ExtResource("rambush"), ExtResource("roffer")])
 rooms = 3
 uniques = Array[ExtResource("2")]([ExtResource("unique")])
 torch = Color(1, 0.53, 0.22, 1)
+stone_dark = Color(0.568, 0.568, 0.557, 1)
+stone_light = Color(0.624, 0.624, 0.613, 1)
+earth = Color(0.474, 0.511, 0.555, 1)
 ambient = Color(0.26, 0.30, 0.36, 1)
 mist = 0.3
 mist_color = Color(0.5, 0.58, 0.6, 1)
@@ -92,6 +99,7 @@ champion = ExtResource("11")
 dwellers = 0.6
 awake = 2
 strength = 1.0
+chest = &"hunter"
 silver = Vector2i(4, 6)
 king_loot = Dictionary[ExtResource("2"), int]({
 ExtResource("12"): 4,

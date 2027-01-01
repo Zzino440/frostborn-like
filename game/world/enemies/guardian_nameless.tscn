@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/enemies/swathed.tscn" id="1"]
+[ext_resource type="Resource" path="res://data/enemies/enemy_guardian_nameless.tres" id="2"]
+
+[node name="GuardianNameless" instance=ExtResource("1")]
+look = 2
+data = ExtResource("2")

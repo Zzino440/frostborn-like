@@ -62,6 +62,7 @@ const ARROW := preload("res://game/systems/combat/projectile.gd")
 const EDGE_PROBE := 0.5                ## quanto avanti prova la strada seguendo un bordo (m)
 const EDGE_RADIUS := 0.5               ## raggio con cui piega verso il bordo quando lo perde: gira gli spigoli (m)
 const EDGE_MAX := 20.0                 ## metri lungo un bordo, poi riparte dritto e al prossimo urto prova dall'altro lato
+const EDGE_EVERY := 4                  ## passi fra una prova della strada e l'altra: in mezzo tiene la direzione (a 3 m/s sono 20 cm)
 const FLOOR_Y := 0.6                   ## normale più verticale di così = suolo, non un ostacolo
 const LIFTED := 0.3                    ## un passo lungo si prova alzati di tanto (m): da terra ci si fermerebbe alla prima gobba, e il muro dietro non si vedrebbe
 const WANDER_GIVE_UP := 8.0              ## secondi massimi per un tratto: se non arriva (ostacolo) si ferma lì
@@ -127,6 +128,9 @@ const SETTLE := 0.3                      ## secondi prima del colpo dopo in cui 
 const PERSONAL := 0.55                   ## metri di aria fra un nemico e l'altro (oltre i due corpi)
 const SLIP := 0.7                        ## secondi in cui, prima di colpire, si scosta dal compagno che ha addosso
 const SQUEEZED := 0.35                   ## da quanta poca aria (`_elbow_room`) si scosta
+const CROWD_EVERY := 6                   ## passi per cui vale l'ultimo conto dei vicini (`_elbow_room`): dieci volte al secondo
+const GLANCE_EVERY := 10                 ## passi fra uno scatto e l'altro della clip di chi non è inquadrato (`_animate`)…
+const UNSEEN := 5.0                      ## …cioè è oltre il bordo dello schermo di tanti metri: l'ombra col sole basso è lunga
 const BODY_STAYS := 2.6                  ## secondi in cui resta a terra chi non lascia bottino
 const LYING := 0.8                       ## mezza lunghezza di un corpo disteso (m)
 const LANDS := 0.53                      ## parte della clip di morte a cui il fianco tocca terra
@@ -142,6 +146,8 @@ const TREMBLES := 1.1                    ## quanto trema la camera a un suo colp
 const SHAKEN := 16.0
 
 static var _striking: Dictionary[int, bool] = {}   ## chi sta colpendo il PG (id dell'istanza)
+static var _view: Array[Plane] = []    ## i lati dell'inquadratura, letti una volta per tutti…
+static var _view_at := -1              ## …a questo passo
 
 var state := State.IDLE
 var home := Vector3.ZERO               ## punto di partenza (dal salvataggio: la chiave del nemico)
@@ -167,8 +173,23 @@ var _step := 0.0                       ## metri di passo avanti di questo colpo�
 var _step_left := 0.0                  ## …e quanti gliene restano
 var _beside := false                   ## è alla distanza del colpo
 var _slip_left := SLIP
+var _elbows := Vector3.ZERO            ## l'ultimo `_elbow_room`…
+var _elbows_at := -CROWD_EVERY         ## …e il passo in cui l'ha contato
+var _jerky := false                    ## fuori dallo schermo e senza niente da fare: la clip va a scatti (`_animate`)…
+var _glance_in := 0                    ## …passi al prossimo…
+var _unshown := 0.0                    ## …e secondi di clip che deve ancora fare
 var _girth := 0.35                     ## raggio del corpo (collisione)
 var _call_in := 0.0                    ## secondi al prossimo verso da fermo
+var shade: Material:                   ## quello che porta addosso anche senza lampo: nei tumuli la sua ombra stesa a terra (BarrowLight)
+	set(value):
+		if value == shade:
+			return
+		var worn := shade
+		shade = value
+		_overlay.next_pass = value
+		for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+			if mesh.material_overlay == worn:       # chi porta altro, un lampo o la terra del sarcofago, la prende quando finisce
+				mesh.material_overlay = value
 var _overlay := ShaderMaterial.new()
 var _flash: Tween
 var _recoil := Quaternion.IDENTITY     ## contraccolpo del modello, nello spazio del corpo
@@ -192,6 +213,9 @@ var _half_wid := 0.2
 var _detour := Vector3.ZERO            ## direzione lungo il bordo dell'ostacolo urtato (ZERO = va dritto alla meta)
 var _detour_side := 0.0                ## lato da cui gira (+1/−1), 0 = da scegliere
 var _detour_len := 0.0                 ## metri fatti lungo il bordo
+var _edge_in := 0                      ## passi alla prossima prova della strada…
+var _edge_len := 0.0                   ## …e metri fatti dall'ultima
+var _bump := KinematicCollision3D.new()   ## l'urto dell'ultima prova (`_hits`)
 var _lump: Object                      ## cosa bassa e inclinata che lo ferma (focolare spento, legna): la sua normale sembra terreno, ma non lo è
 var _mark := Vector3.ZERO              ## dov'era all'ultimo controllo di `_stuck`
 var _mark_in := 0.0
@@ -310,8 +334,12 @@ func _physics_process(delta: float) -> void:
 			turn_on(null)
 	var to_player := _flat(_player.global_position - global_position)
 	var distance := to_player.length()
-	if state in [State.IDLE, State.WANDER] and distance > wake_range:
-		return
+	if state in [State.IDLE, State.WANDER]:
+		_animate(delta, distance <= wake_range)
+		if distance > wake_range:
+			return
+	elif _jerky:
+		_in_full()
 	if asleep:
 		_move(Vector3.ZERO, 0.0, delta)
 		return
@@ -372,6 +400,49 @@ func _physics_process(delta: float) -> void:
 				_move(to_home, data.speed * return_speed, delta)
 
 
+## Chi è fermo o passeggia lontano dallo schermo non si anima a ogni fotogramma: la clip va avanti a scatti, quanto basta perché i passi
+## si sentano a tempo; oltre `wake_range` (`near` falso) non va avanti affatto. Chi insegue, colpisce o cade va sempre per intero: mani
+## e armi si leggono dalle ossa.
+func _animate(delta: float, near: bool) -> void:
+	_unshown += delta
+	_glance_in -= 1
+	if _glance_in > 0:
+		return
+	_glance_in = GLANCE_EVERY
+	if _on_screen():
+		if _jerky:
+			_in_full()
+	elif not _jerky:
+		_jerky = true
+		_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	elif near:
+		_anim.advance(_unshown)
+	_unshown = 0.0
+
+
+## Di nuovo a ogni fotogramma, da dove sarebbe arrivato.
+func _in_full() -> void:
+	if not _jerky:
+		return
+	_jerky = false
+	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	_anim.advance(_unshown)
+	_unshown = 0.0
+
+
+## Nell'inquadratura, o a meno di UNSEEN metri dal suo bordo.
+func _on_screen() -> bool:
+	var now := Engine.get_physics_frames()
+	if _view_at != now:
+		_view_at = now
+		var camera := get_viewport().get_camera_3d()
+		_view = camera.get_frustum() if camera else ([] as Array[Plane])
+	for side in _view:
+		if side.distance_to(global_position) > UNSEEN:
+			return false
+	return is_visible_in_tree()
+
+
 ## Chi ha altro da fare che aspettare il PG (Wanderer) lo fa qui; vero = per questo passo basta così.
 func _live(_delta: float) -> bool:
 	return false
@@ -392,6 +463,8 @@ func _set_state(value: State) -> void:
 		_moves.cancel()
 		_end_fight(false)
 	state = value
+	if value not in [State.IDLE, State.WANDER]:
+		_in_full()
 	if has_node(^"MapMarker"):
 		$MapMarker.alert = value not in [State.IDLE, State.RETURN, State.WANDER]
 	_detour = Vector3.ZERO
@@ -736,18 +809,24 @@ func _slips(to_player: Vector3, delta: float) -> bool:
 	return true
 
 
-## Quanto e da che parte scostarsi dai compagni troppo vicini, per non finire tutti nello stesso punto.
+## Quanto e da che parte scostarsi dai compagni troppo vicini, per non finire tutti nello stesso punto. Chi dorme non conta: sta in
+## un'altra stanza, o nella terra sopra la cripta.
 func _elbow_room() -> Vector3:
+	var now := Engine.get_physics_frames()
+	if now - _elbows_at < CROWD_EVERY:
+		return _elbows
+	_elbows_at = now
 	var out := Vector3.ZERO
 	for other: Node in get_tree().get_nodes_in_group(&"enemies"):
-		if other == self or not other is Enemy or other.state == State.DEAD:
+		if other == self or not other is Enemy or other.state == State.DEAD or not other.can_process():
 			continue
 		var away := _flat(global_position - other.global_position)
 		var near: float = _girth + other._girth + PERSONAL
 		var far := away.length()
 		if far < near and far > 0.01:
 			out += away / far * (1.0 - far / near)
-	return out * 1.6
+	_elbows = out * 1.6
+	return _elbows
 
 
 ## In gruppo si colpisce a turno: al più CROWD addosso al PG insieme, gli altri gli girano attorno finché uno cade o si
@@ -1218,6 +1297,7 @@ func act(clip: Animation) -> void:
 	var library := AnimationLibrary.new()
 	library.add_animation(&"act", clip)
 	_anim.add_animation_library(&"act", library)
+	_in_full()
 	_anim.speed_scale = 1.0
 	_anim.play(&"act/act", 0.0)
 	_anim.queue(clip_idle)
@@ -1370,6 +1450,8 @@ func _start_detour(to_goal: Vector3, stuck := false) -> void:
 	_detour = tangent * _detour_side
 	_detour_from = to_goal.length()
 	_detour_len = 0.0
+	_edge_len = 0.0
+	_edge_in = 0
 
 
 ## Ogni 0,4 s: ha fatto meno di un terzo della strada che doveva? La velocità da sola non basta, contro un fianco inclinato
@@ -1388,19 +1470,27 @@ func _stuck(due: float, delta: float) -> bool:
 
 ## Lungo il bordo, tenendolo sempre dallo stesso lato, finché la strada verso la meta è libera ed è più vicino di quando
 ## ha urtato: a tempo non bastava, rientrava nelle conche (capanna in rovina) o restava incastrato tra due corpi.
+## La strada si prova ogni EDGE_EVERY passi (fino a nove spostamenti per volta): in mezzo va dove ha già visto libero.
 func _follow_edge(to_goal: Vector3, speed: float, delta: float) -> Vector3:
 	var goal := to_goal.normalized()
 	_detour_len += speed * delta
+	_edge_len += speed * delta
 	if _detour_len > EDGE_MAX:
 		_detour = Vector3.ZERO
 		_detour_side = -_detour_side
 		return goal
+	_edge_in -= 1
+	if _edge_in > 0:
+		return _detour
+	_edge_in = EDGE_EVERY
+	var walked := _edge_len
+	_edge_len = 0.0
 	if to_goal.length() < _detour_from - 0.3 and not _hits(goal * clampf(to_goal.length() - 1.0, 0.0, 1.5)):
 		_detour = Vector3.ZERO
 		_detour_side = 0.0
 		return goal
 	for i in 8:   # prima un po' verso il bordo, poi dritto, poi sempre più in fuori: la prima direzione libera
-		var turn := speed * delta / EDGE_RADIUS if i == 0 else -deg_to_rad(30.0 * (i - 1))
+		var turn := walked / EDGE_RADIUS if i == 0 else -deg_to_rad(30.0 * (i - 1))
 		var d := _detour.rotated(Vector3.UP, turn * _detour_side)
 		if not _hits(d * EDGE_PROBE):
 			_detour = d
@@ -1409,8 +1499,7 @@ func _follow_edge(to_goal: Vector3, speed: float, delta: float) -> Vector3:
 
 
 func _hits(motion: Vector3, lift := 0.0) -> bool:
-	var hit := KinematicCollision3D.new()
-	return test_move(global_transform.translated(Vector3.UP * lift), motion, hit) and (hit.get_normal().y < FLOOR_Y or (_lump and hit.get_collider() == _lump))   # i pendii non contano
+	return test_move(global_transform.translated(Vector3.UP * lift), motion, _bump) and (_bump.get_normal().y < FLOOR_Y or (_lump and _bump.get_collider() == _lump))   # i pendii non contano
 
 
 ## Un passo quando la clip di corsa o camminata supera uno dei suoi appoggi (anche a cavallo del giro).
@@ -1553,7 +1642,7 @@ func warm(holder: Node3D, at: Vector3) -> void:
 ## Il lampo del colpo sta addosso solo mentre si vede: anche trasparente, ridisegnerebbe tutto il nemico a ogni fotogramma.
 func _wear_overlay(material: Material) -> void:
 	for mesh in _model.find_children("*", "MeshInstance3D", true, false):
-		(mesh as MeshInstance3D).material_overlay = material
+		(mesh as MeshInstance3D).material_overlay = material if material else shade
 
 
 func _on_damaged(amount: float, from: Vector3) -> void:
@@ -1700,6 +1789,7 @@ func _on_died() -> void:
 		_aura.queue_free()
 		_aura = null
 	_end_fight(true)
+	_in_full()
 	_anim.speed_scale = 1.0
 	_anim.play(clip_dead, 0.15)
 	_voice.cry(EnemyVoice.DEATH, data.death_sound, data.voice_pitch)   # guaito, caduta a 0,68 s, lamento

@@ -7,19 +7,17 @@ uniform float king_from = -100000.0;                                   // z da c
 uniform vec2 king_at = vec2(0.0, 100000.0);                            // …e dov'è: il suo x, e metri per parte (attorno alla sala di mezzo ci sono le ali)
 uniform float king_dark = 1.0;                                         // quanto si vede la roccia attorno a lui: poco finché dorme
 
-// Quello che non si è ancora visto: di là dalle porte chiuse c'è solo nebbia (BarrowRift.shut). Quattro riquadri: ovest, nord, est, sud; uno
-// vuoto non copre niente.
-uniform vec4 unseen[4];
+// Quello che non si è ancora visto: di là dalle porte chiuse c'è solo nebbia (BarrowRift.shut). Quattro riquadri, uno per
+// componente: il centro e quanto sono larghi per parte. Meno di zero = non copre niente.
+uniform vec4 unseen_x = vec4(0.0);
+uniform vec4 unseen_z = vec4(0.0);
+uniform vec4 unseen_wide = vec4(-100000.0);
+uniform vec4 unseen_long = vec4(-100000.0);
 
 // Quanti metri dentro uno di quei riquadri (meno di zero = fuori).
 float unknown_in(vec2 at) {
-	float most = -100000.0;
-	for (int i = 0; i < 4; i++) {
-		if (unseen[i].z > unseen[i].x) {
-			most = max(most, min(min(at.x - unseen[i].x, unseen[i].z - at.x), min(at.y - unseen[i].y, unseen[i].w - at.y)));
-		}
-	}
-	return most;
+	vec4 deep = min(unseen_wide - abs(at.x - unseen_x), unseen_long - abs(at.y - unseen_z));
+	return max(max(deep.x, deep.y), max(deep.z, deep.w));
 }
 
 // 1 nella sala del re, 0 nelle altre stanze.

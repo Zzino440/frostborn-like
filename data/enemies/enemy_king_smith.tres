@@ -90,6 +90,7 @@ stay_damage = 17.0
 fx = ExtResource("r9")
 distance = Vector2(2.0, 16.0)
 recharge = 8.0
+last_phase = 1
 then = Array[StringName]([&"flame"])
 then_chance = 0.5
 sound = ExtResource("r12")
@@ -135,6 +136,31 @@ phase = 2
 sound = ExtResource("r12")
 impact_sound = ExtResource("snd_slam_stone")
 
+[sub_resource type="Resource" id="m_flood"]
+script = ExtResource("r4")
+id = &"flood"
+shape = 3
+clip = ExtResource("g_hammer")
+clip_b = ExtResource("g_hammer_b")
+windup = 1.15
+recover = 1.2
+damage = 64.0
+reach = 7.3
+arc_deg = 62.0
+warning = 1.4
+count = 2
+every = 1.7
+stays = 6.0
+stay_damage = 17.0
+distance = Vector2(0.0, 16.0)
+recharge = 12.0
+phase = 2
+weight = 3.0
+then = Array[StringName]([&"flame"])
+then_chance = 0.5
+sound = ExtResource("r12")
+impact_sound = ExtResource("r11")
+
 [resource]
 script = ExtResource("r1")
 id = &"enemy_king_smith"
@@ -150,9 +176,9 @@ leash_range = 60.0
 attack = SubResource("blow")
 attack_interval = 2.7
 windup = 1.35
-moves = Array[ExtResource("r4")]([SubResource("m_swing"), SubResource("m_flame"), SubResource("m_embers"), SubResource("m_slam"), SubResource("m_slams")])
+moves = Array[ExtResource("r4")]([SubResource("m_swing"), SubResource("m_flame"), SubResource("m_embers"), SubResource("m_slam"), SubResource("m_slams"), SubResource("m_flood")])
 phases = PackedFloat32Array(0.5)
-phase_pace = 0.75
+phase_pace = 0.65
 drops = Dictionary[ExtResource("r3"), int]({
 ExtResource("r15"): 3,
 ExtResource("r16"): 3

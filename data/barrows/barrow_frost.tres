@@ -11,11 +11,15 @@
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_fire_corridor.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_riddle.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_urns.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_guard_fire.tscn" id="rguard"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_axe_gallery.tscn" id="raxes"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_ambush_hall.tscn" id="rambush"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_offering.tscn" id="roffer"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr_frost.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/undead_guard.tscn" id="13"]
-[ext_resource type="PackedScene" path="res://game/world/enemies/archer.tscn" id="14"]
-[ext_resource type="PackedScene" path="res://game/world/enemies/guard_chief.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/undead_archer.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/guardian_frost.tscn" id="15"]
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="16"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="17"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="18"]
@@ -34,18 +38,18 @@ script = ExtResource("1")
 place = &"place_barrow_frost"
 king = ExtResource("3")
 tale = &"frost"
-deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
+deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("rguard"), ExtResource("raxes"), ExtResource("rambush"), ExtResource("roffer")])
 rooms = 4
 uniques = Array[ExtResource("2")]([ExtResource("unique")])
-stone_dark = Color(0.401, 0.429, 0.458, 1)
-stone_light = Color(0.445, 0.476, 0.507, 1)
+stone_dark = Color(0.557, 0.591, 0.635, 1)
+stone_light = Color(0.613, 0.658, 0.692, 1)
 fire = Color(0.38, 0.7, 1.0, 1)
 torch = Color(1, 0.56, 0.24, 1)
 ambient = Color(0.19, 0.25, 0.35, 1)
 mist = 0.35
 mist_color = Color(0.72, 0.84, 1, 1)
 damp = 0.3
-earth = Color(0.814, 0.938, 1.113, 1)
+earth = Color(0.488, 0.562, 0.666, 1)
 cover_color = Color(0.62, 0.7, 0.78, 1)
 cover = 0.4
 shafts = 1.6
@@ -98,6 +102,7 @@ guards = Array[PackedScene]([ExtResource("13"), ExtResource("12")])
 archer = ExtResource("14")
 champion = ExtResource("15")
 strength = 1.35
+chest = &"frost"
 silver = Vector2i(8, 11)
 king_loot = Dictionary[ExtResource("2"), int]({
 ExtResource("16"): 4,

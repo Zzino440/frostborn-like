@@ -17,7 +17,7 @@ const HAND_ICON := preload("res://assets/ui/icons/ui_take.tres")
 const SCROLL := preload("res://assets/ui/icons/ui_saga.tres")
 ## Quello che ha inciso chi è rimasto chiuso qui: come combatte chi sta in fondo (docs/dungeon.md → «I re»).
 const CLUES: Dictionary[StringName, String] = {
-	&"place_barrow_hunter": "«Quando punta i piedi corre dritto. Fatti da parte, non indietro.»",
+	&"place_barrow_hunter": "«Quando punta i piedi corre dritto. Mettigli una colonna davanti.»",
 	&"place_barrow_smith": "«Il cerchio viene prima del martello. Esci dal cerchio.»",
 	&"place_barrow_frost": "«Chi si ferma, gela. Non fermarti mai.»",
 	&"place_barrow_nameless": "«Combatteva come me. Colpo per colpo.»",
@@ -26,10 +26,12 @@ const CLUES: Dictionary[StringName, String] = {
 var kind := Kind.BONES
 var door := BarrowDoor.new()
 var room: BarrowRoom
-var heart := Vector3.ZERO              ## centro della cameretta (stanza)
+var heart := Vector3.ZERO              ## la casella `&` (stanza)
+var middle := Vector3.ZERO             ## il centro di tutte le sue caselle (stanza)
 var cover: MeshInstance3D              ## tetto nero finché è chiusa
 var foes: Array[Node3D] = []
 var bounty := {}                       ## oggetto → quantità del suo baule (tolti dagli altri bauli: `Barrow._set_aside`)
+var clue := ""                         ## quello che ci si legge dove in fondo non c'è un re (CLUES): lo dice `Crypt`
 
 var _asleep: Array = []                ## (nodo, gruppo) tolti dal gioco finché è chiusa
 var _fires: Array[int] = []            ## punti luce della stanza che si accendono con lei
@@ -50,6 +52,11 @@ static func draw_kind(rng: RandomNumberGenerator) -> Kind:
 	return Kind.BONES
 
 
+## Un posto nella cameretta: `from` = metri dal centro, via dalla porta e verso nord.
+func nook(from: Vector2) -> Vector3:
+	return middle + Vector3(signf(middle.x - door.position.x) * from.x, 0.0, -from.y)
+
+
 func has_foes() -> bool:
 	return kind in [Kind.AMBUSH, Kind.BOTH]
 
@@ -65,7 +72,7 @@ func close_up(rng: RandomNumberGenerator, place: StringName) -> void:
 			_shrine()
 		Kind.BONES:
 			_remains(rng)
-			_clue = CLUES.get(place, "")
+			_clue = CLUES.get(place, clue)
 	var truths: Array[StringName] = []
 	if has_foes():
 		truths.append(&"dead")
@@ -132,7 +139,12 @@ func _shrine() -> void:
 	shape.shape = box
 	shape.position.y = 0.9
 	stone.add_child(shape)
-	add_fire(stone.position + Vector3(0.8, 0.02, 0.35), 1.3, Vector2(0.3, 0.45))
+	var lamp := BarrowKit.piece("lamp_spike")
+	lamp.layers = 2
+	stone.add_child(lamp)
+	lamp.position = Vector3(0.8, 0.0, 0.35)
+	add_fire(stone.position + lamp.position + Vector3(0.008, 0.512, 0.058), 1.3, Vector2(0.14, 0.22))
+	room.torches[-1] = stone.position + Vector3(0.8, 0.1775, 0.35)      # la luce da dov'era il fuoco per terra
 	var use := Interactable.new()
 	use.icon = HAND_ICON
 	use.verb = "Posa la mano"

@@ -15,6 +15,7 @@ const RISE := 1.0
 var awake := false
 var bound := false                     ## non sente chi gli passa davanti: solo un colpo, o `Barrow`
 var out := Vector3.BACK                ## verso la stanza
+var hears := NEAR                      ## metri a cui sente correre questo: di più lungo un corridoio (Barrow)
 
 var _enemy: CharacterBody3D
 var _player: Node3D
@@ -44,7 +45,7 @@ func _physics_process(_delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group(&"player")
 		return
-	var near := QUIET if _player.velocity.length_squared() < QUIET_SPEED * QUIET_SPEED else NEAR
+	var near := QUIET if _player.velocity.length_squared() < QUIET_SPEED * QUIET_SPEED else hears
 	if _enemy.global_position.distance_squared_to(_player.global_position) < near * near:
 		wake()
 

@@ -120,6 +120,9 @@ func _run() -> void:
 		king.health.damaged.connect(func(amount: float, _from: Vector3) -> void:
 			by["altro" if not _player._striking else ("mosse" if _player._move else "arma")] += amount)
 	var fell := func() -> void: ends[2] = _clock if ends[2] == 0.0 else ends[2]
+	var felled := []                       # a che secondo il re ha buttato giù ogni pilastro della sua sala
+	for pillar: Node in get_nodes_in_group(&"pillars"):
+		pillar.fell.connect(func() -> void: felled.append(_clock))
 	_player.health.died.connect(fell)
 	if _dead:
 		map.vault.dead.fell.connect(fell)
@@ -132,9 +135,10 @@ func _run() -> void:
 			await _king(map)
 	var won: bool = not map.vault.dead.is_up() if _dead else _progress.has_beaten(StringName("enemy_king_" + _king_name))
 	var seconds: float = (ends[2] if ends[2] > 0.0 else _clock) - ends[1]   # lo scontro e basta: né il risveglio né il bottino
-	print("RE %s %s liv %d forza %d abilità %.2f seme %d: %s in %.0f s, colpi %d (%d), schivate %d, pasti %d, vita %d/%d, al re resta %d%%, mosse %d%% del danno %s" % [_dead if _dead else _king_name, _gear, _level, power,
+	print("RE %s %s liv %d forza %d abilità %.2f seme %d: %s in %.0f s, colpi %d (%d), schivate %d, pasti %d, vita %d/%d, al re resta %d%%, mosse %d%% del danno%s %s" % [_dead if _dead else _king_name, _gear, _level, power,
 			_skill, _rng.seed, "VINTO" if won else ("PERSO" if _player.dead or ends[2] > 0.0 else "FUGA"), seconds, _count.hits, _count.damage, _count.get("dodges", 0), _count.get("meals", 0),
-			_player.health.health, _player.health.max_health, 0 if won else roundi(ends[0] * 100.0), roundi(by.mosse / maxf(by.arma + by.mosse + by.altro, 1.0) * 100.0), _at_door])
+			_player.health.health, _player.health.max_health, 0 if won else roundi(ends[0] * 100.0), roundi(by.mosse / maxf(by.arma + by.mosse + by.altro, 1.0) * 100.0),
+			"" if felled.is_empty() else ", pilastri a %s s" % ", ".join(felled.map(func(at: float) -> String: return "%.0f" % (at - ends[1]))), _at_door])
 	quit(0)
 
 

@@ -3,7 +3,10 @@ extends SceneTree
 ## col joystick piegato verso la roccia e gira attorno a ogni sporgenza e a ogni ingombro. Dice dove si pianta e quanto passo perde.
 ## Uso: timeout 170 godot --headless --path . --script tools/godot/test_walk.gd [-- --all]     (--all = anche i tratti solo lenti)
 
-const PLACES := {"hunter": [1, 2], "smith": [3], "frost": [4], "nameless": [5]}       ## tumulo → semi
+const PLACES := {"barrow_hunter": [1, 2], "barrow_smith": [3], "barrow_frost": [4], "barrow_nameless": [5],
+		"crypt_easy": [6, 10], "crypt_medium": [7, 46], "crypt_hard": [8, 9]}       ## luogo → semi: ogni stanza si prova dove sta davvero
+const TOMBS := {"calls": "wake", "embers": "wake", "leaps": "den", "drinks": "den", "shield": "doors", "twins": "chains"}       ## chi c'è in fondo a una cripta → la sua stanza (Crypt.VAULTS)
+const ENTRANCE := "res://game/world/barrow/rooms/room_entrance.tscn"
 const BLOCKS := "PplBDCt123$b~mic"
 const LEAN := deg_to_rad(40.0)       ## quanto il joystick è piegato verso il muro
 const STEP := 1.0 / 60.0
@@ -35,16 +38,21 @@ func _run() -> void:
 	world.add_child(_player)
 	_player.set_physics_process(false)
 	await process_frame
-	var plans: Array[String] = []
+	var kings: Array[String] = []
 	for file in DirAccess.get_files_at("res://game/world/barrow/rooms"):
-		if file.ends_with(".tscn"):
-			plans.append("res://game/world/barrow/rooms/" + file)
-	plans.append("res://game/world/crypt/crypt_vault.tscn")
+		if file.ends_with(".tscn") and not file.begins_with("room_crypt_"):
+			kings.append("res://game/world/barrow/rooms/" + file)
 	for place: String in PLACES:
-		load("res://game/world/barrow/barrow_kit.gd").dress(load("res://data/barrows/barrow_%s.tres" % place))
+		var crypt := place.begins_with("crypt")
+		var data: Resource = load("res://data/%s/%s.tres" % ["crypts" if crypt else "barrows", place])
+		load("res://game/world/barrow/barrow_kit.gd").dress(data)
 		for seed_value: int in PLACES[place]:
-			for plan in plans:
+			for plan: String in kings if not crypt else (data.fights + data.deck).map(func(scene: PackedScene) -> String: return scene.resource_path):
 				await _room(world, plan, place, seed_value)
+			for tomb: String in TOMBS if crypt else {}:      # l'ingresso porta già il segno di chi c'è in fondo
+				data.tomb = tomb
+				await _room(world, ENTRANCE, place + " " + tomb, seed_value)
+				await _room(world, "res://game/world/crypt/crypt_vault_%s.tscn" % TOMBS[tomb], place + " " + tomb, seed_value)
 	_ratios.sort()
 	_check(_stuck.is_empty(), "non si pianta mai: %d tratti, %d fermi" % [_ratios.size(), _stuck.size()])
 	for what in _stuck:

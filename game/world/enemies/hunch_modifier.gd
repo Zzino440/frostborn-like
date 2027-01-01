@@ -1,8 +1,9 @@
 @tool
 class_name HunchModifier
 extends SkeletonModifier3D
-## Postura ingobbita sopra qualsiasi clip (draugr): dopo l'animazione piega in avanti le ossa elencate, attorno
-## all'asse destra-sinistra dello scheletro. Gradi positivi = verso avanti per le ossa che salgono (schiena, collo);
+## Postura ingobbita sopra qualsiasi clip (i signori): dopo l'animazione piega in avanti le ossa elencate, attorno
+## all'asse destra-sinistra dello scheletro. Per chi è solo e a due passi dalla camera: ai draugr, che sono tanti, la gobba
+## è cotta nelle clip (tools/godot/bake_enemy_clips.gd). Gradi positivi = verso avanti per le ossa che salgono (schiena, collo);
 ## per quelle che scendono (braccia) avanti è negativo. Ossa del profilo umanoide di Godot (`Spine`, `Chest`…).
 
 @export var bend_deg: Dictionary[StringName, float] = {
