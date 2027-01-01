@@ -134,15 +134,17 @@ func _same_one() -> void:
 	_check(_count(foe.data.hit_sound) == 3, "e dopo 1,6 s si lamenta ancora")
 
 
-## Due pugni, a 0,6 e 2,07 s (o un po' dopo, se tiene il primo): il lamento aspetta il secondo.
+## Due pugni, a 0,6 e 1,6 s (o un po' dopo, se tiene il primo): il lamento aspetta il secondo.
 func _growl_and_groan() -> void:
 	var foe: Node3D = (await _three(1.2))[1]
 	foe._player = _player
-	foe._bite()
+	foe.state = 2                              # Enemy.State.ATTACK
+	foe._moves.start(foe.data.moves[0])
+	var last: float = foe._moves.lead + foe.data.moves[0].every
 	await _frames(30)
 	foe.health.damage(1.0, _player.global_position, _player)
 	_check(_count(foe.data.attack_sound) == 1 and _count(foe.data.hit_sound) == 0, "colpito fra i due pugni: il ringhio va avanti")
-	await _frames(roundi(foe._last_impact * 60.0) - 24)
+	await _frames(roundi(last * 60.0) - 24)
 	foe.health.damage(1.0, _player.global_position, _player)
 	_check(_count(foe.data.hit_sound) == 1, "dopo l'ultimo impatto si lamenta")
 
@@ -150,13 +152,13 @@ func _growl_and_groan() -> void:
 func _stopped_and_dead() -> void:
 	var pack: Array = await _three(5.0)
 	var foe: Node3D = pack[0]
-	foe.growl(foe.data.attack_sound, 1.86)
+	foe.growl(foe.data.attack_sound, 1.39)
 	var growl: AudioStreamPlayer3D = _heard.back()
 	foe.hold(0.3)
 	await _frames(10)
 	_check(not is_instance_valid(growl), "fermato: il ringhio del colpo annullato si spegne")
 	foe = pack[1]
-	foe.growl(foe.data.attack_sound, 1.86)
+	foe.growl(foe.data.attack_sound, 1.39)
 	growl = _heard.back()
 	foe.health.damage(1.0e6, _player.global_position, _player)
 	await _frames(10)
@@ -166,7 +168,7 @@ func _stopped_and_dead() -> void:
 func _two_attack() -> void:
 	var pack: Array = await _three(5.0)
 	for i in 2:
-		pack[i].growl(pack[i].data.attack_sound, 1.86)
+		pack[i].growl(pack[i].data.attack_sound, 1.39)
 	_check(_heard.size() == 2 and _heard[0].volume_db - _heard[1].volume_db > 5.0, "il secondo che attacca insieme è più piano (%.0f dB)" % (_heard[1].volume_db - _heard[0].volume_db))
 	pack[2].health.damage(1.0, _player.global_position, _player)
 	_check(_count(pack[2].data.hit_sound) == 0, "con due voci il terzo tace")

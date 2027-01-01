@@ -1,7 +1,7 @@
 """I colpi, a strati (docs/combat.md → «Come suona un colpo»): fruscio, impatto dell'arma, chi lo prende, schianto del colpo forte;
 poi quello che i nemici fanno arrivare addosso: schianti, fuoco, ghiaccio, il corno.
 
-Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_blow_sounds.py [hits|bodies|crits|swings|slams|claws|bolts|bursts]
+Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_blow_sounds.py [hits|bodies|crits|swings|slams|claws|bolts|bursts|strucks]
 Uscita: assets/third_party/freesound/blows/ e randomizer in game/systems/combat/sounds/ (quelli dei nemici in game/world/enemies/sounds/).
 Scelti a orecchio dall'utente il 2026-12-25 fra 2-3 candidati a testa: numeri e tagli qui sotto sono i suoi.
 Tempi: impatti, corpi e schianti partono all'istante del colpo. I fruscii hanno il massimo a un secondo fisso (LIGHT, HEAVY…): il
@@ -259,7 +259,23 @@ def bursts():
     out("war_horn", 2, horn, -17, "corno di vacca soffiato davvero", end=0.25, **(FOES | dict(pitch=1.02)))
 
 
-for make in (hits, bodies, crits, swings, slams, claws, bolts, bursts):
+# --- il colpo pesante che sposta il PG: uno strato sotto l'impatto di chi colpisce (Player.STRUCK_HARD). Fatto coi suoni già scelti
+# qui e in fight/, più gravi: petto pieno, terra che trema, cuoio ----------------------------------------------------------
+
+def struck(i):
+    s = (0.0, -1.5, 1.0)[i]
+    mine = lambda name, st, a=0.0, d=0.6, af="anull": own(f"third_party/freesound/{name}.ogg", a, d, st, af=af)
+    chest = fade(mine(f"fight/blow_fist_{i + 1:02d}", s - 5, af="highpass=f=35,lowpass=f=3200"), 0.001, 0.2)
+    ground = fade(mine(f"blows/slam_heavy_{i + 1:02d}", s - 3, af="highpass=f=32,lowpass=f=520"), 0.001, 0.4)
+    hide = fade(mine(f"blows/body_flesh_{i + 1:02d}", s - 4, af="highpass=f=90,lowpass=f=4500"), 0.002, 0.18)
+    return glue(hit([(L(chest), 0, 0), (L(ground), 0, 1), (L(hide), 0.012, -7)], 0.6), -18)
+
+
+def strucks():
+    out("struck_heavy", 3, struck, -16, "colpo pesante che sposta il PG: petto pieno e terra che trema (2026-12-31, da ascoltare)", quiet=SHARP)
+
+
+for make in (hits, bodies, crits, swings, slams, claws, bolts, bursts, strucks):
     if not ONLY or make.__name__ in ONLY:
         make()
 licence(OUT, "tools/audio/build_blow_sounds.py", heard=True)

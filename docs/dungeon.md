@@ -76,7 +76,9 @@ Morire dentro: si torna a casa, la porta resta aperta (niente sigillo nuovo). Ch
 | **Skarde il Gelido** | rosso | muoversi sempre: strisce di ghiaccio, scudo da rompere | più vita · meno danni subiti · vita a ogni nemico abbattuto |
 | **Il Senza Nome** | senza segni | te stesso: usa le tue armi, la tua schivata, il tuo urlo | il nome |
 
-Regola: ogni attacco pericoloso si annuncia a terra (cerchio, linea, cono) almeno 0,7 s prima. A fasi, non a spugna: a metà vita cambia il ritmo, non i numeri.
+Regola: ogni attacco pericoloso si annuncia a terra (cerchio, linea, cono) almeno 0,7 s prima; dal 2026-12-31 con la terra che si crepa invece che coi cerchi rossi (`docs/combat.md` → «Schianti»). A fasi, non a spugna: a metà vita cambia il ritmo, non i numeri.
+
+**I colpi dei re spostano tutti** (2026-12-31): si annunciano tutti a terra, quindi chi li prende scivola via di 0,9–1,4 m e perde la catena, come con ogni colpo pesante (`docs/combat.md` → «Il colpo preso»). Muro di ferro, Pelle di pietra e una mossa già partita lo tengono in piedi. Quello che resta a terra dopo il colpo e le trappole non spostano.
 
 ## I gesti dei re (2026-12-28, da approvare sui filmati)
 

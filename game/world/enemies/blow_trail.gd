@@ -43,7 +43,7 @@ func _process(_delta: float) -> void:
 	elif not _on:
 		_on = true
 		var move := _me.move_now()
-		if not _me.data.ranged and (not move or (move.trail and not move.shape in [EnemyMoveData.Shape.PROJECTILE, EnemyMoveData.Shape.CHARGE])):
+		if not move or (move.trail and not move.shape in [EnemyMoveData.Shape.PROJECTILE, EnemyMoveData.Shape.CHARGE]):
 			strike(left)
 	if _limbs.size() == 2:
 		var roads := [_limbs[0].road(), _limbs[1].road()]

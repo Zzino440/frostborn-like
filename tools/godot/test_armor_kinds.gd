@@ -72,8 +72,7 @@ func _wall() -> void:
 	_wear(["jarl", "jarl", "jarl", "jarl", "jarl"])
 	var plain := _hurt(100.0, null)
 	_check(plain > 20.0 and whole > 20.0, "quattro capi, o una trappola: il colpo passa (%.0f, %.0f)" % [whole, plain])
-	foe.state = foe.State.ATTACK
-	foe._impacts.clear()
+	_strikes(foe)
 	var parried := _hurt(100.0, foe)
 	_check(is_equal_approx(parried, plain * 0.5), "cinque: parato, ne passa metà (%.1f di %.1f)" % [parried, plain])
 	_check(foe._open_left > 0.9, "chi l'ha dato resta scoperto (%.1f s)" % foe._open_left)
@@ -85,7 +84,7 @@ func _wall() -> void:
 	foe.queue_free()
 	_player.stats.clear_buffs()
 	var king := await _foe("king_hunter")
-	king.state = king.State.ATTACK
+	_strikes(king)
 	_check(is_equal_approx(_hurt(100.0, king), plain * 0.5) and king._open_left <= 0.0, "un re: parato, ma non resta scoperto")
 	king.queue_free()
 	_player.stats.clear_buffs()
@@ -120,11 +119,11 @@ func _seer() -> void:
 		_wear(["seer", "seer", "seer", "seer", "seer" if full else "jarl"])
 		_player.health.reset()
 		var foe := await _foe("draugr")
-		foe._bite()
+		_strikes(foe)
 		var slowed := -1.0             # secondi che mancavano al colpo quando ha rallentato
 		var slow_frames := 0
 		for i in 150:
-			foe._bite_time += Engine.time_scale / 60.0        # sta fermo (_foe): il suo colpo lo porta avanti la prova
+			foe._moves._time += Engine.time_scale / 60.0      # sta fermo (_foe): il suo colpo lo porta avanti la prova
 			if Engine.time_scale < 1.0 and _player.stats.has_buff(&"seer_sight"):
 				slowed = foe.blow_left() if slowed < 0.0 else slowed
 				slow_frames += 1
@@ -132,10 +131,10 @@ func _seer() -> void:
 		if full:
 			_check(slowed > 0.4 and slowed <= 0.6 and slow_frames > 20, "cinque capi: vede il colpo %.2f s prima, il tempo rallenta per %d fotogrammi" % [slowed, slow_frames])
 			_check(Engine.time_scale == 1.0 and _player.stats.has_buff(&"seer_sight"), "poi il tempo torna com'era, e l'abilità deve tornare")
-			foe._bite()
+			_strikes(foe)
 			var again := false
 			for i in 90:
-				foe._bite_time += 1.0 / 60.0
+				foe._moves._time += 1.0 / 60.0
 				again = again or Engine.time_scale < 0.5
 				await process_frame
 			_check(not again, "il colpo dopo, entro 12 secondi: niente")
@@ -172,6 +171,15 @@ func _hurt(amount: float, by: Node3D) -> float:
 	var before: float = _player.health.health
 	_player.health.damage(amount, _player.global_position + Vector3.RIGHT, by)
 	return before - _player.health.health
+
+
+## Comincia la sua prima mossa: il colpo sta per arrivare.
+func _strikes(foe: Node3D) -> void:
+	foe._player = _player
+	foe._strikes_player()
+	foe.state = foe.State.ATTACK
+	foe._moves.start(foe.data.moves[0])
+	foe._moves.tick(0.0)
 
 
 ## Un nemico vero accanto al PG, che non fa niente da solo.

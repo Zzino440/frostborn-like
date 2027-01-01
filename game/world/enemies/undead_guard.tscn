@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_guard.tres" id="mm_icon"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/hit_fx_bone.tscn" id="fx"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/remains_guard.tscn" id="remains"]
+[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_stumble.tres" id="stumble"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -40,6 +41,7 @@ clip_idle = &"idle"
 clip_run = &"run"
 clip_walk = &"walk"
 clip_dead = &"death"
+stumble = ExtResource("stumble")
 clip_idle_call = &""
 run_clip_speed = 3.2
 walk_clip_speed = 2.0

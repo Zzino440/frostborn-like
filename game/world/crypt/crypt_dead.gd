@@ -80,7 +80,7 @@ func _numbers(from: EnemyData, i: int) -> EnemyData:
 	out.attack = from.attack.duplicate()
 	out.attack.damage = data.dead_damage
 	out.moves = [] as Array[EnemyMoveData]
-	for move in from.moves if not from.moves.is_empty() else [_own_blow(from)]:
+	for move in from.all_moves():
 		out.moves.append(_scaled(move, stronger))
 	for move in who.moves:
 		out.moves.append(_scaled(move, data.dead_damage))
@@ -95,25 +95,6 @@ func _scaled(move: EnemyMoveData, factor: float) -> EnemyMoveData:
 	out.damage *= factor
 	out.stay_damage *= factor
 	return out
-
-
-## Il colpo di chi ha solo quello (draugr: due pugni nella stessa clip) detto come mossa, per metterlo accanto alle altre.
-func _own_blow(from: EnemyData) -> EnemyMoveData:
-	var blow := EnemyMoveData.new()
-	blow.id = &"blow"
-	blow.windup = from.windup
-	blow.one_gesture = true
-	blow.recover = 0.9
-	blow.damage = from.attack.damage
-	blow.reach = from.attack.reach
-	blow.arc_deg = from.attack.arc_deg
-	blow.count = 1 + from.more_impacts.size()
-	if not from.more_impacts.is_empty():
-		blow.every = from.more_impacts[0] - from.windup
-	blow.distance = Vector2(0.0, from.attack.reach - 0.3)
-	blow.sound = from.attack_sound
-	blow.impact_sound = from.bite_hit_sound
-	return blow
 
 
 ## La bara è aperta e lui è in piedi: va dritto dal PG.

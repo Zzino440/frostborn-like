@@ -1,5 +1,6 @@
 extends SceneTree
 ## Cuoce le clip dei nemici armati da quelle che ci sono già (pacchetti Human), una volta sola:
+## - draugr: i due pugni più vicini, un secondo fra l'uno e l'altro invece di uno e mezzo (la clip sfumata in sé stessa);
 ## - draugr con l'ascia: le clip del draugr, il giro e la schiacciata a due mani con le dita destre chiuse sul manico;
 ## - posa della mano sinistra per HumanoidModel: l'arco nel pugno (quella con lo scudo la fa bake_king_clips.gd).
 ## Godot --headless --path . --script tools/godot/bake_enemy_clips.gd
@@ -10,6 +11,7 @@ const POSES := "res://assets/characters/human/poses/"
 
 
 func _initialize() -> void:
+	_save(_sooner(load(DRAUGR + "creature_draugr_base_punches_v01.tres"), 0.60, 0.95, 0.47), DRAUGR + "creature_draugr_base_punches_v02.tres")
 	var grip: Animation = load(GRIP)
 	var clips := AnimationLibrary.new()
 	var base: AnimationLibrary = load(DRAUGR + "creature_draugr_base_clips_v01.tres")
@@ -21,6 +23,25 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(POSES))
 	_save(_left_fist(grip), POSES + "pose_left_fist.tres")
 	quit()
+
+
+## Salta `cut` secondi della clip: fra `from` e `to` passa piano da com'era a com'è più avanti.
+func _sooner(source: Animation, from: float, to: float, cut: float) -> Animation:
+	var clip := Animation.new()
+	clip.length = source.length - cut
+	for t in source.get_track_count():
+		var type := source.track_get_type(t)
+		var read: Callable = {Animation.TYPE_ROTATION_3D: source.rotation_track_interpolate, Animation.TYPE_POSITION_3D: source.position_track_interpolate,
+				Animation.TYPE_SCALE_3D: source.scale_track_interpolate}[type]
+		var track := clip.add_track(type)
+		clip.track_set_path(track, source.track_get_path(t))
+		for i in int(clip.length * 30.0) + 1 if source.track_get_key_count(t) > 1 else 1:
+			var at := i / 30.0
+			var weight := smoothstep(from, to, at)
+			var before: Variant = read.call(t, at)
+			var after: Variant = read.call(t, at + cut)
+			clip.track_insert_key(track, at, before.slerp(after, weight) if type == Animation.TYPE_ROTATION_3D else before.lerp(after, weight))
+	return clip
 
 
 ## La clip con le dita destre chiuse (posa ferma).

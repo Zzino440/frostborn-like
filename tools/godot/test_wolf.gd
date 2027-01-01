@@ -58,7 +58,8 @@ func _run() -> void:
 		if n is AudioStreamPlayer3D: heard.append(n.stream)
 		elif n.scene_file_path.ends_with("hit_fx_fur.tscn"): heard.append("fur"))
 
-	# 1. Un lupo a 8 m si avvicina e morde: da nudo, il danno intero
+	# 1. Un lupo a 8 m si avvicina e morde: da nudo, il danno intero (qui senza il balzo: è al punto 1b)
+	wolf._moves._moves = wolf.data.moves.filter(func(m: Resource) -> bool: return m.id == &"bite")
 	_place(wolf.global_position + Vector3(8.0, 0.0, 0.0))
 	# Manichino accanto al PG, dal lato del lupo: il morso non deve toccarlo
 	var dummy: Node3D = load("res://game/world/dummy/training_dummy.tscn").instantiate()
@@ -94,6 +95,44 @@ func _run() -> void:
 	_check(d.alert_sound in heard and d.attack_sound in heard and d.bite_hit_sound in heard,
 			"suoni: ringhio all'avvistamento, morso, carne sul PG")
 
+	# 1b. Il balzo da media distanza: chi resta lo prende, chi si toglie di lato no
+	var leap: Resource = wolf.data.moves.filter(func(m: Resource) -> bool: return m.id == &"leap")[0]
+	var spots: Array[Vector3] = [wolf.global_position, _player.global_position]   # qui attorno non c'è niente da raccogliere: ci si torna
+	for way: Array in [[3.8, false], [3.8, true], [2.6, true]]:
+		var aside: bool = way[1]
+		wolf._moves._moves = wolf.data.moves.filter(func(m: Resource) -> bool: return m == leap)
+		health.reset()
+		wolf.hold(0.2)
+		await _frames(20)
+		bites.clear()
+		_place(wolf.global_position + _flat(_player.global_position - wolf.global_position).normalized() * way[0])
+		wolf._cooldown = 0.0
+		wolf._moves._ready_at.clear()
+		for i in 300:
+			await physics_frame
+			if wolf.state == ATTACK:
+				break
+		var from: Vector3 = wolf.global_position
+		_check(wolf.state == ATTACK and wolf.move_now() == leap, "da %.1f m spicca il balzo" % way[0])
+		await _frames(30)
+		if aside:
+			_place(_player.global_position + _flat(_player.global_position - from).normalized().cross(Vector3.UP) * 1.4)
+		var past := []                      # mentre lo supera di slancio il PG aspetta: un colpo partito adesso andrebbe a vuoto
+		for i in 75:
+			await physics_frame
+			if wolf._moves._dash_left > 0.6 and wolf._moves._dash.dot(_flat(wolf.global_position - _player.global_position)) > 0.0:
+				past.append(wolf.runs_past(_player.global_position))
+		if way[0] < 3.0:
+			_check(past.size() > 3 and past.all(func(seen: bool) -> bool: return seen), "mentre lo supera il colpo del PG non parte (%d fotogrammi)" % past.size())
+			_check(not wolf.runs_past(_player.global_position), "appena è fermo sì")
+		_check(bites.size() == (0 if aside else 1) and (aside or is_equal_approx(bites[0], leap.damage)), "%s (%s)" % ["di lato lo si evita" if aside else "chi resta lo prende: %.0f" % leap.damage, bites])
+		_check(_flat(wolf.global_position - from).length() > (3.5 if aside else 1.0), "e fa %.1f m" % _flat(wolf.global_position - from).length())
+		await _frames(100)
+	wolf._moves._moves = wolf.data.moves
+	wolf.global_position = spots[0]
+	_place(spots[1])
+	await _frames(3)
+
 	# 2. Morso con l'outfit base (10,2): tolto col corpo v09 (i capi vecchi stanno nella storia di git). Da rimettere
 	#    col primo outfit rifatto (era: indossa i capi dello zaino, poi un morso = 10,2).
 
@@ -101,6 +140,7 @@ func _run() -> void:
 	health.reset()
 	_player.hold_item(SWORD)
 	heard.clear()
+	wolf._voice.cut()                      # se sta ringhiando per un altro balzo il guaito tacerebbe
 	var blows := ceili(wolf.data.max_health / SWORD.attack.damage)
 	for i in blows:
 		var to: Vector3 = wolf.global_position - _player.global_position
@@ -112,6 +152,8 @@ func _run() -> void:
 	await _frames(2)
 	_check(_player.enemy_target == null, "il cadavere non resta agganciato")
 	await _frames(90)
+	_place(wolf.global_position + _flat(_player.global_position - wolf.global_position).normalized() * 1.2)   # cadendo scivola un po'
+	await _frames(3)
 	_check(is_instance_valid(wolf) and wolf.is_in_group(&"containers"), "il cadavere resta ed è un contenitore")
 	_check(anim.current_animation == wolf.clip_dead or anim.assigned_animation == wolf.clip_dead, "clip di morte")
 	var loot: Node = wolf.get_node("Loot")

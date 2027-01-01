@@ -91,9 +91,11 @@ func can_parry() -> bool:
 	return _has(ItemData.Armor.WARRIOR, ArmorKind.FULL) and not _player.stats.has_buff(WALL) and is_instance_valid(_player.health.attacker)
 
 
-## Para il colpo: quanto ne passa. Chi l'ha dato fa un passo indietro e resta scoperto un attimo; un re no.
+## Para il colpo: quanto ne passa. Lui resta dov'è, anche sotto un colpo pesante; chi l'ha dato fa un passo indietro e resta scoperto
+## un attimo, un re no.
 func parry(amount: float) -> float:
 	_recharge(ItemData.Armor.WARRIOR)
+	_player.health.heavy = false       # il muro regge: non lo sposta niente
 	var at := _player.global_position + Vector3.UP
 	Burst.spawn(_player.get_parent(), at, {count = 14, color = Color(1.0, 0.86, 0.6, 0.95), size = 0.12, speed = 4.5, seconds = 0.4,
 			fall = -6.0, radius = 0.4, glow = true})
@@ -101,7 +103,7 @@ func parry(amount: float) -> float:
 	DamageNumber.word(_player.get_parent(), at + Vector3.UP * 1.3, "Parato!", IRON)
 	var foe := _player.health.attacker as Enemy
 	if foe and foe.data.rank != EnemyData.Rank.BOSS:
-		foe.overreach(WALL_OPEN)
+		foe.overreach(WALL_OPEN, true)
 		foe.push(foe.global_position - _player.global_position, WALL_PUSH)
 	return amount * WALL_LETS
 

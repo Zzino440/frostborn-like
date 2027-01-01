@@ -455,34 +455,41 @@ L'utente: «col nuovo sistema di combattimento sembra tutto molto semplice». Mi
 | Terre | Solo Attacco | Mano normale (schiva metà dei colpi) | Mano brava (nove su dieci) | Un grado sotto: normale · brava |
 |---|---|---|---|---|
 | Verdi | 45–70% | 15–22% | 3–9% | — |
-| Arancioni | 90–115% | 27–35% | 11–17% | 52–62 · 22–32% |
-| Rosse | 95–120% | 38–45% | 18–25% | 70–80 · 38–48% |
+| Arancioni | 90–115% | 27–35% | 8–14% | 50–60 · 15–25% |
+| Rosse | 95–120% | 37–45% | 13–20% | 70–80 · 30–40% |
 
 Due gradi sotto, nelle rosse: oltre il 110% a una mano normale, cioè non se ne esce. Chi porta il sigillo costa di più: senza schivare, nelle terre arancioni e rosse si perde.
 
-**Misurate** (`fight_cost.gd`, 12 prove a riga; prima: 6). Vita persa, normale · brava:
+**Misurate il 2026-12-31** (`fight_cost.gd`, 12 prove a riga), prima e dopo i nemici svegli, con lo stesso strumento. Vita persa, normale · brava:
 
-| Gruppetto | Solo Attacco: prima → ora | Grado giusto: prima → ora | Un grado sotto: prima → ora |
+| Gruppetto | Solo Attacco | Grado giusto: prima → ora | Un grado sotto |
 |---|---|---|---|
-| 2 draugr | 40 → 46% | 11 · 2 → 12 · 5% | — |
-| 3 draugr | 63 → 76% | 21 · 5 → 22 · 7% | — |
-| 3 lupi | 39 → 51% | 10 · 3 → 14 · 3% | — |
-| Capobranco e lupo | 56 → 66% | 12 · 6 → 30 · 10% | — |
-| Draugr con l'ascia e draugr | 69 → 97% | 34 · 13 → 44 · 15% | — |
-| **Verdi, media** | 44 → 55% | **14 · 5 → 19 · 7%** | — |
-| Orso | 55 → 78% | 26 · 15 → 34 · 20% | 31 · 18 → 47 · 27% |
-| 3 lupi neri | 74 → 114% | 21 · 11 → 28 · 6% | 51 · 19 → 72 · 23% |
-| 2 predoni | 52 → 70% | 5 · 7 → 11 · 8% | 27 · 0 → 24 · 6% |
-| 2 predoni e arciere | 86 → 121% | 25 · 20 → 44 · 23% | 55 · 21 → 54 · 46% |
-| Capo dei predoni e predone | 103 → 179% | 47 · 12 → 73 · 24% | 79 · 31 → 109 · 60% |
-| **Arancioni, media** | 70 → 105% | **23 · 12 → 34 · 14%** | **45 · 18 → 56 · 29%** |
-| 3 lupi del gelo | 88 → 135% | 29 · 15 → 36 · 21% | 48 · 19 → 68 · 43% |
-| 3 draugr di brina | 91 → 106% | 29 · 5 → 30 · 19% | 43 · 17 → 67 · 27% |
-| 2 guardiani e draugr di brina | 76 → 98% | 46 · 28 → 46 · 16% | 65 · 39 → 75 · 55% |
-| Capitano e 2 guardiani | 152 → 176% | 71 · 24 → 73 · 37% | 88 · 32 → 129 · 62% |
-| **Rosse, media** | 89 → 113% | **38 · 17 → 41 · 21%** | **56 · 26 → 76 · 44%** |
-| Rosse, due gradi sotto | — | — | 96 · 50 → 133 · 67% |
+| 1 draugr | 15% | 4 · 3 → 4 · 2% | — |
+| 2 draugr | 39% | 13 · 4 → 13 · 6% | — |
+| 3 draugr | 60% | 21 · 5 → 18 · 9% | — |
+| 2 lupi | 30% | 5 · 1 → 6 · 3% | — |
+| 3 lupi | 44% | 15 · 5 → 13 · 5% | — |
+| Capobranco e lupo | 67% | 27 · 12 → 23 · 8% | — |
+| Draugr con l'ascia e draugr | 83% | 33 · 6 → 42 · 13% | — |
+| **Verdi, media** | 48% | **17 · 5 → 17 · 7%** | — |
+| Orso | 81% | 25 · 9 → 27 · 11% | 35 · 15% |
+| 2 lupi neri | 65% | 17 · 12 → 18 · 5% | 38 · 12% |
+| 3 lupi neri | 112% | 37 · 9 → 26 · 9% | 63 · 28% |
+| 2 predoni | 94% | 11 · 6 → 15 · 6% | 26 · 4% |
+| 2 predoni e arciere | 109% | 33 · 11 → 32 · 11% | 50 · 16% |
+| Capo dei predoni e predone | 168% | 67 · 21 → 58 · 13% | 87 · 29% |
+| **Arancioni, media** | 105% | **32 · 11 → 29 · 9%** | **50 · 17%** |
+| 3 lupi del gelo | 123% | 40 · 21 → 37 · 9% | 71 · 38% |
+| 3 draugr di brina | 102% | 31 · 17 → 33 · 19% | 89 · 27% |
+| 2 guardiani | 62% | 19 · 5 → 19 · 9% | 38 · 17% |
+| 2 guardiani e draugr di brina | 102% | 33 · 15 → 33 · 11% | 80 · 31% |
+| Capitano e 2 guardiani | 179% | 63 · 28 → 77 · 27% | 89 · 55% |
+| **Rosse, media** | 114% | **37 · 17 → 40 · 15%** | **73 · 34%** |
+| Rosse, due gradi sotto (misura del 2026-12-27) | — | — | 133 · 67% |
 
+- **2026-12-31, più colpi e più leggeri** (scelta dell'utente: «la stessa vita di oggi, con più colpi da leggere»; [combat.md](combat.md) → «I colpi dei nemici»). Draugr e lupo si buttano addosso anche da media distanza e il secondo colpo di una serie segue chi si sposta: coi danni di prima le terre verdi salivano al 22 · 10%. Alleggeriti: pugno del draugr e morso del lupo da 26 a 20 (tuffo 24, balzo 26), capobranco da 37 a 32 (balzo da 52 a 44). Nelle altre terre nessun numero toccato: lì l'attacco da lontano c'era già. **Il tempo in cui nessuno minaccia nessuno**, nelle terre verdi, scende dal 23 al 15% con la mano normale e dal 21 al 13% con la brava; lo scontro dura un secondo di più (da 8,6 a 9,6 s).
+- **Le prime uscite restano facili** (2026-12-31; livello 1, senza vestiti, nemici al 60%, 16 prove a riga; solo Attacco · normale · brava): 2 lupi da 39 · 10 · 6 a 37 · 12 · 6%, 1 draugr da 16 · 8 · 6 a 22 · 5 · 5%, 2 draugr da 39 · 10 · 5 a 47 · 14 · 7%.
+- **La mano dello strumento guardava l'orologio, non il lampo** (corretto il 2026-12-31): decideva quando schivare appena partiva il colpo, e se intanto correva incontro a chi caricava premeva tardi. Il gioco non c'entra, ma le brave risultavano peggio di come sono: per questo le loro fasce scendono di 3–8 punti e le misure di prima di questa data non si confrontano con quelle nuove.
 - **Il 2026-12-27 il salto si sente** (l'utente: «voler chiaramente avere equipaggiamento migliore anche solo nelle zone»): col grado giusto si perde poco più di prima; con uno in meno una mano normale perde il 65–85% in più e una brava il doppio (prima la metà in più: a chi schivava bene il vestito serviva poco); con due in meno più del triplo. Vita dei nemici +10%, colpi +8% nelle terre verdi e circa +25% nelle altre. Niente spugne: col grado giusto un gruppetto cade in 5–21 s.
 - **Il ritmo che cambia e le serie di colpi** ([combat.md](combat.md) → «Nemici meno a memoria») pesano 2–3 punti a chi guarda il lampo, di più a chi conta i secondi.
 - **Le prime uscite non cambiano**: nemici più forti, quindi più bassa la quota delle prime quattro visite (`Seasons.FIRST_VISITS`) e dei primi due lupi (`FirstWolves.YOUNG`), così che vita e danni veri siano quelli di sempre; lì nessuno trattiene i colpi. Dalla quinta (o dal primo re) interi.
@@ -739,12 +746,13 @@ L'utente: «boss più sfidanti», «necessario impegnarsi». Numeri di Claude, d
 | | un grado sotto | 8 su 8, 50 s | 0 su 8 |
 
 - **Traguardi**: col grado giusto 60–80% di vittorie in 50–70 s; con uno in meno quasi mai, nemmeno a mano brava (abilità 0,9: 1 su 18). Sono i 15 punti a grado che lo vogliono: un re giusto per un vestito toglie 1,7 volte tanto a chi ha quello prima. Non è un muro: i pezzi si cambiano uno alla volta e i materiali stanno nelle terre di prima. Vemund è il primo e perdona: con l'abito da cacciatore si vince al primo tentativo due volte su tre, e chi perde lo lascia quasi sempre a un soffio. Più duro (vita 1450, colpi 35 e 49) era metà e metà, e nelle partite intere si perdeva anche cinque volte di fila: scartato.
-- **Com'è fatto**: più vita, perché le fasi abbiano il tempo di farsi vedere (Vemund da 800 a 1350, Ketill da 2150 a 2700, Skarde da 2850 a 3000, Senza Nome da 4300 a 6700), colpi più pesanti (+4%, +23%, ×2,1, ×2,5: il vestito epico adesso ne toglie il 60%) e pause più corte (Ketill 2,7 s, Skarde 2,5, Senza Nome 1,9).
+- **Com'è fatto**: più vita, perché le fasi abbiano il tempo di farsi vedere (Vemund da 800 a 1350, Ketill da 2150 a 2700, Skarde da 2850 a 3000, Senza Nome da 4300 a 6700, dal 2026-12-31 7600), colpi più pesanti (+4%, +23%, ×2,1, ×2,5: il vestito epico adesso ne toglie il 60%) e pause più corte (Ketill 2,7 s, Skarde 2,5, Senza Nome 1,9).
 - **Nessun colpo solo ammazza**: il più forte toglie il 22, 30, 44 e 39% della vita col grado giusto, al massimo due terzi con uno in meno.
 - **Il giocatore automatico guarda il lampo**: i colpi trattenuti e il ritmo che cambia ([combat.md](combat.md) → «Nemici meno a memoria») a lui non costano niente, a una persona sì. Per questo si sta dalla parte facile dei traguardi.
 - **Coi gesti nuovi non cambia** (2026-12-28, un gesto per mossa e un passo nel colpo): Vemund 15 su 20 in 45 s (grado 2: 12 su 12, 31 s), Ketill 16 su 20 in 56 s, Skarde 16 su 20 in 57 s, Senza Nome 16 su 20 in 66 s. Nessun numero toccato.
 - **Senza le armi del custode** (2026-12-28, 8 semi a riga: indicativo): Skarde con esploratore e spada di ferro 1 su 8 in circa 66 s, col martello di Ketill 6 su 8 in 43 s; Senza Nome con lo jarl e la spada di ferro 4 su 8 in 95 s, col signore dei lupi e il martello 7 su 8 in 50 s. Finché non ci sono le armi nuove il martello è la strada giusta: è un buco noto, i re non si toccano.
 - **Con la spada del corvo** (2026-12-28, 24 semi): Skarde con l'esploratore, livello 22, 17 su 24 in 52 s: di nuovo nei traguardi, senza toccare il re. Resta il buco del grado 4 contro il Senza Nome.
+- **Coi nemici svegli e i colpi che spostano** (2026-12-31, equipaggiamento di qui sopra): Vemund 19 su 24 in 52 s, Ketill 24 su 36 in 63 s, Skarde 17 su 24 in 54 s, Senza Nome (signore dei lupi e martello) **20 su 24 in 61 s**: nei traguardi. Solo il Senza Nome è stato ritoccato, da 6700 a **7600** di vita: da quando il PG non colpisce più a vuoto chi gli passa accanto di slancio ([combat.md](combat.md) → «Colpire senza sprechi») la sua doppia carica lo trovava sempre libero, e si vinceva 23 volte su 24 in 53 s (prima 19). Cambia anche **Ketill**, che con lo stesso strumento prima faceva 17 su 24 in 52 s: quasi ogni suo colpo è annunciato a terra, e ognuno che passa sposta il PG e gli fa ricominciare la catena («Il colpo preso»). Se giocando pesa troppo gli si toglie vita, non la spinta.
 - **Più semi insieme: una cartella di salvataggio per uno.** `king_arena.gd` scrive sempre nella stessa e due lanci in parallelo si cancellano il file (alcuni si chiudono senza riga `RE`). Su Linux basta `XDG_DATA_HOME=<cartella diversa>` a ogni lancio.
 - **Per giudicare un re servono almeno 12 semi, meglio 24**: con 12 il caso sposta il risultato di 15 punti. Il primo re si misura anche con `--whole`: davanti alla sala si arriva con parte delle cure già usate.
 - **La settima discesa bloccata** della misura del 2026-12-22 era un difetto di `king_arena.gd`, non del gioco: portava il giocatore oltre la porta ad anelli senza aprirla, e sulla soglia la sala si spegneva col re dentro. Corretto.
@@ -768,6 +776,7 @@ Rifacendo le figure si è visto che i morti col nome cadevano in **5–10 second
 - **Il Veglio** con le mosse sue (Thordis, Hrolf, Brand, Asgerd; quattro semi a testa e per anello): 46 vinti su 48 col grado giusto, 26–31 s nelle verdi, 31–45 nelle arancioni, 30–41 nelle rosse, 1–3 cure; un grado sotto 36 su 40, 46–56 s e 2–5 cure. Coi primi numeri si vinceva sempre e quasi senza cure: colpi alzati due volte di circa un decimo, pausa fra gli attacchi da 2,4 a 2,1 s.
 - **I Legati** (60% di quella vita a testa, chi cade si rialza): 24 vinti su 24 col grado giusto, 20–40 s e una o due cure; un grado sotto 15 su 16, 34–55 s e 2–4 cure. Colpi alzati di un decimo dopo la prima misura (30 su 32 un grado sotto).
 - **Il Portachiusa** con la porta legata alla vita (`PIECE_TAKES`): 24 su 24, 21–40 s e 1–3 cure; un grado sotto 15 su 16, 40–57 s e 4–5 cure. La porta regge 12–19 secondi (Bersi, che l'ha già a metà, 7); contando i colpi scoppiava dopo 2.
+- **Coi colpi che spostano e i colpi di serie che seguono** (2026-12-31, i dodici col nome, due semi a testa e per anello): 72 vinti su 72, in media 28 · 38 · 36 s (verdi, arancioni, rosse) e 1–2 cure. Nessun numero toccato. Una volta sola i gemelli Embla e Ulfrun nelle rosse sono durati 93 s, rialzandosi a vicenda.
 - Una figura nuova si misura così, su tutti e tre gli anelli.
 
 ### Con Giro e Balzo (2026-12-23)

@@ -29,6 +29,11 @@ func dress(_who: CryptDeadData, _i := 0) -> void:
 	pass
 
 
+## Ognuna ha la sua clip per frenare (`end_dash`).
+func _brake() -> void:
+	pass
+
+
 ## Il colore degli occhi e di tutto quello che in lui si accende.
 func light() -> Color:
 	return GLOW[look]

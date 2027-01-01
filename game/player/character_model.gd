@@ -15,6 +15,9 @@ const IDLE_SPEED := 0.05                   ## sotto questa velocità (m/s) il pe
 const HIT_BONES := ["Spine", "Chest", "UpperChest", "Neck", "Head", "LeftShoulder", "LeftUpperArm", "LeftLowerArm",
 	"LeftHand", "RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand"]
 const HIT_FADE := 0.08
+const REEL_BONES := ["Hips", "Spine", "Chest", "UpperChest", "Neck", "Head", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "LeftToes",
+	"RightUpperLeg", "RightLowerLeg", "RightFoot", "RightToes"]
+const REEL_FADE := Vector2(0.0, 0.16) ## entra di colpo (è già piegato quando il tempo si ferma), esce morbido
 const DEATH_FADE := 0.15
 ## Quanto il braccio destro resta nella posa del fermo quando porta un oggetto a una mano (0 = dondola come a mani vuote):
 ## con le braccia ampie della corsa la punta della lancia andava da terra al viso.
@@ -67,6 +70,7 @@ var _off_hand: Node3D
 var _quiver: Node3D
 var _pack: PackFit                     ## lo zaino nello slot Schiena; i suoi spallacci sono in _wear
 var _fading := false                   ## colpo interrotto che sta sfumando: non conta più come colpo in corso
+var _reeling := false                  ## barcolla per un colpo pesante (`reel`)
 var _step: ActionData                  ## il gesto che sta suonando: uno della catena di _action
 var _blend: PoseBlend                  ## raccorda i gesti che si interrompono a vicenda
 var _haft: HaftBlend                   ## con un'arma a due mani, raccorda busto e braccia
@@ -193,6 +197,18 @@ func strike_fadeout() -> float:
 func hit() -> void:
 	if body.hit:
 		_tree["parameters/hit/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
+
+
+## Un colpo pesante lo sposta: gambe e busto barcollano (`backwards` = preso da davanti), le braccia restano sull'arma. Chi cammina o
+## colpisce di nuovo lo lascia a metà (_process).
+func reel(backwards: bool) -> void:
+	if not body.reel or not body.reel_on:
+		return
+	((_tree.tree_root as AnimationNodeBlendTree).get_node(&"reel_clip") as AnimationNodeAnimation).animation = \
+			&"body/reel" if backwards else &"body/reel_on"
+	_tree["parameters/reel/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
+	_reeling = true
+	_speed = 0.0                           # la corsa di un attimo fa non è «riparte»
 
 
 ## Morte: la clip del corpo prende tutto lo scheletro e resta sull'ultimo fotogramma; false = torna in piedi.
@@ -366,6 +382,10 @@ func _process(delta: float) -> void:
 		_leave_blow()
 	_blow_left -= delta
 	var busy := _speed > IDLE_SPEED or is_striking()
+	if _reeling and busy:                 # riparte: il resto del barcollo non serve più
+		_reeling = false
+		if _tree["parameters/reel/active"]:
+			_tree["parameters/reel/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT
 	if busy:
 		_idle_wait = randf_range(FIDGET_WAIT.x, FIDGET_WAIT.y)
 		if _tree["parameters/fidget/active"]:
@@ -853,6 +873,20 @@ func _setup_animations(model: Node3D) -> void:
 		root.connect_node(&"hit", 0, previous)
 		root.connect_node(&"hit", 1, &"hit_clip")
 		previous = &"hit"
+	if body.reel and body.reel_on:
+		var reel_clip := AnimationNodeAnimation.new()
+		reel_clip.animation = &"body/reel"
+		var reel_shot := AnimationNodeOneShot.new()
+		reel_shot.fadein_time = REEL_FADE.x
+		reel_shot.fadeout_time = REEL_FADE.y
+		reel_shot.filter_enabled = true
+		for bone: String in REEL_BONES:
+			reel_shot.set_filter_path(NodePath("%GeneralSkeleton:" + bone), true)
+		root.add_node(&"reel_clip", reel_clip)
+		root.add_node(&"reel", reel_shot)
+		root.connect_node(&"reel", 0, previous)
+		root.connect_node(&"reel", 1, &"reel_clip")
+		previous = &"reel"
 	if body.death:
 		var death_clip := AnimationNodeAnimation.new()
 		death_clip.animation = &"body/death"
@@ -894,6 +928,9 @@ func _setup_animations(model: Node3D) -> void:
 		body_library.add_animation(&"carry_bow", body.carry_bow)
 	if body.hit:
 		body_library.add_animation(&"hit", for_body(body.hit))
+	if body.reel and body.reel_on:
+		body_library.add_animation(&"reel", for_body(body.reel))
+		body_library.add_animation(&"reel_on", for_body(body.reel_on))
 	if body.death:
 		body_library.add_animation(&"death", for_body(body.death))
 	_tree.add_animation_library(&"body", body_library)

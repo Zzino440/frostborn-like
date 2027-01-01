@@ -19,6 +19,8 @@
 [ext_resource type="Animation" path="res://assets/characters/human/body/char_body_base_male_weapon_walk.tres" id="15_6lqoy"]
 [ext_resource type="Animation" path="res://assets/characters/human/body/char_body_base_male_carry_bow.tres" id="carry_bow"]
 [ext_resource type="Resource" path="res://assets/characters/human/underwear/char_underwear_wrap.tres" id="underwear"]
+[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_reel.tres" id="reel"]
+[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_stumble.tres" id="stumble"]
 
 [resource]
 script = ExtResource("1")
@@ -32,6 +34,8 @@ idle_fidgets = Array[Animation]([ExtResource("6"), ExtResource("7")])
 grip_hands = ExtResource("8")
 hit = ExtResource("9")
 death = ExtResource("10")
+reel = ExtResource("reel")
+reel_on = ExtResource("stumble")
 walk_speed = 2.0
 jog_speed = 3.2
 hand_bone = &"B-handProp.R"

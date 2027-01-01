@@ -20,7 +20,7 @@
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 37.0
+damage = 32.0
 reach = 1.88
 arc_deg = 60.0
 lunge = 0.52
@@ -31,7 +31,7 @@ script = ExtResource("r4")
 id = &"bite"
 windup = 0.38
 recover = 0.6
-damage = 37.0
+damage = 32.0
 reach = 1.88
 lunge = 0.52
 arc_deg = 60.0
@@ -49,7 +49,7 @@ shape = 5
 clip_name = &"wolf_alert"
 windup = 0.9
 recover = 1.0
-damage = 52.0
+damage = 44.0
 reach = 6.8
 width = 1.5
 warning = 0.9
