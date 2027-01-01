@@ -1,8 +1,9 @@
 extends SceneTree
 ## Cuoce le clip dei nemici armati da quelle che ci sono già (pacchetti Human), una volta sola:
-## - draugr: fermo, passi, morte e pugni già ingobbiti (`BEND`). Prima li piegava un HunchModifier dopo l'animazione, a ogni
+## - draugr: fermo, passi, morte, pugni, tuffo e barcollo (bake_king_clips.gd) già ingobbiti (`BEND`). Prima li piegava un HunchModifier dopo l'animazione, a ogni
 ##   fotogramma e per ogni draugr: nove ossa di conto in meno, e la posa è la stessa;
 ## - draugr con l'ascia: le stesse, più il giro e la schiacciata a due mani, con le dita destre chiuse sul manico e più dritto (`BEND_AXE`);
+## - i due pugni più vicini, un secondo fra l'uno e l'altro invece di uno e mezzo (`_sooner`: la clip sfumata in sé stessa);
 ## - posa della mano sinistra per HumanoidModel: l'arco nel pugno (quella con lo scudo la fa bake_king_clips.gd).
 ## Godot --headless --path . --script tools/godot/bake_enemy_clips.gd
 ## Alla fine dice di quanti millimetri le clip cotte si scostano dal modificatore (BAKE ok sotto i 10: sono i pugni, nell'istante più svelto).
@@ -45,7 +46,10 @@ func _bake() -> void:
 		axe.add_animation(id, _bent(_closed(source.get_animation(id), grip), BEND_AXE))
 	_save(bare, DRAUGR + "creature_draugr_base_clips_v02.tres")
 	_save(axe, DRAUGR + "creature_draugr_axe_clips_v02.tres")
-	_save(_bent(load(DRAUGR + "creature_draugr_base_punches_v01.tres"), BEND), DRAUGR + "creature_draugr_base_punches_v02.tres")
+	_save(_bent(_sooner(load(DRAUGR + "creature_draugr_base_punches_v01.tres"), 0.60, 0.95, 0.47), BEND), DRAUGR + "creature_draugr_base_punches_v03.tres")
+	for id: String in ["lunge", "lunge_run", "lunge_brake", "stumble"]:
+		_save(_bent(load(DRAUGR + "creature_draugr_base_%s_v01.tres" % id), BEND), DRAUGR + "creature_draugr_base_%s_v02.tres" % id)
+	_save(_bent(_closed(load(DRAUGR + "creature_draugr_base_stumble_v01.tres"), grip), BEND_AXE), DRAUGR + "creature_draugr_axe_stumble_v02.tres")
 	_save(_bent(_closed(load("res://assets/third_party/human_pack/strike_attack2h01.tres"), grip), BEND_AXE), DRAUGR + "creature_draugr_axe_swing_v02.tres")
 	_save(_bent(_closed(load("res://assets/third_party/human_pack/strike_attack2h02.tres"), grip), BEND_AXE), DRAUGR + "creature_draugr_axe_smash_v02.tres")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(POSES))
@@ -125,13 +129,40 @@ func _pose(clip: Animation, at: float) -> void:
 
 ## Le pose cotte contro quelle piegate sul momento, a metà fra una chiave e l'altra: di quanto si sposta l'osso più lontano dal suo posto.
 func _check(source: Animation, clip: Animation, bones: Array) -> void:
+	var worst := 0.0
+	var when := 0.0
 	for i in 40:
 		var at := source.length * (i + 0.37) / 40.0
 		_fold(source, at, bones)
 		var due := range(_skeleton.get_bone_count()).map(func(bone: int) -> Vector3: return _skeleton.get_bone_global_pose(bone).origin)
 		_pose(clip, at)
 		for bone in _skeleton.get_bone_count():
-			_worst = maxf(_worst, _skeleton.get_bone_global_pose(bone).origin.distance_to(due[bone]))
+			var off := _skeleton.get_bone_global_pose(bone).origin.distance_to(due[bone])
+			if off > worst:
+				worst = off
+				when = at
+	_worst = maxf(_worst, worst)
+	if worst > 0.01:
+		print("  %s: %.1f mm a %.2f s" % [source.resource_path.get_file(), worst * 1000.0, when])
+
+
+## Salta `cut` secondi della clip: fra `from` e `to` passa piano da com'era a com'è più avanti.
+func _sooner(source: Animation, from: float, to: float, cut: float) -> Animation:
+	var clip := Animation.new()
+	clip.length = source.length - cut
+	for t in source.get_track_count():
+		var type := source.track_get_type(t)
+		var read: Callable = {Animation.TYPE_ROTATION_3D: source.rotation_track_interpolate, Animation.TYPE_POSITION_3D: source.position_track_interpolate,
+				Animation.TYPE_SCALE_3D: source.scale_track_interpolate}[type]
+		var track := clip.add_track(type)
+		clip.track_set_path(track, source.track_get_path(t))
+		for i in int(clip.length * 90.0) + 1 if source.track_get_key_count(t) > 1 else 1:
+			var at := i / 90.0
+			var weight := smoothstep(from, to, at)
+			var before: Variant = read.call(t, at)
+			var after: Variant = read.call(t, at + cut)
+			clip.track_insert_key(track, at, before.slerp(after, weight) if type == Animation.TYPE_ROTATION_3D else before.lerp(after, weight))
+	return clip
 
 
 ## La clip con le dita destre chiuse (posa ferma).

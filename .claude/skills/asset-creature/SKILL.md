@@ -37,7 +37,9 @@ Id: `creature_<nome>` (prefisso `creature`, cartella `creatures/<nome>`, vedi `a
   `IMPACT`, `POSES` (osso → gradi attorno all'asse laterale, + = muso giù) e `ROOT_MOVE` (affondo, in metri **nella
   scala di gioco**): carica → scatto all'impatto → ritorno.
 - `Godot --headless --path . --script tools/godot/bake_<…>.gd -- <modello.glb> assets/creatures/<nome>/<id>_base_<colpo>_v01.tres`
-- L'istante stampato dell'impatto va in `EnemyData.windup`. Si guarda col gioco (cheat F1 → nemico vicino) o nel `model_review`.
+- L'istante stampato dell'impatto va nel `windup` della mossa. Si guarda col gioco (cheat F1 → nemico vicino) o nel `model_review`.
+- **Quando va a vuoto barcolla** (2026-12-31): chi ha uno scheletro umanoide vuole la clip `Enemy.stumble` (`bake_king_clips.gd -- --body=<corpo> --only=stumble`; se riusa il corpo del PG o del draugr, quelle già cotte); una bestia derapa da sola, senza clip.
+- **Una carica o un tuffo** vogliono `dash_clip` (la corsa, dura quanto la strada) e `brake_clip` (come si ferma; il corpo scivola da sé). Senza, tiene la corsa di sempre.
 - **Scheletro umanoide** (2026-12-28): niente script nuovo, una ricetta a pose chiave in `tools/godot/bake_king_clips.gd` (mani, piedi, busto; il corpo è `gesture_rig.gd`), un gesto per mossa. Chi tiene un'arma del PG non vuole clip: `blow` nella mossa. Prova `test_king_moves.gd` → `docs/dungeon.md` → «I gesti dei re».
 
 ## 5. Nel gioco
@@ -46,6 +48,8 @@ Id: `creature_<nome>` (prefisso `creature`, cartella `creatures/<nome>`, vedi `a
 2. Dati: copia `data/enemies/enemy_wolf.tres` → `enemy_<nome>.tres`: nome, vita, `bar_height`, velocità (sotto i
    3,2 m/s del PG se deve potersi scappare), `detect_range`, `leash_range`, `attack` (`AttackData`: danno, portata,
    arco), `attack_interval`, `windup`, `drops`, `hit_sound` (solo la voce), `body_sound` (carne, osso, ferro, ghiaccio).
+   - **Le mosse in `moves`, almeno due** (2026-12-31): il colpo di base e uno che arriva da 2–5 m, se no girargli attorno a tre passi è un posto sicuro. `attack.damage` resta uguale al danno del colpo di base (le cripte partono da lì). Una mossa con `warning` si annuncia con la terra che si crepa e **sposta il PG** da sola: non c'è altro da segnare (`docs/combat.md` → «Il colpo preso»).
+   - Danni e pause si tarano con `fight_cost.gd` contro le fasce di `docs/balance.md` → «Quanto costa uno scontro», mai a occhio.
    - **Portata misurata, non a occhio**: `measure_reach.gd` dice dove arriva la punta all'impatto; `reach` = punta + 0,15, il resto è `lunge` (passo avanti), riga in `TIPS` di `test_blows.gd` → `BLOWS ok` (`docs/combat.md` → «I colpi dei nemici»).
 3. Scena: copia `game/world/enemies/wolf.tscn` → `<nome>.tscn`: istanza del modello, `data`, `attack_clip`, nomi delle
    clip negli export di `Enemy` (`clip_idle`, `clip_run`, `clip_walk`, `clip_dead`), capsula sulla misura del modello in

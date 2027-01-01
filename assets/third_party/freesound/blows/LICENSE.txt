@@ -340,3 +340,15 @@ bolt_02.ogg: saetta che cade vicino
   "Closeup Thunder Strike 01" di loganzsound - https://freesound.org/s/840628/
 bolt_03.ogg: saetta che cade vicino
   "Closeup Thunder Strike 01" di loganzsound - https://freesound.org/s/840628/
+struck_heavy_01.ogg: colpo pesante che sposta il PG: petto pieno e terra che trema (2026-12-31, da ascoltare)
+  assets/third_party/freesound/fight/blow_fist_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/slam_heavy_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_flesh_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+struck_heavy_02.ogg: colpo pesante che sposta il PG: petto pieno e terra che trema (2026-12-31, da ascoltare)
+  assets/third_party/freesound/fight/blow_fist_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/slam_heavy_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_flesh_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+struck_heavy_03.ogg: colpo pesante che sposta il PG: petto pieno e terra che trema (2026-12-31, da ascoltare)
+  assets/third_party/freesound/fight/blow_fist_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/slam_heavy_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_flesh_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)

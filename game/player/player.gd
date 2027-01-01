@@ -80,6 +80,7 @@ const BODY_VOLUME := -8.5              ## dB (EnemyData.body_sound)
 const CRIT := preload("res://game/systems/combat/sounds/crit.tres")   ## sopra l'impatto: terzo colpo, mosse, colpi speciali, un nemico forte che cade
 const CRIT_DRY := preload("res://game/systems/combat/sounds/crit_dry.tres")   ## senza carne: il colpo pieno su alberi e rocce
 const DODGE_SOUND := preload("res://game/systems/combat/sounds/dodge.tres")
+const STRUCK_HARD := preload("res://game/systems/combat/sounds/struck_heavy.tres")   ## sotto l'impatto di chi colpisce, quando il colpo lo sposta
 const EAT: ActionData = preload("res://data/actions/action_eat.tres")   ## mano alla bocca: anche unguento e bende
 const EAT_SOUND := preload("res://assets/third_party/freesound/combat/eat_bite.ogg")
 const DRINK_SOUND := preload("res://game/player/drink.tres")
@@ -107,6 +108,11 @@ const FULL_BLOW_GOLD := Vector2i(4, 8) ## …e con l'oro dell'impresa di quell'a
 const FULL_BLOW_FEATS := {ItemData.ToolFamily.AXE: &"feat_wood", ItemData.ToolFamily.PICKAXE: &"feat_ore"}
 const WEAPON_FEATS := {&"sword": &"feat_sword", &"seax": &"feat_sword", &"axe": &"feat_axe", &"hammer": &"feat_axe", &"spear": &"feat_spear"}   ## l'oro dimezza l'usura di quell'arma
 const DODGE_HEAL := 4.0                ## vita resa da ogni colpo schivato, con l'oro delle schivate
+const SHOVE_FAR := Vector2(0.9, 1.4)   ## metri di cui lo sposta un colpo pesante (Health.heavy): dal più leggero a uno che toglie un quarto della vita
+const SHOVE_TIME := 0.28               ## secondi in cui scivola: non cammina e non colpisce
+const SHOVE_HOLDS := 0.14              ## secondi in cui non può fare niente: poi schivata, mosse, urli e cure lo rimettono in piedi prima
+const HURT_STOP := Vector3(0.03, 0.06, 0.11)   ## secondi veri di fermo immagine quando lo prendono: colpo leggero, forte, pesante
+const HURT_FELT := 0.04                ## parte della vita sotto cui il tempo non si ferma: braci, trappole di poco conto
 const CURE_EVERY := 6.0                ## secondi fra una cura e la prossima finché qualcuno gli dà la caccia: conta quale si usa, non quante se ne hanno
 
 signal held_changed(item: ItemData)
@@ -237,6 +243,8 @@ var _struck := false                   ## un colpo preso: chi stava aprendo qual
 var _dodge_asked := 0.0                ## secondi in cui una schivata chiesta troppo presto è ancora valida
 var _dodge_dir := Vector3.ZERO
 var _slipped := false                  ## questa schivata ha già evitato un colpo
+var _shove := Vector3.ZERO             ## velocità di partenza della spinta di un colpo pesante…
+var _shove_left := 0.0                 ## …e secondi in cui scivola ancora (_reel)
 var _to_full := {}                     ## famiglia di attrezzi → nodi intatti che mancano al prossimo colpo pieno
 var _blow_rng := RandomNumberGenerator.new()   ## suo: le prove dei nemici contano sulla sequenza globale
 var _striking: ItemData                ## l'arma del colpo che sta arrivando: chi cade adesso l'ha abbattuto lei, anche se si è appena rotta
@@ -292,10 +300,20 @@ func _ready() -> void:
 			_set_dead(false))
 
 
-## Colpo subito: sussulto, camera spinta dalla parte opposta, vibrazione, rune che rispondono.
+## Colpo subito: numero rosso, sussulto, un attimo di fermo immagine, camera spinta dalla parte opposta, vibrazione, rune che
+## rispondono. Uno pesante (Health.heavy) lo sposta e gli spezza la catena; dentro Pelle di pietra li regge tutti.
 func _on_hurt(amount: float, from: Vector3) -> void:
 	var share := clampf(amount / health.max_health * 4.0, 0.25, 1.0)
-	if stats.has_buff(&"galdr_stoneskin"):
+	var stony := stats.has_buff(&"galdr_stoneskin")
+	var heavy := health.heavy and not stony
+	DamageNumber.hurt(self, global_position + Vector3.UP * 1.95, amount, heavy)
+	if amount >= health.max_health * HURT_FELT:
+		Melee.hitstop(get_tree(), HURT_STOP.z if heavy else lerpf(HURT_STOP.x, HURT_STOP.y, share))
+	if heavy:
+		sound_at(STRUCK_HARD, global_position + Vector3.UP, -2.0)
+		_reel(from, share)
+		share = 1.0
+	if stony:
 		share *= 0.3
 	else:
 		model.hit()
@@ -307,6 +325,41 @@ func _on_hurt(amount: float, from: Vector3) -> void:
 	_wear_down()
 	if health.is_alive():
 		runes.hurt(from)
+
+
+## Un colpo pesante lo fa scivolare via da `from`: il colpo d'arma o d'attrezzo in corso si perde e la catena riparte dal primo. Urli e
+## cure se li porta dietro, una mossa dell'arma non la ferma niente; a terra per raccogliere, in volo o mentre rotola resta dov'è.
+func _reel(from: Vector3, share: float) -> void:
+	if not health.is_alive() or frozen or _lead_to.is_finite() or _dodge_left > 0.0 or _leaping() or (_busy and not _looping) \
+			or (_busy and _swing == _fight and _move):
+		return
+	var way := (global_position - from) * Vector3(1.0, 0.0, 1.0)
+	way = way.normalized() if way.length() > 0.05 else visual.global_basis.z
+	_shove = way * lerpf(SHOVE_FAR.x, SHOVE_FAR.y, share) * 2.0 / SHOVE_TIME
+	_shove_left = SHOVE_TIME
+	if not $Footsteps.in_snow:
+		Burst.spawn(get_parent(), global_position + Vector3.UP * 0.1, {count = 10, color = Color(0.55, 0.52, 0.45, 0.4), size = 0.55,
+				speed = 1.6, seconds = 0.5, fall = 0.25, radius = 0.25, lift = 0.35, way = way + Vector3.UP * 0.3, spread = 50.0})
+	if _walking:
+		return
+	break_off(null)
+	runes.streak = 0
+	_swing += 1
+	_busy = true
+	var mine := _swing
+	var backwards := way.dot(-visual.global_basis.z) < 0.0     # preso da davanti va indietro, da dietro inciampa in avanti
+	face_way(-way if backwards else way)
+	model.reel(backwards)
+	await get_tree().create_timer(SHOVE_HOLDS, false, true).timeout
+	if mine != _swing:
+		return
+	_looping = true
+	while _shove_left > 0.0:
+		await get_tree().physics_frame
+		if mine != _swing:
+			return
+	_looping = false
+	_busy = false
 
 
 ## Un colpo arrivato mentre si rotola, o dov'era prima di farlo: schivato davvero (una volta a schivata, lo scudo d'ingresso non
@@ -646,7 +699,10 @@ func _drop_blow() -> void:
 
 ## Si gira verso `body` in AIM_TIME.
 func face(body: Node3D) -> void:
-	var to := body.global_position - global_position
+	face_way(body.global_position - global_position)
+
+
+func face_way(to: Vector3) -> void:
 	if Vector2(to.x, to.z).length_squared() > 0.0001:
 		create_tween().tween_property(visual, "rotation:y",
 				visual.rotation.y + wrapf(atan2(-to.x, -to.z) - visual.rotation.y, -PI, PI), AIM_TIME)
@@ -676,6 +732,7 @@ func halt() -> void:
 	release_buttons()
 	break_off(null)
 	_dodge_left = 0.0
+	_shove_left = 0.0
 	velocity = Vector3.ZERO
 
 
@@ -907,11 +964,14 @@ func _can_strike(data: AttackData) -> bool:
 	return _reaches(foe.get_parent() as Node3D, data)
 
 
-## Il bordo di quel corpo è entro la portata, o ci arriva con una parte del passo se non c'è un muro in mezzo.
+## Il bordo di quel corpo è entro la portata, o ci arriva con una parte del passo se non c'è un muro in mezzo. Chi gli sta
+## passando accanto di slancio no: all'impatto sarebbe tre metri più in là. Si aspetta che si fermi, e gli si va dietro.
 func _reaches(body: Node3D, data: AttackData) -> bool:
 	var far := Melee.gap(body, global_position)
 	if held and held.from_afar():
 		return far <= data.reach and Bow.clear(self, body)
+	if body is Enemy and (body as Enemy).runs_past(global_position):
+		return false
 	return far <= data.reach or (far <= data.reach + data.lunge * START_SHARE and not Melee.walled(self, body))
 
 
@@ -1841,6 +1901,7 @@ func dodge() -> void:
 			out_of_vigor.emit()
 		return
 	_dodge_asked = 0.0
+	_shove_left = 0.0
 	_stop_glide()
 	_trail.stop()
 	_drop_blow()
@@ -2312,7 +2373,13 @@ func _physics_process(delta: float) -> void:
 		dir = _along(dir, delta)
 
 	var target := dir * speed * stats.factor(StatModifier.Stat.MOVE_SPEED) * (WALKING_PACE if _walking else 1.0)
-	if _dodge_left > 0.0 and not dead:
+	if _shove_left > 0.0 and not dead:
+		_shove_left = maxf(_shove_left - delta, 0.0)
+		target = _shove * _shove_left / SHOVE_TIME
+		velocity.x = target.x
+		velocity.z = target.z
+		dir = Vector3.ZERO
+	elif _dodge_left > 0.0 and not dead:
 		target = _dodge_dir * DODGE_SPEED
 		velocity.x = target.x
 		velocity.z = target.z
@@ -2334,7 +2401,7 @@ func _physics_process(delta: float) -> void:
 	_step = global_position - before
 	if is_on_floor_only() and _pace > 0.5 and _step.length() < _pace * delta * 0.05:
 		position.y += UNPIN
-	model.set_move_speed(maxf(Vector2(velocity.x, velocity.z).length(), _glide_speed))
+	model.set_move_speed(0.0 if _shove_left > 0.0 else maxf(Vector2(velocity.x, velocity.z).length(), _glide_speed))
 
 	if dir.length_squared() > 0.01:
 		var yaw := atan2(-dir.x, -dir.z)

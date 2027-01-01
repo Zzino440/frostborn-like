@@ -102,6 +102,10 @@ func slide(at_speed: Vector3) -> void:
 		_moves._dash_left = 0.0
 
 
+func _brake() -> void:
+	pass
+
+
 ## Finita la corsa: contro un muro ci sbatte la testa, all'aperto pianta mani e piedi e scivola.
 func end_dash() -> void:
 	super()

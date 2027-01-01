@@ -137,10 +137,10 @@ func _set_state(value: State) -> void:
 
 
 ## Schivato mentre si sfianca: il resto della raffica non c'è più, gli mancano le forze adesso.
-func overreach(window := WINDOW) -> void:
+func overreach(window := WINDOW, parried := false) -> void:
 	var move := _moves.current
 	var was := _open_left
-	super(window)
+	super(window, parried)
 	if move and _open_left > was and SPENT.has(move.id):
 		_anim.play(move.clip_name, 0.22)
 		_anim.seek(SPENT[move.id])

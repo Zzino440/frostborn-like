@@ -52,7 +52,7 @@ func _run() -> void:
 	await _start()
 	_player.health.damaged.connect(func(amount: float, _from: Vector3) -> void:
 		_hurts.append(_now)
-		if is_instance_valid(_foe) and (_foe._moves == null or (_foe._moves.current and _foe._moves.current.shape == 0 and _foe._moves.current.warning <= 0.0)):
+		if is_instance_valid(_foe) and _foe._moves.current and _foe._moves.current.shape == 0 and _foe._moves.current.warning <= 0.0:
 			_over = maxf(_over, Vector2(_foe.global_position.x - _player.global_position.x, _foe.global_position.z - _player.global_position.z).length() - 0.3 - TIPS.get(String(_foe.data.id).trim_prefix("enemy_"), 99.0))
 		_taken += amount)
 	print("%-14s | fermo: presi  danno/s | schiva | via    | gira   | attesa(f) fermo%% | giro max  ultimi | dist min | clip/10s" % "")
@@ -110,7 +110,6 @@ func _fight(id: String, way: StringName, seconds: float) -> Dictionary:
 	var frames := int(seconds * 60.0)
 	var yaw: float = e.rotation.y
 	var clip := ""
-	var cool := 0.0
 	var state := 0
 	var flee_left := 0.0                   # quanto ancora si allontana
 	var away := Vector3.ZERO
@@ -122,20 +121,14 @@ func _fight(id: String, way: StringName, seconds: float) -> Dictionary:
 		_now += 1.0 / 60.0
 		# --- colpo che parte
 		var begun := false
-		if e._moves:
-			var now: Object = e._moves.current
-			if now and e._moves._time == 0.0:   # anche quella che ne segue un'altra di fila
-				begun = true
-				ground = now.warning > 0.0
-				if now.shape in [0, 1, 2, 3, 5] and not now.at_player:
-					for i in now.count:
-						due.append(_now + e._moves.lead + i * now.every)
-						runs[due[-1]] = now.reach / now.speed if now.shape == 5 else 0.0
-		elif e._cooldown > cool + 0.5:
+		var now: Object = e._moves.current
+		if now and e._moves._time == 0.0:      # anche quella che ne segue un'altra di fila
 			begun = true
-			for impact: float in e._impacts:
-				due.append(_now + impact)
-		cool = e._cooldown
+			ground = now.warning > 0.0
+			if now.shape in [0, 1, 2, 3, 5] and not now.at_player:
+				for i in now.count:
+					due.append(_now + e._moves.lead + i * now.every)
+					runs[due[-1]] = now.reach / now.speed if now.shape == 5 else 0.0
 		if begun:
 			waits.append(stood)
 			stood = 0
@@ -145,7 +138,7 @@ func _fight(id: String, way: StringName, seconds: float) -> Dictionary:
 		var to := e.global_position - _player.global_position
 		to.y = 0.0
 		out.near = minf(out.near, to.length())
-		if e.state == CHASE or (e.state == ATTACK and not e._moves and e._anim.current_animation == e.clip_idle):
+		if e.state == CHASE:
 			close += 1
 			if Vector2(e.velocity.x, e.velocity.z).length() < 0.15:
 				idle += 1
@@ -158,7 +151,7 @@ func _fight(id: String, way: StringName, seconds: float) -> Dictionary:
 			out.turn = maxf(out.turn, turned)
 		turns.append(turned)
 		var next := due.filter(func(t: float) -> bool: return t > _now - 0.001)
-		if way == &"around" and not next.is_empty() and next[0] - _now < 0.14 and e._moves == null or (e._moves and e._moves.current and e._moves.current.shape == 0 and not next.is_empty() and next[0] - _now < 0.14):
+		if now and now.shape == 0 and not next.is_empty() and next[0] - _now < 0.14:
 			out.late_turn = maxf(out.late_turn, turned)
 		if e._anim.current_animation != clip:
 			clip = e._anim.current_animation
@@ -273,6 +266,7 @@ func _start() -> void:
 ## ogni tanto cade (TODO.md → «Crash raro del motore»). I suoni li prova test_hits.gd.
 func _mute(e: Node3D) -> void:
 	e.data = e.data.duplicate()
+	e.data.moves = e.data.moves.duplicate()    # `duplicate()` lascia l'elenco in comune con gli altri nemici uguali
 	var moves: Array = e.data.moves.duplicate()
 	for i in moves.size():
 		moves[i] = moves[i].duplicate()

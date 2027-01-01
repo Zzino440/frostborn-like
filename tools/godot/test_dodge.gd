@@ -216,6 +216,7 @@ func _against_a_bite() -> void:
 	_main.map.add_child(wolf)
 	wolf.global_position = _player.global_position + Vector3(0.0, 0.0, -4.0)
 	wolf.home = wolf.global_position
+	wolf._moves._moves = wolf.data.moves.filter(func(m: Resource) -> bool: return m.id == &"bite")   # il balzo parte da più lontano
 	_player.health.reset()
 	for i in 240:
 		await physics_frame
@@ -246,7 +247,7 @@ func _flash() -> void:
 				closes = closes and button.closing <= last
 				last = button.closing
 			await physics_frame
-			if foe._impacts.size() == 1 and foe.data.more_impacts.size() == 1 or foe._moves and foe._moves._strikes.is_empty():
+			if foe._moves._strikes.is_empty():
 				break
 			if _player.health.health < _player.health.max_health:   # di una serie basta il primo: due di fila ammazzano
 				break
@@ -259,13 +260,14 @@ func _flash() -> void:
 	_check(button.closing < 0.0, "senza colpi in arrivo il pulsante è spento")
 
 
-## Schivato davvero: chi ha colpito resta scoperto per WINDOW secondi, e il primo colpo del PG fa la metà in più.
+## Schivato davvero: chi ha colpito perde l'equilibrio in avanti, poi si rimette in guardia ma resta scoperto per WINDOW secondi, e
+## il primo colpo del PG fa la metà in più.
 func _pays() -> void:
 	var happened: Signal = load("res://game/systems/events/game_events.gd").happened
 	_player.hold_item(load("res://data/items/weapons/weapon_sword_steel.tres"))
-	for id: String in ["wolf", "draugr", "raider"]:
+	for id: String in ["wolf", "draugr", "raider", "bear"]:
 		_player.health.reset()
-		var foe := await _foe(id, 1.5)
+		var foe := await _foe(id, 1.5, -1, &"swipe" if id == "bear" else &"")
 		var plain: float = _player.runes.against(foe.health)
 		while foe.blow_left() > 0.3:
 			await physics_frame
@@ -273,13 +275,26 @@ func _pays() -> void:
 		var count := func(what: StringName, _of: StringName) -> void: wins[0] += 1 if what == &"dodged" else 0
 		happened.connect(count)
 		_player.dodge()
-		await _frames(30)
+		while foe._open_left <= 0.0 and foe.blow_left() < INF:
+			await physics_frame
+		var from := foe.global_position
+		var leans := 0.0
+		for i in 30:
+			await physics_frame
+			leans = maxf(leans, foe._sway.get_angle())
+		var gone := _flat(foe.global_position - from).length()
+		_check(gone > 0.3 and gone < 1.0, "%s: il colpo a vuoto se lo porta avanti di %.2f m" % [id, gone])
+		_check(foe._anim.current_animation == &"moves/stumble" if foe.stumble else leans > 0.2, "%s: perde l'equilibrio (%s, %.0f°)" % [id, foe._anim.current_animation, rad_to_deg(leans)])
 		_check(wins[0] == 1 and _player.health.health == _player.health.max_health, "%s: schivato (%d)" % [id, wins[0]])
 		_check(is_equal_approx(_player.runes.against(foe.health), plain * 1.5), "%s: il prossimo colpo fa la metà in più" % id)
 		var free := 0
+		var rooted := 30                   # fotogrammi dalla schivata a quando si rimette in guardia
 		while foe.blow_left() == INF and free < 400:
 			await physics_frame
 			free += 1
+			if foe.state == 2:             # Enemy.State.ATTACK
+				rooted += 1
+		_check(rooted < 90, "%s: dopo %.2f s è di nuovo in guardia" % [id, rooted / 60.0])
 		_check(free >= 100 and free < 400, "%s: poi per %.2f s non colpisce" % [id, free / 60.0])
 		happened.disconnect(count)
 		foe.free()
@@ -340,13 +355,16 @@ func _embers() -> void:
 	await _frames(80)
 
 
-## Un nemico solo davanti al PG a `away` metri, all'inizio del suo colpo (di forma `shape`, −1 = qualunque).
-func _foe(id: String, away: float, shape := -1) -> Node3D:
+## Un nemico solo davanti al PG a `away` metri, all'inizio del suo colpo (di forma `shape`, −1 = qualunque; o la mossa `move`).
+func _foe(id: String, away: float, shape := -1, move := &"") -> Node3D:
 	_to_start()
 	var foe: Node3D = load("res://game/world/enemies/%s.tscn" % id).instantiate()
 	foe.data = foe.data.duplicate()
+	foe.data.moves = foe.data.moves.duplicate()    # `duplicate()` lascia l'elenco in comune con gli altri nemici uguali
 	if shape >= 0:
 		foe.data.moves.assign(foe.data.moves.filter(func(m: Resource) -> bool: return m.shape == shape))
+	if move:
+		foe.data.moves.assign(foe.data.moves.filter(func(m: Resource) -> bool: return m.id == move))
 	_main.map.add_child(foe)
 	for k in 16:                           # il focolare è lì accanto: da una parte senza niente in mezzo
 		foe.global_position = _player.global_position + Vector3(0.0, 0.0, -away).rotated(Vector3.UP, k * TAU / 16.0)
@@ -357,8 +375,7 @@ func _foe(id: String, away: float, shape := -1) -> Node3D:
 	foe.home = foe.global_position
 	foe.look_at(foe.global_position - _flat(_player.global_position - foe.global_position))
 	foe.hunt()
-	if foe._moves:
-		foe._moves._ready_at.clear()       # la prima mossa pesante aspetterebbe un poco
+	foe._moves._ready_at.clear()           # la prima mossa pesante aspetterebbe un poco
 	_player.set_enemy_target(foe.get_node("Health"), true)
 	for i in 600:
 		await physics_frame

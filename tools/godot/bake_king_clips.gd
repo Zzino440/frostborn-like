@@ -1,7 +1,7 @@
 extends SceneTree
-## Cuoce i gesti dei re dei tumuli e delle guardie con lo scudo (docs/dungeon.md → «I gesti dei re»): uno per
-## mossa, scritti a pose chiave con gesture_rig.gd. Niente crediti, niente Blender.
-##   timeout 120 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/bake_king_clips.gd -- [--only=howl,swipe] [--body=lord|guard]
+## Cuoce i gesti dei re dei tumuli e delle guardie con lo scudo (docs/dungeon.md → «I gesti dei re»), l'affondo del draugr e il
+## barcollare di chi viene schivato (docs/combat.md): uno per mossa, a pose chiave con gesture_rig.gd. Niente crediti, niente Blender.
+##   timeout 120 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/bake_king_clips.gd -- [--only=howl,swipe] [--body=lord|guard|human|draugr]
 ## `impact` = secondo in cui il colpo arriva: lo stesso di `windup` nelle mosse (test_king_moves.gd lo controlla), scritto vicino
 ## all'avviso perché il gesto giri alla sua velocità. Un gesto con `mirror` esce due volte, dalle due mani (`_b`).
 ## `cues` = gli istanti in cui il corpo fa qualcosa che si deve vedere (nocche a terra, piede che raspa, mano che lancia): [secondo,
@@ -13,6 +13,10 @@ const BODIES := {
 			out = "res://assets/creatures/lord/creature_lord_base_%s_v01.tres"},
 	guard = {scene = "res://assets/characters/human/body/char_body_base_male_model_v10.glb", idle = "res://assets/third_party/human_pack/locomotion_idle01.tres",
 			out = "res://assets/characters/human/poses/clip_shield_%s.tres"},
+	human = {scene = "res://assets/characters/human/body/char_body_base_male_model_v10.glb", idle = "res://assets/third_party/human_pack/locomotion_idle01.tres",
+			out = "res://assets/characters/human/poses/clip_%s.tres"},
+	draugr = {scene = "res://assets/creatures/draugr/creature_draugr_base_model_v01.glb", clips = "res://assets/creatures/draugr/creature_draugr_base_clips_v01.tres",
+			out = "res://assets/creatures/draugr/creature_draugr_base_%s_v01.tres"},
 }
 const SHIELD_ARMS := "res://assets/characters/human/poses/pose_arms_shield.tres"
 
@@ -403,4 +407,86 @@ func guard() -> Dictionary:
 		[0.74, {p = v(-0.02, -0.38, -0.23), pr = v(-31, 20, 0), c = v(-18, 20, 0), h = v(0, 15, 0)}],
 		[0.85, {p = v(0.02, -0.26, 0.20), pr = v(-18, 26, 0), c = v(-12, 20, 0), h = v(0, 8, 0), lh = near(0.24, 2.02, 0.70), rt = Vector2(-16, 46), lf = v(0.02, 0, 0.0)}],
 		[0.95, {p = v(0.02, -0.22, 0.30), pr = v(-12, 24, 0), c = v(-10, 16, 0), lh = near(0.24, 2.02, 0.70), lg = level}]]}
+	return out
+
+
+# --- chi colpisce l'aria ------------------------------------------------------------------------------------------------------------------
+
+## Schivato (Enemy.overreach): il colpo se lo porta avanti di `slid` metri in 0,23 s, un passo per non cadere, un altro per ritrovare
+## l'equilibrio. I piedi a terra restano dove sono: scivolano indietro nel corpo di quanto lui va avanti.
+func _stumble(slid: float) -> Dictionary:
+	var gone := func(t: float) -> float: return slid * (1.0 - pow(1.0 - minf(t / 0.23, 1.0), 2.0))
+	return {into = 0.0, hits = [[0.10, 0.6], [0.36, 0.5]], cues = [[0.10, &"scrape", &"RightToes"], [0.36, &"scrape", &"LeftToes"]], keys = [
+		[0.0, {p = v(0, -0.10, 0.10), pr = v(4, 20, 0), c = v(6, -4, 0), h = v(0, -6, 0), rh = arm(-30, -14, 0.92), lh = arm(70, -44, 0.80), re = v(-0.8, 0.1, -0.5), le = v(0.8, 0.1, -0.5),
+				rf = v(-0.04, 0.10, 0.30), rt = Vector2(0, -8), lf = v(0.02, 0, -0.04), lt = Vector2(0, 18)}],
+		[0.10, {p = v(0, -0.24, 0.30), pr = v(2, 32, 3), c = v(4, -2, 3), h = v(0, -10, 0), rh = arm(-88, 26, 0.95), lh = arm(84, 18, 0.95), rs = 10.0, ls = 10.0,
+				rf = v(-0.05, 0, 0.78), rt = Vector2(0, 0), lf = v(0.02, 0.02, -0.04 - gone.call(0.10)), lt = Vector2(0, 50)}],
+		[0.23, {p = v(-0.02, -0.30, 0.26), pr = v(-2, 34, -2), c = v(-2, -2, -4), rh = arm(-112, 40, 0.95), lh = arm(92, -6, 0.92), rf = v(-0.05, 0, 0.78 - gone.call(0.23) + gone.call(0.10)), lf = v(0.05, 0.16, -0.06), lt = Vector2(4, 24)}],
+		[0.36, {p = v(0.02, -0.32, 0.24), pr = v(-6, 28, -5), c = v(-8, 2, -6), h = v(4, 0, 2), rh = arm(-98, 10, 0.92), lh = arm(108, 36, 0.95), lf = v(0.09, 0, 0.46), lt = Vector2(8, 0)}],
+		[0.54, {p = v(0.04, -0.34, 0.20), pr = v(-6, 20, -4), c = v(-10, 12, -6), h = v(8, 12, 4), rh = arm(-58, -40, 0.84), lh = arm(70, -26, 0.86), rs = 4.0, ls = 4.0}],
+		[0.66, {rf = v(-0.07, 0.09, 0.26), rt = Vector2(-6, 8), pr = v(0, 10, 2), c = v(2, 0, 4), h = v(-2, 0, -4)}],
+		[0.78, {rf = v(-0.08, 0, 0.12), rt = Vector2(-12, 0), p = v(-0.04, -0.20, 0.04), pr = v(4, 4, 4), c = v(6, -8, 5), h = v(-8, -8, -4), rh = arm(-52, -52, 0.84), lh = arm(44, -58, 0.84)}],
+		[1.02, {p = v(0, -0.20, 0.08), pr = v(0, 12, 0), c = v(0, 12, 0), h = v(0, 12, 0), rh = arm(-22, -66, 0.92), lh = arm(20, -66, 0.92), rs = 0.0, ls = 0.0}],
+		[1.14, {lf = v(0.05, 0.07, 0.22)}],
+		[1.26, {lf = v(0, 0, 0), lt = Vector2(0, 0)}],
+		[1.45, {}]]}
+
+
+## Il corpo del PG: predoni, guardie dei tumuli e lui.
+func human() -> Dictionary:
+	var out := {stumble = _stumble(0.92)}
+
+	# un colpo pesante da davanti (BodyProfile.reel): parte già piegato indietro, così il fermo immagine lo tiene lì; il piede di dietro
+	# si pianta, quello davanti striscia sul tallone, il busto si richiude in avanti per frenare. Le braccia restano sull'arma
+	out.reel = {into = 0.0, hits = [[0.0, 1.0], [0.13, 0.5]], keys = [
+		[0.0, {p = v(0, -0.08, -0.14), pr = v(5, -16, 0), c = v(8, -16, 4), h = v(4, 6, 6), rf = v(-0.04, 0.07, -0.14), rt = Vector2(-6, 26), lf = v(0.0, 0.0, 0.10), lt = Vector2(0, -14)}],
+		[0.06, {p = v(-0.01, -0.16, -0.22), pr = v(3, -14, 1), c = v(5, -12, 2), h = v(2, 12, 2), rf = v(-0.10, 0.08, -0.46), rt = Vector2(-14, 18), lf = v(0.02, 0.02, 0.26), lt = Vector2(2, -20)}],
+		[0.13, {p = v(-0.02, -0.28, -0.20), pr = v(-4, -2, 2), c = v(-4, 4, 0), h = v(0, 6, 0), rf = v(-0.12, 0.0, -0.66), rt = Vector2(-18, 4), lf = v(0.05, 0.0, 0.38), lt = Vector2(6, -16)}],
+		[0.28, {p = v(-0.02, -0.38, -0.08), pr = v(-8, 18, 0), c = v(-6, 20, -2), h = v(0, -10, 0), rf = v(-0.12, 0.0, -0.50), rt = Vector2(-18, 0), lf = v(0.07, 0.0, 0.46), lt = Vector2(8, -6)}],
+		[0.40, {p = v(0.0, -0.32, 0.0), pr = v(-4, 16, 0), c = v(-2, 14, 0), h = v(0, -12, 0), lt = Vector2(6, 10)}],
+		[0.52, {lf = v(0.05, 0.08, 0.20), lt = Vector2(0, 20), p = v(-0.04, -0.20, -0.04), pr = v(0, 8, 2), c = v(0, 6, -2)}],
+		[0.62, {lf = v(0, 0, 0), lt = Vector2(0, 0), p = v(0.02, -0.14, 0.0)}],
+		[0.74, {rf = v(-0.04, 0.06, -0.20), rt = Vector2(-6, 18)}],
+		[0.84, {rf = v(0, 0, 0), rt = Vector2(0, 0)}],
+		[1.0, {}]]}
+	return out
+
+
+# --- il draugr ----------------------------------------------------------------------------------------------------------------------------
+
+## Le pose si scrivono più dritte di come si vedono: la gobba, circa 36 gradi di schiena, la aggiunge dopo bake_enemy_clips.gd (da lanciare
+## sempre dopo questo): nel gioco vanno le sue `_v02`.
+func draugr() -> Dictionary:
+	var out := {stumble = _stumble(1.11)}
+
+	# si raccoglie sulla gamba di dietro, le braccia tirate indietro ad artiglio, poi si butta avanti
+	out.lunge = {impact = 0.85, back = 0.0, tense = [[0.52, 0.76]], cues = [[0.30, &"scrape", &"RightToes"]], keys = [
+		[0.0, {}],
+		[0.18, {rf = v(-0.03, 0.10, -0.20), rt = Vector2(-6, 20), p = v(0.02, -0.12, -0.04), pr = v(0, 8, 0), c = v(0, 0, 0)}],
+		[0.32, {rf = v(-0.05, 0.0, -0.54), rt = Vector2(-14, 34), p = v(0, -0.30, -0.12), pr = v(-4, 14, 0), c = v(-4, 0, 0), h = v(0, -12, 0),
+				rh = arm(-122, -40, 0.82), lh = arm(118, -40, 0.82), re = v(-0.7, 0.3, -0.6), le = v(0.7, 0.3, -0.6), rc = 0.35, lc = 0.35}],
+		[0.64, {p = v(0, -0.48, -0.26), pr = v(-6, 20, 0), c = v(-6, 0, 0), h = v(0, -26, 0), rh = arm(-142, -16, 0.90), lh = arm(136, -16, 0.90), rs = 8.0, ls = 8.0, rc = 0.15, lc = 0.15}],
+		[0.77, {p = v(0, -0.52, -0.29), pr = v(-6, 22, 0), c = v(-6, 0, 0)}],
+		[0.85, {p = v(0, -0.34, 0.12), pr = v(0, 34, 0), c = v(0, -14, 0), h = v(0, -34, 0), rh = arm(-92, 0, 0.84), lh = arm(88, 0, 0.84), lf = v(0.0, 0.0, 0.06), lt = Vector2(0, 20)}],
+		[0.95, {p = v(0, -0.18, 0.40), pr = v(0, 44, 0), c = v(0, -30, 0), rh = arm(-22, 46, 0.98), lh = arm(20, 50, 0.98)}]]}
+
+	# il tuffo: dura quanto la strada (EnemyMoveData.dash_clip). Stacca col sinistro, vola basso con le mani avanti, cade sul destro
+	out.lunge_run = {into = 0.0, back = 0.0, fps = 60.0, keys = [
+		[0.0, {p = v(0, -0.26, 0.26), pr = v(0, 40, 0), c = v(0, -22, 0), h = v(0, -34, 0), rh = arm(-50, 28, 0.92), lh = arm(46, 32, 0.92), re = v(-0.8, 0.2, -0.4), le = v(0.8, 0.2, -0.4), rc = 0.1, lc = 0.1, rs = 6.0, ls = 6.0,
+				lf = v(0.0, 0.0, -0.20), lt = Vector2(0, 46), rf = v(-0.02, 0.34, -0.34), rt = Vector2(0, 50)}],
+		[0.10, {p = v(0, 0.02, 0.40), pr = v(0, 56, 0), c = v(0, -36, 0), h = v(0, -36, 0), rh = arm(-14, 58, 0.99), lh = arm(10, 66, 0.99), lf = v(0.0, 0.36, -0.86), lt = Vector2(0, 74), rf = v(-0.04, 0.56, -0.40), rt = Vector2(0, 56)}],
+		[0.23, {p = v(0, -0.02, 0.42), pr = v(0, 58, 0), c = v(0, -36, 0), rh = arm(-8, 56, 0.99), lh = arm(6, 62, 0.99), lf = v(0.02, 0.50, -0.94), lt = Vector2(0, 80), rf = v(-0.04, 0.34, 0.30), rt = Vector2(0, 6)}],
+		[0.36, {p = v(0, -0.34, 0.36), pr = v(0, 46, 0), c = v(0, -22, 0), h = v(0, -26, 0), rh = arm(-18, 30, 0.98), lh = arm(16, 34, 0.98), rf = v(-0.05, 0.0, 0.66), rt = Vector2(0, -14), lf = v(0.03, 0.30, -0.70), lt = Vector2(0, 66)}]]}
+
+	# cade in avanti sul piede destro, una mano a terra per non finire lungo, poi si tira su a fatica
+	out.lunge_brake = {into = 0.0, hits = [[0.05, 1.0]], cues = [[0.01, &"skid", &"RightToes"], [0.14, &"knock", &"LeftHand"]], keys = [
+		[0.0, {p = v(0, -0.36, 0.36), pr = v(0, 46, 0), c = v(0, -20, 0), h = v(0, -24, 0), rh = arm(-18, 26, 0.98), lh = arm(16, 28, 0.98), re = v(-0.8, 0.2, -0.4), le = v(0.8, 0.2, -0.4), rc = 0.1, lc = 0.1,
+				rf = v(-0.05, 0.0, 0.66), rt = Vector2(0, -10), lf = v(0.03, 0.26, -0.66), lt = Vector2(0, 62)}],
+		[0.13, {p = v(-0.02, -0.62, 0.36), pr = v(10, 48, 4), c = v(10, -8, 6), h = v(6, -8, 0), rh = arm(-78, 0, 0.90), lh = fixed(0.34, 0.10, 1.24), lg = Rig.set_down(v(0.1, -0.4, 0.9), v(0, -1, -0.3)), rf = v(-0.05, 0.0, 0.62), rt = Vector2(-4, 0), lf = v(0.06, 0.04, -0.78), lt = Vector2(4, 56)}],
+		[0.34, {p = v(-0.02, -0.66, 0.32), pr = v(12, 46, 5), c = v(12, -4, 6), h = v(-4, 4, 0), rh = arm(-92, -22, 0.84), lh = fixed(0.36, 0.10, 1.20)}],
+		[0.58, {p = v(-0.03, -0.46, 0.24), pr = v(6, 30, 2), c = v(6, 0, 3), h = v(4, -2, 0), lh = arm(26, -40, 0.90), lg = null, rh = arm(-58, -46, 0.82), lf = v(0.04, 0.10, -0.30), lt = Vector2(2, 28)}],
+		[0.74, {lf = v(0.02, 0.0, 0.04), lt = Vector2(0, 0), p = v(0.02, -0.26, 0.18), pr = v(0, 16, 0), c = v(0, 0, 0), h = v(0, -2, 0), rc = 0.7, lc = 0.7}],
+		[0.90, {rf = v(-0.04, 0.09, 0.28), rt = Vector2(0, 14)}],
+		[1.02, {rf = v(0, 0, 0), rt = Vector2(0, 0), p = v(0, -0.08, 0.02)}],
+		[1.25, {}]]}
 	return out

@@ -271,11 +271,11 @@ func _react(foes: Array[Node3D], share: float) -> void:
 		return
 	for enemy in foes:
 		var left: float = enemy.blow_left(true)
-		if left == INF:
+		if left > FLASH:                   # il lampo non c'è ancora. Non si calcola prima: contro chi carica l'istante cambia, se ci si va incontro
 			continue
 		var key := enemy.get_instance_id()
 		if absf(_now + left - _seen.get(key, -9.0)) > 0.15 and _rng.randf() < share and _press < 0.0:
-			_press = maxf(left - FLASH, 0.0) + clampf(_rng.randfn(0.42, 0.09), 0.22, 0.7)
+			_press = clampf(_rng.randfn(0.42, 0.09), 0.22, 0.7)
 		_seen[key] = _now + left
 	if _press >= 0.0:
 		_press -= 1.0 / 60.0

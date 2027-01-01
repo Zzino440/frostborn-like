@@ -21,6 +21,10 @@ extends Resource
 ## null = il corpo non reagisce.
 @export var hit: Animation
 @export var death: Animation
+## Un colpo pesante che lo sposta (tools/godot/bake_king_clips.gd → `human`): preso da davanti scivola indietro, da dietro inciampa in
+## avanti. Suonati su bacino, gambe, busto e testa: le braccia restano sull'arma, qualunque sia.
+@export var reel: Animation
+@export var reel_on: Animation
 
 @export_group("Passi")
 @export var walk_speed := 2.0          ## m/s a cui la camminata non scivola (tools/godot/bake_gait.gd)

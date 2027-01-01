@@ -334,8 +334,11 @@ func _check_rhythm() -> void:
 	wolf.set_physics_process(false)
 	var pauses: Array[float] = []
 	for i in 80:
-		wolf._bite()
-		pauses.append(wolf._cooldown - wolf._last_impact)
+		var bite := _move(wolf, &"bite")
+		wolf.state = ATTACK
+		wolf._moves.start(bite)
+		wolf._end_move()
+		pauses.append(wolf._cooldown + bite.recover)
 	_check(pauses.min() > 0.0 and pauses.max() - pauses.min() > 0.4, "il lupo rimorde dopo %.1f–%.1f s" % [pauses.min(), pauses.max()])
 	_clear()
 

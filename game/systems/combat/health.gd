@@ -28,6 +28,7 @@ const MEND_TICK := 1.0                 ## secondi tra un `mended` e l'altro
 var health := max_health
 var invulnerable := false              ## nessun danno (scudo d'ingresso del PG nelle zone, schivata)
 var attacker: Node3D                   ## chi ha dato l'ultimo colpo, se si sa
+var heavy := false                     ## l'ultimo colpo era di quelli annunciati a terra: se passa, sposta chi lo prende (Player)
 var guard := Callable()                ## func(amount: float) -> float: quanto del colpo passa dopo la protezione (rune, galdr)
 var last_stand := Callable()           ## func() -> bool: vero = il colpo mortale lascia in piedi con un punto di vita (Perthro)
 var _portions: Array[Vector2] = []     ## cure in corso (`mend`), una alla volta: x = punti che restano, y = punti al secondo
@@ -58,11 +59,12 @@ func is_alive() -> bool:
 	return health > 0.0
 
 
-## `from` = da dove arriva il colpo, `by` = chi l'ha dato (per rispondergli: runa Hagalaz).
-func damage(amount: float, from := Vector3.ZERO, by: Node3D = null) -> void:
+## `from` = da dove arriva il colpo, `by` = chi l'ha dato (per rispondergli: runa Hagalaz), `strong` = uno di quelli che spostano (`heavy`).
+func damage(amount: float, from := Vector3.ZERO, by: Node3D = null, strong := false) -> void:
 	if not is_alive() or amount <= 0.0:
 		return
 	attacker = by
+	heavy = strong
 	if invulnerable:
 		avoided.emit()
 		return

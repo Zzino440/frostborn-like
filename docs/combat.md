@@ -39,6 +39,7 @@ Il difetto più grosso: toccando Attacco col joystick mosso e il bersaglio fuori
 - **Conta il bordo del corpo, non il centro** (`Melee.gap`), per portata, passo e ventaglio: un orso o un lupo sono lunghi. All'impatto il bersaglio agganciato ha 0,35 m di tolleranza (`Melee.SLACK`) se era a portata alla partenza; chi si è tolto davvero non viene preso. Passo e tolleranza non scavalcano un muro; entro la portata normale si colpisce anche attraverso, come fanno i nemici con lui (se un giorno i muri fermeranno i loro morsi, fermino anche la sua lama: `Melee.walled` c'è già).
 - **Quale nemico**: resta quello agganciato, sempre quello scelto col tocco. Altrimenti il joystick indica fra chi è a tiro; a joystick fermo si cambia solo se quello agganciato è lontano e un altro è già addosso. L'anello segue la scelta.
 - **Niente tempi morti**: il primo colpo salta la carica (`chain_from`), nel gesto si entra camminando e se ne esce già lanciati, se il bersaglio scappa dopo l'impatto lo si insegue subito. Un tocco a metà colpo aggancia il prossimo.
+- **Chi ti passa accanto di slancio si aspetta** (2026-12-31): contro una carica o un tuffo che lo sta superando il colpo non parte (`Enemy.runs_past`), all'impatto il nemico sarebbe tre metri più in là. Il PG aspetta che si fermi, gli va dietro e colpisce: così il colpo d'oro dopo una schivata non finisce nell'aria. Visto coi tuffi nuovi di draugr e lupo, che lasciavano a vuoto qualche colpo. Lo **scarto di lato** di predoni e Senza Nome invece resta fuori: lo fanno apposta per farti andare a vuoto (annullato anche quello, il Senza Nome si vinceva 24 volte su 24 invece di 19).
 - **Joystick prima dell'impatto** (da confermare): se era fermo e si muove nei primi 0,15 s il colpo si annulla; dopo, arriva. Dopo l'impatto si obbedisce subito, ma il colpo seguente aspetta il ritmo dell'arma: muoversi fra un colpo e l'altro è gratis, non fa picchiare di più.
 
 | Arma | Tocco → impatto | Un colpo ogni | A segno coi pollici, draugr che gira | Joystick → passo |
@@ -142,6 +143,7 @@ Tempi misurati a 60 fotogrammi; «un colpo ogni» è la media della catena, senz
 - **Schivare conviene**: «Schivato!» in oro, un attimo di rallentatore, e
   - **contrattacco**: il primo colpo entro 3 s fa la metà in più, coi segni dei colpi speciali (`BattleRunes.COUNTER`; si somma a Laguz e al Marchio);
   - **chi ha colpito resta scoperto 2,4 s** (`Enemy.WINDOW`), con l'anello d'oro ai piedi che si consuma: non comincia altri colpi, quelli che mancavano allo stesso gesto non arrivano, lo scudo gli resta giù. **I re no**: contro di loro resta il contrattacco.
+  - **e barcolla** (2026-12-31, da provare con F5): il colpo a vuoto se lo porta avanti di mezzo metro. Chi sta in piedi fa due passi per non cadere (`Enemy.stumble`, una clip per corpo), una bestia derapa col posteriore, chi caricava sbanda dove finisce la corsa. Prima si fermava di colpo e restava una statua per tutti i 2,4 s; ora dopo 1,25 s (`ROOTED`) si rimette in guardia e ti gira attorno, ma ancora non colpisce. Chi pianta l'arma a terra o tira da lontano resta dov'è; re e figure delle cripte no.
 - **Primi passi**: la riga «Schiva quando vedi il lampo rosso» esce dopo il primo colpo preso e resta finché non ne riesce una (prima spariva con la prima capriola). Esce una volta anche a chi aveva già una partita.
 - Un nemico nuovo non chiede niente: il lampo guarda `blow_left`.
 
@@ -203,6 +205,23 @@ Tutte in `game/systems/combat/battle_runes.gd` (figlio del PG): il colpo dato ch
 - Le scosse e la vibrazione tacciono se il giocatore le spegne (`Settings.camera_shake`, `Settings.vibration`).
 - **Attrezzi** (2026-12-22, da provare sul telefono): vibrazione leggera a ogni colpo (0,2), appena sentita prendendo da terra (0,08), forte all'ultimo colpo di un albero o di una roccia (0,6) con una spinta leggera della camera e un fermo immagine di 0,03 s. Il permesso Android lo accende `tools/godot/export_android.sh`.
 
+## Il colpo preso
+
+(2026-12-31, l'utente: «mostrare a schermo i danni subiti e migliorare suoni e sensazione del colpo», e fra le proposte ha scelto che solo i colpi pesanti spostino. Numeri di Claude, da provare con F5 e **ascoltare**.)
+
+Prima un colpo preso toglieva vita e basta: una spinta della camera e un lampo rosso al bordo. Adesso ce ne sono di due pesi, e si distinguono senza guardare la barra.
+
+- **Tutti**: numero rosso sopra la testa (`DamageNumber.hurt`; due colpi insieme: quello di prima sale di una riga, se no «−15» e «−14» si leggono «−115»), sulla barra della vita quella persa resta chiara 0,45 s e poi rincorre la punta (come sulla barra dei nemici), fermo immagine di 0,03–0,06 s. Sotto il 4% della vita (braci, trappole di poco conto) il tempo non si ferma.
+- **Pesanti**: quelli **annunciati a terra**, tranne le frecce (`EnemyMoveData.shoves` → `Health.heavy`). Numero più grande, fermo immagine di 0,11 s, un tonfo più grave sotto l'impatto (`struck_heavy`), e il PG **scivola via di 0,9–1,4 m** da chi l'ha dato in 0,28 s: indietro se lo prende di fronte, inciampando in avanti se lo prende da dietro (`Player._reel`, clip `reel` e `reel_on` del `BodyProfile`: solo gambe e busto, le mani restano sull'arma). Il colpo che stava dando si perde e **la catena riparte dal primo**.
+- **Regola da ricordare giocando**: se la terra si crepa, quel colpo sposta. Pugni, morsi, fendenti e frecce si sentono ma non fermano niente.
+- **Quanto si perde il comando**: 0,14 s in cui non si può fare niente, poi schivata, mosse, urli e cure lo rimettono in piedi subito; per camminare e colpire si aspetta la fine (0,28 s). Una schivata chiesta prima parte appena può.
+- **Cosa lo tiene in piedi**: Muro di ferro, se para quel colpo; Pelle di pietra; una mossa dell'arma già partita (Giro, Balzo, Ventaglio…). Urli e cure non si interrompono: la spinta lo porta via mentre li finisce. Un muro lo ferma, non lo si spinge oltre.
+- Le braci e il ghiaccio che restano a terra scottano ma non spostano; le trappole dei tumuli nemmeno.
+- **Una mossa nuova** con `warning` sposta da sola: non c'è niente da segnare.
+- Prova: `test_struck.gd` → `STRUCK ok`.
+
+Scelto: spinta decisa dalla forma del colpo, così quello che si vede a terra dice già cosa fa; scartati una probabilità di essere spostati (non si impara) e uno stordimento con la barra (il PG fermo a guardare). Chi gioca col pollice deve poter schivare subito dopo, se no due nemici insieme lo tengono in ostaggio.
+
 ## Come suona un colpo
 
 (2026-12-25: suoni scelti a orecchio dall'utente uno per uno; da provare con F5. Non li ha ancora sentiti: impatti del seax, strati del corpo, artigli, gelo e dardi dei nemici.)
@@ -216,6 +235,7 @@ Prima suonava solo il lamento di chi prendeva il colpo, più un tonfo sul terzo.
 | Fuoco del bastone | `Player.IMPACTS[&"staff"]`, `FIRE_BLAST` | dove il dardo scoppia, non dove sta chi tira | -1,5 |
 | Corpo | `EnemyData.body_sound`: carne, osso, ferro, ghiaccio | uno per nemico preso | -8,5 |
 | Schianto | `crit`, secco e pesante; su alberi e rocce `crit_dry` | terzo colpo, mosse, colpi speciali; più grave quando cade un nemico forte o un re | 0 |
+| Peso sul PG | `Player.STRUCK_HARD` (`struck_heavy`: petto pieno e terra che trema, montato coi suoni già scelti) | solo i colpi che lo spostano, sotto l'impatto di chi colpisce | -2 |
 | Lamento | `EnemyVoice`, comincia 0,05 s dopo il colpo | ogni tanto ([gameplay.md](gameplay.md) → «Le voci dei nemici») | -6 |
 
 - Fermato da uno scudo suona solo lo scudo (`Enemy.shielded`). Manichino e vasi hanno il loro suono, più lo schianto.
@@ -318,6 +338,9 @@ Rifatti il 2026-12-22 (l'utente: scontro «legnoso e macchinoso»), da provare c
 
 - **Prende chi si vede preso.** `reach` è fin dove arriva la punta (muso, pugno, lama) più 0,15 m, misurata sul modello con `tools/godot/measure_reach.gd`: dal centro del nemico al **bordo** del PG (0,3 m). Prima l'orso prendeva a 1 m dalla zampa e i lupi a 0,7 m dal muso.
 - **Passo avanti** (`lunge`): la portata tolta è diventata un passo visibile negli ultimi 0,35 s, solo quanto serve ad arrivarci. Portata + passo = la distanza di prima, quindi si scappa come prima. Con l'avviso a terra vale la forma disegnata; i re fanno lo stesso il passo, per arrivarci con la mano (2026-12-28).
+- **Un motore solo** (2026-12-31): anche il pugno del draugr e il morso del lupo sono mosse (`EnemyData.moves`), portate avanti da `EnemyMoves` come quelle dei re. Prima avevano una strada loro nel codice, senza seguiti né attacchi da lontano. Un nemico senza mosse usa `EnemyData.attack`, detto come mossa da `all_moves()`: è anche il numero da cui le cripte ricavano i loro, quindi `attack.damage` resta uguale al colpo di base.
+- **Il secondo colpo ti segue** (2026-12-31, l'utente: «se il primo manca il secondo sembra non prendere mai»; era vero: 0 su 66). I colpi dopo il primo di una serie hanno almeno 1,2 m di passo avanti (`EnemyMoves.FOLLOW`): scostarsi di un passo non basta più, si schiva o si va via davvero. Se il PG è già fuori mano non lo tira a vuoto (`TOO_FAR`): smette, gli va dietro o attacca una mossa che da lì arriva.
+- **Un attacco da media distanza anche nelle terre verdi** (2026-12-31): il draugr si tuffa da 2,2–4,4 m, il lupo balza da 2,4–5 m, annunciati a terra come le cariche dei più forti. Girare attorno a un nemico a tre passi non è più un posto sicuro. Un tuffo nuovo vuole `dash_clip` (la corsa) e `brake_clip` (la frenata: il corpo scivola a 3,2 m/s, `Enemy.BRAKES`).
 - **Il gesto non si stira** (2026-12-28): di un colpo annunciato si allunga solo il carico, piano e poi tremando; lo scatto va sempre alla sua velocità (`Enemy.load_up`). Chi ha un'arma usa la catena, il balzo, la capriola e l'urlo di quell'arma (`EnemyMoveData.blow`) → [dungeon.md](dungeon.md) → «I gesti dei re».
 - **Almeno 0,6 s prima dell'impatto** (2026-12-24), col lampo di chi sta per colpire → «Quando schivare, e cosa si guadagna».
 - **Gli ultimi 0,16 s non si gira più**: chi si sposta o schiva adesso è fuori. Prima segue il PG, mai oltre 8° a fotogramma, e coi passi se deve voltarsi da fermo.
@@ -341,11 +364,18 @@ Prima ogni nemico colpiva a ritmo fisso: contata la pausa, si schivava senza gua
 - **Un re non lascia curarsi in pace**: chi usa una cura mentre lui è libero se lo trova addosso subito (`POUNCE`). Il momento buono è dopo un suo colpo, quando è scoperto.
 - **Il lupo del gelo balza** come il capobranco: era l'unico delle terre rosse con un morso solo.
 
-Lupo e draugr delle terre verdi hanno solo le prime due, e nelle prime uscite (`might` sotto 1) nessuno trattiene il colpo: lì si impara a schivare. Contro i muri della base il ritmo resta fisso, così i conti dell'assalto non cambiano. Scelto: le serie come dati della mossa, scelte da `EnemyMoves`; scartato un copione per nemico (macchina a stati o albero di comportamento), più codice per ognuno e la stessa cosa da vedere. Un nemico nuovo non chiede niente; per una serie basta riempire `then`.
+Dal 2026-12-31 lupo e draugr delle terre verdi hanno anche loro un secondo attacco, da media distanza («I colpi dei nemici»); nelle prime uscite (`might` sotto 1) nessuno trattiene il colpo: lì si impara a schivare. Contro i muri della base il ritmo resta fisso, così i conti dell'assalto non cambiano. Scelto: le serie come dati della mossa, scelte da `EnemyMoves`; scartato un copione per nemico (macchina a stati o albero di comportamento), più codice per ognuno e la stessa cosa da vedere. Un nemico nuovo non chiede niente; per una serie basta riempire `then`.
 
 - Prova: `test_moves.gd` → `MOVES ok`.
 
 ## Schianti
+
+**L'avviso: la terra che si apre** (2026-12-31, aspetto scelto dall'utente fra tre, «Crepe», al posto di cerchi e strisce rosse che «a livello estetico stonano»; da provare con F5 e **misurare sul telefono**). Un colpo pesante si annuncia con la terra che si crepa in tutta la forma (cerchio, striscia, ventaglio): il bordo si accende subito, dentro il suolo si scurisce con le crepe ancora chiuse, e dal punto del colpo le crepe si aprono e si accendono fino al bordo, dove arrivano **nell'istante del colpo**. Brace per il danno, ghiaccio per chi ha il gelo.
+
+- Si legge come prima: si guarda fin dove è arrivato il fuoco. Il bordo rotto sta fra quello vero e 12 cm più in fuori (`RAGGED`), mai più dentro: chi si vede fuori è fuori. Chi è preso lo dice sempre `covers`.
+- La mira di un arco è una crepa sola, sottile e dritta: si vede tutta dal primo istante e si accende verso di te.
+- Quello che resta a terra (braci, ghiaccio) sono le stesse crepe tutte aperte, che respirano.
+- `game/systems/combat/telegraph.gd` e `.gdshader`, trama `ground_cracks_v01.png` disegnata da `tools/crack_tex.py` (6 m che si ripetono: distanza dalla crepa, fessure, grana). Ogni taglio ha la sua larghezza, da una bocca a un filo (`SHUT`): tutti uguali facevano un nido d'ape. Una lettura di texture e niente cicli; il cono disegna solo dalla parte dove si apre. Due avvisi vicini prendono pezzi diversi della trama.
 
 (2026-12-24, di Claude, da provare con F5.) Dove arriva a terra un colpo annunciato resta il segno di quanto pesava. Ingresso unico `EnemyMoves.impact`, scelto da `EnemyMoveData.fx`:
 
@@ -402,3 +432,6 @@ Cibo, unguento e bende si usano anche nello scontro, camminando piano: il pezzo 
 | L'attesa fra due cure c'è solo mentre qualcuno dà la caccia | a casa o dopo lo scontro aspettare è solo noia | attesa sempre |
 | Fratello lupo attraversa corpi e muri | è nebbia, e un alleato incastrato dietro un masso è peggio di uno che passa attraverso | alleato con collisione |
 | Il lupo non sveglia chi non ti ha visto | un aiuto non deve portarti addosso mezza zona | attacca il più vicino comunque |
+| Solo un colpo annunciato a terra sposta il PG e gli spezza la catena (scelta dell'utente, 2026-12-31) | si vede arrivare almeno 0,7 s prima: chi lo prende se lo aspetta. Un pugno qualunque che interrompe di continuo toglie il comando dalle mani | tutti i colpi, o nessuno |
+| Lo scontro costa la stessa vita di prima, con più colpi da leggere e più leggeri (scelta dell'utente, 2026-12-31) | più da fare con le mani, non più morti | nemici che fanno più male e basta |
+| Contro chi carica il lampo si accende 0,6 s prima che **arrivi**, non che parta | si schiva allo stesso modo da qualunque cosa: si guarda il lampo e basta | lampo alla partenza, da ricordare a parte per le cariche |

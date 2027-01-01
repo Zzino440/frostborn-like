@@ -18,11 +18,8 @@ enum Rank { COMMON, ELITE, NAMED, BOSS }   ## comune, forte (anello suo), con un
 @export var attack: AttackData         ## danno, portata e arco del morso (Melee.hit)
 @export var attack_interval := 1.6     ## secondi tra l'inizio di un morso e il successivo
 @export var windup := 0.38             ## secondi dall'inizio della clip del morso all'impatto
-@export var more_impacts := PackedFloat32Array()   ## altri impatti nella stessa clip, in secondi dall'inizio (pugni alternati)
-@export var ranged := false            ## tira invece di colpire: `attack.reach` = distanza di tiro
-@export var projectile: PackedScene    ## modello della freccia (punta verso −Z)
 @export_group("Mosse")                 ## docs/gameplay.md → «Nemici: gradini»
-@export var moves: Array[EnemyMoveData] = []   ## vuoto = il solo attacco qui sopra (lupo e draugr)
+@export var moves: Array[EnemyMoveData] = []   ## vuoto = il solo attacco qui sopra (`all_moves`)
 @export var keep := Vector2.ZERO       ## distanza che tiene dal PG, da–a in metri (arciere): più vicino scappa, più lontano si avvicina
 @export var phases := PackedFloat32Array()     ## quote di vita (0,5…) sotto cui cambia ritmo e aggiunge mosse (re)
 @export var phase_pace := 0.8          ## a ogni fase le pause tra una mossa e l'altra si accorciano così
@@ -48,3 +45,21 @@ enum Rank { COMMON, ELITE, NAMED, BOSS }   ## comune, forte (anello suo), con un
 ## Altezza della voce (avviso, lamento, morte, verso da fermo): sotto 1 più grosso, sopra più piccolo. I suoni dei colpi restano com'erano.
 @export_range(0.5, 1.5) var voice_pitch := 1.0
 @export var idle_sound_every := Vector2(25.0, 50.0)   ## secondi tra un verso da fermo e l'altro (a caso nell'intervallo)
+
+
+## Le mosse che usa: le sue, o il solo attacco qui sopra detto come mossa. L'elenco è una copia: due EnemyData nati da `duplicate()`
+## hanno lo stesso `moves`, e chi lo cambia per uno lo toglierebbe di mano agli altri già in gioco.
+func all_moves() -> Array[EnemyMoveData]:
+	if not moves.is_empty():
+		return moves.duplicate()
+	var blow := EnemyMoveData.new()
+	blow.id = &"blow"
+	blow.windup = windup
+	blow.recover = 0.9
+	blow.damage = attack.damage
+	blow.reach = attack.reach
+	blow.lunge = attack.lunge
+	blow.arc_deg = attack.arc_deg
+	blow.distance = Vector2(0.0, attack.reach + attack.lunge - 0.4)
+	blow.sound = attack_sound
+	return [blow]

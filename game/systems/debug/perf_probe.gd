@@ -186,11 +186,23 @@ func _land_steps(main: Node) -> Array:
 			guest.append(_wanderer(main))
 		else:
 			guest.pop_back().queue_free()
+	var warned: Array[Node] = []
+	var warnings := func(on: bool) -> void:  # lo schermo peggiore: due cerchi da capo, una carica e un ventaglio insieme (docs/optimization.md → «Avvisi a terra»)
+		while not on and not warned.is_empty():
+			warned.pop_back().queue_free()
+		if on:
+			var telegraph: GDScript = load("res://game/systems/combat/telegraph.gd")
+			var at := player.global_position
+			warned.append(telegraph.circle(map, at, 3.5, 3600.0))
+			warned.append(telegraph.circle(map, at + Vector3(4.0, 0.0, 1.0), 3.0, 3600.0))
+			warned.append(telegraph.line(map, at + Vector3(-4.0, 0.0, -3.0), Vector3.BACK, 7.0, 1.6, 3600.0))
+			warned.append(telegraph.cone(map, at + Vector3(0.0, 0.0, -5.0), Vector3.BACK, 5.0, 90.0, 3600.0))
 	return [
 		["media: pioggia", func(on): weather.call("rain", on), "pioggia"],
 		["media: temporale", func(on): weather.call("storm", on), "temporale"],
 		["media: nemici spenti", func(on): map.get_node("Props/Enemies").visible = not on],
 		["media: un viandante accanto", wanderer, "viandante"],
+		["media: quattro avvisi a terra", warnings, "avvisi"],
 	]
 
 

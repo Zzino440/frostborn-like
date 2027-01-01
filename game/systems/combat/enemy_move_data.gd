@@ -29,6 +29,8 @@ const READ := 0.6                      ## secondi per leggere un colpo: in misch
 ## Secondi della clip all'impatto: con un avviso si carica più piano e ci arriva insieme. Con `blow` lo sa l'arma, e questo è quanto
 ## ci mette senza avviso.
 @export var windup := 0.4
+@export var dash_clip: Animation       ## CHARGE: la corsa, o il tuffo: se non gira dura quanto la strada. null = `Enemy.clip_dash`, o la corsa di sempre
+@export var brake_clip: Animation      ## CHARGE: come si ferma. null = torna nel fermo
 @export var one_gesture := false       ## i colpi di `count` stanno tutti nella stessa clip (pugno destro e sinistro): non riparte
 @export var trail := true              ## la scia dietro l'arma; no se colpisce con altro (una spallata, una porta)
 @export var recover := 0.7             ## secondi in cui resta scoperto dopo l'ultimo colpo: è il momento per colpirlo
@@ -79,3 +81,8 @@ func lead() -> float:
 	if warning > 0.0:
 		return warning
 	return maxf(windup, READ) if shape == Shape.MELEE else windup
+
+
+## Un colpo pesante, di quelli annunciati a terra: se passa sposta il PG e gli spezza la catena (Player._reel). Una freccia no.
+func shoves() -> bool:
+	return warning > 0.0 and shape != Shape.PROJECTILE

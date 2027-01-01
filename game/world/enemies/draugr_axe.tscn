@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://assets/items/weapons/axe/weapon_axe_war_model_v01.glb" id="axe"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/remains_axe.tscn" id="remains"]
 [ext_resource type="ArrayMesh" path="res://assets/creatures/draugr/creature_draugr_warrior_model_v01.res" id="warrior"]
+[ext_resource type="Animation" path="res://assets/creatures/draugr/creature_draugr_axe_stumble_v02.tres" id="axe_stumble"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -14,6 +15,7 @@ height = 1.7
 [node name="DraugrAxe" instance=ExtResource("1")]
 data = ExtResource("2")
 clips = ExtResource("clips")
+stumble = ExtResource("axe_stumble")
 run_clip_speed = 3.7
 walk_clip_speed = 2.55
 remains = ExtResource("remains")

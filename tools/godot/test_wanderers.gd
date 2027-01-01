@@ -74,6 +74,7 @@ func _run() -> void:
 
 ## Da solo in una terra vuota: lavora coi gesti del PG, e l'attrezzo torna via.
 func _works() -> void:
+	await _seconds(0.2)                 # le guardie della pietra dei canti arrivano un attimo dopo la mappa
 	_empty()
 	_player.global_position = _ground(FAR)
 	var who := _new(Vector3(-6.0, 0.0, -4.0))
