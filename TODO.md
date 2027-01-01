@@ -90,7 +90,7 @@ Trovato nel giro completo delle prove, c'era già prima di togliere il guardiano
 
 ## Urgente
 
-- [ ] **Combattimento: nemici svegli, colpo preso, terra che si crepa** (2026-12-31, scelte dell'utente dopo la «pensata» sul combattimento; su una branch di Claude da `develop`) → `docs/combat.md` → «Il colpo preso», «I colpi dei nemici», «Schianti»:
+- [ ] **Combattimento: nemici svegli, colpo preso, terra che si crepa** (2026-12-31, scelte dell'utente dopo la «pensata» sul combattimento; su `develop` dalla v0.17.0) → `docs/combat.md` → «Il colpo preso», «I colpi dei nemici», «Schianti»:
   - **da provare con F5**: chi viene schivato barcolla; il secondo colpo di draugr, predoni e brina ti segue; tuffo del draugr e balzo del lupo già nelle terre verdi; colpo pesante che sposta e spezza la catena; terra che si crepa in un prato, sulla neve e in un tumulo; il PG che aspetta chi gli passa accanto di corsa prima di colpire; il Senza Nome con più vita (7600);
   - **da ascoltare**: il tonfo del colpo pesante (`struck_heavy`), il fiato del draugr prima del tuffo;
   - **da misurare sul telefono**: gli avvisi a terra (`probe_android.sh vk place_dark_wood` → «quattro avvisi a terra»);

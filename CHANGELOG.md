@@ -2,6 +2,20 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## v0.17.0 (2027-01-01, `develop`)
+
+Nemici svegli e colpi presi che si sentono, interfaccia «Intaglio», una famiglia di alberi per terra; da provare con F5, ascoltare e misurare sul telefono.
+- Nemici: il secondo colpo di una serie segue chi fa un passo indietro; draugr e lupo hanno un attacco da media distanza annunciato a terra; chi viene schivato barcolla e poi gira attorno, invece di restare fermo. Più colpi ma più leggeri: la vita persa a scontro resta circa quella di prima. `docs/combat.md` → «I colpi dei nemici».
+- Colpo preso: numero rosso, scia sulla barra della vita, un attimo di fermo immagine. Quelli annunciati a terra spostano il personaggio e gli spezzano la catena, con un tonfo più grave; gli altri no. `docs/combat.md` → «Il colpo preso».
+- Avvisi dei colpi pesanti: la terra si crepa e le crepe si accendono fino al bordo, al posto di cerchi e strisce rosse.
+- Il personaggio aspetta chi gli passa accanto di corsa, invece di colpire a vuoto; il Senza Nome ha più vita (7600).
+- Interfaccia «Intaglio»: HUD, pannelli, mappe e menu cheat rifatti d'aspetto, stessi posti e misure; icone tutte nostre; effetti attivi sotto la vita, si toccano per leggerli. `docs/ui.md` → «Interfaccia «Intaglio»».
+- Alberi: una famiglia per terra, coi secchi, gli spezzati, i tronchi a terra e i ceppi; la tacca cresce a ogni colpo e il tronco resta a terra un po'; neve a cuscini sulle foglie. Tolti i pini e la quercia di prima. `docs/world.md` → «Alberi: una famiglia per terra».
+- Più partite, in prova: «Nuova partita» e «Carica partita» dal titolo, un file per partita.
+- Ogni pulsante dei menu ha il suo suono; menu cheat a cinque sezioni.
+- Bastone di brace: scoppio rifatto; il colpo forte è lo stesso, più grande.
+- Suoni delle figure delle cripte di nuovo nell'APK.
+
 ## v0.16.0 (2026-12-30, `develop`)
 
 Il mago raro ed epico, coi loro bastoni; da provare con F5, ascoltare e misurare sul telefono.
